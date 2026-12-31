@@ -14,8 +14,8 @@ const salutaB=()=>{if(ctx==='gioca'&&!S.mosse.length&&usaLib())di(C.gioca.N.x)};
 const FRASE65='Ti racconto a voce le partite più celebri della storia, e nei momenti decisivi mi fermo: la mossa la trovi tu.',manca65=()=>!cassetto('casa65')&&!Object.keys(F65()).length;
 // la voce scelta sta arrivando: si guarda se c'è, si scarica (o riprende con la rete), si apre
 const arriva65=()=>!!Vm&&!!chiLib()&&!Vm.guasta&&(/controllo|scarico|apro/.test(Vm.stato)||Vm.stato==='assente'&&(Benv.voluta||Vm.inSospeso()));
-// a metà di qualcosa: una partita, una lezione, l'orologio che corre. Allora la pagina aspetta una pausa, e intanto si dice solo che la voce c'è
-const preso65=n=>{const D=document.documentElement.dataset;return Reg.on||ctx==='rete'||(ctx==='gioca'?S.mosse.length>0||nuovePartite!==n:D.modo!=='pagina'||D.tab==='fine')||!!S.oro&&S.mosse.length>0&&!PART().fine||inCorsoR().some(g=>g.base>0&&g.stato==='gioca')};
+// a metà di qualcosa: una partita, una lezione, l'orologio che corre, la fila per trovare un avversario. Allora la pagina aspetta una pausa, e intanto si dice solo che la voce c'è
+const preso65=n=>{const D=document.documentElement.dataset;return Reg.on||ctx==='rete'||Coda.on||(ctx==='gioca'?S.mosse.length>0||nuovePartite!==n:D.modo!=='pagina'||D.tab==='fine')||!!S.oro&&S.mosse.length>0&&!PART().fine||inCorsoR().some(g=>g.base>0&&g.stato==='gioca')};
 let attesa65=0,tocco65=0;const basta65=()=>{clearInterval(attesa65);attesa65=0};
 for(const e of['pointerdown','pointerup','pointercancel','keydown','scroll'])addEventListener(e,()=>{tocco65=Date.now()},{capture:true,passive:true});
 function aspetta65(){if(attesa65||!manca65())return;const n=nuovePartite;tocco65=Date.now();attesa65=setInterval(()=>{if(ctx==='impara'&&casa)cassetto('casa65',1);
