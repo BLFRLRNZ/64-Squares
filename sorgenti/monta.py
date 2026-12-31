@@ -49,6 +49,8 @@ const FUORI={'true' if fuori else 'false'};
 def scrivi(f,t):
     os.makedirs(os.path.dirname(f) or '.',exist_ok=True);open(f,'w',encoding='utf-8').write(t);return len(t.encode())
 print('Claude',scrivi('claude/index.html',pagina(False))//1024,'KB')
+# le regole per l'arbitro delle partite a distanza, che gira su Supabase: le stesse dell'app (vedi server/LEGGIMI.md)
+scrivi('server/motore.js','// Lo scrive monta.py: sono le regole di sorgenti/motore.js, per l\'arbitro delle partite a distanza.\n'+r('motore.js')+'\n'+re.search(r"const INIZIO='[^']+';",r('lezioni.js')).group(0)+'\nexport{Motore,INIZIO};\n')
 # ---- la versione per GitHub: la pagina, il manifesto e il lavoratore che la fa andare senza rete
 tutti=lambda d:sorted(os.path.join(q,f)[3:] for q,_,F in os.walk('../'+d) for f in F)
 print('GitHub',scrivi('../index.html',pagina(True))//1024,'KB')
