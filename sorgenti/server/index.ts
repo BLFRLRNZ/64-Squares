@@ -21,6 +21,8 @@ const impronta = async (t: string) => esa(new Uint8Array(await crypto.subtle.dig
 const SEGNI = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const nuovoCodice = () => { let s = ''; while (s.length < 6) for (const x of caso(12)) if (x < 248 && s.length < 6) s += SEGNI[x % 31]; return s }
 
+// il nome per la ricerca: senza accenti, maiuscole e segni
+const semplice = (t: unknown) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 type P = any
 const altro = (l: string) => (l === 'w' ? 'b' : 'w'), tocca = (p: P) => (p.n % 2 ? 'b' : 'w')
@@ -75,8 +77,13 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     const cambia = x.foto !== undefined, foto = x.foto || null
     // solo JPEG piccoli: la foto la rimpicciolisce il telefono prima di mandarla
     if (foto && !(typeof foto === 'string' && foto.length <= 64000 && foto.startsWith('/9j/') && /^[A-Za-z0-9+/]+={0,2}$/.test(foto))) return { no: 'foto' }
-    const r = await db('profilo', { io, seg, nome_: nome, paese_: paese, cambia, foto_: foto, campana_: 'io-' + esa(caso(20)), chi: await chi() })
-    return r.no ? r : { nome: r.nome, paese: r.paese, foto_n: r.foto_n, campana: r.campana }
+    // chi vuole farsi trovare ha un nome tutto suo; se è già preso, l'app lo dice e lo si cambia
+    const cerca = semplice(nome), visibile = typeof x.visibile === 'boolean' ? x.visibile : null
+    if (visibile && cerca.length < 2) return { no: 'preso' }
+    const dati = { io, seg, nome_: nome, paese_: paese, cambia, foto_: foto, campana_: 'io-' + esa(caso(20)), chi: await chi() }
+    // mentre il database si aggiorna può non conoscere ancora la forma nuova: il profilo si salva lo stesso, senza farsi trovare
+    const r = await db('profilo', { ...dati, cerca_: cerca, visibile_: visibile }).catch((e) => { if (!String(e).includes('profilo 404')) throw e; return db('profilo', dati) })
+    return r.no ? r : { nome: r.nome, paese: r.paese, foto_n: r.foto_n, campana: r.campana, visibile: r.visibile }
   },
   async sfida(io, seg, x) {
     const con = UUID.test(x.con) ? x.con : null, scelta = /^[wbr]$/.test(x.scelta) ? x.scelta : 'r', base = Math.max(0, Math.min(10800, x.base | 0)), inc = Math.max(0, Math.min(base ? 180 : 14, x.inc | 0))
@@ -89,6 +96,12 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     }
     return { no: 'occupata' }
   },
+  // per nome fra chi si fa trovare; senza un nome, chi è in linea adesso
+  async trova(io, seg, x) {
+    const q = semplice(x.q).slice(0, 24).trim()
+    return q.length === 1 ? { L: [] } : await db('trova', { io, seg, q })
+  },
+  qui: (io, seg, x) => db('presente', { io, seg, si: x.si !== false }),
   async leggi(io, _seg, x, chi) {
     const codice = String(x.codice || '').toUpperCase()
     if (!/^[A-Z2-9]{6}$/.test(codice)) return { no: 'codice' }
@@ -138,7 +151,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     if (r.no) return r
     // le partite finite per il tempo mentre nessuno guardava si chiudono adesso
     const L = await Promise.all(r.L.map(async (p: P) => scaduta(p, 700) ? (await cambia(io, seg, p.id, solo)).p || vista(p, io) : vista(p, io)))
-    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana }
+    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile }
   },
   volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
   dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),
