@@ -51,18 +51,19 @@
 .cielo[data-s=mattina]::after{content:"";position:absolute;left:0;right:0;top:calc(var(--confine,300px) + var(--lato,390px)/2 - 30px);height:320px;background:linear-gradient(#07354800,#07354866 40px,#07354800)}[data-modo=pagina] .cielo[data-s=mattina]::after{top:var(--confine,300px);height:330px;background:linear-gradient(#073548c7,#073548a1 45%,#07354800)}
 .cielo[data-s=rosso]{--campo:#f2502f}.cielo[data-s=blu]{--campo:#5b74ff}.cielo[data-s=verde]{--campo:#17a06f}
 .cielo:is([data-s=rosso],[data-s=blu],[data-s=verde]){background:linear-gradient(var(--campo),var(--campo)) 0 0/100% var(--confine,40%) no-repeat #ffcbd6}
-/* ---- le scacchiere: colori delle case, delle lettere, dell'ultima mossa, della casa scelta e dei punti dove si può andare */
-[data-tavola=legno]{--qc:#e4c592;--qs:#8f5f3c;--cl:#6d4327;--cd:#f6e2bd;--ultima:#ffcd5480;--scelta:#2b5a4a99;--p1:#3a201066;--p2:#fff0d29e;--segno:#a5301f}
-[data-tavola=vetro]{--qc:var(--vc);--qs:var(--vs);--cl:var(--cvc);--cd:var(--cvs);--ultima:#ffcf7ac7;--scelta:#ffffffb3;--p1:#0a2c3d73;--p2:#ffffffb8;--segno:#8f1f3f}
-[data-tavola=colore]{--qc:#ffdde4;--qs:var(--tin);--cl:#22090f;--cd:#22090f;--ultima:#ffe14d;--scelta:#fff;--p1:#22090f;--p2:#22090f;--segno:#22090f}
-[data-tavola=carta]{--qc:#b3bec4;--qs:#8f9ca3;--cl:#23272a;--cd:#23272a;--ultima:transparent;--scelta:#e6b751d1;--p1:#23272a;--p2:#23272a;--segno:#84280f}
+/* ---- le scacchiere: colori delle case, delle lettere, dell'ultima mossa, della casa scelta, della mossa pronta, e il buio che fa risaltare le case accese */
+:root{--neon:255,255,255;--neon2:158,196,255}
+[data-tavola=legno]{--qc:#e4c592;--qs:#8f5f3c;--cl:#6d4327;--cd:#f6e2bd;--ultima:#ffcd5480;--scelta:#2b5a4a99;--pronta:#3f6fd0a8;--buio:44,22,8;--segno:#a5301f}
+[data-tavola=vetro]{--qc:var(--vc);--qs:var(--vs);--cl:var(--cvc);--cd:var(--cvs);--ultima:#ffcf7ac7;--scelta:#ffffffb3;--pronta:#5a7bf0b3;--buio:8,18,26;--segno:#8f1f3f}
+[data-tavola=colore]{--qc:#ffdde4;--qs:var(--tin);--cl:#22090f;--cd:#22090f;--ultima:#ffe14d;--scelta:#fff;--pronta:#5b74ff;--buio:34,9,15;--segno:#22090f}
+[data-tavola=carta]{--qc:#b3bec4;--qs:#8f9ca3;--cl:#23272a;--cd:#23272a;--ultima:transparent;--scelta:#e6b751d1;--pronta:transparent;--buio:20,24,28;--segno:#84280f}
 [data-tavola=legno] .bd,.bd[data-tavola=legno]{background:#b98a5c url(img/legno.jpg) 0 0/100% 100%}
 [data-tavola=vetro] .bd,[data-tavola=colore] .bd{background:conic-gradient(var(--qs) 25%,var(--qc) 0 50%,var(--qs) 0 75%,var(--qc) 0) 0 0/25% 25%}
 [data-tavola=carta] .bd,.bd[data-tavola=carta]{background:#b3bec4 url(img/incisa.jpg) 0 0/100% 100%}
 /* la carta segna le mosse a inchiostro, come nei vecchi libri */
 [data-tavola=carta] .last::before{background:none;box-shadow:inset 0 0 0 1.5px #23272a}[data-tavola=carta] .last:has(.pz)::before{box-shadow:inset 0 0 0 2.5px #23272a}[data-tavola=carta] .sbaglio .last::before{box-shadow:inset 0 0 0 2.5px #84280f}
 [data-tavola=carta] .sel::before{background:var(--scelta)}[data-tavola=carta] .segno::before{background:#e6b75194;box-shadow:inset 0 0 0 2.5px #23272a}[data-tavola=carta] .chk::before{background:radial-gradient(circle,#c2461fd9 16%,#c2461f8c 46%,transparent 73%)}
-[data-tavola=carta] .tg:not(.cap)::after{left:37%;top:37%;width:26%;height:26%;box-shadow:0 0 0 .7cqw #b3bec4}[data-tavola=carta] .tg.cap::after{inset:3%;border:.95cqw solid #84280f;box-shadow:0 0 0 .4cqw #b3bec4,inset 0 0 0 .4cqw #b3bec4}
+[data-tavola=carta] .ant::before{background:repeating-linear-gradient(-45deg,#23272a 0 .5cqw,transparent .5cqw 1.9cqw);opacity:.8}
 [data-tavola=carta] .tela .co{text-shadow:0 0 2px #b3bec4,0 0 2px #b3bec4,0 0 3px #b3bec4,0 0 4px #b3bec4}[data-tavola=carta] .stella{text-shadow:0 0 4px #b3bec4,0 0 4px #b3bec4}
 [data-tavola=carta] #bollo{background:#23272a;color:#f6f0e3;box-shadow:0 0 0 2px #b3bec4}[data-tavola=carta] #bollo:is([data-v=no],[data-v=me]){background:#84280f}[data-tavola=carta] #bollo[data-v=bella]{background:#e6b751;color:#23272a}
 /* le luci si devono staccare da ogni scacchiera */

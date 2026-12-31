@@ -31,5 +31,5 @@ function passoC(ms){if(!S.oro)return{ms,attesa:0};const r=restaC(latoC()),b=S.or
 const orologioC=l=>{if(!S.oro||diClaude(l))return null;const t=restaC(l),o=el('span','orologio'+(S.oro.da&&latoC()===l&&!PART().fine?' va':'')+(t<pocoC()?' poco':''),tempoT(t));o.dataset.l=l;o.setAttribute('aria-label','Tempo del '+(l==='w'?'bianco':'nero'));return o},pocoC=()=>Math.min(20000,S.oro.base*200);
 // l'orologio corre solo mentre si guarda la scacchiera: se si cambia pagina, arriva una telefonata o si chiude l'app, va in pausa da solo
 setInterval(()=>{if(!S.oro||S.oro.ferma||S.finita||PART().fine)return;if(ctx!=='gioca'){if(S.mosse.length>S.oro.z)pausaC();return}if(document.hidden)return;
-  for(const o of document.querySelectorAll('#schermo .orologio')){const t=restaC(o.dataset.l),s=tempoT(t);if(o.textContent!==s)o.textContent=s;o.classList.toggle('poco',t<pocoC())}if(S.oro.da){const l=latoC();if(!diClaude(l)&&restaC(l)<=0)scadeC(l)}},100);
+  for(const o of document.querySelectorAll('#schermo .orologio')){const t=restaC(o.dataset.l),s=tempoT(t);if(o.textContent!==s)o.textContent=s;o.classList.toggle('poco',t<pocoC())}if(S.oro.da){const l=latoC(),t=restaC(l);if(diClaude(l))return;if(S.mode==='0'||l===S.me)pocoS(S.id+l,t,pocoC());if(t<=0)scadeC(l)}},100);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.oro&&S.mosse.length>S.oro.z)pausaC()});

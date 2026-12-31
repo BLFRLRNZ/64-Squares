@@ -13,6 +13,8 @@
 #piede .giocatore{--sa:var(--ga)}[data-qui=rete] #suono{display:none}[data-qui=rete]:root #maestro{padding-top:2px}
 :root .ascolta.turno{padding:0;min-height:40px;display:flex;align-items:center}[data-qui=rete] #mtesto{margin-top:2px}
 .basso .giocatore{height:48px}.basso .giocatore .chi_>b{font-size:17.5px;line-height:1.1}.basso .giocatore .bottini{height:19px;--piccola:.8!important}.basso .giocatore small{line-height:1.1}.basso .faccia:not(.media,.grande){width:34px;height:34px}.basso[data-qui=rete]:root #maestro{padding-top:1px!important;min-height:80px!important}.basso[data-qui=rete]:root #barra::before{top:-7px}.basso[data-qui=rete]:root .ascolta.turno{min-height:31px;font-size:19px}.basso[data-qui=rete]:root .ascolta.turno.corto{font-size:28px}.basso[data-qui=rete]:root .ascolta.turno.medio{font-size:22px}
+/* la scacchiera di prova: un filo d'accento tutto intorno, e le mosse provate in corsivo */
+.dibanco .tela{box-shadow:0 0 0 3px var(--ga),0 22px 40px -16px rgba(var(--om),var(--omf))}.mosse .provata{font-style:italic;color:var(--ga)}.mosse .provata[aria-current]{color:inherit}
 /* ---- le pagine: la carta in cima, e sotto un modulo */
 .modulo{padding:22px 22px 4px;display:grid;gap:12px}.modulo+.modulo{padding-top:20px}.modulo p{text-wrap:pretty}.modulo h1{font-size:36px}.modulo h2{font-size:27px}.modulo .et{font:700 24px/1.1 var(--tit);padding:6px 0 0;color:var(--k)}.modulo .testo{margin:0}.come_{font-weight:600;color:var(--k2)}.guaio{color:var(--gno);font-weight:700;font-size:18.7px;line-height:1.34}.nota_{font-size:var(--pic);line-height:1.4;color:var(--k2)}
 .modulo .pieno,.modulo .panna{width:100%}.modulo .pieno:disabled,#benvenuto .pieno:disabled{background:var(--spe)!important;color:var(--spet)!important;box-shadow:none}

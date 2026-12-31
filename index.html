@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 3.17, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 3.18, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
@@ -61,7 +61,13 @@ main{max-width:1180px;margin:auto}
 #valuta.viva{height:7px;margin:9px var(--raggio) 0;border-radius:4px;background:#1b1e21;box-shadow:0 0 0 1px #8a8a8ab0}#valuta.viva i{display:block}
 .q{position:relative;display:block;min-height:0;padding:0}.q:focus-visible{outline-offset:-3px;z-index:1}
 .q::before{content:"";position:absolute;inset:0;background:var(--lum,transparent)}.last{--lum:var(--ultima)}.segno::before{box-shadow:inset 0 0 0 1cqw var(--segno)}.sel{--lum:var(--scelta)}.chk::before{background:radial-gradient(circle,#ee3b22 22%,#ee3b22b3 46%,transparent 74%)}
-.tg::after{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:var(--p1);z-index:2}.d.tg::after{background:var(--p2)}.tg.cap::after{inset:4%;width:auto;height:auto;background:none;border:.9cqw solid var(--p1)}.d.tg.cap::after{background:none;border-color:var(--p2)}
+/* le case dove il pezzo scelto può andare si accendono di bianco, come un neon, e il resto della scacchiera si abbassa un poco */
+#bd::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(var(--buio),.36);opacity:0;transition:opacity .16s;pointer-events:none}#bd:has(.tg)::before{opacity:1}
+.tg::after{content:"";position:absolute;inset:3%;border-radius:1cqw;z-index:0;background:radial-gradient(circle,rgba(var(--neon),.42) 20%,rgba(var(--neon),.7));box-shadow:inset 0 0 0 .5cqw rgb(var(--neon)),inset 0 0 2cqw .3cqw rgba(var(--neon),.9),0 0 2.4cqw .5cqw rgba(var(--neon),.72);animation:neon .3s linear}@keyframes neon{0%{opacity:0}24%{opacity:1}42%{opacity:.35}64%,100%{opacity:1}}
+.poi{--neon:var(--neon2)}.sopra::after{background:rgba(var(--neon),.96);box-shadow:inset 0 0 0 .5cqw rgb(var(--neon)),0 0 3.4cqw 1.2cqw rgba(var(--neon),.95)}
+/* la mossa pronta, che parte appena l'altro muove; il pezzo in mano, che segue il dito; e la casa da dove viene */
+.ant{--lum:var(--pronta)}.mio{touch-action:none}.preso .pz{opacity:.22}.mano{position:absolute;left:0;top:0;width:12.5%;height:12.5%;z-index:6;pointer-events:none;filter:drop-shadow(0 .9cqw .8cqw #0009);will-change:transform}
+.alone{position:absolute;width:26.25%;height:26.25%;border-radius:50%;background:radial-gradient(circle,rgba(var(--neon),.5) 46%,rgba(var(--neon),.16) 70%,transparent 71%);pointer-events:none;z-index:0}
 .pz{position:absolute;inset:0;background:center/100% 100% no-repeat;pointer-events:none;z-index:1;font-style:normal}.pz::before{content:none}
 [data-glifi] .pz::before{content:attr(data-g);position:absolute;inset:0;display:grid;place-items:center;font:11cqw/1 "Segoe UI Symbol","Noto Sans Symbols2",sans-serif}[data-glifi] .pz[class*=" w"]::before{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000}[data-glifi] .pz[class*=" b"]::before{color:#151112;text-shadow:0 0 1px #fff7}
 [data-pezzi=bosso]{--wk:url(img/l-wk.webp);--wq:url(img/l-wq.webp);--wr:url(img/l-wr.webp);--wb:url(img/l-wb.webp);--wn:url(img/l-wn.webp);--wp:url(img/l-wp.webp);--bk:url(img/l-bk.webp);--bq:url(img/l-bq.webp);--br:url(img/l-br.webp);--bb:url(img/l-bb.webp);--bn:url(img/l-bn.webp);--bp:url(img/l-bp.webp);}[data-pezzi=porcellana]{--wk:url(img/p-wk.webp);--wq:url(img/p-wq.webp);--wr:url(img/p-wr.webp);--wb:url(img/p-wb.webp);--wn:url(img/p-wn.webp);--wp:url(img/p-wp.webp);--bk:url(img/p-bk.webp);--bq:url(img/p-bq.webp);--br:url(img/p-br.webp);--bb:url(img/p-bb.webp);--bn:url(img/p-bn.webp);--bp:url(img/p-bp.webp);}[data-pezzi=sagome]{--wk:url(img/s-wk.webp);--wq:url(img/s-wq.webp);--wr:url(img/s-wr.webp);--wb:url(img/s-wb.webp);--wn:url(img/s-wn.webp);--wp:url(img/s-wp.webp);--bk:url(img/s-bk.webp);--bq:url(img/s-bq.webp);--br:url(img/s-br.webp);--bb:url(img/s-bb.webp);--bn:url(img/s-bn.webp);--bp:url(img/s-bp.webp);}[data-pezzi=primi]{--wk:var(--primi-wk);--wq:var(--primi-wq);--wr:var(--primi-wr);--wb:var(--primi-wb);--wn:var(--primi-wn);--wp:var(--primi-wp);--bk:var(--primi-bk);--bq:var(--primi-bq);--br:var(--primi-br);--bb:var(--primi-bb);--bn:var(--primi-bn);--bp:var(--primi-bp);}[data-pezzi=incisi]{--wk:url(img/i-wk.webp);--wq:url(img/i-wq.webp);--wr:url(img/i-wr.webp);--wb:url(img/i-wb.webp);--wn:url(img/i-wn.webp);--wp:url(img/i-wp.webp);--bk:url(img/i-bk.webp);--bq:url(img/i-bq.webp);--br:url(img/i-br.webp);--bb:url(img/i-bb.webp);--bn:url(img/i-bn.webp);--bp:url(img/i-bp.webp);}.pz.wk{background-image:var(--wk)}.pz.wq{background-image:var(--wq)}.pz.wr{background-image:var(--wr)}.pz.wb{background-image:var(--wb)}.pz.wn{background-image:var(--wn)}.pz.wp{background-image:var(--wp)}.pz.bk{background-image:var(--bk)}.pz.bq{background-image:var(--bq)}.pz.br{background-image:var(--br)}.pz.bb{background-image:var(--bb)}.pz.bn{background-image:var(--bn)}.pz.bp{background-image:var(--bp)}
@@ -127,7 +133,9 @@ details>summary{list-style:none;cursor:pointer;display:flex;justify-content:spac
 dialog{margin:auto;border:0;border-radius:26px;background:var(--dlg);padding:24px 22px;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px));overflow:auto;box-shadow:0 30px 80px -20px #000a}dialog::backdrop{background:#0a0708a3}dialog h2{font-size:calc(var(--h2)*.92)}
 dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialog select,dialog textarea{width:100%;min-height:50px;border:0;border-inline-end:14px solid transparent;border-radius:15px;background:var(--t);padding:0 14px}/* la freccia la disegniamo noi: Safari altrimenti ci mette il suo riquadro bianco */dialog select{appearance:none;-webkit-appearance:none;border:0;padding:0 46px 0 18px;background:linear-gradient(45deg,#0000 50%,currentColor 50%) calc(100% - 27px) 50%/7px 7px no-repeat,linear-gradient(-45deg,#0000 50%,currentColor 50%) calc(100% - 20px) 50%/7px 7px no-repeat,var(--t)}dialog select option,dialog select optgroup{color:#201718;background:#fff}dialog textarea{padding:12px 14px;resize:vertical;font-size:16px}.due{display:grid;grid-template-columns:1fr 1fr;gap:8px}.due button{border-radius:16px;min-height:52px}#dlg .due button{min-height:92px;display:grid;justify-items:center;align-content:center;gap:2px}#dlg .due .pz{position:relative;width:46px;height:46px;inset:auto}.nota{font-size:var(--pic);line-height:1.4;color:var(--k2);padding:2px 0 0}.nota a{color:inherit}.testo{width:100%;min-height:48px;color:var(--k2);margin-top:8px}.pieno.chiudi,dialog .tenue{width:100%;margin-top:16px}
 #menu{padding:10px 12px}#voci button{width:100%;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:14px;text-align:start;min-height:54px;padding:4px 12px;border-radius:14px;font-size:18px;font-weight:var(--g-med)}#voci svg{width:25px;height:25px}#voci button:disabled{opacity:.4}
-#prm{width:auto;text-align:center}#prs{display:flex;gap:8px;padding-top:12px}#prs button{position:relative;width:66px;height:66px;border-radius:14px;background:var(--qs);overflow:hidden}
+/* il pedone in fondo: la donna sta proprio sulla casa dove arriva, e a fianco il tastino con gli altri pezzi */
+#prm{position:fixed;inset:0 auto auto 0;margin:0;width:fit-content;max-width:none;padding:8px;border-radius:28px;overflow:visible}#prm::backdrop{background:#0a07084d}#prs{display:flex;align-items:center;gap:8px}#prs.destra{flex-direction:row-reverse}#prs button{position:relative;flex:none;width:64px;height:64px;border-radius:18px;background:var(--qc)}#prs .donna{width:86px;height:86px;border-radius:20px}
+#prs .altri{width:68px;height:60px;border-radius:30px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:12px}#prs .altri .pz{position:relative;inset:auto;flex:none;width:30px;height:36px;background-size:contain;background-position:50% 100%}#prs .altri .pz+.pz{margin-inline-start:-13px}
 /* l'avviso che scarica Stockfish sta sopra la testata, senza spostare la scacchiera; dopo qualche secondo diventa un filo in cima */
 #sfbarra{position:absolute;top:calc(4px + var(--tetto));left:8px;right:8px;z-index:8;max-width:560px;margin-inline:auto;min-height:50px;padding:7px 7px 7px 18px;border-radius:25px;background:var(--dlg);display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.24;overflow:hidden;box-shadow:0 8px 18px -8px #000b}#sfbarra p{flex:1;text-wrap:pretty}#sfbarra>div:last-child{display:flex;gap:6px;flex:none}#sfbarra button{min-height:36px;padding:0 14px;border-radius:18px;background:var(--t);font-weight:var(--g-med)}#sfbarra .avanza{position:absolute;inset:auto 0 0;height:3px;border-radius:0;margin:0}#sfbarra .avanza i{border-radius:0}
 #sfbarra.filo{top:var(--tetto);left:0;right:0;max-width:none;min-height:0;height:3px;padding:0;border-radius:0;background:none!important;box-shadow:none;pointer-events:none}#sfbarra.filo>:not(.avanza){display:none}#sfbarra.filo .avanza{background:none}#sfbarra.filo .avanza i{background:var(--gacc)}#sfbarra #sfsi{background:var(--acc);color:var(--acct)}
@@ -301,6 +309,8 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 #piede .giocatore{--sa:var(--ga)}[data-qui=rete] #suono{display:none}[data-qui=rete]:root #maestro{padding-top:2px}
 :root .ascolta.turno{padding:0;min-height:40px;display:flex;align-items:center}[data-qui=rete] #mtesto{margin-top:2px}
 .basso .giocatore{height:48px}.basso .giocatore .chi_>b{font-size:17.5px;line-height:1.1}.basso .giocatore .bottini{height:19px;--piccola:.8!important}.basso .giocatore small{line-height:1.1}.basso .faccia:not(.media,.grande){width:34px;height:34px}.basso[data-qui=rete]:root #maestro{padding-top:1px!important;min-height:80px!important}.basso[data-qui=rete]:root #barra::before{top:-7px}.basso[data-qui=rete]:root .ascolta.turno{min-height:31px;font-size:19px}.basso[data-qui=rete]:root .ascolta.turno.corto{font-size:28px}.basso[data-qui=rete]:root .ascolta.turno.medio{font-size:22px}
+/* la scacchiera di prova: un filo d'accento tutto intorno, e le mosse provate in corsivo */
+.dibanco .tela{box-shadow:0 0 0 3px var(--ga),0 22px 40px -16px rgba(var(--om),var(--omf))}.mosse .provata{font-style:italic;color:var(--ga)}.mosse .provata[aria-current]{color:inherit}
 /* ---- le pagine: la carta in cima, e sotto un modulo */
 .modulo{padding:22px 22px 4px;display:grid;gap:12px}.modulo+.modulo{padding-top:20px}.modulo p{text-wrap:pretty}.modulo h1{font-size:36px}.modulo h2{font-size:27px}.modulo .et{font:700 24px/1.1 var(--tit);padding:6px 0 0;color:var(--k)}.modulo .testo{margin:0}.come_{font-weight:600;color:var(--k2)}.guaio{color:var(--gno);font-weight:700;font-size:18.7px;line-height:1.34}.nota_{font-size:var(--pic);line-height:1.4;color:var(--k2)}
 .modulo .pieno,.modulo .panna{width:100%}.modulo .pieno:disabled,#benvenuto .pieno:disabled{background:var(--spe)!important;color:var(--spet)!important;box-shadow:none}
@@ -415,18 +425,19 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 .cielo[data-s=mattina]::after{content:"";position:absolute;left:0;right:0;top:calc(var(--confine,300px) + var(--lato,390px)/2 - 30px);height:320px;background:linear-gradient(#07354800,#07354866 40px,#07354800)}[data-modo=pagina] .cielo[data-s=mattina]::after{top:var(--confine,300px);height:330px;background:linear-gradient(#073548c7,#073548a1 45%,#07354800)}
 .cielo[data-s=rosso]{--campo:#f2502f}.cielo[data-s=blu]{--campo:#5b74ff}.cielo[data-s=verde]{--campo:#17a06f}
 .cielo:is([data-s=rosso],[data-s=blu],[data-s=verde]){background:linear-gradient(var(--campo),var(--campo)) 0 0/100% var(--confine,40%) no-repeat #ffcbd6}
-/* ---- le scacchiere: colori delle case, delle lettere, dell'ultima mossa, della casa scelta e dei punti dove si può andare */
-[data-tavola=legno]{--qc:#e4c592;--qs:#8f5f3c;--cl:#6d4327;--cd:#f6e2bd;--ultima:#ffcd5480;--scelta:#2b5a4a99;--p1:#3a201066;--p2:#fff0d29e;--segno:#a5301f}
-[data-tavola=vetro]{--qc:var(--vc);--qs:var(--vs);--cl:var(--cvc);--cd:var(--cvs);--ultima:#ffcf7ac7;--scelta:#ffffffb3;--p1:#0a2c3d73;--p2:#ffffffb8;--segno:#8f1f3f}
-[data-tavola=colore]{--qc:#ffdde4;--qs:var(--tin);--cl:#22090f;--cd:#22090f;--ultima:#ffe14d;--scelta:#fff;--p1:#22090f;--p2:#22090f;--segno:#22090f}
-[data-tavola=carta]{--qc:#b3bec4;--qs:#8f9ca3;--cl:#23272a;--cd:#23272a;--ultima:transparent;--scelta:#e6b751d1;--p1:#23272a;--p2:#23272a;--segno:#84280f}
+/* ---- le scacchiere: colori delle case, delle lettere, dell'ultima mossa, della casa scelta, della mossa pronta, e il buio che fa risaltare le case accese */
+:root{--neon:255,255,255;--neon2:158,196,255}
+[data-tavola=legno]{--qc:#e4c592;--qs:#8f5f3c;--cl:#6d4327;--cd:#f6e2bd;--ultima:#ffcd5480;--scelta:#2b5a4a99;--pronta:#3f6fd0a8;--buio:44,22,8;--segno:#a5301f}
+[data-tavola=vetro]{--qc:var(--vc);--qs:var(--vs);--cl:var(--cvc);--cd:var(--cvs);--ultima:#ffcf7ac7;--scelta:#ffffffb3;--pronta:#5a7bf0b3;--buio:8,18,26;--segno:#8f1f3f}
+[data-tavola=colore]{--qc:#ffdde4;--qs:var(--tin);--cl:#22090f;--cd:#22090f;--ultima:#ffe14d;--scelta:#fff;--pronta:#5b74ff;--buio:34,9,15;--segno:#22090f}
+[data-tavola=carta]{--qc:#b3bec4;--qs:#8f9ca3;--cl:#23272a;--cd:#23272a;--ultima:transparent;--scelta:#e6b751d1;--pronta:transparent;--buio:20,24,28;--segno:#84280f}
 [data-tavola=legno] .bd,.bd[data-tavola=legno]{background:#b98a5c url(img/legno.jpg) 0 0/100% 100%}
 [data-tavola=vetro] .bd,[data-tavola=colore] .bd{background:conic-gradient(var(--qs) 25%,var(--qc) 0 50%,var(--qs) 0 75%,var(--qc) 0) 0 0/25% 25%}
 [data-tavola=carta] .bd,.bd[data-tavola=carta]{background:#b3bec4 url(img/incisa.jpg) 0 0/100% 100%}
 /* la carta segna le mosse a inchiostro, come nei vecchi libri */
 [data-tavola=carta] .last::before{background:none;box-shadow:inset 0 0 0 1.5px #23272a}[data-tavola=carta] .last:has(.pz)::before{box-shadow:inset 0 0 0 2.5px #23272a}[data-tavola=carta] .sbaglio .last::before{box-shadow:inset 0 0 0 2.5px #84280f}
 [data-tavola=carta] .sel::before{background:var(--scelta)}[data-tavola=carta] .segno::before{background:#e6b75194;box-shadow:inset 0 0 0 2.5px #23272a}[data-tavola=carta] .chk::before{background:radial-gradient(circle,#c2461fd9 16%,#c2461f8c 46%,transparent 73%)}
-[data-tavola=carta] .tg:not(.cap)::after{left:37%;top:37%;width:26%;height:26%;box-shadow:0 0 0 .7cqw #b3bec4}[data-tavola=carta] .tg.cap::after{inset:3%;border:.95cqw solid #84280f;box-shadow:0 0 0 .4cqw #b3bec4,inset 0 0 0 .4cqw #b3bec4}
+[data-tavola=carta] .ant::before{background:repeating-linear-gradient(-45deg,#23272a 0 .5cqw,transparent .5cqw 1.9cqw);opacity:.8}
 [data-tavola=carta] .tela .co{text-shadow:0 0 2px #b3bec4,0 0 2px #b3bec4,0 0 3px #b3bec4,0 0 4px #b3bec4}[data-tavola=carta] .stella{text-shadow:0 0 4px #b3bec4,0 0 4px #b3bec4}
 [data-tavola=carta] #bollo{background:#23272a;color:#f6f0e3;box-shadow:0 0 0 2px #b3bec4}[data-tavola=carta] #bollo:is([data-v=no],[data-v=me]){background:#84280f}[data-tavola=carta] #bollo[data-v=bella]{background:#e6b751;color:#23272a}
 /* le luci si devono staccare da ogni scacchiera */
@@ -460,11 +471,13 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <label class="opz" for="coach"><span><b>Durante la partita</b><small></small></span><select id="coach"><option value="errori">Mi ferma quando sbaglio</option><option value="sempre">Commenta ogni mossa</option><option value="chiedo">Parla solo se chiedo</option><option value="no">Resta in silenzio</option></select></label>
 </div>
 <div class="sez"><h2>La scacchiera</h2><label class="opz" for="barval"><span><b>Chi sta meglio</b><small>Una barra sul bordo, mentre giochi</small></span><input id="barval" type="checkbox" role="switch"></label>
-<label class="opz" for="conferma_"><span><b>Conferma la mossa</b><small></small></span><select id="conferma_"><option value="no">Mai</option><option value="giorni">Nelle partite a giorni</option><option value="amici">In tutte le partite con gli amici</option><option value="si">Sempre</option></select></label></div>
+<label class="opz" for="conferma_"><span><b>Conferma la mossa</b><small></small></span><select id="conferma_"><option value="no">Mai</option><option value="giorni">Nelle partite a giorni</option><option value="amici">In tutte le partite con gli amici</option><option value="si">Sempre</option></select></label>
+<label class="opz" for="anticipo"><span><b>Mossa in anticipo</b><small>La prepari mentre tocca all’altro</small></span><input id="anticipo" type="checkbox" role="switch"></label>
+<label class="opz" for="suoni"><span><b>Suoni</b><small>Mosse, catture, scacco, poco tempo</small></span><input id="suoni" type="checkbox" role="switch"></label></div>
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.17, 31 dicembre 2026</small></p></div>
+<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.18, 31 dicembre 2026</small></p></div>
 </div>
 </section>
 </main>
@@ -491,7 +504,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <dialog id="pgn" aria-labelledby="pgnt"><h2 id="pgnt">Incolla una partita</h2>
 <label for="pgnx">Mosse o PGN, per esempio copiato da chess.com</label><textarea id="pgnx" rows="6" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea><p id="pgne" class="nota"></p>
 <div class="due"><button id="pg-w" type="button">Avevo il bianco</button><button id="pg-b" type="button">Avevo il nero</button></div><button class="testo chiudi" type="button">Annulla</button></dialog>
-<dialog id="prm" aria-label="Scegli il pezzo"><p>Il pedone diventa</p><div id="prs"></div></dialog>
+<dialog id="prm" aria-label="Il pedone diventa"><div id="prs"></div></dialog>
 <dialog id="conferma" aria-labelledby="conft"><h2 id="conft"></h2><p id="confx"></p><button id="confsi" class="pieno" type="button"></button><button class="testo chiudi" type="button">Annulla</button></dialog>
 <section id="posta" role="dialog" aria-modal="true" aria-labelledby="postat" hidden><header><button id="postasu" type="button" aria-label="Indietro"></button><div id="postat"></div><button id="postaaltro" type="button" aria-label="Altro"></button></header><div id="postal" role="log"></div><div id="postaf"></div><form id="postas"><textarea id="postax" rows="1" maxlength="500" placeholder="Scrivi un messaggio" aria-label="Scrivi un messaggio"></textarea><button type="submit" aria-label="Invia"></button></form></section>
 <section id="benvenuto" role="dialog" aria-modal="true" aria-label="Benvenuto" hidden></section>
@@ -4184,8 +4197,8 @@ const bott=(t,f,c,ic)=>{const b=el('button',c||'');b.type='button';if(ic)b.inner
 const M=Motore();
 
 // ---------- stato
-const NUOVO={nv:3,id:'',mosse:[],mode:FUORI?'1':'claude-sonnet-5-6',me:'w',flip:false,say:'',who:'',note:{},coach:'errori',voce:FUORI?'motore':'claude-sonnet-5-6',aspetto:null,mix:null,parla:true,tel:false,timbro:'',ritmo:.9,barra:false,tempo:[0,0],conferma:'giorni',oro:null,finita:null,stile:3};
-const PREF=['mode','coach','voce','aspetto','mix','parla','tel','timbro','ritmo','barra','tempo','conferma','stile'];
+const NUOVO={nv:3,id:'',mosse:[],mode:FUORI?'1':'claude-sonnet-5-6',me:'w',flip:false,say:'',who:'',note:{},coach:'errori',voce:FUORI?'motore':'claude-sonnet-5-6',aspetto:null,mix:null,parla:true,tel:false,timbro:'',ritmo:.9,barra:false,tempo:[0,0],conferma:'giorni',suoni:true,anticipo:true,oro:null,finita:null,stile:3};
+const PREF=['mode','coach','voce','aspetto','mix','parla','tel','timbro','ritmo','barra','tempo','conferma','suoni','anticipo','stile'];
 let S={...NUOVO},P=M.partita(INIZIO,[]),ctx='gioca',sel=-1,pronto=false,sample=null,db=null,attrezzi=false;
 let vista=null,pausa=false,guarda=false,pensa=null,rotto=false,avviso='',passoAiuto=0,giro=0;                       // la partita in corso
 let A=null,L=null,Z=null,K=null,O=null;                                                                             // analisi, lezione, problemi, coordinate, aperture
@@ -4554,14 +4567,14 @@ let sospesa=null,giaVista='';
 function proponi(u){const f=F[ctx],p=f.ora();if(!f.conferma||!f.conferma())return f.muovi(u);sospesa={c:ctx,da:p.fen,u,p:M.partita(p.fen,[u])[1]};tutto(true)}
 function confermaS(){const q=sospesa;sospesa=null;if(!q)return;giaVista=q.u;F[ctx].muovi(q.u);giaVista=''}
 const annullaS=()=>{sospesa=null;tutto()},scadutaS=()=>{const f=F[ctx];if(sospesa&&(sospesa.c!==ctx||f.pagina()||!f.puoi()||f.ora().fen!==sospesa.da))sospesa=null},domandaS=()=>'Confermi '+sospesa.p.san+'?';
-function disegna(anima){const f=F[ctx],p=sospesa?sospesa.p:f.ora(),g=f.girata(),tg=sel<0?[]:f.mosse(p).filter(m=>m.f===sel),u=sospesa?sospesa.u:f.ultima(),da=u?ic(u):-1,a=u?ic(u.slice(2)):-1,st=f.stelle?f.stelle():[],{segni,frecce}=sospesa?{segni:[],frecce:[]}:X();
+function disegna(anima){const f=F[ctx],p=sospesa?sospesa.p:f.ora(),g=f.girata(),mano=modoM(),tg=sel<0?[]:dovePuo(sel,mano),pr=pronta_()?[ic(Antic.u),ic(Antic.u.slice(2,4))]:[],u=sospesa?sospesa.u:f.ultima(),da=u?ic(u):-1,a=u?ic(u.slice(2)):-1,st=f.stelle?f.stelle():[],{segni,frecce}=sospesa?{segni:[],frecce:[]}:X();
   celle.forEach((e,v)=>{const i=g?63-v:v,x=p.b[i],m=tg.find(m=>m.t===i),s=st.includes(nc(i));
-    e.className='q '+(((i>>3)+(i&7))%2?'d':'l')+(i===da||i===a?' last':'')+(segni.includes(nc(i))?' segno':'')+(p.sc&&p.re===i?' chk':'')+(sel===i?' sel':'')+(m?' tg'+(m.c?' cap':''):'');
+    e.className='q '+(((i>>3)+(i&7))%2?'d':'l')+(i===da||i===a?' last':'')+(segni.includes(nc(i))?' segno':'')+(p.sc&&p.re===i?' chk':'')+(sel===i?' sel':'')+(m?' tg'+(m.c?' cap':'')+(mano==='prima'?' poi':''):'')+(pr.includes(i)?' ant':'')+(mioM(i,mano)?' mio':'')+(Presa.via&&Presa.da===i||Presa.torna===i?' preso':'');
     const k=x+s+g+v;if(e.dataset.k!==k){e.dataset.k=k;e.replaceChildren();if(x)e.append(pezzo(x));else if(s)e.append(el('span','stella','★'+V));
       if(v%8===0)e.append(el('span','co r',8-(i>>3)));if(v>55)e.append(el('span','co f','abcdefgh'[i&7]));e.setAttribute('aria-label',nc(i)+(x?', '+ART[x.toLowerCase()].replace(/^(il |la |l')/,'')+(x===x.toUpperCase()?' bianco':' nero'):''))}});
   if(anima&&u&&u!==giaVista&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const va=g?63-a:a,vd=g?63-da:da,s=celle[va].querySelector('.pz'),w=celle[0].getBoundingClientRect().width;
     if(s&&s.animate){celle[va].style.zIndex=2;s.animate([{transform:`translate(${((vd&7)-(va&7))*w}px,${((vd>>3)-(va>>3))*w}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,.1,.2,1)'}).onfinish=()=>celle[va].style.zIndex=''}}
-  luciSegui(frecce,p,g);
+  if(Presa.via)p.b[Presa.da]===Presa.k?sopraM():mollaM();sentiM(p,u);luciSegui(frecce,p,g);
   const b=!sospesa&&f.bollo&&f.bollo(),B=$('bollo'),kb=b?p.fen+b.v:'';$('bd').classList.toggle('sbaglio',!!b&&MALE.test(b.v));B.hidden=!b;if(b){const i=ic(b.c),v=g?63-i:i;B.textContent=TIPI[b.v][0];B.style.setProperty('--cc',TIPI[b.v][2]);B.dataset.v=/geniale|ottima/.test(b.v)?'bella':VERSO(b.v);B.dataset.t=b.v;B.style.left=Math.min(96,((v&7)+1)*12.5)+'%';B.style.top=Math.max(3.4,(v>>3)*12.5)+'%'}
   if(kb!==neonK){neonK=kb;if(b&&b.v==='migliore'&&!calma())accendiNeon(B,anima?190:0)}
   const e=f.val&&f.val(),q=$('valuta'),viva=!!(f.conBarra&&f.conBarra());q.classList.toggle('viva',viva);if(viva&&e)q.firstChild.style.width=50+e.p*50+'%'}
@@ -4635,14 +4648,14 @@ function presi(w,p){const c=el('span','presi'),ini={p:8,n:2,b:2,r:2,q:1};let pt=
 // la riga del maestro: dice a chi tocca, e toccandola si riascolta
 const ascolta=()=>{if(staParlando||preparo){if(Reg.on)regiaPausa();else zittaVoce();return}di(testoN(),{forza:true})};
 const titN=N=>N.tit||(N.v&&TIPI[N.v]?TIPI[N.v][1]:'');
-function stato(t,pr){const u=t!==avviso&&(/^(Il maestro|L’inizio)$/.test(t)||!!X().N.tit),z=u?titN(X().N):'';if(u)t=z;const d=el('div','stato'+(X().N.tit?' piano':'')+(u?' unito':'')+(t?'':' solo')+(u&&!X().N.tit&&MALE.test(X().N.v||'')?' male':'')),b=bott(t,ascolta,'ascolta'+(t.length<15?' corto':t.length<27?' medio':''),'voce');b.disabled=!cePer();if(cePer())b.setAttribute('aria-label',(t?t+'. ':'')+'Ascolta il maestro');if(/[+#=-]/.test(t)){const z=b.querySelector('span');z.textContent='';conSegni(z,t)}d.append(b);if(pr)d.append(pr);return d}
+function stato(t,pr){const u=t!==avviso&&!sospesa&&!pronta_()&&(/^(Il maestro|L’inizio)$/.test(t)||!!X().N.tit),z=u?titN(X().N):'';if(u)t=z;const d=el('div','stato'+(X().N.tit?' piano':'')+(u?' unito':'')+(t?'':' solo')+(u&&!X().N.tit&&MALE.test(X().N.v||'')?' male':'')),b=bott(t,ascolta,'ascolta'+(t.length<15?' corto':t.length<27?' medio':''),'voce');b.disabled=!cePer();if(cePer())b.setAttribute('aria-label',(t?t+'. ':'')+'Ascolta il maestro');if(/[+#=-]/.test(t)){const z=b.querySelector('span');z.textContent='';conSegni(z,t)}d.append(b);if(pr)d.append(pr);return d}
 function titolo(t,sub,dx,f){const d=el('div','titolo'),b=bott(null,f,'','su'),h=el('div');b.setAttribute('aria-label','Indietro');if(t)h.append(el('h2','',t));if(sub)h.append(el('small','',sub));
   d.append(b,h);if(dx!=null)d.append(typeof dx==='string'?el('span','',dx):dx);return d}
 // la testata: chi gioca o il titolo della partita, e il menu
 function insegna(t,sub,f,via,menu_,al){const d=el('div','insegna'+(via?' dentro':''));if(via){const b=bott(null,via,'','su');b.setAttribute('aria-label','Indietro');d.append(b)}
   const c=f?bott(null,f,'nome'):el('div','nome'),b=el('b',al||'',t);c.append(b);if(f)b.insertAdjacentHTML('beforeend','<svg class="giu" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>');if(sub)c.append(typeof sub==='string'?el('small','',sub):sub);d.append(c);
   if(menu_){const m=bott(null,menu_,'','altro');m.setAttribute('aria-label','Altro');d.append(m)}return d}
-function barra(B){const z=B.some(b=>/gira/.test(b[4]||'')),n=B.reduce((n,b)=>n+(/solo|gira|tondo/.test(b[4]||'')?4:String(b[0]).length),0);$('barra').classList.toggle('trasporto',z);$('barra').classList.toggle('fitta',n>21);$('barra').classList.toggle('stipata',!z&&n>24);$('barra').replaceChildren(...B.map(([t,i,f,dis,c])=>{const muto=/solo|gira|tondo/.test(c||''),b=bott(muto?null:t,f,c,i);if(muto||/vel/.test(c||''))b.setAttribute('aria-label',/vel/.test(c)?'Velocità '+t:t);b.disabled=!!dis;return b}))}
+function barra(B){const z=B.some(b=>/gira/.test(b[4]||'')),n=B.reduce((n,b)=>n+(/solo|gira|tondo/.test(b[4]||'')?4:String(b[0]).length),0);$('barra').classList.toggle('trasporto',z);$('barra').classList.toggle('fitta',n>21);$('barra').classList.toggle('stipata',!z&&(n>24||n>21&&B.length>3));$('barra').replaceChildren(...B.map(([t,i,f,dis,c])=>{const muto=/solo|gira|tondo/.test(c||''),b=bott(muto?null:t,f,c,i);if(muto||/vel/.test(c||''))b.setAttribute('aria-label',/vel/.test(c)?'Velocità '+t:t);b.disabled=!!dis;return b}))}
 function menu(v){$('voci').replaceChildren(...v.filter(Boolean).map(([t,i,f,dis])=>{const b=bott(t,()=>{$('menu').close();f()},'',i);b.disabled=!!dis;return b}));$('menu').showModal()}
 const inVista=()=>{if(quota()>16)scorri({top:0,behavior:'smooth'})};
 function ricco(e,t){e.replaceChildren();let da=0;for(const[i,x]of tip(t).split(CASE).entries()){const qui=da;da+=x.length;
@@ -4674,21 +4687,13 @@ let trabocca=false;const attaccati=(e,fondo)=>e.classList.toggle('velata',fondo-
   d.classList.toggle('scorre',$('app').scrollHeight-$('app').clientHeight-quota()>10&&(D.modo==='pagina'||D.tab==='altro'||quota()>6||trabocca));
   if(!s.hidden){const f=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);attaccati($('barra'),f);attaccati($('dialogo'),f)}
   if(n)attaccati(t,n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).marginTop))};
-function tutto(anima){scadutaS();const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;d.classList.toggle('racconto',ctx==='impara'&&!!Gg);if(cambia!==D.modo)chiede=false;
+function tutto(anima){scadutaS();scadutaA();const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;d.classList.toggle('racconto',ctx==='impara'&&!!Gg);d.classList.toggle('dibanco',!!f.banco&&f.banco());if(cambia!==D.modo)chiede=false;
   const posto=ctx==='rete'?'gioca':ctx;for(const b of $('nav').children)b.dataset.c===posto?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(D.scena!==scenaDi(S.aspetto,ctx)||D.tinta!==tintaDi(S.aspetto,ctx))vesti();
   $('schermo').hidden=pag;$('pagina').hidden=!pag||ctx==='imposta';$('imposta').hidden=ctx!=='imposta';if(pag){if(Luci.k){Luci.k='';luciSpegni()}if(ctx==='imposta')disegnaImposta();$('quadro').replaceChildren();$('andamento').hidden=true;$('fila').replaceChildren();$('pagina').replaceChildren(...f.elenco().filter(Boolean));disegni($('pagina'))}
   else{disegna(anima);$('testa').replaceChildren(...[f.testa()].flat().filter(Boolean));$('piede').replaceChildren(...[f.piede()].flat().filter(Boolean));$('barra').hidden=chiede&&parlo()&&D.modo!=='replay';barra(sospesa?[['Conferma',0,confermaS,0,'pr'],['Annulla',0,annullaS,0,'sc']]:f.barra());$('fila').replaceChildren(...[f.fila&&f.fila()].filter(Boolean));
     const q=[f.quadro()].flat().filter(Boolean);$('quadro').className=q.length?'foglio':'';$('quadro').replaceChildren(...q);disegni($('quadro'));$('maestro').hidden=!!(f.muto&&f.muto());maestro();prova(andamento)}
   misura();velo();salva()}
 function vaiA(c){c=devia(c);if(c===ctx){if(c!=='gioca'){F[c].chiudi();tutto();scorri(0,0)}return}zitto();regiaFerma();zittaVoce();sel=-1;ctx=c;F[c].entra&&F[c].entra();tutto();scorri(0,0)}
-function tocca(i){const f=F[ctx];if(f.tocco)if(f.tocco(i))return;if(!f.puoi())return;const p=f.ora(),q=f.mosse(p),ms=q.filter(m=>m.f===sel&&m.t===i);
-  // con una mossa da confermare un tocco sulla scacchiera ci ripensa: il pezzo torna al suo posto, e resta scelto se è lui che si è toccato
-  if(sospesa){const u=sospesa.u,da=i===ic(u.slice(2,4))?ic(u):i;sospesa=null;sel=q.some(m=>m.f===da)?da:-1;return tutto()}
-  if(ms.length>1)return promuovi(ms);if(ms.length){sel=-1;X().segni=[];return proponi(ms[0].u)}
-  const x=p.b[i],mio=x&&(x===x.toUpperCase())===p.w;X().segni=[];sel=mio&&sel!==i?i:-1;
-  if(sel>=0&&!q.some(m=>m.f===i)){sel=-1;return f.bloccato(p.sc?'Sei sotto scacco: '+ART[x.toLowerCase()]+' non può aiutare':M.fatti(p.fen).inch.some(q=>q.c===nc(i))?'Questo pezzo è inchiodato: scoprirebbe il re':'Questo pezzo è bloccato, non ha mosse')}disegna()}
-function promuovi(ms){$('prs').replaceChildren(...ms.map(m=>{const b=el('button');b.type='button';b.append(pezzo(F[ctx].ora().w?m.pr.toUpperCase():m.pr));b.setAttribute('aria-label',ART[m.pr]);b.onclick=()=>{$('prm').close();sel=-1;proponi(m.u)};return b}));$('prm').showModal()}
-
 // ---------- le parole del maestro
 const REGOLE=`Sei un maestro di scacchi che insegna a chi sta imparando. Parli italiano, dai del tu, sei calmo, paziente, concreto e sincero: se una mossa è sbagliata lo dici, senza complimenti a vuoto.
 Regole:
@@ -4712,6 +4717,97 @@ function provaStrumento(fen){return{name:'prova_mossa',description:'Controlla co
   execute:async({mossa})=>{const t=String(mossa).replace(/[+#\s]/g,''),p=M.foto(fen),m=p.leg.find(m=>m.u===t.toLowerCase()||M.dopo(fen,m.u).san.replace(/[+#]/g,'')===t);if(!m)throw new Error('mossa non legale in questa posizione');const d=M.dopo(fen,m.u);if(d.fine)return d.san+': '+d.fine;const a=await calcola({tipo:'analizza',fen:d.fen,ms:500,mpv:1});return a?`${d.san}, poi ${fila(a.linee[0])}: ${vant(a.linee[0],d.w)}`:'motore occupato'}}}
 async function chiedi(t){t=t.trim();if(!t||!sample||S.voce==='motore')return;regiaFerma();const cx=X(),n=cx.N,f=F[ctx];cx.N={v:n.v,tit:n.tit,tono:n.tono,x:n.x,fb:n.fb,b:n.b,lez:n.lez,mot:n.mot,dom:t};
   const a=await parla(`Domanda di chi impara: «${t}»\nRispondi in massimo quattro frasi.${f.riserbo()}`,{chat:true,prova:f.fenProva()});if(a)cx.chat.push({q:t,a})}
+
+// ---------- i suoni: un colpo di legno per ogni mossa, due se si prende, un tintinnio se è scacco. Nascono qui, senza file da scaricare. Si spengono in Impostazioni: la voce del maestro non c'entra
+const Suoni={c:null,B:{},p:null,ult:'',poco:new Set()};
+// un colpo: poche vibrazioni che si spengono subito, e lo schiocco del contatto. f è l'altezza, q la forza, s quanto dura
+const LEGNO=[[208,.52,.034],[497,.30,.018],[1124,.17,.0085],[2060,.09,.0042]];
+function colpoS(d,h,t0,{f=1,q=1,s=1}={}){const i0=t0*h|0;for(let i=0;i<h*.24&&i0+i<d.length;i++){const t=i/h;let y=.34*(Math.random()*2-1)*Math.exp(-t/.0016);for(const[z,a,k]of LEGNO)y+=a*Math.sin(6.2832*z*f*t)*Math.exp(-t/(k*s));d[i0+i]+=q*y*Math.min(1,t/.0005)}}
+const notaS=(d,h,t0,z,q,k,su=.004)=>{const i0=t0*h|0;for(let i=0;i0+i<d.length;i++){const t=i/h;d[i0+i]+=q*Math.min(1,t/su)*Math.exp(-t/k)*(Math.sin(6.2832*z*t)+.22*Math.sin(12.566*z*t))}};
+const FATTIS={mossa:[.24,(d,h)=>colpoS(d,h,0)],presa:[.32,(d,h)=>{colpoS(d,h,0,{f:1.8,q:.6,s:.6});colpoS(d,h,.055,{f:.88,q:1.1})}],arrocco:[.4,(d,h)=>{colpoS(d,h,0,{q:.85});colpoS(d,h,.13,{f:1.13,q:.95})}],
+  scacco:[.75,(d,h)=>{notaS(d,h,.02,784,.13,.13);notaS(d,h,.09,1046.5,.12,.2)}],sale:[.9,(d,h)=>[523.3,659.3,784,1046.5].forEach((z,i)=>notaS(d,h,.03+i*.07,z,.1,.18))],
+  bussa:[.42,(d,h)=>{colpoS(d,h,0,{f:.94,q:.9});colpoS(d,h,.15,{f:.94,q:1})}],poco:[1,(d,h)=>{for(let i=0;i<4;i++)colpoS(d,h,i*.21,{f:i%2?3.1:3.9,q:.5,s:.5})}],
+  vinta:[1.7,(d,h)=>[261.6,329.6,392,523.3].forEach((z,i)=>notaS(d,h,i*.09,z,.09,.55,.012))],persa:[1.7,(d,h)=>[329.6,261.6,220].forEach((z,i)=>notaS(d,h,i*.13,z,.1,.55,.012))],pari:[1.4,(d,h)=>[293.7,293.7,440].forEach((z,i)=>notaS(d,h,i*.13,z,.09,.5,.012))]};
+// il telefono lascia suonare solo dopo un tocco: al primo si prepara, e dopo una telefonata si risveglia
+function svegliaS(){if(S.suoni===false)return;try{const c=Suoni.c||(Suoni.c=new(self.AudioContext||self.webkitAudioContext)({latencyHint:'interactive'}));if(c.state!=='running'&&!document.hidden)c.resume().catch(()=>{})}catch(e){}}
+for(const e of['pointerup','touchend','click','keydown'])document.addEventListener(e,svegliaS,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{const c=Suoni.c;if(c)(document.hidden?c.suspend():c.resume()).catch(()=>{})});
+function suona(k,q=1){try{const c=Suoni.c;if(S.suoni===false||!c||document.hidden)return;let b=Suoni.B[k];if(!b){const[t,f]=FATTIS[k],h=c.sampleRate;b=Suoni.B[k]=c.createBuffer(1,t*h|0,h);const d=b.getChannelData(0);f(d,h);for(let i=0,n=Math.min(400,d.length);i<n;i++)d[d.length-1-i]*=i/n}
+  const via=()=>{const s=c.createBufferSource(),g=c.createGain();g.gain.value=.62*q;s.buffer=b;s.connect(g);g.connect(c.destination);s.start()},t0=performance.now();Suoni.detti=(Suoni.detti||[]).slice(-19).concat(k);c.state==='running'?via():c.resume().then(()=>{if(performance.now()-t0<400)via()}).catch(()=>{})}catch(e){}}
+// una mossa: come suona lo dice la sua sigla. La stessa posizione si sente una volta sola
+function suonaMossa(p){if(!p||!p.san||p.fen===Suoni.ult)return;Suoni.ult=p.fen;const s=p.san,q=Reg.on&&!Reg.ferma?.5:1;suona(/^O-O/.test(s)?'arrocco':/x/.test(s)?'presa':'mossa',q);if(/=/.test(s))suona('sale',q);if(/[+#]/.test(s))suona('scacco',q)}
+// chiamata a ogni disegno: si sente solo la mossa che porta dalla posizione di prima a questa, non quando si torna indietro o si apre un'altra partita
+function sentiM(p,u){const d=Suoni.p;if(d&&d.fen===p.fen)return;Suoni.p=p;const z=u&&d&&(d.leg||[]).some(m=>m.u===u)&&M.dopo(d.fen,u);if(z&&chiaveP(z.fen)===chiaveP(p.fen))suonaMossa({fen:p.fen,san:p.san||z.san});else Suoni.ult=''}
+const suonaFine=v=>setTimeout(()=>suona(v===1?'vinta':v===0?'persa':'pari'),420);
+// quando il tempo comincia a mancare si sente una volta sola, e di nuovo solo se intanto era risalito
+function pocoS(k,t,soglia){if(t>soglia*1.5)Suoni.poco.delete(k);else if(t>0&&t<=soglia&&!Suoni.poco.has(k)){Suoni.poco.add(k);suona('poco')}}
+
+// ---------- le mani: come si muovono i pezzi, su tutte le scacchiere dell'app. Con due tocchi, o trascinandoli. Qui stanno anche il pedone che arriva in fondo e la mossa in anticipo,
+// che si prepara mentre tocca all'altro e parte da sola. Tutto passa da mossaM: è lei che la gioca (proponi), la prepara (Antic) o dice che non si può.
+// Una schermata dove ci si può preparare ha anticipo(), che risponde quale partita è, o niente se adesso non è il momento
+let Antic=null;
+const modoM=()=>{const f=F[ctx];return f.pagina()?'':f.puoi()?'gioco':S.anticipo!==false&&f.anticipo&&f.anticipo()?'prima':''};
+// c'è un mio pezzo da prendere, in questa casa?
+const mioM=(i,m=modoM())=>{if(!m)return false;const p=F[ctx].ora(),x=(sospesa?sospesa.p:p).b[i];return!!x&&(x===x.toUpperCase())===(m==='prima'?!p.w:p.w)};
+// dove potrebbe andare un pezzo dopo la mossa dell'altro. Quelli in mezzo possono spostarsi, o essere presi: quindi non contano
+function prime(p,i){const x=p.b[i];if(!x)return[];const w=x===x.toUpperCase(),k=x.toLowerCase(),r=i>>3,c=i&7,o=[],va=(a,b)=>{const R=r+a,C=c+b;if(R<0||R>7||C<0||C>7)return false;const t=R*8+C;o.push({f:i,t,c:p.b[t]&&(p.b[t]===p.b[t].toUpperCase())!==w?p.b[t].toLowerCase():'',pr:k==='p'&&(R===0||R===7)?'q':'',u:nc(i)+nc(t)});return true},DR=[[1,0],[-1,0],[0,1],[0,-1]],DG=[[1,1],[1,-1],[-1,1],[-1,-1]];
+  if(k==='p'){const d=w?-1:1;va(d,0);if(r===(w?6:1))va(2*d,0);va(d,1);va(d,-1)}else if(k==='n')for(const[a,b]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])va(a,b);
+  else if(k==='k'){for(const[a,b]of[...DR,...DG])va(a,b);const d=p.fen.split(' ')[2];if(d.includes(w?'K':'k'))va(0,2);if(d.includes(w?'Q':'q'))va(0,-2)}
+  else for(const[a,b]of k==='r'?DR:k==='b'?DG:[...DR,...DG])for(let n=1;va(a*n,b*n);n++);
+  return o}
+// le mosse di un pezzo, giocate o preparate
+const dovePuo=(i,m=modoM())=>m==='gioco'?F[ctx].mosse(F[ctx].ora()).filter(x=>x.f===i):m==='prima'?prime(F[ctx].ora(),i):[];
+function mossaM(da,a,giu){const L=dovePuo(da),k=F[ctx].ora().b[da];let ms=L.filter(m=>m.t===a);
+  // il re lasciato sulla sua torre vuol dire arrocco
+  if(!ms.length&&giu&&/k/i.test(k||'')&&/r/i.test(F[ctx].ora().b[a]||''))ms=L.filter(m=>m.t===da+(a>da?2:-2)&&(a>>3)===(da>>3));
+  if(!ms.length)return false;if(ms[0].pr)promuoviM(da,ms[0].t,giu);else faiM(ms[0].u,giu);return true}
+// mentre si sceglieva può essere cambiato qualcosa: si guarda di nuovo
+function faiM(u,giu){const m=modoM(),ok=dovePuo(ic(u),m).some(x=>m==='gioco'?x.u===u:x.t===ic(u.slice(2)));sel=-1;X().segni=[];if(!ok)return tutto();if(m==='prima'){Antic={c:ctx,g:F[ctx].anticipo(),fen:F[ctx].ora().fen,u};suona('mossa',.35);return tutto()}if(giu)giaVista=u;proponi(u);giaVista=''}
+function bloccatoM(i){const f=F[ctx],p=f.ora(),x=p.b[i];if(f.mosse(p).some(m=>m.f===i))return false;sel=-1;f.bloccato(p.sc?'Sei sotto scacco: '+ART[x.toLowerCase()]+' non può aiutare':M.fatti(p.fen).inch.some(q=>q.c===nc(i))?'Questo pezzo è inchiodato: scoprirebbe il re':'Questo pezzo è bloccato, non ha mosse');return true}
+function tocca(i){const f=F[ctx];if(f.tocco&&f.tocco(i))return;const m=modoM();if(!m)return;
+  // con una mossa da confermare un tocco sulla scacchiera ci ripensa: il pezzo torna al suo posto, e resta scelto se è lui che si è toccato
+  if(sospesa){const u=sospesa.u,da=i===ic(u.slice(2,4))?ic(u):i;sospesa=null;sel=f.mosse(f.ora()).some(m=>m.f===da)?da:-1;return tutto()}
+  // lo stesso con quella pronta: un tocco la toglie
+  if(pronta_()){const da=ic(Antic.u);Antic=null;sel=mioM(i,m)&&i!==da?i:-1;return tutto()}
+  if(sel>=0&&mossaM(sel,i))return;X().segni=[];sel=mioM(i,m)&&sel!==i?i:-1;if(sel<0||m==='prima'||!bloccatoM(i))disegna()}
+
+// ---------- la mossa in anticipo: si vede sulla scacchiera finché l'altro non muove
+const pronta_=()=>!!Antic&&Antic.c===ctx&&!!F[ctx].anticipo&&Antic.g===F[ctx].anticipo(),scadutaA=()=>{if(Antic&&Antic.c===ctx&&!pronta_())Antic=null};
+// come si chiama: è una mossa che forse adesso non si potrebbe fare, quindi la sigla la si scrive da qui
+const nomeA=()=>{const u=Antic.u,b=M.foto(Antic.fen).b,x=b[ic(u)],k=x.toLowerCase(),a=u.slice(2,4);return k==='k'&&Math.abs(ic(u)%8-ic(a)%8)===2?(a[0]==='g'?'O-O':'O-O-O'):k==='p'?(u[0]!==a[0]?u[0]+'x':'')+a+(u[4]?'='+SIGLE[u[4]]:''):SIGLE[k]+a},SIGLE={k:'R',q:'D',r:'T',b:'A',n:'C'};
+// l'altro ha mosso. prendiA dà la mossa pronta di quella partita e la toglie; partiA la gioca se nella posizione nuova si può, un attimo dopo, così si vede che cosa ha fatto lui
+const prendiA=(c,g)=>{const q=Antic;if(!q||q.c!==c||q.g!==g)return'';Antic=null;return q.u};
+function partiA(p,u,gioca,no){if(!p.fine&&p.leg.some(m=>m.u===u)){setTimeout(gioca,170);return true}if(!p.fine)no('La mossa pronta non si può più fare');return false}
+
+// ---------- trascinare: il pezzo segue il dito, un poco più su e più grande perché si veda, e la casa dove andrebbe si accende. Lasciato dove non può andare torna al suo posto
+const Presa={id:-1,da:-1,su:-1,via:false,torna:-1,dito:false,finita:-1e4,x0:0,y0:0,r:null,e:null,o:null,k:'',dove:''};
+const casaM=(x,y)=>{const r=Presa.r,c=Math.floor((x-r.left)/r.width*8),q=Math.floor((y-r.top)/r.height*8),v=q*8+c;return c<0||c>7||q<0||q>7?-1:F[ctx].girata()?63-v:v},cellaM=i=>celle[F[ctx].girata()?63-i:i];
+function alzaM(){const f=F[ctx],m=modoM();let da=Presa.da;if(!mioM(da,m)||f.tocco&&f.tocco(da)){Presa.id=-1;return false}
+  if(sospesa){if(da===ic(sospesa.u.slice(2,4)))da=ic(sospesa.u);sospesa=null;tutto()}else if(pronta_()){Antic=null;tutto()}
+  X().segni=[];if(m==='gioco'&&bloccatoM(da)){Presa.id=-1;Presa.finita=performance.now();return false}
+  Object.assign(Presa,{da,k:f.ora().b[da],via:true,su:-1,e:el('div','q mano'),o:el('i','alone')});Presa.e.append(pezzo(Presa.k));Presa.o.hidden=true;$('bd').append(Presa.o,Presa.e);sel=da;disegna();return true}
+function portaM(x,y){const r=Presa.r,l=r.width/8,i=casaM(x,y);Presa.dove=`translate(${x-r.left-l/2}px,${y-r.top-l/2-(Presa.dito?l*.92:0)}px) scale(${Presa.dito?1.55:1.14})`;Presa.e.style.transform=Presa.dove;if(i!==Presa.su){Presa.su=i;sopraM()}}
+// la casa sotto il dito, se ci si può andare
+function sopraM(){for(const e of celle)e.classList.remove('sopra');const i=Presa.su,si=Presa.via&&i>=0&&i!==Presa.da&&dovePuo(Presa.da).some(m=>m.t===i),o=Presa.o;if(o)o.hidden=!si||!Presa.dito;if(!si)return;const v=F[ctx].girata()?63-i:i;cellaM(i).classList.add('sopra');o.style.left=((v&7)-.55)*12.5+'%';o.style.top=((v>>3)-.55)*12.5+'%'}
+function posaM(a){const P_=Presa,{da,e,o,dove}=P_;Object.assign(P_,{id:-1,via:false,finita:performance.now(),e:null,o:null});o.remove();for(const c of celle)c.classList.remove('sopra');
+  if(a>=0&&a!==da&&mioM(da)&&mossaM(da,a,true)){e.remove();disegna();return}
+  // rimesso dov'era resta scelto: si può finire con un tocco
+  sel=a===da&&mioM(da)?da:-1;P_.torna=da;const v=F[ctx].girata()?63-da:da,l=P_.r.width/8,via=()=>{e.remove();if(P_.torna===da)P_.torna=-1;if(!F[ctx].pagina())disegna()};disegna();if(!e.animate||calma())return via();const g=e.animate([{transform:dove},{transform:`translate(${(v&7)*l}px,${(v>>3)*l}px)`}],{duration:130,easing:'ease-out'});g.onfinish=g.oncancel=via}
+const mollaM=()=>{if(Presa.via)posaM(-1);Presa.id=-1};
+{const b=$('bd');b.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;mollaM();const v=celle.indexOf(e.target.closest('.q'));if(v<0)return;const i=F[ctx].girata()?63-v:v;if(mioM(i))Object.assign(Presa,{id:e.pointerId,da:i,x0:e.clientX,y0:e.clientY,dito:e.pointerType!=='mouse',r:b.getBoundingClientRect()})});
+  // un pezzo mio non fa scorrere la pagina: il resto della scacchiera sì (touch-action, in stile.css)
+  b.addEventListener('touchmove',e=>{if(Presa.id>=0&&e.cancelable)e.preventDefault()},{passive:false});b.addEventListener('contextmenu',e=>e.preventDefault());
+  // il tocco che il telefono manda dopo un trascinamento non conta
+  b.addEventListener('click',e=>{if(performance.now()-Presa.finita<80){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('pointermove',e=>{if(e.pointerId!==Presa.id)return;if(!Presa.via&&(Math.hypot(e.clientX-Presa.x0,e.clientY-Presa.y0)<(Presa.dito?7:4)||!alzaM()))return;portaM(e.clientX,e.clientY)});
+  document.addEventListener('pointerup',e=>{if(e.pointerId!==Presa.id)return;Presa.id=-1;if(Presa.via)posaM(casaM(e.clientX,e.clientY))});
+  document.addEventListener('pointercancel',e=>{if(e.pointerId===Presa.id)mollaM()});addEventListener('blur',mollaM);document.addEventListener('visibilitychange',()=>{if(document.hidden)mollaM()})}
+
+// ---------- il pedone in fondo: si propone la donna, proprio dove arriva; il tastino a fianco apre gli altri pezzi. Toccando fuori ci si ripensa
+function promuoviM(da,a,giu){let scelto=false;const w=F[ctx].ora().b[da]==='P',d=$('prm'),q=$('prs'),x=k=>w?k.toUpperCase():k,b=(k,c)=>{const t=el('button',c);t.type='button';t.append(pezzo(x(k)));t.setAttribute('aria-label',Mai(ART[k].replace(/^(la |il |l')/,'')));t.onclick=()=>{scelto=true;d.close();faiM(nc(da)+nc(a)+k,giu)};return t};
+  const v=F[ctx].girata()?63-a:a,destra=(v&7)>3,altri=el('button','altri');altri.type='button';altri.setAttribute('aria-label','Altri pezzi');altri.append(...['n','b','r'].map(k=>pezzo(x(k))));
+  const posto=()=>{const r=cellaM(a).getBoundingClientRect(),z=q.firstChild.getBoundingClientRect(),k=d.getBoundingClientRect(),st=parseFloat(getComputedStyle(document.body).getPropertyValue('--tetto'))||0;d.style.left=Math.max(8,Math.min(innerWidth-k.width-8,r.left+r.width/2-(z.left+z.width/2-k.left)))+'px';d.style.top=Math.max(8+st,Math.min(innerHeight-k.height-8,r.top+r.height/2-(z.top+z.height/2-k.top)))+'px'};
+  altri.onclick=()=>{q.replaceChildren(b('q','donna'),b('r'),b('b'),b('n'));posto()};q.classList.toggle('destra',destra);q.replaceChildren(b('q','donna'),altri);d.onclose=()=>{if(scelto)return;sel=-1;if(!F[ctx].pagina())disegna()};d.showModal();posto()}
 
 // ---------- l'orologio: i tipi di partita, e le partite a tempo su questo schermo (contro il computer, contro Claude, in due)
 // Una cadenza è [secondi a testa, secondi in più a ogni mossa]. Il terzo numero di ogni tipo dice da quale durata si comincia
@@ -4745,7 +4841,7 @@ function passoC(ms){if(!S.oro)return{ms,attesa:0};const r=restaC(latoC()),b=S.or
 const orologioC=l=>{if(!S.oro||diClaude(l))return null;const t=restaC(l),o=el('span','orologio'+(S.oro.da&&latoC()===l&&!PART().fine?' va':'')+(t<pocoC()?' poco':''),tempoT(t));o.dataset.l=l;o.setAttribute('aria-label','Tempo del '+(l==='w'?'bianco':'nero'));return o},pocoC=()=>Math.min(20000,S.oro.base*200);
 // l'orologio corre solo mentre si guarda la scacchiera: se si cambia pagina, arriva una telefonata o si chiude l'app, va in pausa da solo
 setInterval(()=>{if(!S.oro||S.oro.ferma||S.finita||PART().fine)return;if(ctx!=='gioca'){if(S.mosse.length>S.oro.z)pausaC();return}if(document.hidden)return;
-  for(const o of document.querySelectorAll('#schermo .orologio')){const t=restaC(o.dataset.l),s=tempoT(t);if(o.textContent!==s)o.textContent=s;o.classList.toggle('poco',t<pocoC())}if(S.oro.da){const l=latoC();if(!diClaude(l)&&restaC(l)<=0)scadeC(l)}},100);
+  for(const o of document.querySelectorAll('#schermo .orologio')){const t=restaC(o.dataset.l),s=tempoT(t);if(o.textContent!==s)o.textContent=s;o.classList.toggle('poco',t<pocoC())}if(S.oro.da){const l=latoC(),t=restaC(l);if(diClaude(l))return;if(S.mode==='0'||l===S.me)pocoS(S.id+l,t,pocoC());if(t<=0)scadeC(l)}},100);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.oro&&S.mosse.length>S.oro.z)pausaC()});
 
 // ---------- la partita
@@ -4753,6 +4849,8 @@ const PART=()=>P[P.length-1],altrui=p=>S.mode!=='0'&&p.w!==(S.me==='w'),segue=()
 const tocc=()=>vista==null&&!PART().fine&&!pausa;
 function altroGioco(){const p=PART();menu([['Nuova partita','nuova',apriDlg],S.mosse.length>3&&!p.fine&&!S.oro?['Riguardala fin qui','play',()=>riguarda()]:null,['Gira la scacchiera','flip',()=>{S.flip=!S.flip;tutto()}],S.mosse.length>1&&!p.fine&&!S.oro&&pronto?['Abbandona','x',lasciaC]:null])}
 F.gioca={pagina:()=>false,ora:()=>vista!=null?P[vista]:PART(),girata:()=>S.flip,ultima:()=>F.gioca.ora().u,mosse:p=>p.leg,muovi:gioca,chiudi(){},conferma:()=>S.conferma==='si',
+  // si può preparare una mossa mentre l'altro pensa. Con Claude dalla chat no: può metterci delle ore
+  anticipo:()=>pronto&&S.mode!=='0'&&S.mode!=='k'&&!rotto&&!(S.oro&&S.oro.ferma)&&vista==null&&!pausa&&!PART().fine&&altrui(PART())?S.id||'-':'',
   // le mosse già fatte: una alla volta coi tasti, o toccandole nell'elenco. Un tocco sulla scacchiera riporta alla partita
   scorri:d=>guardaMossa((vista??P.length-1)+d),tocco:()=>vista!=null&&(guardaMossa(P.length-1),true),fila:()=>S.oro&&S.mosse.length?filaMosse(P,{},vista??S.mosse.length,guardaMossa):null,
   puoi:()=>pronto&&!(S.oro&&S.oro.ferma)&&vista==null&&!pausa&&!guarda&&!PART().fine&&!altrui(PART()),bloccato:t=>{avviso=t;tutto();clearTimeout(F.gioca.t);F.gioca.t=setTimeout(()=>{avviso='';vedi('gioca')},3500)},
@@ -4790,16 +4888,17 @@ async function gioca(u){if(!battiC())return;chiede=false;const n=S.mosse.length,
 async function segna(n){const g=giro,v=await giudizio(S.mosse.slice(),n,P,{},n<apertura(P).fine);if(g===giro&&v){S.note[n]=v;salva()}}
 function spiegaErrore(){const v=S.note[S.mosse.length-1];parla(`Chi impara può ancora ritirare la mossa e ha già letto questa frase: «${v.x}» Non ripeterla, continua da lì. In due o tre frasi spiega che cosa va storto e dai un indizio per cercare una mossa migliore. Non dire qual è la mossa migliore.`,{dopo:true})}
 function avanti(muta){pausa=false;fermaAvv();const p=PART();
-  if(p.fine){if(S.oro)S.oro.da=null;const bene=S.mode!=='0'&&vinceP(p)===S.me;GN({tit:esito(p,S.mode==='0'?'':S.me),tono:bene?'si':'',x:'Vediamo com’è andata, mossa per mossa.'});archivia();if(!muta&&ctx==='gioca')di(testoN());return}
+  if(p.fine){if(S.oro)S.oro.da=null;const bene=S.mode!=='0'&&vinceP(p)===S.me;GN({tit:esito(p,S.mode==='0'?'':S.me),tono:bene?'si':'',x:'Vediamo com’è andata, mossa per mossa.'});archivia();if(!muta&&ctx==='gioca'){const v=vinceP(p);if(!voceOn())suonaFine(v==='½'?.5:S.mode==='0'||bene?1:0);di(testoN())}return}
   if(!pronto||S.oro&&S.oro.ferma)return;if(!altrui(p)){if(S.coach!=='no'&&S.mode!=='0'&&!S.oro)analisi(S.mosse.slice());return}
   if(S.mode==='k')return;if(MOD[S.mode])return void chiediMossa();
   const g=giro,t=passoC(S.mode[0]==='s'?1200:S.mode==='3'?600:0);pensa=true;Promise.all([calcola({tipo:'gioca',fen:INIZIO,mosse:S.mosse.slice(),...(S.mode[0]==='s'?{sf:true,liv:'4',elo:+S.mode.slice(1)||0,ms:t.ms}:{liv:S.mode,...(t.ms?{ms:t.ms}:{})})}),aspetta(t.attesa?t.attesa:segue()&&/migliore|ottima|geniale/.test(S.note[S.mosse.length-1]?.v)?1250:500)]).then(([u])=>{if(g!==giro||!u)return;pensa=null;risponde(u)})}
-function risponde(u){if(!battiC())return;S.mosse.push(u);rifai();if(vista!=null){vista=null;C.gioca.frecce=[]}const p=PART();avanti();vedi('gioca',true);
+function risponde(u){if(!battiC())return;S.mosse.push(u);rifai();const mia=prendiA('gioca',S.id||'-');if(vista!=null){vista=null;C.gioca.frecce=[]}const p=PART();avanti();vedi('gioca',true);if(ctx==='gioca')suonaMossa(p);
+  if(mia&&ctx==='gioca'&&partiA(p,mia,()=>{if(PART()===p&&F.gioca.puoi())gioca(mia)},F.gioca.bloccato))return;
   if(S.coach==='sempre'&&!S.oro&&S.mode!=='0'&&!p.fine&&ctx==='gioca'){if(daSolo())return void seguiMossa(S.mosse.length-1);GN({});parla('L’avversario ha appena giocato '+p.san+'. In massimo tre frasi: di’ che cosa vuole fare con questa mossa e a che cosa conviene pensare adesso. Non dire la mossa migliore.')}}
 function fermaAvv(){if(pensa&&pensa.abort)pensa.abort();pensa=null;rotto=false}
 function annulla(){if(!S.mosse.length)return;sordo=Date.now()+5000;fermaAvv();zitto();zittaVoce();daCapo();guarda=false;const era=pausa,x=C.gioca.N;pausa=false;C.gioca.frecce=[];vista=null;passoAiuto=0;let n=S.mosse.length-1;while(n>0&&S.mode!=='0'&&(n%2===0)!==(S.me==='w'))n--;
   S.mosse=S.mosse.slice(0,n);for(const k in S.note)if(+k>=n)delete S.note[k];S.say='';rifai();GN(era?{tit:'Cerca un’altra mossa',x:x.x,voce:x.voce}:{});avanti();tutto()}
-function nuova(me,ms){chiede=false;sordo=Date.now()+5000;fermaAvv();zitto();zittaVoce();regiaFerma();daCapo();guarda=pausa=false;vista=null;sel=-1;passoAiuto=0;Object.assign(C.gioca,{frecce:[],segni:[],chat:[]});S={...S,id:nuovoId(),mosse:ms?ms.slice():[],note:{},say:'',who:'',me,flip:me==='b',...nuovoOro(ms)};rifai();GN(saluto());nuovePartite++;ctx='gioca';avanti();tutto();di(C.gioca.N.x);scorri(0,0)}
+function nuova(me,ms){chiede=false;Antic=null;sordo=Date.now()+5000;fermaAvv();zitto();zittaVoce();regiaFerma();daCapo();guarda=pausa=false;vista=null;sel=-1;passoAiuto=0;Object.assign(C.gioca,{frecce:[],segni:[],chat:[]});S={...S,id:nuovoId(),mosse:ms?ms.slice():[],note:{},say:'',who:'',me,flip:me==='b',...nuovoOro(ms)};rifai();GN(saluto());nuovePartite++;ctx='gioca';avanti();tutto();di(C.gioca.N.x);scorri(0,0)}
 const saluto=()=>({x:perNome()+(S.oro?'Buona partita. Con l’orologio io taccio: ne parliamo alla fine.':S.coach==='no'?'Buona partita.':segue()?'Gioca pure, con calma. Se una mossa ti costa cara ti fermo prima che l’avversario risponda.':'Buona partita. Se vuoi un parere, chiedi.')});
 async function chiediMossa(){if(!sample){rotto=true;S.say='qui Claude non è disponibile: scegli il computer';return}
   const c=pensa=new AbortController(),p=PART(),g=giro,want=S.mode;
@@ -5401,7 +5500,7 @@ const scheda=k=>{regiaFerma();if(!A)return;A.ramo=A.prova=null;A.tab=k;if(k==='c
 function testaG(){const p=F.gioca.ora(),io=S.mode==='0'||S.me==='w',b=el('span','bottini');for(const x of[!io,io]){const q=presi(x,p);if(q.childElementCount)b.append(q)}const k=Math.min(1,(Math.min(innerWidth,560)-(S.oro?258:164))/({primi:18.5,incisi:15.5}[S.aspetto.pezzi]||17)/(b.querySelectorAll('.pz').length||1));b.style.setProperty('--stretta',k.toFixed(3));b.style.setProperty('--piccola',Math.max(.76,k).toFixed(3));const d=insegna(S.mode==='0'?'Due giocatori':AVV[S.mode],b.childElementCount?b:null,apriDlg,null,altroGioco),o=orologioC(S.flip?'w':'b');if(o)d.insertBefore(o,d.lastChild);return d}
 function piedeG(){const q=[],p=F.gioca.ora(),mia=tocc()&&(S.mode==='0'||PART().w===(S.me==='w')),chi=Mai(CHIB(S.mode)),k=S.mode==='k'&&tocc()&&!mia;
   if(S.mode!=='0'&&vista==null&&!avviso){if(k)q.push(el('p','frase','Scrivi «tocca a te» nella chat.'));else if(S.say&&!rotto&&S.mosse.length&&(mia||PART().fine))q.push(el('p','frase','«'+S.say.replace(/[«»]/g,'')+'»'))}
-  const o=orologioC(S.flip?'b':'w'),st_=stato(avviso||(sospesa?domandaS():vista!=null?(vista?'Mossa '+(vista+1>>1):'L’inizio'):!pronto?'Riprendo la partita…':S.oro&&S.oro.ferma&&!PART().fine?'In pausa':guarda?'Il maestro guarda…':rotto&&tocc()?chi+' non ha mosso':mia?S.mode==='0'?(p.sc?'Scacco '+(p.w?'al bianco':'al nero'):p.w?'Tocca al bianco':'Tocca al nero'):p.sc?'Scacco!':'Tocca a te':tocc()?(k?'Tocca a Claude':chi+' pensa…'):'Il maestro'));if(o){const r=el('div','atempo');r.append(st_,o);q.push(r)}else q.push(st_);
+  const o=orologioC(S.flip?'b':'w'),st_=stato(avviso||(sospesa?domandaS():pronta_()?'Pronta: '+nomeA():vista!=null?(vista?'Mossa '+(vista+1>>1):'L’inizio'):!pronto?'Riprendo la partita…':S.oro&&S.oro.ferma&&!PART().fine?'In pausa':guarda?'Il maestro guarda…':rotto&&tocc()?chi+' non ha mosso':mia?S.mode==='0'?(p.sc?'Scacco '+(p.w?'al bianco':'al nero'):p.w?'Tocca al bianco':'Tocca al nero'):p.sc?'Scacco!':'Tocca a te':tocc()?(k?'Tocca a Claude':chi+' pensa…'):'Il maestro'));if(o){const r=el('div','atempo');r.append(st_,o);q.push(r)}else q.push(st_);
   if(rotto&&tocc()&&S.say)q.push(el('p','perche',Mai(S.say)+'.'));return q}
 // ---------- la partita riguardata
 // nel carattere dei titoli + e - sono fili: si scrivono con quello del testo
@@ -5649,9 +5748,10 @@ function pagInvitoR(){const i=Rete.invito,q=el('div','modulo');if(i&&i.stato!=='
 let posK='',posP=null;function posR(g){const ms=[...mosseR(g),...(g.invio?[g.invio.u]:[])],k=ms.join('');if(!posP||posK!==k){posK=k;posP=M.partita(INIZIO,ms)||M.partita(INIZIO,mosseR(g))||M.partita(INIZIO,[])}return posP}
 function rigaR(g,l){const io=l===g.me,p=F.rete.ora(),chi=io?{nome:Io.nome||'Tu',paese:Io.paese}:g.lui||{nome:'Giocatore'},d=el('div','giocatore'+(g.stato==='gioca'&&toccaR(g)===l?' tocca':'')),t=el('div','chi_'),b=el('b','',chi.nome),f=bandieraR(chi.paese),q=presi(l==='w',p),s=el('span','bottini');if(f)b.append(el('i','',f));{const e=io?g:g.lui||{},m=eloE(e.elo,g.stato==='finita'?e.de:null);if(m){b.firstChild.replaceWith(el('span','',chi.nome));b.append(m)}}t.append(b);if(q.childElementCount){s.append(q);const n=q.querySelectorAll('.pz').length;s.style.setProperty('--stretta',Math.min(1,150/17/n).toFixed(3));s.style.setProperty('--piccola',Math.max(.7,Math.min(1,150/17/n)).toFixed(3));t.append(s)}else if(!io&&g.stato==='gioca'&&(cheR(g)||assenteR(g)))t.append(el('small','',cheR(g)?'è qui':'non è qui'));
   d.append(facciaR(io?dataR(Io.foto):voltoR(g.lui),chi.nome,!io&&cheR(g)?'qui':''),t);if(g.base||giorniR(g)&&g.stato==='gioca'&&g.n>1&&toccaR(g)===l){const t_=tempoR(g,l),o=el('span','orologio'+(pocoR(g,t_)?' poco':'')+(giorniR(g)?' lungo':''),mancaR(g,t_));o.dataset.l=l;d.append(o)}return d}
-function notaR(g){const N={nulla:true},n=luiR(g);if(Rete.vista!=null)return N;
+function notaR(g){const N={nulla:true},n=luiR(g);if(bancoR()){N.x=notaBanco();return N}if(Rete.vista!=null)return N;
   if(g.stato==='finita'){const s=Rete.L.get(g.seguito);N.tit=comeR(g);N.x=s&&s.stato==='attesa'&&!s.mia?`${n} vuole la rivincita.`:s&&s.stato==='attesa'?`Ho chiesto la rivincita a ${n}: aspetto la risposta.`:g.n>3?'Vediamo com’è andata, mossa per mossa.':''}
   else if(g.stato==='annullata'){N.tit='Partita annullata';N.x='Nessuno ha perso.'}
+  else if(pronta_())N.x=`Parte da sola appena ${n} muove. Per toglierla tocca la scacchiera.`;
   else if(g.guasto&&g.invio)N.x='Adesso manca la rete: la tua mossa parte appena torna.';
   else if(g.patta===altroL(g.me))N.x=miaR(g)?'Tocca a te: puoi accettare, oppure continuare.':'';
   else if(g.patta===g.me)N.x=`Hai proposto la patta: ${n} può accettarla, o rispondere con una mossa.`;
@@ -5660,18 +5760,19 @@ function notaR(g){const N={nulla:true},n=luiR(g);if(Rete.vista!=null)return N;
   else if(!miaR(g)&&!g.base&&assenteR(g))N.x=`${n} adesso non è qui. La partita resta dov’è: puoi chiudere l’app e tornare quando vuoi.`;
   if(g.stato==='finita')N.x=[fraseE(g),N.x].filter(Boolean).join(' ');if(guaioT){N.x=guaioT}return N}
 F.rete={pagina:()=>schermoR()!=='partita',elenco:()=>({amico:pagAmicoR,sfida:pagSfidaR,attesa:()=>pagAttesaR(apertaR()),invito:pagInvitoR})[schermoR()](),chiudi(){if(schermoR()!=='partita')lasciaR()},
-  ora(){const g=apertaR(),P_=g?posR(g):M.partita(INIZIO,[]);return P_[Math.min(Rete.vista??P_.length-1,P_.length-1)]},girata(){const g=apertaR();return Rete.gira!==(!!g&&g.me==='b')},ultima:()=>F.rete.ora().u,mosse:p=>p.leg,
-  puoi(){const g=apertaR();return!!g&&miaR(g)&&!g.invio&&Rete.vista==null},conferma(){const g=apertaR();return S.conferma==='si'||S.conferma==='amici'||S.conferma==='giorni'&&!!g&&giorniR(g)},
-  scorri(d){guardaR((Rete.vista??posR(apertaR()).length-1)+d)},tocco:()=>Rete.vista!=null&&(guardaR(posR(apertaR()).length-1),true),fila(){const P_=posR(apertaR());return P_.length<2?null:filaMosse(P_,{},Rete.vista??P_.length-1,guardaR)},muovi(u){const g=apertaR();avvisoR=guaioT='';muoviR(g,u);tutto(true);titoloR()},bloccato(t){avvisoR=t;tutto();clearTimeout(F.rete.t);F.rete.t=setTimeout(()=>{avvisoR='';vedi('rete')},3500)},
+  ora(){const g=apertaR(),P_=g?posR(g):M.partita(INIZIO,[]);if(bancoR())return Banco.P[Banco.i];return P_[Math.min(Rete.vista??P_.length-1,P_.length-1)]},girata(){const g=apertaR();return Rete.gira!==(!!g&&g.me==='b')},ultima:()=>F.rete.ora().u,mosse:p=>p.leg,
+  banco:()=>!!bancoR(),anticipo(){const g=apertaR();return g&&g.stato==='gioca'&&!giorniR(g)&&Rete.vista==null&&!miaR(g)&&!bancoR()?g.id:''},
+  puoi(){const g=apertaR();if(bancoR())return!Banco.P[Banco.i].fine;return!!g&&miaR(g)&&!g.invio&&Rete.vista==null},conferma(){const g=apertaR();return!bancoR()&&(S.conferma==='si'||S.conferma==='amici'||S.conferma==='giorni'&&!!g&&giorniR(g))},
+  scorri(d){if(bancoR())return scorriBanco(d);guardaR((Rete.vista??posR(apertaR()).length-1)+d)},tocco:()=>Rete.vista!=null&&!bancoR()&&(guardaR(posR(apertaR()).length-1),true),fila(){const P_=posR(apertaR());return bancoR()?filaBanco(apertaR()): P_.length<2?null:filaMosse(P_,{},Rete.vista??P_.length-1,guardaR)},muovi(u){if(bancoR())return muoviBanco(u);const g=apertaR();avvisoR=guaioT='';muoviR(g,u);tutto(true);titoloR()},bloccato(t){avvisoR=t;tutto();clearTimeout(F.rete.t);F.rete.t=setTimeout(()=>{avvisoR='';vedi('rete')},3500)},
   testa(){const g=apertaR();C.rete.N=notaR(g);const d=rigaR(g,F.rete.girata()?'w':'b'),b=bott(null,()=>menu([['Gira la scacchiera','flip',()=>{Rete.gira=!Rete.gira;tutto()}],['Gioca contro il computer','gioca',lasciaR]]),'','altro');b.setAttribute('aria-label','Altro');d.append(...[tastoChat(g)].filter(Boolean),b);return d},
-  piede(){const g=apertaR(),p=F.rete.ora(),v=Rete.vista,fine=g.stato!=='gioca'&&v==null,t=avvisoR||(sospesa?domandaS():v!=null?(v?'Mossa '+(v+1>>1):'L’inizio'):fine?C.rete.N.tit||'':g.patta===altroL(g.me)?luiR(g)+' propone la patta':miaR(g)?p.sc?'Scacco!':'Tocca a te':'Tocca '+aR(luiR(g))),d=el('div','stato'+(fine?' unito':''));d.append(conSegni(el('p','ascolta turno'+(t.length<15?' corto':t.length<27?' medio':'')),t));return[rigaR(g,F.rete.girata()?'b':'w'),d]},
-  barra(){const g=apertaR(),v=Rete.vista,n=posR(g).length-1,s=Rete.L.get(g.seguito),prima=['Mossa precedente','su',()=>F.rete.scorri(-1),(v??n)<1,'tondo'];if(v!=null)return[prima,['Mossa successiva','giu',()=>F.rete.scorri(1),v>=n,'tondo'],['Torna alla partita',0,()=>guardaR(n),0,'pr']];
+  piede(){const g=apertaR(),p=F.rete.ora(),v=Rete.vista,fine=g.stato!=='gioca'&&v==null,t=avvisoR||(sospesa?domandaS():bancoR()?'Scacchiera di prova':pronta_()?'Pronta: '+nomeA():v!=null?(v?'Mossa '+(v+1>>1):'L’inizio'):fine?C.rete.N.tit||'':g.patta===altroL(g.me)?luiR(g)+' propone la patta':miaR(g)?p.sc?'Scacco!':'Tocca a te':'Tocca '+aR(luiR(g))),d=el('div','stato'+(fine?' unito':''));d.append(conSegni(el('p','ascolta turno'+(t.length<15?' corto':t.length<27?' medio':'')),t));return[rigaR(g,F.rete.girata()?'b':'w'),d]},
+  barra(){const g=apertaR();if(bancoR())return barraBanco(g);const v=Rete.vista,n=posR(g).length-1,s=Rete.L.get(g.seguito),prima=['Mossa precedente','su',()=>F.rete.scorri(-1),(v??n)<1,'tondo'];if(v!=null)return[prima,['Mossa successiva','giu',()=>F.rete.scorri(1),v>=n,'tondo'],['Torna alla partita',0,()=>guardaR(n),0,'pr']];
     if(g.stato==='gioca'&&g.patta===altroL(g.me))return[['Accetta la patta',0,()=>azioneR(g,'patta',{si:true}),0,'pr'],['Continuo',0,()=>azioneR(g,'patta',{si:false}),0,'sc']];
     if(g.stato==='finita'&&s&&s.stato==='attesa'&&!s.mia)return[['Accetta la rivincita',0,()=>accettaR({g:s.id}),!!occupatoR,'pr'],['No',0,()=>azioneR(s,'annulla'),0,'sc']];
-    if(g.stato==='gioca')return[prima,['Patta',0,()=>pattaR(g),!!g.patta||g.n<2,'sc'],['Abbandona',0,()=>abbandonaR(g),0,'sc']];
+    if(g.stato==='gioca')return[prima,...(provabileR(g)?[['Prova',0,apriBanco,0,'sc']]:[]),['Patta',0,()=>pattaR(g),!!g.patta||g.n<2,'sc'],['Abbandona',0,()=>abbandonaR(g),0,'sc']];
     if(g.stato==='finita')return[...(n?[prima]:[]),...(g.n>3?[['Com’è andata',0,()=>rivediR(g),0,'pr']]:[]),['Rivincita',0,()=>rivincitaR(g),!g.lui||!!occupatoR||!!s&&s.stato==='attesa'&&s.mia,g.n>3?'sc':'pr']];
     return[['Un’altra sfida',0,()=>sfidaR(),0,'pr'],['Al computer',0,lasciaR,0,'sc']]},
-  quadro(){const g=apertaR(),P_=posR(g);return P_.length<2?null:[el('h3','','Le mosse'),filaMosse(P_,{},Rete.vista??P_.length-1,guardaR),el('p','chi',orologioR(g)+'.')]},
+  quadro(){const g=apertaR(),P_=posR(g);return P_.length<2&&!bancoR()?null:[el('h3','','Le mosse'),bancoR()?filaBanco(g):filaMosse(P_,{},Rete.vista??P_.length-1,guardaR),el('p','chi',orologioR(g)+'.')]},
   bollo:()=>null,conBarra:()=>false,spunti:()=>[],riserbo:()=>'',fenProva:()=>F.rete.ora().fen,fatti:async()=>''};
 function guardaR(i){const n=posR(apertaR()).length-1;if(i<0||i>n)return;sel=-1;Rete.vista=i>=n?null:i;tutto(true);inVista()}
 const pattaR=g=>confermaR('Proponi la patta?',`Se ${luiR(g)} accetta, la partita finisce pari.`,'Proponi',()=>azioneR(g,'patta',{si:true})),abbandonaR=g=>confermaR('Vuoi abbandonare?',g.n<2?'La partita è appena cominciata: si annulla e non conta.':`La vittoria va ${aR(luiR(g))}.`,'Abbandona',()=>azioneR(g,'abbandona'));
@@ -5688,8 +5789,9 @@ function eventoR(t,g,e={},o={}){const qui=ctx==='rete'&&Rete.aperta===g.id&&!Cha
   else if(t==='sfida'){if(ctx==='rete'&&ap&&ap.stato==='finita'&&ap.lui&&g.lui&&ap.lui.id===g.lui.id){ap.seguito=g.id;tocR();tutto()}else notiziaR((g.lui?g.lui.nome:'Un amico')+' ti sfida','Vedi',()=>apriR(g.id))}
   else if(t==='annullata'){Rete.L.delete(g.id);salvaR();if(!o.io)notiziaR(g.me?n+' ha annullato la partita':g.mia?n+' per ora dice di no':'La sfida è stata ritirata');if(qui&&g.me)Rete.L.set(g.id,g);if(ctx==='rete')qui&&!g.me?lasciaR():tutto()}
   else if(t==='persa'){if(ctx==='rete')apertaR()?tutto():lasciaR();if(g.stato!=='finita')notiziaR(g.stato==='attesa'?'La sfida non c’è più':'Una partita ferma da troppo tempo è stata tolta')}
-  else if(t==='mossa'){if(qui){Rete.vista=null;tocR();tutto(true)}else notiziaR(n+' ha mosso: tocca a te','Vai',()=>apriR(g.id))}
-  else if(t==='fine'){if(qui){Rete.vista=null;avvisoR='';if(!o.io)tocR();tutto(g.n>e.n&&!o.io);di(testoN())}else notiziaR(comeR(g),'Vedi',()=>apriR(g.id));if(!SF.stato)iniziaSF()}
+  else if(t==='mossa'){const u=prendiA('rete',g.id),p=posR(g).at(-1),parte=u&&partiA(p,u,()=>{if(!miaR(g)||g.invio||posR(g).at(-1).fen!==p.fen)return;muoviR(g,u);if(ctx==='rete'&&Rete.aperta===g.id)tutto(true);titoloR()},x=>{if(qui)setTimeout(()=>F.rete.bloccato(x))});
+    if(qui&&!bancoR()){Rete.vista=null;vibraR();tutto(true);suonaMossa(p)}else if(!parte)notiziaR(n+' ha mosso: tocca a te','Vai',()=>{if(qui&&bancoR())chiudiBanco();else apriR(g.id)})}
+  else if(t==='fine'){if(qui){Rete.vista=null;avvisoR='';if(!o.io)vibraR();tutto(g.n>e.n&&!o.io);if(!o.io)suonaMossa(posR(g).at(-1));if(!voceOn()){const v=vintaR(g);suonaFine(v==='½'?.5:+v)}di(testoN())}else notiziaR(comeR(g),'Vedi',()=>apriR(g.id));if(!SF.stato)iniziaSF()}
   else if(t==='patta'){if(qui){tocR();tutto()}else notiziaR(n+' propone la patta','Vedi',()=>apriR(g.id))}
   else if(t==='rifiuto'&&!o.io){if(qui)F.rete.bloccato('Niente patta')}
   else if(qui)tutto();svegliaR();titoloR();if(ctx==='analisi'&&F.analisi.pagina()&&!A)tutto()}
@@ -5701,13 +5803,12 @@ const titoloR=()=>{const b=$('nav').querySelector('[data-c=analisi]');document.t
 let notiziaT=0;function notiziaR(t,l,f){const b=$('notizia'),k=b.querySelector('button');clearTimeout(notiziaT);b.hidden=!t;if(!t)return;b.querySelector('p').textContent=tip(t);k.hidden=!l;k.textContent=l||'';k.onclick=()=>{b.hidden=true;for(const d of document.querySelectorAll('dialog[open]'))d.close();chiudiAspetto();f()};notiziaT=setTimeout(()=>{b.hidden=true},l?9000:5000);if(l)tocR()}
 // sta sopra la testata: con un tocco sulla scritta, o spingendolo in su, se ne va
 {const b=$('notizia');let y0=0;b.onpointerdown=e=>{y0=e.clientY};b.onpointermove=e=>{if(y0&&e.clientY<y0-14){y0=0;b.hidden=true}};b.onpointercancel=()=>{y0=0};b.onclick=e=>{y0=0;if(!e.target.closest('button'))b.hidden=true}}
-// un colpetto di legno quando l'altro muove. Se la voce del maestro è spenta, tace anche questo
-let tocC=null,tocB=null;document.addEventListener('pointerdown',()=>{if(ctx!=='rete'&&!inCorsoR().length)return;try{if(!tocC)tocC=new(self.AudioContext||self.webkitAudioContext)();if(tocC.state!=='running')tocC.resume().catch(()=>{})}catch(e){}},true);
-function tocR(){try{if(navigator.vibrate)navigator.vibrate(18);if(!S.parla||!tocC||tocC.state!=='running')return;if(!tocB){const h=tocC.sampleRate,n=h*.16|0,d=(tocB=tocC.createBuffer(1,n,h)).getChannelData(0);for(let i=0;i<n;i++){const t=i/h;d[i]=.5*Math.sin(6.283*205*t)*Math.exp(-t/.030)+.3*Math.sin(6.283*492*t)*Math.exp(-t/.016)+.16*Math.sin(6.283*1130*t)*Math.exp(-t/.006)+.10*(Math.random()*2-1)*Math.exp(-t/.0025)}}const s=tocC.createBufferSource();s.buffer=tocB;s.connect(tocC.destination);s.start()}catch(e){}}
+// quando dall'altra parte succede qualcosa: due colpi, come a una porta, e il telefono che vibra se sa farlo
+const vibraR=()=>{try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}};function tocR(){vibraR();suona('bussa')}
 // lo schermo non si spegne mentre si gioca con l'orologio, o mentre l'altro è qui
 let veglia=null;async function svegliaR(){const g=apertaR(),vuole=ctx==='rete'&&!!g&&g.stato==='gioca'&&(g.base>0||cheR(g))&&!document.hidden;try{if(vuole&&!veglia&&navigator.wakeLock){veglia=await navigator.wakeLock.request('screen');veglia.addEventListener('release',()=>{veglia=null})}else if(!vuole&&veglia){const v=veglia;veglia=null;await v.release()}}catch(e){veglia=null}}
 document.addEventListener('visibilitychange',svegliaR);
-setInterval(()=>{const g=apertaR();if(ctx!=='rete'||!g||!aTempoR(g)||g.stato!=='gioca'||document.hidden)return;for(const o of document.querySelectorAll('#schermo .orologio')){const t=tempoR(g,o.dataset.l),s=mancaR(g,t);if(o.textContent!==s)o.textContent=s;o.classList.toggle('poco',pocoR(g,t))}},120);
+setInterval(()=>{const g=apertaR();if(ctx!=='rete'||!g||!aTempoR(g)||g.stato!=='gioca'||document.hidden)return;for(const o of document.querySelectorAll('#schermo .orologio')){const t=tempoR(g,o.dataset.l),s=mancaR(g,t);if(o.textContent!==s)o.textContent=s;o.classList.toggle('poco',pocoR(g,t))}if(g.base&&miaR(g)&&g.n>1)pocoS(g.id,tempoR(g,g.me),20000)},120);
 
 // ---------- in cima alle partite, quelle ancora aperte
 inCorso=()=>{const q=g=>giorniR(g)&&g.stato==='gioca'&&g.n>1?tempoR(g,toccaR(g)):1e12,L_=inCorsoR().sort((a,b)=>miaR(b)-miaR(a)||(q(a)===q(b)?b.t0-a.t0:q(a)-q(b)));if(!L_.length)return null;const f=el('div','archivio incorso');f.append(el('h2','','In corso'));
@@ -5718,6 +5819,18 @@ $('nw-amico').onclick=()=>{$('dlg').close();sfidaR()};
 function avviaR(){notiziaR();facciaNav();titoloR();const x=codiceR(/#sfida-/i.test(location.hash)?location.hash:'');if(location.hash&&/#sfida/i.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
   if(x)Io.nome?invitoR(x):apriBenv('invito',x);else if(primaVolta()&&!inCorsoR().length)apriBenv('ciao');for(const g of Rete.L.values())if(g.stato==='finita')archiviaR(g);if(Io.campana)allineaR().then(titoloR);presenteR();controllaA();filoR();svegliaR();if(/^#((partita|chat)-|amici$)/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);vaiLink(h)}}
 addEventListener('hashchange',()=>{if(/^#((partita|chat)-|amici$)/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);return vaiLink(h)}const x=codiceR(/#sfida-/i.test(location.hash)?location.hash:'');if(!x)return;history.replaceState(null,'',location.pathname+location.search);Io.nome?invitoR(x):apriBenv('invito',x)});
+
+// ---------- solo nella versione per GitHub: la scacchiera di prova, nelle partite dove l'orologio non corre. È la stessa scacchiera: si muovono i pezzi di tutti e due, avanti e indietro, e non parte niente.
+// Il motore tace: si prova con la propria testa. Banco dice su quale partita è aperta, da quale mossa (da), le posizioni provate (P, la prima è quella vera) e quale si vede (i)
+let Banco=null;const bancoR=()=>{const g=apertaR();return Banco&&g&&Banco.g===g.id&&g.stato==='gioca'?Banco:null},provabileR=g=>g.stato==='gioca'&&!g.base;
+function apriBanco(){const g=apertaR(),P_=posR(g),i=Rete.vista??P_.length-1;sel=-1;avvisoR='';Banco={g:g.id,da:i,P:[P_[i]],i:0};tutto()}
+const chiudiBanco=()=>{Banco=null;sel=-1;Rete.vista=null;tutto()},scorriBanco=d=>{const B=Banco,i=B.i+d;if(i<0||i>=B.P.length)return;B.i=i;sel=-1;tutto(true)};
+function muoviBanco(u){const B=Banco;B.P=[...B.P.slice(0,B.i+1),M.partita(B.P[B.i].fen,[u])[1]];B.i++;tutto(true)}
+// la prima mossa provata si può giocare davvero, se tocca a me e si era partiti dalla posizione di adesso
+function barraBanco(g){const B=Banco,p=B.P[1],si=p&&miaR(g)&&!g.invio&&B.da===posR(g).length-1;return[['Mossa precedente','su',()=>scorriBanco(-1),!B.i,'tondo'],['Mossa successiva','giu',()=>scorriBanco(1),B.i>=B.P.length-1,'tondo'],...(si?[['Gioca '+p.san,0,()=>{chiudiBanco();proponi(p.u)},0,'pr'],['Esci',0,chiudiBanco,0,'sc']]:[['Torna alla partita',0,chiudiBanco,0,'pr']])]}
+const notaBanco=()=>{const p=Banco.P[Banco.i];return p.fine?esito(p)+'.':Banco.i?'Adesso muove '+col(p.w)+'.':'Muovi i pezzi di tutti e due: qui non parte niente.'};
+// le mosse vere, e dopo quelle provate
+function filaBanco(g){const B=Banco,d=filaMosse([...posR(g).slice(0,B.da+1),...B.P.slice(1)],{},B.da+B.i,i=>{if(i<B.da){Banco=null;return guardaR(i)}B.i=i-B.da;sel=-1;tutto(true)});[...d.querySelectorAll('button')].slice(B.da).forEach(b=>b.classList.add('provata'));return d}
 
 // ---------- solo nella versione per GitHub: farsi trovare, cercare per nome, e vedere chi è online
 // Di partenza nessuno vede nessuno. Chi accende «Fatti trovare» nel Profilo si cerca per nome e si sfida senza link: di lui si vedono il nome, il paese e se è online. La foto la vede solo chi ci gioca, e lo decide l'arbitro
@@ -5935,7 +6048,7 @@ eccomi=()=>{if(Benv.passo||ctx==='rete'||Reg.on)return;notiziaR(nomeLib()+' ades
 // ---------- solo nella versione per GitHub: l'account. Con un nickname e una password si ritrova tutto su un altro telefono
 // Profilo, amici, Elo e partite a distanza stanno già sul server. Quello che starebbe solo qui (lezioni, problemi, partite giocate, aspetto) viaggia nello «zaino»: un testo compresso, che il server conserva senza guardarci dentro. La chat resta fuori: sta solo sui telefoni
 // La password non esce mai da qui: al server va una chiave ricavata da lei e dal nickname con tanti giri, così provarne tante costa caro. I giri e il modo non si cambiano più, altrimenti chi ha già un account resta fuori. Come password va bene qualunque testo
-const GIRI=600000,TETTOZ=58000,PORTA=['mode','coach','aspetto','mix','ritmo','barra','tempo','conferma','stile'];
+const GIRI=600000,TETTOZ=58000,PORTA=['mode','coach','aspetto','mix','ritmo','barra','tempo','conferma','suoni','anticipo','stile'];
 async function chiaveC(nick,pw){const b=t=>new TextEncoder().encode(t),k=await crypto.subtle.importKey('raw',b(pw.normalize('NFKC')),'PBKDF2',false,['deriveBits']);return Array.from(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b('64squares '+nick.toLowerCase()),iterations:GIRI},k,256)),x=>x.toString(16).padStart(2,'0')).join('')}
 
 // ---------- lo zaino. v è la versione che c'è anche sul server, f com'era fatto allora, via le partite cancellate
@@ -6049,7 +6162,7 @@ for(const[c,t,i,f]of[['gioca','Gioca','gioca',()=>vaiA('gioca')],['analisi','Par
 F.imposta={pagina:()=>true,elenco:()=>[],chiudi(){},spunti:()=>[]};
 let daDove='';function apriImp(){daDove=ctx==='imposta'?'':ctx;vaiA('imposta')}
 function disegnaImposta(){const a=S.aspetto,k=puro(a),val=(i,v=S[i])=>{const s=$(i);s.value=v;s.parentNode.querySelector('small').textContent=s.selectedOptions[0]?s.selectedOptions[0].textContent:''};$('impsu').hidden=!daDove;$('impsu').parentNode.classList.toggle('dentro',!!daDove);
-  $('ariga').textContent=k?STILE[k][0]:'Il tuo mix';$('impmini').replaceChildren(mini(scenaDi(a,'gioca'),minitav(a,'gioca')));val('coach');val('conferma_',FUORI||S.conferma==='si'?S.conferma:'no');if(!FUORI)val('voce');$('barval').checked=S.barra;rigaVoce();if(FUORI)disegnaFuori()}
+  $('ariga').textContent=k?STILE[k][0]:'Il tuo mix';$('impmini').replaceChildren(mini(scenaDi(a,'gioca'),minitav(a,'gioca')));val('coach');val('conferma_',FUORI||S.conferma==='si'?S.conferma:'no');if(!FUORI)val('voce');$('barval').checked=S.barra;for(const k of['suoni','anticipo'])$(k).checked=S[k]!==false;rigaVoce();if(FUORI)disegnaFuori()}
 $('impsu').innerHTML=svg('su');$('impsu').onclick=()=>{const c=daDove;daDove='';vaiA(c||'gioca')};for(const o of document.querySelectorAll('button.opz'))o.insertAdjacentHTML('beforeend',svg('giu'));for(const o of document.querySelectorAll('.opz select'))o.insertAdjacentHTML('beforebegin',svg('scegli'));
 // la nuova partita: chi scegli qui conta da quando cominci; la partita in corso cambia avversario solo se lo chiedi
 const inGioco=()=>S.mosse.length>0&&!PART().fine;
@@ -6069,6 +6182,7 @@ for(const c of'wb')$('nw-'+c).onclick=()=>{S.mode=$('md').value;$('dlg').close()
 $('coach').onchange=e=>{S.coach=e.target.value;if(pausa&&!segue()){pausa=false;C.gioca.frecce=[];avanti(true)}else if(!S.mosse.length)GN(saluto());tutto()};
 if(!FUORI)$('voce').onchange=e=>{S.voce=e.target.value;zitto();for(const c in C)C[c].N.chi='';if(A){A.guasto=false;if(A.g.mosse.length)commentaTutta(A)}tutto()};const fermaSF=()=>{ricordaNo(true);if(SF.via)SF.via.abort();if(SF.stato==='chiede'){SF.stato='fermo';avvisaSF()}};$('sfrifai').onclick=()=>{if(SF.stato==='scarico')return fermaSF();provaSF(0);ricordaNo(false);if(SF.W){SF.W.terminate();SF.W=null}SF.stato='';avviaSF('completo')};$('sfno').onclick=()=>/scarico|chiede/.test(SF.stato)?fermaSF():Vm&&Vm.fermaScarico();$('sfsi').onclick=()=>{ricordaNo(false);sfDetto={};SF.stato='';avviaSF('completo')};
 $('barval').onchange=e=>{S.barra=e.target.checked;tutto()};$('conferma_').onchange=e=>{S.conferma=e.target.value;tutto()};
+$('suoni').onchange=e=>{S.suoni=e.target.checked;svegliaS();suona('mossa');salva()};$('anticipo').onchange=e=>{S.anticipo=e.target.checked;Antic=null;salva()};
 $('chiedi').onsubmit=e=>{e.preventDefault();const t=$('domanda').value;$('domanda').value='';$('domanda').blur();if(!t.trim())return;chiede=false;tutto();chiedi(t)};
 addEventListener('keydown',()=>{document.documentElement.dataset.tasti=''},true);addEventListener('pointerdown',()=>{delete document.documentElement.dataset.tasti},true);
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;if(sospesa&&/^(Enter|Escape)$/.test(e.key)){e.preventDefault();return e.key==='Enter'?confermaS():annullaS()}const f=ctx==='analisi'&&A&&!A.ramo&&!A.prova&&!A.libera,d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,g=F[ctx];if(d&&(f||g.scorri&&!g.pagina())){e.preventDefault();f?vaiI(A.i+d):g.scorri(d)}});

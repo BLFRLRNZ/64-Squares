@@ -11,9 +11,10 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 ## Che cosa si può fare
 
 - **Giocare** contro il computer, da Principiante a Stockfish 19 al massimo della forza, oppure in due sullo stesso schermo. Se una mossa costa cara il maestro ti ferma prima che l'avversario risponda. Quando serve dà un indizio o dice che cosa minaccia l'altro.
+- **Muovere come si preferisce**, trascinando i pezzi o con due tocchi: le case dove un pezzo può andare si accendono. Mentre tocca all'altro si può preparare la mossa, che poi parte da sola. Ogni mossa ha il suo suono, che si può spegnere.
 - **Giocare a tempo**, contro il computer, in due o con gli amici: Bullet, Blitz, Rapida e Classica, da 1 minuto a 3 ore a testa, con o senza secondi in più a ogni mossa. Con gli amici anche a giorni, da 1 a 14 per ogni mossa.
 - **Un punteggio Elo**, uno per ogni tipo di partita e col metodo Glicko, come su chess.com. Cambia solo con le partite contro persone vere.
-- **Sfidare un amico a distanza.** Si cerca per nome, o si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. A chi si trova per nome si può anche chiedere l'amicizia. Durante la partita il maestro tace, si possono rivedere le mosse già fatte e, se si vuole, confermare ogni mossa prima che parta; alla fine la riguarda con te.
+- **Sfidare un amico a distanza.** Si cerca per nome, o si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. A chi si trova per nome si può anche chiedere l'amicizia. Durante la partita il maestro tace, si possono rivedere le mosse già fatte e, se si vuole, confermare ogni mossa prima che parta; se non c'è un orologio che corre c'è anche una scacchiera di prova, dove muovere i pezzi di tutti e due senza giocare. Alla fine il maestro la riguarda con te.
 - **Scriversi e ricevere notifiche.** Con gli amici con cui si è giocato c'è una chat, e una notifica avvisa quando qualcuno sfida, scrive o muove, anche con l'app chiusa.
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
 - **Portarsi tutto su un altro telefono.** Chi vuole mette un nickname e una password, e ritrova profilo, amici, Elo, partite e lezioni. Si può restare dentro su più telefoni insieme.
