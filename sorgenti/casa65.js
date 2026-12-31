@@ -4,7 +4,7 @@
 // Arrivata a una domanda la regia si ferma e tocca a chi ascolta. Gg è la storia aperta, casa dice quale delle due pagine di Impara si vede
 // Lo stesso motore fa andare le origini delle aperture (origini.js), che però stanno nella pagina Aperture: sono quelle che hanno ap
 const SERIE='Casa 65';let Gg=null,casa=false,posG=0;
-function montaG(s){const U=s.m.match(/.{4}/g),pp=M.partita(INIZIO,U),sc=[],sa=sueG(s.g)[0]!==s;let p=0,fin=null;
+function montaG(s){const U=s.m.match(/.{4}q?/g),pp=M.partita(INIZIO,U),sc=[],sa=sueG(s.g)[0]!==s;let p=0,fin=null;
   for(const[k,t,o={}]of s.r){while(p+1<k)sc.push({p:++p});let x='',v=null,giu;const dove=[];for(const c of t)c==='|'?dove.push(x.length):x+=c;
     // una variante: le mosse senza segno si giocano prima della frase, le altre quando la voce ci arriva. fin è dove si è fermata, per chi la continua (w)
     if(o.v){let f=(o.w?fin:pp[k]).fen;const V=o.v.map(u=>{const P=M.dopo(f,u);P.u=u;f=P.fen;return P}),n=V.length-dove.length;v=n?V[n-1]:o.w?fin:pp[k];for(const P of V.slice(0,Math.max(0,n-1)))sc.push({p:k,v:P});giu=dove.map((i,j)=>({i,P:V[n+j]}));fin=V[V.length-1]||v}
@@ -64,7 +64,7 @@ function pagChi(g){const p=GENTE.find(x=>x.id===g),c=el('div','copertina carta c
 function sueDi(p){const S_=sueG(p.id),u=S_.find(daS),v=u||S_[0],i=el('div','invito'),f=el('div','archivio modi');i.append(el('p','',p.invito),bott((u?'Ascolta':'Riascolta')+` «${v.t}»`,()=>apriG(v.id),'pieno'));for(const s of S_)f.append(rigaG(s));return[i,f]}
 // un testo con i rimandi: portano a una storia, a una persona già scoperta o a un'apertura
 function rinvii(e,t){for(const x of t.split(/(\[[^\]]+\])/)){const m=/^\[([^|]+)\|(\w+):(\w+)\]$/.exec(x);if(!m){e.append(tip(x));continue}const[,n,k,id]=m,s=k==='s'&&STORIE.find(q=>q.id===id),va=s?()=>apriG(id):k==='g'&&noto(id)?()=>apriChi(id,'dossier'):k==='ap'?()=>apriStudio(id):0;
-  if(k==='s')e.append('«');e.append(va?bott(n,va,'rinvio'):tip(n));if(k==='s')e.append('»')}return e}
+  const b=va?bott(n,va,'rinvio'):tip(n);if(k!=='s'){e.append(b);continue}const u=el('span','unito');u.append('«',b,'»');e.append(u)}return e}
 function dossierDi(p){const f=el('div','foglio dossier'),q=el('div','sez'),r=el('figure'),dl=el('dl'),h=(n,...x)=>{const k=p.id+n,d=document.createElement('details'),s=document.createElement('summary');d.open=letti.has(k);d.ontoggle=()=>{d.open?letti.add(k):letti.delete(k);velo()};s.append(el('h2','',n));d.append(s,...x);return d};
   // il ritratto: la fotografia, se c'è, altrimenti il pezzo inciso della prima storia
   if(p.foto){const i=new Image;i.src='img/'+p.foto[0];i.alt=p.n;r.append(i);if(p.foto[1])r.append(el('figcaption','',p.foto[1]))}else{r.className='inciso';r.append(figura(sueG(p.id)[0].fig))}
