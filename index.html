@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 3.12, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 3.13, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
@@ -455,7 +455,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.12, 31 dicembre 2026</small></p></div>
+<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.13, 31 dicembre 2026</small></p></div>
 </div>
 </section>
 </main>
@@ -2561,7 +2561,11 @@ function osserva(p,n){const b=p.b,o=[],np=pezziSu(b),don=b.some(z=>low(z)==='q')
 // ---------- perché è matto: chi dà scacco, chi lo sostiene, chi chiude le uscite
 function comeMatto(q){const b=q.b,w=q.w,r=reDi(b,w),me=!w,ch=guardano(b,r,me),o={chi:ch.map(t=>({k:low(b[t]),c:nc(t),w:me})),re:nc(r)},vic=DIR.q.map(([x,y])=>va(r,x,y)).filter(t=>t>=0);if(ch.length===1&&dist(ch[0],r)===1){const g=guardano(b,ch[0],me)[0];if(g!=null)o.sostegno={k:low(b[g]),c:nc(g),w:me}}
   const senza=b.slice();senza[r]='';const guard=new Map();for(const t of vic){if(b[t]&&bianco(b[t])===w)continue;for(const g of guardano(senza,t,me))if(!ch.includes(g))guard.set(g,(guard.get(g)||0)+1)}o.guardie=[...guard].filter(([g])=>!(o.sostegno&&o.sostegno.c===nc(g))).sort((x,y)=>y[1]-x[1]).slice(0,2).map(([g])=>({k:low(b[g]),c:nc(g),w:me}));o.propri=vic.filter(t=>b[t]&&bianco(b[t])===w).length;return o}
-return{V,ic,nc,guardano,tocca,raggi,tra,dist,mat,linea,colpo,disegno,inchiodati,difese,matto1,volta,conta,low,bianco,reDi,pezziSu,va,DIR,struttura,passato,colonna,avanza,zona,assalto,arroccato,mossa,scopi,difetti,quadro,osserva,comeMatto,casa,ped,eventi,appeso,malposto,difeso,inMezzo,chiuso,storia,ripresa,casaDi,casaDel,esche}}
+// una mossa che lascia del materiale quando la mossa migliore non lo lasciava, anche se il risultato non cambia: quanto costa
+const cpS=v=>Math.abs(v)>=100?Math.sign(v)*3000:Math.log((1+v/100)/(1-v/100))/.00368;
+function svista(p,q,u,N,prima,v0,v1){const w=p.w;if(q.fine||N.b===u||!N.ris||p.leg.length<2||v0==null||v1==null)return null;const mo=mossa(p,u),R=colpo(q.fen,N.ris.split(' '),{u,a:u.slice(2,4),c:mo.c||''});if(!R||/^(matto|posizione|attacco_lento|perpetuo)$/.test(R.tipo))return null;const net=R.net-(mo.c?V[mo.c]:0);if(net<2||R.k-R.i>4||R.i>0&&R.tipo!=='presa')return null;
+  const pieno=Math.abs(v0)>=100||Math.abs(v1)>=100,calo=(cpS(v0)-cpS(v1))*(w?1:-1);if(!pieno&&calo<130)return null;const B=N.seq?colpo(p.fen,N.seq.split(' '),prima):null,nb=B?(B.tipo==='matto'?9:B.net):0;if(pieno&&nb<=1-net)return null;return{R,net}}
+return{svista,V,ic,nc,guardano,tocca,raggi,tra,dist,mat,linea,colpo,disegno,inchiodati,difese,matto1,volta,conta,low,bianco,reDi,pezziSu,va,DIR,struttura,passato,colonna,avanza,zona,assalto,arroccato,mossa,scopi,difetti,quadro,osserva,comeMatto,casa,ped,eventi,appeso,malposto,difeso,inMezzo,chiuso,storia,ripresa,casaDi,casaDel,esche}}
 // L'archivio del maestro. Sintassi: {a|b} a scelta, <tu|lui> secondo chi muove, [tu|lui] secondo l'altro, $X pezzi e case, di:$X preposizione articolata, ~X desinenza o/a.
 // $inf $lui $fa: lo stesso scopo all'infinito, detto del pezzo, detto di chi muove.
 const FRASI={
@@ -3925,8 +3929,8 @@ function commenta(n,N,v0,v1){usate.t++;note[n]=N;segnaVal(n,v0,v1);st.n=n;prepar
   const dopoErr=pr&&STOP.test(pr.v),b={A:np(mo.k,w),K:nudo(mo.k),c:mo.a};
   if(q.fine==='matto')t=[mo.e.pr?scrivi('matto_pr',{...b,X:UNA[mo.e.pr]},w):scrivi('matto',b,w),mattoFinale(q)];
   else{
-    if(male){f=errore(n,N,v0,v1);F.push(f);const pesa=N.v!=='impre'||f.netP>=1||f.occ;if(!tu&&me!=='0'&&!pesa)f=null}
-    const SV=!male?svista(n,N,mo,v0,v1):null;if(SV){const x=errore(n,{...N,v:'errore'},v0,v1);if(x.perche||x.occ){f=x;f.lieve=true;f.netP=Math.max(f.netP||0,SV.net)}}
+    const SV=!male||N.sv?svista(n,N,mo,v0,v1):null;if(SV){const x=errore(n,{...N,v:'errore'},v0,v1);if(x.perche||x.occ){f=x;f.lieve=true;f.netP=Math.max(f.netP||0,SV.net)}}
+    if(male&&!f){f=errore(n,N,v0,v1);F.push(f);const pesa=N.v!=='impre'||f.netP>=1||f.occ;if(!tu&&me!=='0'&&!pesa)f=null}
     if(f){tema='err';const sm=w?1:-1,pr0=f.lieve?(!tu&&me!=='0'?scrivi('regalo_lui',{},w):scrivi(v1*sm>=60?'regalo_su':v1*sm<=-60?'regalo_giu':'impre',{},w)):f.persa&&tu&&!f.netP&&(f.occ||!f.perche)?scrivi('occasione_persa',{},w):N.v==='impre'?(f.occ||f.netP>=1?(forse(.35)?scrivi('impre',{},w):''):scrivi('impre',{},w)):!mia(w)&&f.occ&&(dopoErr||f.persa)?scrivi('occasione_persa_lui',{},w):dopoErr&&tu&&f.occ&&pr.r?'':scrivi(N.v==='grave'?(tu||me==='0'?'grave':f.netP>=2||f.occ?'grave_opp':'passo_opp'):f.occ?'':(tu||me==='0'?'errore':f.netP>=2?'grave_opp':'passo_opp'),{},w);
       t=[f.esca||pr0,f.perche||f.occ,f.coda,tu||me==='0'||N.v!=='impre'&&(forse(.55)||!f.perche&&!f.occ)?f.meglio:''];
       if((tu||me==='0')&&!f.lieve){const k=f.vizio,serio=N.v!=='impre'||f.netP>=3,uguali=st.vizi.filter(x=>x.k===k&&x.w===w);if(serio)st.vizi.push({k,n,w});if(N.v!=='impre'&&k!=='posizione'){if(uguali.length===1&&forse(.8))t.push(scrivi('ripete2',{vizio:VIZI[k].t,prima:1+(uguali[0].n>>1)},w));else if(uguali.length>=2&&!st.chiavi['r3'+k]){st.chiavi['r3'+k]=1;t.push(scrivi('ripete3',{vizio:VIZI[k].t},w))}}}}
@@ -3943,8 +3947,7 @@ function commenta(n,N,v0,v1){usate.t++;note[n]=N;segnaVal(n,v0,v1);st.n=n;prepar
   if(!q.fine)out+=filo(n,N,v0,v1,mo,f,tema,out,concreto);
   out=out.replace(/\s+/g,' ').trim();detti.push(out);st.dett[n]={tema,f,concreto,forza:f?9:st.forza||0,parti:t.slice(),seme:st.semi.some(z=>z.n===n)};return out}
 // un pezzo regalato che la bilancia quasi non sente, perché la partita è già decisa
-function svista(n,N,mo,v0,v1){const p=pp[n],q=pp[n+1],w=p.w;if(q.fine||N.b===mosse[n]||!N.ris||p.leg.length<2||v0==null||v1==null)return null;const R=O.colpo(q.fen,N.ris.split(' '),prec(n+1));if(!R||/^(matto|posizione|attacco_lento|perpetuo)$/.test(R.tipo))return null;const net=R.net-(mo.c?V[mo.c]:0);if(net<2||R.k-R.i>4||R.i>0&&R.tipo!=='presa')return null;
-  const pieno=Math.abs(v0)>=100||Math.abs(v1)>=100,calo=(cp(v0)-cp(v1))*(w?1:-1);if(!pieno&&calo<130)return null;const B=N.seq?O.colpo(p.fen,N.seq.split(' '),prec(n)):null,nb=B?(B.tipo==='matto'?9:B.net):0;if(pieno&&nb<=1-net)return null;return{R,net}}
+const svista=(n,N,mo,v0,v1)=>N.sv?{net:N.sv}:O.svista(pp[n],pp[n+1],mosse[n],N,prec(n),v0,v1);
 // le occasioni tattiche di chi impara: quante ne ha avute, quante ne ha viste
 function segnaColpo(n,N,f){if(me==='0'||!mia(pp[n].w)||!N.seq)return;const p=pp[n];if(N.sb&&N.b!==mosse[n]&&STOP.test(N.v)&&perchePresa(p.fen,N.b,N.sb)){st.colpi.push({n,visto:false});return}const R=O.colpo(p.fen,N.seq.split(' '),prec(n));if(!R)return;const um=prec(n),rip=um&&um.c&&R.x.a===um.a;if(R.tipo==='matto'?R.n>4:R.net<2||/^(scambi|scacco|attacco_lento|posizione|perpetuo)$/.test(R.tipo)||R.tipo==='presa'&&rip)return;const visto=mosse[n]===N.b||!MALE.test(N.v);if(!visto&&!STOP.test(N.v)&&!(f&&f.occasione))return;st.colpi.push({n,visto})}
 const spiegabile=R=>R.passi&&R.passi.length>0&&R.passi[0].i===0&&(R.passi[0].ev.some(e=>CONTANO.includes(e.t)||e.t==='sacrificio')||R.x.sc);
@@ -4074,7 +4077,7 @@ function chiudi(val=[]){usate.t++;const W=me!=='b',s=W?1:-1,V_=i=>(val[i]??0)*s,
   if(me!=='0'){const m=Object.keys(altre).find(v=>altre[v]>=3&&v!=='posizione'&&VIZI[v]&&!ko.some(f=>f.vizio===v&&STOP.test(f.v)));if(m&&mie.length>14)t.push(scrivi('migliora',{vizio:VIZI[m].t},W))}
   return{t:t.filter(Boolean).join(' '),lez}}
 // in partita: solo che cosa va storto, senza svelare la mossa giusta
-const avverti=(n,N,v0,v1)=>{usate.t++;note[n]=N;segnaVal(n,v0,v1);const f=errore(n,N,v0,v1);let h='';if((!f.difetto&&f.vizio==='posizione'||f.difetto==='r_mossa'||f.vizio==='occasione'&&!f.perche)&&N.seq&&N.b!==mosse[n]){const p=pp[n],w=p.w,S=N.seq.split(' '),x=O.linea(p.fen,S.slice(0,1))[0],B=O.colpo(p.fen,S,prec(n));if(x&&B&&veroColpo(B))h=scrivi('avv_tattica',{},w);else if(x&&x.arr)h=scrivi('avv_arr',{},w);else if(x){const Z=tuttiScopi(p,x.u,n,{ris:S.slice(1).join(' ')}).filter(z=>!SOLO_CODA.has(z.k)&&FRASI['avv_'+(GRUPPO[z.k]||'')]&&z.v>=4.4).sort((a,b)=>b.v-a.v)[0];h=scrivi(Z?'avv_'+GRUPPO[Z.k]:x.c?'avv_prende':'avv_calma',{},w)}}return[f.esca,f.perche,h].filter(Boolean).join(' ')};
+const avverti=(n,N,v0,v1)=>{usate.t++;note[n]=N;segnaVal(n,v0,v1);const f=errore(n,N,v0,v1);let h='';if((!f.difetto&&f.vizio==='posizione'||f.difetto==='r_mossa'||f.vizio==='occasione'&&!f.perche)&&N.seq&&N.b!==mosse[n]){const p=pp[n],w=p.w,S=N.seq.split(' '),x=O.linea(p.fen,S.slice(0,1))[0],B=O.colpo(p.fen,S,prec(n));if(x&&B&&veroColpo(B))h=scrivi('avv_tattica',{},w);else if(x&&x.arr)h=scrivi('avv_arr',{},w);else if(x){const Z=tuttiScopi(p,x.u,n,{ris:S.slice(1).join(' ')}).filter(z=>!SOLO_CODA.has(z.k)&&FRASI['avv_'+(GRUPPO[z.k]||'')]&&z.v>=4.4).sort((a,b)=>b.v-a.v)[0];h=scrivi(Z?'avv_'+GRUPPO[Z.k]:x.c?'avv_prende':'avv_calma',{},w)}}const s=pp[n].w?1:-1;return[N.sv&&(v1*s>=60||v1*s<=-60)?scrivi(v1*s>=60?'regalo_su':'regalo_giu',{},pp[n].w):'',f.esca,f.perche,h].filter(Boolean).join(' ')};
 const loda=(n,N,v0,v1)=>{usate.t++;note[n]=N;segnaVal(n,v0,v1);st.n=n;const p=pp[n],q=pp[n+1],mo=O.mossa(p,mosse[n]);if(q.fine)return'';const[x]=normale(n,N,mo,null,st.minaccia[n-1],v0,v1,true),t=x.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();detti.push(t);return t};
 // quale domanda fare per ogni genere di colpo
 const GENERE={presa:'presa',forchetta:'forchetta',doppio:'forchetta',matto:'matto',matto_e:'matto',minaccia_matto:'matto',infilata:'linea',scopre:'linea',inchiodatura:'linea',inchiodatura_rel:'linea',scoperta:'scoperta',scacco_doppio:'scoperta',difensore:'difensore',deviazione:'sovraccarico',sovraccarico:'sovraccarico',due_compiti:'sovraccarico',interferenza:'difensore',trappola:'trappola',promozione:'promozione',scacco:'scacchi',scacco_attacco:'scacchi',gia_sotto:'scacchi',frappone:'scacchi',costringe:'scacchi',rinforzo:'scacchi'};
@@ -4218,16 +4221,21 @@ function motivo(a,d,p0,p1,b,mia,v){const av=col(!p0.w),l=d&&d.linee[0];
   if(b.m>0)return b.m===1?'C’era scacco matto in una mossa.':`C’era un matto in ${b.m} mosse.`;
   const k=perdita(b.pv);if(k===0)return`Si poteva prendere ${ART[b.pv[0].c]} in ${b.pv[0].u.slice(2,4)}.`;if(k>0)return`C’era una mossa che guadagnava ${UN[b.pv[k].c]}.`;
   return'C’era una mossa più forte.'}
+// Stockfish dà solo un numero: quanto vale la posizione. L'etichetta la mettiamo noi, da quanta probabilità di vincere si perde rispetto alla mossa migliore (qui da -1 a 1, il doppio dei punti attesi di chess.com).
+// Fino a «errore» i limiti sono quelli di chess.com: eccellente fino a 0,02 punti attesi, buona fino a 0,05, imprecisione fino a 0,10. Precisione e abilità non guardano le etichette
 function valutaMossa(a,d,u,p0,p1,libro){const b=a.linee[0],mia=d?{p:-d.linee[0].p,m:-d.linee[0].m}:p1.fine==='matto'?{p:0,m:1}:{p:0,m:0},top=u===b.pv[0].u||p1.fine==='matto';
-  const l=top?0:Math.max(0,prob(b)-prob(mia)),alt=a.linee[1]?prob(b)-prob(a.linee[1]):0;let v=l<.05?'eccellente':l<.14?'buona':l<.22?'impre':l<.35?'errore':'grave';
-  if(!top){if(mia.m<0&&mia.m>=-3&&!(b.m<0)&&v!=='grave')v='errore';if(b.m>0&&b.m<3&&!(mia.m>0)&&/ecc|buo/.test(v))v='impre';
-    if(l>=.22&&prob(b)>=.5&&prob(mia)>-.15)v='mancata'}
+  const l=top?0:Math.max(0,prob(b)-prob(mia)),alt=a.linee[1]?prob(b)-prob(a.linee[1]):0;let v=l<.04?'eccellente':l<.1?'buona':l<.2?'impre':l<.35?'errore':'grave';
+  if(!top){if(mia.m<0&&mia.m>=-3&&!(b.m<0)&&v!=='grave')v='errore';if(b.m>0&&b.m<3&&!(mia.m>0)&&/ecc|buo/.test(v))v='impre';if(b.m<0&&mia.m<0&&mia.m>=-2&&b.m<=mia.m-3)v='impre';
+    if(l>=.2&&prob(b)>=.5&&prob(mia)>-.15)v='mancata'}
   else{v='migliore';const rip=p0.u&&p0.u.slice(2,4)===u.slice(2,4);if(p0.leg.length>4&&!rip&&!p1.fine){const da=M.guadagno(p0.fen,u)<=-200;if(da&&prob(mia)>=-.05&&alt>.08&&(!a.linee[1]||prob(a.linee[1])<.9))v='geniale';else if(alt>.3)v='ottima'}}
   if(libro&&!STOP.test(v))v='libro';else if(p0.leg.length===1)v='obbligata';
   const n={v,l:Math.round(l*100)/100,b:b.pv[0].u,s:b.pv[0].s,x:MALE.test(v)?motivo(a,d,p0,p1,b,mia,v):v==='ottima'?'Le altre erano molto peggiori.':v==='geniale'?'Lascia un pezzo in presa e ci guadagna.':'',seq:b.pv.slice(0,8).map(x=>x.s).join(' ')};
   if(d){n.ris=d.linee[0].pv.slice(0,8).map(x=>x.s).join(' ');if(MALE.test(v))n.r=d.linee[0].pv[0].u}return n}
 async function giudizio(ms,n,pp,o={},libro=false){const a=await analisi(ms.slice(0,n),o);if(!a)return null;const q=pp[n+1];
-  const d=q.fine?null:await analisi(ms.slice(0,n+1),o.ms?o:{mpv:1,ms:1500,prof:Math.max(4,a.prof-1)});return!q.fine&&!d?null:valutaMossa(a,d,ms[n],pp[n],q,libro)}
+  const d=q.fine?null:await analisi(ms.slice(0,n+1),o.ms?o:{mpv:1,ms:1500,prof:Math.max(4,a.prof-1)});if(!q.fine&&!d)return null;return regala(valutaMossa(a,d,ms[n],pp[n],q,libro),a,d,pp,ms,n)}
+// quando la partita è già decisa anche un pezzo regalato cambia poco le probabilità: ma chi lascia un pezzo non ha giocato una buona mossa, e glielo si dice. n.sv è quanto materiale costa
+function regala(N,a,d,pp,ms,n){const b=a.linee[0],y=d&&d.linee[0];if(!y||!/^(eccellente|buona|impre)$/.test(N.v)||y.m<0||b.m<0&&y.m>0)return N;const s=pp[n].w?100:-100,u=ms[n-1],R=Occ.svista(pp[n],pp[n+1],ms[n],N,n?{u,a:u.slice(2,4),c:Occ.mossa(pp[n-1],u).c||''}:null,prob(b)*s,-prob(y)*s);
+  if(R){N.v=R.net>2?'errore':'impre';N.sv=R.net;N.x=motivo(a,d,pp[n],pp[n+1],b,{p:-y.p,m:-y.m},N.v);N.r=y.pv[0].u}return N}
 const vant=(l,w)=>{const c=w?l.p:-l.p,a=Math.abs(c);return l.m?`${col(l.m>0?w:!w)} dà matto in ${Math.abs(l.m)}`:a<45?'posizione in equilibrio':`${a<130?'leggero vantaggio':a<300?'vantaggio':'vantaggio decisivo'} del ${c>0?'bianco':'nero'}, circa ${(a/100).toFixed(1)} pedoni`};
 const breve=(l,w)=>{const s=(l.m||l.p)*(w?1:-1);return l.m?(s>0?'':'−')+'M'+Math.abs(l.m):(s>0?'+':s<0?'−':'')+(Math.abs(l.p)/100).toFixed(1).replace('.',',')};
 const fila=l=>l.pv.slice(0,5).map(x=>x.s).join(' '),elenco=(pp,n)=>pp.slice(1,n+1).map((p,i)=>(i%2?'':(i/2+1)+'. ')+p.san).join(' ');
@@ -4754,7 +4762,7 @@ async function gioca(u){if(!battiC())return;chiede=false;const n=S.mosse.length,
   if(!segue()||PART().fine){if(S.coach!=='no'&&S.mode!=='0'&&!S.oro)segna(n);avanti();return tutto(true)}
   guarda=true;tutto(true);const g=giro,ms=S.mosse.slice(),pp=P,v=await giudizio(ms,n,pp,{},n<apertura(pp).fine);if(g!==giro)return;guarda=false;
   if(v&&MALE.test(v.v)&&daSolo()){guarda=true;await minacciaRisposta(v,pp[n+1],msNulla());if(g!==giro)return;guarda=false;const R=raccontoGioco(pp,ms),r=R.avverti(n,v,valoreA(ms,pp,n),valoreA(ms,pp,n+1));gestiOra=R.gestiDi();if(r){v.x0=v.x;v.x=r}ricordi('detti',detti)}else if(v&&/^(ottima|geniale)$/.test(v.v)&&daSolo()){const R=raccontoGioco(pp,ms),r=R.loda(n,v,valoreA(ms,pp,n),valoreA(ms,pp,n+1));gestiOra=R.gestiDi();if(r)v.x=r;ricordi('detti',detti)}else gestiOra=[];
-  if(v){S.note[n]=v;GN(MALE.test(v.v)||v.v==='ottima'||v.v==='geniale'?{v:v.v,x:v.x,gesti:gestiOra}:v.v==='libro'?{v:v.v,x:apertura(P).nome}:{v:v.v});if(MALE.test(v.v)||v.v==='geniale')di(TIPI[v.v][1]+'. '+v.x);
+  if(v){S.note[n]=v;GN(MALE.test(v.v)||v.v==='ottima'||v.v==='geniale'?{v:v.v,x:v.x,gesti:gestiOra}:v.v==='libro'?{v:v.v,x:apertura(P).nome}:{v:v.v});if(MALE.test(v.v)&&!(v.v==='impre'&&v.l<.14)||v.v==='geniale')di(TIPI[v.v][1]+'. '+v.x);
     if(STOP.test(v.v)){pausa=true;me.frecce=v.r?[[v.r,'no']]:[];vedi('gioca');if(ctx==='gioca')spiegaErrore();return}}
   avanti();vedi('gioca')}
 async function segna(n){const g=giro,v=await giudizio(S.mosse.slice(),n,P,{},n<apertura(P).fine);if(g===giro&&v){S.note[n]=v;salva()}}
@@ -4902,7 +4910,7 @@ async function completaMinacce(a){const t=a.turno=(a.turno||0)+1,via=()=>A!==a||
 
 // ---------- una partita sotto analisi
 const intera=a=>a.val.length===a.pp.length&&a.g.mosse.every((_,i)=>a.note[i]);
-function apriAnalisi(g,o={}){zitto();regiaFerma();zittaVoce();if(A)chiudiA();const pp=M.partita(INIZIO,g.mosse);if(!pp)return;const v=g.nv>=3;sel=-1;ctx='analisi';if(o.libera)uso('libera');Object.assign(C.analisi,{frecce:[],segni:[],chat:[]});
+function apriAnalisi(g,o={}){zitto();regiaFerma();zittaVoce();if(A)chiudiA();const pp=M.partita(INIZIO,g.mosse);if(!pp)return;const v=g.nv>=4;sel=-1;ctx='analisi';if(o.libera)uso('libera');Object.assign(C.analisi,{frecce:[],segni:[],chat:[]});
   A={g,pp,ap:apertura(pp),i:0,fin:false,ramo:null,prova:null,tab:o.tab||'commento',note:v?{...g.note}:{},val:v&&g.val?[...g.val]:[],comm:{...(g.comm||{})},finale:g.finale||'',lez:g.lez||[],mot:v?g.mot||'':'',flip:g.me==='b',libera:!!o.libera,lin:null};
   if(g.mosse.length&&(!intera(A)||serveSF(A)))analizzaTutta(A);else if(g.mosse.length&&A.note&&g.mosse.some((_,i)=>A.note[i].tn===undefined))completaMinacce(A);if(g.mosse.length)commentaTutta(A);notaA();if(o.play)regiaParti(sceneA(A),0);else tutto();scorri(0,0)}
 // «indietro» da una partita: quella in corso torna in Gioca, la scacchiera libera torna in Impara, le altre nell'elenco
@@ -4911,7 +4919,7 @@ function chiudiA(){if(!A)return;regiaFerma();if(A.ctl)A.ctl.abort();A=null;vivoK
 // una partita controllata dal motore di riserva si ricontrolla con Stockfish
 const serveSF=a=>sfPronto()&&!a.libera&&a.g.mosse.length>0&&a.mot!=='completo'&&a.mot!==SF.quale;
 function rifaiA(){if(A&&serveSF(A))analizzaTutta(A)}
-function conservaA(a){if(a.g.bozza||a.libera||!a.g.mosse.length)return;const g=a.g;Object.assign(g,{nv:3,mot:a.mot,note:a.note,val:a.val,comm:a.comm,finale:a.finale,lez:a.lez,ap:a.ap.nome||g.ap||''});if(intera(a))Object.assign(g,{prec:{w:precisione(a.val,true),b:precisione(a.val,false)},stima:{w:abilita(g,a.val,a.note,true),b:abilita(g,a.val,a.note,false)}});salvaPartita(g)}
+function conservaA(a){if(a.g.bozza||a.libera||!a.g.mosse.length)return;const g=a.g;Object.assign(g,{nv:4,mot:a.mot,note:a.note,val:a.val,comm:a.comm,finale:a.finale,lez:a.lez,ap:a.ap.nome||g.ap||''});if(intera(a))Object.assign(g,{prec:{w:precisione(a.val,true),b:precisione(a.val,false)},stima:{w:abilita(g,a.val,a.note,true),b:abilita(g,a.val,a.note,false)}});salvaPartita(g)}
 async function analizzaTutta(a){a.R=null;const t=a.turno=(a.turno||0)+1,via=()=>A!==a||a.turno!==t;await attendiSF();if(via())return;const ms=a.g.mosse,pp=a.pp,o={ms:sfPronto()?400:240,mpv:2},mot=sfPronto()?SF.quale:'';let cambi=0;
   for(let i=0,rip=0;i<pp.length;i++){if(via())return;const p=pp[i];
     if(p.fine)a.val[i]=p.fine==='matto'?(p.w?-100:100):0;else{const r=await analisi(ms.slice(0,i),o);if(via())return;if(!r){if(rip++>30)return;await aspetta(150);i--;continue}a.val[i]=Math.round(prob(r.linee[0])*(p.w?100:-100))}

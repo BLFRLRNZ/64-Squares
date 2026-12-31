@@ -33,7 +33,7 @@ async function gioca(u){if(!battiC())return;chiede=false;const n=S.mosse.length,
   if(!segue()||PART().fine){if(S.coach!=='no'&&S.mode!=='0'&&!S.oro)segna(n);avanti();return tutto(true)}
   guarda=true;tutto(true);const g=giro,ms=S.mosse.slice(),pp=P,v=await giudizio(ms,n,pp,{},n<apertura(pp).fine);if(g!==giro)return;guarda=false;
   if(v&&MALE.test(v.v)&&daSolo()){guarda=true;await minacciaRisposta(v,pp[n+1],msNulla());if(g!==giro)return;guarda=false;const R=raccontoGioco(pp,ms),r=R.avverti(n,v,valoreA(ms,pp,n),valoreA(ms,pp,n+1));gestiOra=R.gestiDi();if(r){v.x0=v.x;v.x=r}ricordi('detti',detti)}else if(v&&/^(ottima|geniale)$/.test(v.v)&&daSolo()){const R=raccontoGioco(pp,ms),r=R.loda(n,v,valoreA(ms,pp,n),valoreA(ms,pp,n+1));gestiOra=R.gestiDi();if(r)v.x=r;ricordi('detti',detti)}else gestiOra=[];
-  if(v){S.note[n]=v;GN(MALE.test(v.v)||v.v==='ottima'||v.v==='geniale'?{v:v.v,x:v.x,gesti:gestiOra}:v.v==='libro'?{v:v.v,x:apertura(P).nome}:{v:v.v});if(MALE.test(v.v)||v.v==='geniale')di(TIPI[v.v][1]+'. '+v.x);
+  if(v){S.note[n]=v;GN(MALE.test(v.v)||v.v==='ottima'||v.v==='geniale'?{v:v.v,x:v.x,gesti:gestiOra}:v.v==='libro'?{v:v.v,x:apertura(P).nome}:{v:v.v});if(MALE.test(v.v)&&!(v.v==='impre'&&v.l<.14)||v.v==='geniale')di(TIPI[v.v][1]+'. '+v.x);
     if(STOP.test(v.v)){pausa=true;me.frecce=v.r?[[v.r,'no']]:[];vedi('gioca');if(ctx==='gioca')spiegaErrore();return}}
   avanti();vedi('gioca')}
 async function segna(n){const g=giro,v=await giudizio(S.mosse.slice(),n,P,{},n<apertura(P).fine);if(g===giro&&v){S.note[n]=v;salva()}}

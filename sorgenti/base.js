@@ -67,16 +67,21 @@ function motivo(a,d,p0,p1,b,mia,v){const av=col(!p0.w),l=d&&d.linee[0];
   if(b.m>0)return b.m===1?'C’era scacco matto in una mossa.':`C’era un matto in ${b.m} mosse.`;
   const k=perdita(b.pv);if(k===0)return`Si poteva prendere ${ART[b.pv[0].c]} in ${b.pv[0].u.slice(2,4)}.`;if(k>0)return`C’era una mossa che guadagnava ${UN[b.pv[k].c]}.`;
   return'C’era una mossa più forte.'}
+// Stockfish dà solo un numero: quanto vale la posizione. L'etichetta la mettiamo noi, da quanta probabilità di vincere si perde rispetto alla mossa migliore (qui da -1 a 1, il doppio dei punti attesi di chess.com).
+// Fino a «errore» i limiti sono quelli di chess.com: eccellente fino a 0,02 punti attesi, buona fino a 0,05, imprecisione fino a 0,10. Precisione e abilità non guardano le etichette
 function valutaMossa(a,d,u,p0,p1,libro){const b=a.linee[0],mia=d?{p:-d.linee[0].p,m:-d.linee[0].m}:p1.fine==='matto'?{p:0,m:1}:{p:0,m:0},top=u===b.pv[0].u||p1.fine==='matto';
-  const l=top?0:Math.max(0,prob(b)-prob(mia)),alt=a.linee[1]?prob(b)-prob(a.linee[1]):0;let v=l<.05?'eccellente':l<.14?'buona':l<.22?'impre':l<.35?'errore':'grave';
-  if(!top){if(mia.m<0&&mia.m>=-3&&!(b.m<0)&&v!=='grave')v='errore';if(b.m>0&&b.m<3&&!(mia.m>0)&&/ecc|buo/.test(v))v='impre';
-    if(l>=.22&&prob(b)>=.5&&prob(mia)>-.15)v='mancata'}
+  const l=top?0:Math.max(0,prob(b)-prob(mia)),alt=a.linee[1]?prob(b)-prob(a.linee[1]):0;let v=l<.04?'eccellente':l<.1?'buona':l<.2?'impre':l<.35?'errore':'grave';
+  if(!top){if(mia.m<0&&mia.m>=-3&&!(b.m<0)&&v!=='grave')v='errore';if(b.m>0&&b.m<3&&!(mia.m>0)&&/ecc|buo/.test(v))v='impre';if(b.m<0&&mia.m<0&&mia.m>=-2&&b.m<=mia.m-3)v='impre';
+    if(l>=.2&&prob(b)>=.5&&prob(mia)>-.15)v='mancata'}
   else{v='migliore';const rip=p0.u&&p0.u.slice(2,4)===u.slice(2,4);if(p0.leg.length>4&&!rip&&!p1.fine){const da=M.guadagno(p0.fen,u)<=-200;if(da&&prob(mia)>=-.05&&alt>.08&&(!a.linee[1]||prob(a.linee[1])<.9))v='geniale';else if(alt>.3)v='ottima'}}
   if(libro&&!STOP.test(v))v='libro';else if(p0.leg.length===1)v='obbligata';
   const n={v,l:Math.round(l*100)/100,b:b.pv[0].u,s:b.pv[0].s,x:MALE.test(v)?motivo(a,d,p0,p1,b,mia,v):v==='ottima'?'Le altre erano molto peggiori.':v==='geniale'?'Lascia un pezzo in presa e ci guadagna.':'',seq:b.pv.slice(0,8).map(x=>x.s).join(' ')};
   if(d){n.ris=d.linee[0].pv.slice(0,8).map(x=>x.s).join(' ');if(MALE.test(v))n.r=d.linee[0].pv[0].u}return n}
 async function giudizio(ms,n,pp,o={},libro=false){const a=await analisi(ms.slice(0,n),o);if(!a)return null;const q=pp[n+1];
-  const d=q.fine?null:await analisi(ms.slice(0,n+1),o.ms?o:{mpv:1,ms:1500,prof:Math.max(4,a.prof-1)});return!q.fine&&!d?null:valutaMossa(a,d,ms[n],pp[n],q,libro)}
+  const d=q.fine?null:await analisi(ms.slice(0,n+1),o.ms?o:{mpv:1,ms:1500,prof:Math.max(4,a.prof-1)});if(!q.fine&&!d)return null;return regala(valutaMossa(a,d,ms[n],pp[n],q,libro),a,d,pp,ms,n)}
+// quando la partita è già decisa anche un pezzo regalato cambia poco le probabilità: ma chi lascia un pezzo non ha giocato una buona mossa, e glielo si dice. n.sv è quanto materiale costa
+function regala(N,a,d,pp,ms,n){const b=a.linee[0],y=d&&d.linee[0];if(!y||!/^(eccellente|buona|impre)$/.test(N.v)||y.m<0||b.m<0&&y.m>0)return N;const s=pp[n].w?100:-100,u=ms[n-1],R=Occ.svista(pp[n],pp[n+1],ms[n],N,n?{u,a:u.slice(2,4),c:Occ.mossa(pp[n-1],u).c||''}:null,prob(b)*s,-prob(y)*s);
+  if(R){N.v=R.net>2?'errore':'impre';N.sv=R.net;N.x=motivo(a,d,pp[n],pp[n+1],b,{p:-y.p,m:-y.m},N.v);N.r=y.pv[0].u}return N}
 const vant=(l,w)=>{const c=w?l.p:-l.p,a=Math.abs(c);return l.m?`${col(l.m>0?w:!w)} dà matto in ${Math.abs(l.m)}`:a<45?'posizione in equilibrio':`${a<130?'leggero vantaggio':a<300?'vantaggio':'vantaggio decisivo'} del ${c>0?'bianco':'nero'}, circa ${(a/100).toFixed(1)} pedoni`};
 const breve=(l,w)=>{const s=(l.m||l.p)*(w?1:-1);return l.m?(s>0?'':'−')+'M'+Math.abs(l.m):(s>0?'+':s<0?'−':'')+(Math.abs(l.p)/100).toFixed(1).replace('.',',')};
 const fila=l=>l.pv.slice(0,5).map(x=>x.s).join(' '),elenco=(pp,n)=>pp.slice(1,n+1).map((p,i)=>(i%2?'':(i/2+1)+'. ')+p.san).join(' ');

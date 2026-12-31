@@ -108,7 +108,7 @@ async function completaMinacce(a){const t=a.turno=(a.turno||0)+1,via=()=>A!==a||
 
 // ---------- una partita sotto analisi
 const intera=a=>a.val.length===a.pp.length&&a.g.mosse.every((_,i)=>a.note[i]);
-function apriAnalisi(g,o={}){zitto();regiaFerma();zittaVoce();if(A)chiudiA();const pp=M.partita(INIZIO,g.mosse);if(!pp)return;const v=g.nv>=3;sel=-1;ctx='analisi';if(o.libera)uso('libera');Object.assign(C.analisi,{frecce:[],segni:[],chat:[]});
+function apriAnalisi(g,o={}){zitto();regiaFerma();zittaVoce();if(A)chiudiA();const pp=M.partita(INIZIO,g.mosse);if(!pp)return;const v=g.nv>=4;sel=-1;ctx='analisi';if(o.libera)uso('libera');Object.assign(C.analisi,{frecce:[],segni:[],chat:[]});
   A={g,pp,ap:apertura(pp),i:0,fin:false,ramo:null,prova:null,tab:o.tab||'commento',note:v?{...g.note}:{},val:v&&g.val?[...g.val]:[],comm:{...(g.comm||{})},finale:g.finale||'',lez:g.lez||[],mot:v?g.mot||'':'',flip:g.me==='b',libera:!!o.libera,lin:null};
   if(g.mosse.length&&(!intera(A)||serveSF(A)))analizzaTutta(A);else if(g.mosse.length&&A.note&&g.mosse.some((_,i)=>A.note[i].tn===undefined))completaMinacce(A);if(g.mosse.length)commentaTutta(A);notaA();if(o.play)regiaParti(sceneA(A),0);else tutto();scorri(0,0)}
 // «indietro» da una partita: quella in corso torna in Gioca, la scacchiera libera torna in Impara, le altre nell'elenco
@@ -117,7 +117,7 @@ function chiudiA(){if(!A)return;regiaFerma();if(A.ctl)A.ctl.abort();A=null;vivoK
 // una partita controllata dal motore di riserva si ricontrolla con Stockfish
 const serveSF=a=>sfPronto()&&!a.libera&&a.g.mosse.length>0&&a.mot!=='completo'&&a.mot!==SF.quale;
 function rifaiA(){if(A&&serveSF(A))analizzaTutta(A)}
-function conservaA(a){if(a.g.bozza||a.libera||!a.g.mosse.length)return;const g=a.g;Object.assign(g,{nv:3,mot:a.mot,note:a.note,val:a.val,comm:a.comm,finale:a.finale,lez:a.lez,ap:a.ap.nome||g.ap||''});if(intera(a))Object.assign(g,{prec:{w:precisione(a.val,true),b:precisione(a.val,false)},stima:{w:abilita(g,a.val,a.note,true),b:abilita(g,a.val,a.note,false)}});salvaPartita(g)}
+function conservaA(a){if(a.g.bozza||a.libera||!a.g.mosse.length)return;const g=a.g;Object.assign(g,{nv:4,mot:a.mot,note:a.note,val:a.val,comm:a.comm,finale:a.finale,lez:a.lez,ap:a.ap.nome||g.ap||''});if(intera(a))Object.assign(g,{prec:{w:precisione(a.val,true),b:precisione(a.val,false)},stima:{w:abilita(g,a.val,a.note,true),b:abilita(g,a.val,a.note,false)}});salvaPartita(g)}
 async function analizzaTutta(a){a.R=null;const t=a.turno=(a.turno||0)+1,via=()=>A!==a||a.turno!==t;await attendiSF();if(via())return;const ms=a.g.mosse,pp=a.pp,o={ms:sfPronto()?400:240,mpv:2},mot=sfPronto()?SF.quale:'';let cambi=0;
   for(let i=0,rip=0;i<pp.length;i++){if(via())return;const p=pp[i];
     if(p.fine)a.val[i]=p.fine==='matto'?(p.w?-100:100):0;else{const r=await analisi(ms.slice(0,i),o);if(via())return;if(!r){if(rip++>30)return;await aspetta(150);i--;continue}a.val[i]=Math.round(prob(r.linee[0])*(p.w?100:-100))}
