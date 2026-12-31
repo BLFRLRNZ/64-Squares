@@ -6,7 +6,7 @@ let dallaPartita=false;function esciL(){const p=dallaPartita&&!!A;dallaPartita=f
 function apri(id){zitto();regiaFerma();zittaVoce();dallaPartita=ctx==='analisi'&&!!A||!!L&&dallaPartita;chiudiI();ctx='impara';L={l:lezione(id)};passo(0);scrollTo(0,0)}
 function chiudiI(){regiaFerma();if(K)clearInterval(K.t);if(Z&&Z.t)clearInterval(Z.t);L=Z=K=O=null;sel=-1;Object.assign(QI(),{N:{},frecce:[],segni:[],chat:[]})}
 function passo(k){zitto();zittaVoce();const l=L.l,q=l.p[k],p=M.foto(q.f);let da=-1;if(q.prendi||q.stelle)da=p.b.findIndex(x=>x&&x===x.toUpperCase()&&x!=='P');
-  L={l,k,q,p,fen:q.f,j:0,n:0,pz:da,stelle:q.stelle?[...q.stelle]:[],fatto:!(q.s||q.prendi||q.stelle||q.gioca||q.q),fermo:false,ult:null,ind:0,fb:'',tono:'',nera:!p.w&&!q.q};sel=-1;QI().frecce=(q.a||[]).map(u=>[u,'no']);QI().segni=q.k||[];testoLez();tutto();di(q.x)}
+  L={l,k,q,p,fen:q.f,j:0,n:0,pz:da,stelle:q.stelle?[...q.stelle]:[],fatto:!(q.s||q.prendi||q.stelle||q.gioca||q.q),fermo:false,ult:null,ind:0,fb:'',tono:'',nera:!!q.nera||!p.w&&!q.q};sel=-1;QI().frecce=(q.a||[]).map(u=>[u,'no']);QI().segni=q.k||[];testoLez();tutto();di(q.x)}
 function testoLez(){const q=L.q,ult=L.k===L.l.p.length-1;IN({x:q.x,fb:L.fb,tono:L.tono,b:[]});if(q.q&&!L.fatto){QI().N.quiz=1;QI().N.b=q.q.map(([t,ok,r])=>[t,()=>{if(ok)completa(r);else{nota(r,'no');tutto()}}])}
   if(L.fatto&&ult)QI().N.b=[['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scrollTo(0,0)}]]}
 const nota=(t,c)=>{L.fb=t;L.tono=c;testoLez();if(c&&t)di(t)};
