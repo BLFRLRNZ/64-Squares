@@ -8,7 +8,7 @@ import io
 import numpy as np
 from PIL import Image
 TEMI={'grafite':('grafite',{}),'giorno':('luce',{'luce':'giorno'}),'sera':('luce',{'luce':'sera'}),'mattina':('mare',{'mare':'mattina'}),'tramonto':('mare',{'mare':'tramonto'}),'notte':('mare',{'mare':'notte'}),'rosso':('colore',{'tinta':'rosso'}),'blu':('colore',{'tinta':'blu'}),'verde':('colore',{'tinta':'verde'})}
-PORTA={'grafite':('carta','incisi'),'luce':('legno','bosso'),'mare':('vetro','porcellana'),'colore':('colore','sagome')}
+PORTA={'grafite':('vetro','incisi'),'luce':('legno','bosso'),'mare':('vetro','porcellana'),'colore':('colore','sagome')}
 def aspetto(t,**altro):s,v=TEMI[t];return {'sfondo':s,'tavola':PORTA[s][0],'pezzi':PORTA[s][1],'caratteri':'stampa','andamento':'monti',**v,**altro}
 # il caso e l'ora fermi, così il maestro dice sempre le stesse cose
 FERMO="let s_=7;Math.random=()=>(s_=(s_*16807)%2147483647)/2147483647;const D_=Date,n_=D_.UTC(2027,0,15,10);Date=class extends D_{constructor(...a){a.length?super(...a):super(n_)}static now(){return n_}};"
