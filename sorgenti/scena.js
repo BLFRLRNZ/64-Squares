@@ -36,7 +36,7 @@ const cima=e=>{let y=0;for(;e&&e!==$('app');e=e.offsetParent)y+=e.offsetTop;retu
 // la testata, i tasti e la barra in fondo (la classe «basso»); solo se non basta neanche così si stringe anche la scacchiera
 const RESTO={gioca:[312,222],rete:[330,258],esercizio:[332,250],replay:[338,266]};
 // dove il cielo incontra il mare, o un colore l'altro: a metà della scacchiera, ai piedi dei due re, dietro il primo foglio della pagina
-function confine(pag){if(soloCielo())return innerHeight-RIVA;const q=pag&&$(ctx==='imposta'?'imposta':'pagina'),re=pag&&q.querySelector('.re2'),e=re||(pag?q.querySelector('.prima,.copertina,.foglio'):document.querySelector('.tela'));return!e?200:cima(e)+(re?re.offsetHeight-2:Math.min(e.offsetHeight/2,pag?150:9999))}
+function confine(pag){if(soloCielo())return innerHeight-RIVA;const q=pag&&$(ctx==='imposta'?'imposta':'pagina'),re=pag&&q.querySelector('.re2'),e=re||(pag?q.querySelector('.prima,.copertina,.capitoli,.foglio'):document.querySelector('.tela'));return!e?200:cima(e)+(re?re.offsetHeight-2:Math.min(e.offsetHeight/2,pag?150:9999))}
 function misura(){const r=document.documentElement,pag=$('schermo').hidden,w=r.clientWidth,h=innerHeight,u=h-bordi(),lg=largo();
   if(!pag){const[comodo,minimo]=RESTO[ctx==='rete'?ctx:r.dataset.modo]||RESTO.gioca;r.classList.toggle('basso',!lg&&u-w<comodo);let l=lg?Math.max(280,Math.min(760,w*.54,u-190)):Math.max(280,u-minimo);if(!lg&&l>w-24)l=w;r.style.setProperty('--lato',Math.round(l)+'px')}
   // le mosse stanno sotto la scacchiera se ce n'è il posto; altrimenti si trovano scorrendo

@@ -4746,7 +4746,7 @@ const cima=e=>{let y=0;for(;e&&e!==$('app');e=e.offsetParent)y+=e.offsetTop;retu
 // la testata, i tasti e la barra in fondo (la classe «basso»); solo se non basta neanche così si stringe anche la scacchiera
 const RESTO={gioca:[312,222],rete:[330,258],esercizio:[332,250],replay:[338,266]};
 // dove il cielo incontra il mare, o un colore l'altro: a metà della scacchiera, ai piedi dei due re, dietro il primo foglio della pagina
-function confine(pag){if(soloCielo())return innerHeight-RIVA;const q=pag&&$(ctx==='imposta'?'imposta':'pagina'),re=pag&&q.querySelector('.re2'),e=re||(pag?q.querySelector('.prima,.copertina,.foglio'):document.querySelector('.tela'));return!e?200:cima(e)+(re?re.offsetHeight-2:Math.min(e.offsetHeight/2,pag?150:9999))}
+function confine(pag){if(soloCielo())return innerHeight-RIVA;const q=pag&&$(ctx==='imposta'?'imposta':'pagina'),re=pag&&q.querySelector('.re2'),e=re||(pag?q.querySelector('.prima,.copertina,.capitoli,.foglio'):document.querySelector('.tela'));return!e?200:cima(e)+(re?re.offsetHeight-2:Math.min(e.offsetHeight/2,pag?150:9999))}
 function misura(){const r=document.documentElement,pag=$('schermo').hidden,w=r.clientWidth,h=innerHeight,u=h-bordi(),lg=largo();
   if(!pag){const[comodo,minimo]=RESTO[ctx==='rete'?ctx:r.dataset.modo]||RESTO.gioca;r.classList.toggle('basso',!lg&&u-w<comodo);let l=lg?Math.max(280,Math.min(760,w*.54,u-190)):Math.max(280,u-minimo);if(!lg&&l>w-24)l=w;r.style.setProperty('--lato',Math.round(l)+'px')}
   // le mosse stanno sotto la scacchiera se ce n'è il posto; altrimenti si trovano scorrendo
@@ -5691,7 +5691,7 @@ async function muoviG(u){const g=Gg,z=g.sc[g.i].q;clearTimeout(g.q.t);zittaVoce(
 // ---- la fine: chi era, che cosa rubargli, e da dove continuare
 function fineG(g){const s=g.s,Q=g.sc.filter(z=>z.q).length,n=g.prese,voto=n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{};g.fine=g.nome=true;g.P=g.ul;g.u=g.ul.u;if(s.ap)prog.studi[s.id]=1;else(prog.casa=prog.casa||{})[s.id]=1;QI().frecce=[];uso(s.ap?'apertura-fine':'storia-fine',s.id);
   // un'apertura finisce con una partita vera, che comincia da lì
-  if(s.ap){const altra=ORIGINI.find(daS);IN({tit:s.t,...voto,x:`${s.chi} Da ricordare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[['Giocala adesso',()=>apriDlg({ms:s.gi.m.match(/.{4}/g),t:s.t}),1],...(altra?[[`Ascolta ${ilN(altra)}`,()=>apriG(altra.id)]]:[]),['Rivedila mossa per mossa',()=>apriStudio(s.ap)]]});return tutto()}
+  if(s.ap){const altra=ORIGINI.find(daS);IN({tit:s.t,...voto,x:s.chi+(innerHeight<720?'':` Da ricordare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`),b:[['Giocala adesso',()=>apriDlg({ms:s.gi.m.match(/.{4}/g),t:s.t}),1],...(altra?[[`Ascolta ${ilN(altra)}`,()=>apriG(altra.id)]]:[]),['Rivedila mossa per mossa',()=>apriStudio(s.ap)]]});return tutto()}
   const altra=dopoG(s.g),[t,che,id]=s.poi;IN({tit:chiG(s),...voto,x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),['Il suo dossier',()=>apriChi(s.g,'dossier')],[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
 const primaG=(g,d)=>{for(let i=g.i+d;i>=0&&i<g.sc.length;i+=d)if(g.sc[i].x)return i;return-1};
 // avanti e indietro di una scena: se stava raccontando continua da lì, altrimenti si legge
