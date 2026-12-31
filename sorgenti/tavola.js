@@ -116,7 +116,11 @@ function apriChiedi(si){chiede=si;tutto();if(si)$('domanda').focus({preventScrol
 // le mosse in fila, come nei libri
 function filaMosse(pp,note,cor,f){const d=el('div','mosse');let ora=null;pp.slice(1).forEach((p,i)=>{const b=bott(null,()=>f(i+1)),n=note[i];b.textContent=p.san;if(n&&FORTE.test(n.v)){const s=el('i','',TIPI[n.v][0]);s.style.setProperty('--cv',`var(--${VERSO(n.v)})`);b.append(s)}if(cor===i+1){b.setAttribute('aria-current','true');ora=b}if(i%2)d.append(b,' ');else{const w=el('span','coppia');w.append(el('span','num',(i/2+1)+'.'),b);d.append(w,' ')}});
   if(ora)requestAnimationFrame(()=>{d.scrollTop=ora.offsetTop-110});return d}
-let trabocca=false;const velo=()=>{const d=document.documentElement,resta=d.scrollHeight-innerHeight-scrollY;d.classList.toggle('scorre',d.dataset.modo==='pagina'||d.dataset.tab==='altro'?resta>10:scrollY>6||trabocca)};
+// il velo dietro ai tasti serve solo mentre la pagina ci passa sotto: quando i tasti sono fermi al loro posto non deve coprire le scritte vicine
+let trabocca=false;const attaccati=(e,fondo)=>e.classList.toggle('velata',fondo-e.getBoundingClientRect().bottom>1.5),velo=()=>{const d=document.documentElement,D=d.dataset,s=$('schermo'),t=document.querySelector('.fine .tasti'),n=t&&t.nextElementSibling;
+  d.classList.toggle('scorre',d.scrollHeight-innerHeight-scrollY>10&&(D.modo==='pagina'||D.tab==='altro'||scrollY>6||trabocca));
+  if(!s.hidden){const f=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);attaccati($('barra'),f);attaccati($('dialogo'),f)}
+  if(n)attaccati(t,n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).marginTop))};
 function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';if(cambia!==D.modo)chiede=false;
   for(const b of $('nav').children)b.dataset.c===ctx?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(D.scena!==scenaDi(S.aspetto,ctx)||D.tinta!==tintaDi(S.aspetto,ctx))vesti();
   $('schermo').hidden=pag;$('pagina').hidden=!pag||ctx==='imposta';$('imposta').hidden=ctx!=='imposta';if(pag){if(Luci.k){Luci.k='';luciSpegni()}if(ctx==='imposta')disegnaImposta();$('quadro').replaceChildren();$('andamento').hidden=true;$('pagina').replaceChildren(...f.elenco().filter(Boolean));disegni($('pagina'))}
