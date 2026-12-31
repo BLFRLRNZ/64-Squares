@@ -4,7 +4,7 @@
 
 Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa.
 
-**[Apri 64 Squares](https://blfrlrnz.github.io/64-Squares/)** dal telefono, dal tablet o dal computer. È in italiano, non chiede di registrarsi e non ha pubblicità.
+**[Apri 64 Squares](https://blfrlrnz.github.io/64-Squares/)** dal telefono, dal tablet o dal computer. È in italiano, non obbliga a registrarsi e non ha pubblicità.
 
 ![Quattro schermate: un indizio durante la partita, com'è andata, il commento a una mossa, la pagina Impara](icone/schermate.jpg)
 
@@ -16,6 +16,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 - **Sfidare un amico a distanza.** Si cerca per nome, o si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. Durante la partita il maestro tace; alla fine la riguarda con te.
 - **Scriversi e ricevere notifiche.** Con gli amici con cui si è giocato c'è una chat, e una notifica avvisa quando qualcuno sfida, scrive o muove, anche con l'app chiusa.
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
+- **Portarsi tutto su un altro telefono.** Chi vuole mette un nickname e una password, e ritrova profilo, amici, Elo, partite e lezioni. Si può restare dentro su più telefoni insieme.
 - **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno, la sua precisione e una stima dell'abilità in punti Elo, tutte e due sulla scala di chess.com: la stima confronta le mosse con quello che ci si aspetta da chi gioca. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
 - **Imparare**, con 80 lezioni, 715 problemi da scegliere per tema e difficoltà, tutte le aperture (3.865, di cui 48 spiegate mossa per mossa), i propri errori da rifare, la corsa a tempo e le coordinate.
 - **Ascoltare Casa 65**: le partite più celebri della storia, raccontate a voce mentre i pezzi si muovono. Nelle mosse chiave il racconto si ferma e chiede la mossa; chi le ha giocate si scopre ascoltando. Dopo la prima storia si apre la sua pagina, con altre partite e un dossier: chi era, come giocava, che cosa ha lasciato.
@@ -23,7 +24,9 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 
 ## Che cosa resta sul telefono, e che cosa no
 
-Il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto, il paese e il punteggio Elo di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese, il suo Elo e se è online, e lo può sfidare. La foto resta per chi ci gioca, e uno sconosciuto si può bloccare. Le chat stanno solo sui telefoni: il server fa da postino, tiene un messaggio finché non è consegnato (al massimo due settimane) e poi lo cancella. Chi accende le notifiche lascia al server l'indirizzo a cui mandarle, e il loro testo viaggia cifrato fino al telefono. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
+Senza un account il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto, il paese e il punteggio Elo di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese, il suo Elo e se è online, e lo può sfidare. La foto resta per chi ci gioca, e uno sconosciuto si può bloccare. Le chat stanno solo sui telefoni: il server fa da postino, tiene un messaggio finché non è consegnato (al massimo due settimane) e poi lo cancella. Chi accende le notifiche lascia al server l'indirizzo a cui mandarle, e il loro testo viaggia cifrato fino al telefono. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
+
+Chi crea un account lascia sul server anche i progressi e le ultime partite, per ritrovarli su un altro telefono. La password non parte mai dal telefono: ne esce una chiave ricavata da lei, e il server ne conserva solo un'impronta. Per questo nessuno la può leggere, e nemmeno recuperare: si cambia da un telefono dove si è già dentro. Le chat non seguono l'account.
 
 Per sapere che cosa piace, l'app conta quante volte si aprono lezioni, storie, aperture, problemi e partite, per quanti minuti si usa, da che tipo di dispositivo, e con quale voce e quale aspetto. Al server arrivano solo somme: non c'è un nome, né un numero che dica chi è stato. Chi non vuole essere contato lo spegne dal Profilo, in «I tuoi dati».
 
@@ -55,7 +58,7 @@ python3 sorgenti/monta.py
 python3 sorgenti/prove/giro.py
 ```
 
-Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, e `prove/server.mjs`, che controlla l'arbitro. Per i conti ci sono `prove/conta.py` (il telefono) e `prove/conti.mjs` (il server).
+Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, `prove/account.py`, lo stesso account su più telefoni, e `prove/server.mjs`, che controlla l'arbitro. Per i conti ci sono `prove/conta.py` (il telefono) e `prove/conti.mjs` (il server).
 
 ## Parti di altri
 

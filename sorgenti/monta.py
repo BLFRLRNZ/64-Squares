@@ -7,7 +7,7 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib,subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='3.12','31 dicembre 2026'
+NUMERO,DATA='3.13','31 dicembre 2026'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
@@ -16,7 +16,7 @@ dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perch�
 QUANTIP=f"{r('problemi.js').count(chr(10))-1+(len(json.load(open('../libro/problemi.json'))['righe']) if os.path.exists('../libro/problemi.json') else 0):,}".replace(',','.')
 js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js','storie.js','gente.js'])
 parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','orologio.js','gioca.js','analisi.js','impara.js','allenati.js','repertorio.js','casa65.js','grafite.js','aspetto.js','avvio.js']
-solofuori=['fuori.js','rete.js','amico.js','trova.js','punti.js','chat.js','avvisi.js','profilo.js','benvenuto.js','conta.js']
+solofuori=['fuori.js','rete.js','amico.js','trova.js','punti.js','chat.js','avvisi.js','profilo.js','benvenuto.js','account.js','conta.js']
 app=lambda fuori:''.join(r(f) for f in(parti[:-1]+solofuori+parti[-1:] if fuori else parti)).replace('%QUANTIP%',QUANTIP)
 DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i')
 pz=''.join('[data-pezzi='+s+']{'+''.join(f'--{c}{k}:url(img/{DIS[s]}-{c}{k}.webp);' for c in'wb' for k in'kqrbnp')+'}' if s!='primi' else '[data-pezzi=primi]{'+''.join(f'--{c}{k}:var(--primi-{c}{k});' for c in'wb' for k in'kqrbnp')+'}' for s in ['bosso','porcellana','sagome','primi','incisi'])+''.join(f'.pz.{c}{k}{{background-image:var(--{c}{k})}}' for c in'wb' for k in'kqrbnp')

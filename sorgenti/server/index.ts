@@ -8,6 +8,8 @@ const CASA = Deno.env.get('SUPABASE_URL')!
 const CHIAVE: string = (() => { try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!).default || '' } catch { return '' } })() || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const TESTE = { apikey: CHIAVE, 'Content-Type': 'application/json', ...(CHIAVE.startsWith('eyJ') ? { Authorization: 'Bearer ' + CHIAVE } : {}) }
 const M = Motore()
+// quanto può pesare una richiesta, e quanto uno zaino
+const PESO = 90000, ZAINO = 120000
 const manda = (via: string, x: unknown) => fetch(CASA + via, { method: 'POST', headers: TESTE, body: JSON.stringify(x) })
 async function db(f: string, x: Record<string, unknown>) {
   const r = await manda('/rest/v1/rpc/' + f, x)
@@ -25,7 +27,9 @@ const nuovoCodice = () => { let s = ''; while (s.length < 6) for (const x of cas
 
 // il nome per la ricerca: senza accenti, maiuscole e segni
 const semplice = (t: unknown) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, ESA64 = /^[0-9a-f]{64}$/
+// il nickname per entrare: da 3 a 20 fra lettere senza accenti, numeri, punto e trattini. Maiuscole e minuscole sono la stessa cosa
+const NICK = /^[a-z0-9][a-z0-9._-]{2,19}$/i
 type P = any
 const altro = (l: string) => (l === 'w' ? 'b' : 'w'), tocca = (p: P) => (p.n % 2 ? 'b' : 'w')
 const lato = (p: P, io: string) => (p.bianco === io ? 'w' : p.nero === io ? 'b' : '')
@@ -44,11 +48,11 @@ function vista(p: P, io: string) {
 }
 // un avviso sul canale di qualcuno. Se si perde non succede niente: l'app rilegge tutto quando si riapre
 const suona = (messages: P[]) => EdgeRuntime.waitUntil(manda('/realtime/v1/api/broadcast', { messages }).then(async (r) => { if (!r.ok) console.error('avviso', r.status, (await r.text()).slice(0, 200)) }, (e) => console.error('avviso', String(e))))
-// avvisa quelli che non hanno fatto la richiesta. prima è com'era la partita: serve a capire che cosa è successo
+// avvisa quelli che non hanno fatto la richiesta, e chi l'ha fatta se ha un altro telefono collegato. prima è com'era la partita: serve a capire che cosa è successo
 function annuncia(p: P, chi: string, prima: P) {
-  const L = [p.B, p.N, p.C, p.I].filter((x, i, a) => x && x.id !== chi && a.findIndex((y) => y && y.id === x.id) === i)
-  if (L.length) suona(L.map((x) => ({ topic: x.campana, event: 'partita', payload: { p: vista(p, x.id) }, private: false })))
-  for (const x of L) if (x.avvisi) { const q = notizia(p, x.id, prima); if (q) chiamalo(x, { ...q, tag: 'p-' + p.id, u: '#partita-' + p.id }, p.base && p.stato === 'gioca' ? Math.min(86400, Math.max(60, resta(p) / 1000 | 0)) : 172800) }
+  const L = [p.B, p.N, p.C, p.I].filter((x, i, a) => x && (x.id !== chi || x.tel) && a.findIndex((y) => y && y.id === x.id) === i)
+  if (L.length) suona(L.map((x) => ({ topic: x.campana, event: 'partita', payload: { p: vista(p, x.id), ...(x.id === chi ? { io: true } : {}) }, private: false })))
+  for (const x of L) if (x.avvisi && x.id !== chi) { const q = notizia(p, x.id, prima); if (q) chiamalo(x, { ...q, tag: 'p-' + p.id, u: '#partita-' + p.id }, p.base && p.stato === 'gioca' ? Math.min(86400, Math.max(60, resta(p) / 1000 | 0)) : 172800) }
 }
 // ---- le notifiche: chi ha l'app aperta risponde all'avviso in pochi secondi. Se non lo fa, si bussa al suo telefono
 const PAUSA = Number(Deno.env.get('PAUSA_AVVISI') || 5000)
@@ -191,10 +195,28 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     if (r.no) return r
     // le partite finite per il tempo mentre nessuno guardava si chiudono adesso
     const L = await Promise.all(r.L.map(async (p: P) => scaduta(p, 700) ? (await cambia(io, seg, p.id, solo)).p || vista(p, io) : vista(p, io)))
-    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, muto: a.chat === false, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, chat: r.chat !== false, M: r.M || [], E: e.E || [], livello: e.livello ?? null }
+    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, muto: a.chat === false, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, chat: r.chat !== false, M: r.M || [], E: e.E || [], livello: e.livello ?? null, conto: r.conto || null }
   },
   volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
   dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),
+  // ---- l'account: nickname e password, per ritrovarsi su un altro telefono. La password non arriva mai qui: il telefono manda una chiave ricavata da lei, e al database va solo l'impronta
+  async account(io, seg, x) {
+    if (typeof x.nick !== 'string' || !NICK.test(x.nick)) return { no: 'nick' }
+    if (!ESA64.test(x.chiave)) return { no: 'richiesta' }
+    return db('metti_account', { io, seg, nick_: x.nick, chiave_: await impronta('account:' + x.chiave), tieni_: typeof x.avvisi === 'string' ? x.avvisi : null })
+  },
+  // chi entra porta il segreto nuovo di questo telefono. Torna tutto quello che serve per ripartire
+  async accedi(_io, _seg, x, chi) {
+    if (!ESA64.test(x.segreto) || !ESA64.test(x.chiave)) return { no: 'richiesta' }
+    if (typeof x.nick !== 'string' || !NICK.test(x.nick)) return { no: 'password' }
+    return db('entra_account', { nick_: x.nick, chiave_: await impronta('account:' + x.chiave), seg_: await impronta(x.segreto), ind: await chi() })
+  },
+  esci: (io, seg) => db('esci_account', { io, seg }),
+  // lo zaino: senza d si legge, con d si scrive. Che cosa c'è dentro lo sa solo il telefono
+  async zaino(io, seg, x) {
+    if (x.d !== undefined && !(typeof x.d === 'string' && /^[gj][\x20-\x7e]*$/.test(x.d) && x.d.length <= ZAINO)) return { no: 'grande' }
+    return db('zaino', { io, seg, v_: Number.isSafeInteger(x.v) && x.v > 0 ? x.v : 0, d_: x.d ?? null })
+  },
   async cancella(io, seg) {
     const r = await db('cancella', { io, seg })
     if (r.no) return r
@@ -223,7 +245,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   // la chiama il database da solo, qualche volta al giorno
   async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}) } },
 }
-const LIBERE = new Set(['leggi', 'trova', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'scrivi'])
+const LIBERE = new Set(['leggi', 'trova', 'accedi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'scrivi'])
 
 Deno.serve(async (req) => {
   const o = req.headers.get('origin') || '', buona = o === 'https://blfrlrnz.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)
@@ -231,12 +253,13 @@ Deno.serve(async (req) => {
   const dice = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: teste })
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...teste, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'content-type, apikey, authorization', 'Access-Control-Max-Age': '86400' } })
   if (req.method !== 'POST') return dice({ no: 'metodo' }, 405)
-  if (+(req.headers.get('content-length') || 0) > 90000) return dice({ no: 'grande' }, 413)
+  if (+(req.headers.get('content-length') || 0) > ZAINO + 1000) return dice({ no: 'grande' }, 413)
   try {
     const t = await req.text()
-    if (t.length > 90000) return dice({ no: 'grande' }, 413)
+    if (t.length > ZAINO + 1000) return dice({ no: 'grande' }, 413)
     let x: P
     try { x = JSON.parse(t) } catch { return dice({ no: 'richiesta' }, 400) }
+    if (t.length > PESO && x?.fa !== 'zaino') return dice({ no: 'grande' }, 413)
     const f = x && typeof x.fa === 'string' && Object.hasOwn(AZIONI, x.fa) ? AZIONI[x.fa] : null
     if (!f) return dice({ no: 'richiesta' }, 400)
     const [io, segreto] = Array.isArray(x.io) ? x.io : [], noto = typeof io === 'string' && UUID.test(io) && typeof segreto === 'string' && /^[0-9a-f]{64}$/.test(segreto)

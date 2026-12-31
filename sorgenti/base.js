@@ -23,11 +23,11 @@ const PREF=['mode','coach','voce','aspetto','mix','parla','tel','timbro','ritmo'
 let S={...NUOVO},P=M.partita(INIZIO,[]),ctx='gioca',sel=-1,pronto=false,sample=null,db=null,attrezzi=false;
 let vista=null,pausa=false,guarda=false,pensa=null,rotto=false,avviso='',passoAiuto=0,giro=0;                       // la partita in corso
 let A=null,L=null,Z=null,K=null,O=null;                                                                             // analisi, lezione, problemi, coordinate, aperture
-let prog={fatte:{},pr:800,visti:[],corsa:0,coord:{},studi:{},rip:{},ripresi:{}};
+const zeroP=()=>({fatte:{},pr:800,visti:[],corsa:0,coord:{},studi:{},rip:{},ripresi:{}});let prog=zeroP();
 const C={gioca:{N:{},frecce:[],segni:[],chat:[]},analisi:{N:{},frecce:[],segni:[],chat:[]},impara:{N:{},frecce:[],segni:[],chat:[]},imposta:{N:{},frecce:[],segni:[],chat:[]}},X=()=>C[ctx],F={};
 const vedi=(c,anima)=>{if(ctx===c)tutto(anima);else salva()};
-// i posti dove la versione per GitHub aggiunge il profilo, il benvenuto, le partite a distanza e i conti per le statistiche (rete, amico, profilo, benvenuto, conta). Dentro Claude restano così, e non fanno niente
-let uso=()=>{},devia=c=>c,inCorso=()=>null,primaVolta=()=>false,perNome=()=>'',segnaConto=()=>{},altreVoci=()=>{},eccomi=()=>{},eloMio=()=>null,nuovePartite=0;
+// i posti dove la versione per GitHub aggiunge il profilo, l'account, il benvenuto, le partite a distanza e i conti per le statistiche (rete, amico, profilo, benvenuto, account, conta). Dentro Claude restano così, e non fanno niente
+let uso=()=>{},devia=c=>c,inCorso=()=>null,primaVolta=()=>false,perNome=()=>'',segnaConto=()=>{},segnaTolta=()=>{},altreVoci=()=>{},eccomi=()=>{},eloMio=()=>null,nuovePartite=0;
 // le partite dove l'avversario ha un nome suo: quelle incollate e quelle con un amico
 const conNomi=g=>g.mode==='pgn'||g.mode==='amico';
 const nuovoId=()=>'p'+Date.now().toString(36),impronta=t=>{let h=0;for(const c of t)h=Math.imul(h,31)+c.charCodeAt(0)|0;return'g'+(h>>>0).toString(36)};

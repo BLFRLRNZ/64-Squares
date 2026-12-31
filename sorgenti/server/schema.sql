@@ -3,7 +3,7 @@
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
 
--- chi gioca: niente email e niente password. Il telefono tiene un numero e un segreto fatti a caso; qui c'è solo l'impronta del segreto
+-- chi gioca: niente email. Il telefono tiene un numero e un segreto fatti a caso; qui c'è solo l'impronta del segreto
 create table public.giocatori (
   id uuid primary key,
   segreto text not null check (segreto ~ '^[0-9a-f]{64}$'),
@@ -101,6 +101,30 @@ create table public.chiavi (una boolean primary key default true check (una), pu
 -- quante volte qualcuno ha fatto una cosa in un certo tempo: serve a fermare chi esagera
 create table public.freni (chiave text not null, finestra bigint not null, n int not null default 0, nato timestamptz not null default now(), primary key (chiave, finestra));
 
+-- l'account: chi mette un nickname e una password si ritrova su un altro telefono. La password non arriva mai fin qui: il telefono manda una chiave ricavata da lei, e se ne conserva solo l'impronta
+create table public.account (
+  chi uuid primary key references public.giocatori(id) on delete cascade,
+  nick text not null check (nick ~ '^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$'),
+  chiave text not null check (chiave ~ '^[0-9a-f]{64}$'),
+  nato timestamptz not null default now()
+);
+create unique index account_nick on public.account (lower(nick));
+-- i telefoni entrati con la password: ognuno ha il suo segreto. Quello del primo sta in giocatori
+create table public.telefoni (
+  chi uuid not null references public.giocatori(id) on delete cascade,
+  segreto text not null check (segreto ~ '^[0-9a-f]{64}$'),
+  nato timestamptz not null default now(),
+  primary key (chi, segreto)
+);
+-- quello che segue l'account oltre alle partite a distanza: lezioni, problemi, partite già giocate. Lo prepara il telefono, compresso, e il server non ci guarda dentro
+create table public.zaini (
+  chi uuid primary key references public.giocatori(id) on delete cascade,
+  v int not null default 1,                            -- cresce a ogni salvataggio: chi scrive parte sempre dall'ultimo
+  d text not null check (char_length(d) <= 120000),
+  ieri text,                                           -- com'era l'ultima volta di un altro giorno: se un errore lo rovina, si riparte da qui
+  quando timestamptz not null default now()
+);
+
 alter table public.giocatori enable row level security;
 alter table public.partite enable row level security;
 alter table public.amici enable row level security;
@@ -109,7 +133,10 @@ alter table public.blocchi enable row level security;
 alter table public.messaggi enable row level security;
 alter table public.avvisi enable row level security;
 alter table public.chiavi enable row level security;
-revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.messaggi, public.avvisi, public.chiavi from public, anon, authenticated;
+alter table public.account enable row level security;
+alter table public.telefoni enable row level security;
+alter table public.zaini enable row level security;
+revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.messaggi, public.avvisi, public.chiavi, public.account, public.telefoni, public.zaini from public, anon, authenticated;
 
 create function public.frena(k text, ogni int, massimo int) returns boolean language sql volatile set search_path = '' as $$
   insert into public.freni as f (chiave, finestra, n) values (k, floor(extract(epoch from now()) / ogni)::bigint, 1)
@@ -118,7 +145,7 @@ $$;
 
 -- una persona come la vede il server; la foto si chiede a parte
 create function public.persona(g uuid) returns jsonb language sql stable set search_path = '' as $$
-  select jsonb_build_object('id', id, 'nome', nome, 'paese', paese, 'foto_n', case when foto is null then 0 else foto_n end, 'campana', campana, 'chat', chat, 'avvisi', exists (select 1 from public.avvisi v where v.chi = g)) from public.giocatori where id = g;
+  select jsonb_build_object('id', id, 'nome', nome, 'paese', paese, 'foto_n', case when foto is null then 0 else foto_n end, 'campana', campana, 'chat', chat, 'avvisi', exists (select 1 from public.avvisi v where v.chi = g), 'tel', exists (select 1 from public.telefoni t where t.chi = g)) from public.giocatori where id = g;
 $$;
 -- una partita con le due persone, e da quanti millisecondi pensa chi deve muovere
 create function public.scheda(p public.partite) returns jsonb language sql stable set search_path = '' as $$
@@ -133,7 +160,7 @@ $$;
 create function public.riconosci(io uuid, seg text) returns boolean language plpgsql volatile set search_path = '' as $$
 declare q timestamptz;
 begin
-  select visto into q from public.giocatori where id = io and segreto = seg;
+  select visto into q from public.giocatori where id = io and (segreto = seg or exists (select 1 from public.telefoni t where t.chi = io and t.segreto = seg));
   if not found then return false; end if;
   if q < now() - interval '10 minutes' then update public.giocatori set visto = now() where id = io; end if;
   return true;
@@ -150,7 +177,7 @@ begin
     on conflict (id) do nothing returning * into g;
     if not found then return '{"no":"chi"}'; end if;
   else
-    if g.segreto <> seg then return '{"no":"chi"}'; end if;
+    if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
     if public.frena('profilo:' || io, 86400, 60) then return '{"no":"troppo"}'; end if;
     update public.giocatori set nome = nome_, paese = paese_, foto = case when cambia then foto_ else foto end, foto_n = case when cambia then foto_n + 1 else foto_n end, visto = now(), cerca = coalesce(cerca_, cerca), visibile = coalesce(visibile_, visibile) where id = io returning * into g;
   end if;
@@ -259,7 +286,9 @@ begin
     'A', coalesce((select jsonb_agg(public.persona(a.con) - 'campana' || jsonb_build_object('linea', (select public.in_linea(g) from public.giocatori g where g.id = a.con), 'vinte', a.vinte, 'perse', a.perse, 'patte', a.patte, 'ultima', floor(extract(epoch from a.ultima) * 1000)::bigint) order by a.ultima desc)
       from (select * from public.amici where chi = io order by ultima desc limit 60) a), '[]'), 'campana', (select campana from public.giocatori where id = io), 'visibile', (select visibile from public.giocatori where id = io), 'chat', (select chat from public.giocatori where id = io),
     -- i messaggi da consegnare: restano finché il telefono non risponde di averli
-    'M', coalesce((select jsonb_agg(public.messaggio(m) order by m.id) from (select * from public.messaggi where a = io order by id limit 200) m), '[]'));
+    'M', coalesce((select jsonb_agg(public.messaggio(m) order by m.id) from (select * from public.messaggi where a = io order by id limit 200) m), '[]'),
+    -- l'account, se c'è: a che punto è lo zaino, e il profilo com'è adesso, che può averlo cambiato un altro telefono
+    'conto', (select jsonb_build_object('nick', a.nick, 'v', coalesce(z.v, 0), 'nome', g.nome, 'paese', g.paese, 'foto_n', case when g.foto is null then 0 else g.foto_n end) from public.account a join public.giocatori g on g.id = a.chi left join public.zaini z on z.chi = a.chi where a.chi = io));
 end $$;
 
 -- chi ha l'app aperta e si fa trovare lo ripete ogni minuto; quando la chiude lo dice, se ci riesce
@@ -283,11 +312,11 @@ begin
     order by g.cerca = q desc, public.in_linea(g) desc, g.cerca limit 20) x), '[]'));
 end $$;
 
--- la foto di un amico
+-- la foto di un amico, o la mia se l'ho cambiata da un altro telefono
 create function public.volto(io uuid, seg text, con_ uuid) returns jsonb language plpgsql volatile set search_path = '' as $$
 begin
   if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
-  return coalesce((select jsonb_build_object('foto', g.foto, 'foto_n', g.foto_n) from public.giocatori g join public.amici a on a.con = g.id where a.chi = io and g.id = con_), '{"no":"sparito"}');
+  return coalesce((select jsonb_build_object('foto', g.foto, 'foto_n', g.foto_n) from public.giocatori g where g.id = con_ and (con_ = io or exists (select 1 from public.amici a where a.chi = io and a.con = con_))), '{"no":"sparito"}');
 end $$;
 
 -- toglie un amico, o blocca uno sconosciuto: da quel momento non può più trovarlo né sfidarlo senza un link
@@ -352,6 +381,59 @@ begin
   return (select jsonb_build_object('p', pubblica, 's', privata) from public.chiavi);
 end $$;
 
+-- ---- l'account. Metterlo, o cambiare nickname e password: gli altri telefoni escono, e non ricevono più nemmeno le notifiche, finché non rientrano con la password nuova. tieni_ è l'indirizzo delle notifiche di questo
+create function public.metti_account(io uuid, seg text, nick_ text, chiave_ text, tieni_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if public.frena('account:' || io, 86400, 20) then return '{"no":"troppo"}'; end if;
+  insert into public.account (chi, nick, chiave) values (io, nick_, chiave_) on conflict (chi) do update set nick = excluded.nick, chiave = excluded.chiave;
+  update public.giocatori set segreto = seg where id = io;
+  delete from public.telefoni where chi = io;
+  delete from public.avvisi where chi = io and indirizzo is distinct from tieni_;
+  return jsonb_build_object('nick', nick_);
+exception when unique_violation then return '{"no":"occupato"}';
+end $$;
+
+-- entrare da un altro telefono. I tentativi si contano per nickname e per indirizzo, così chi prova a indovinare si ferma presto. Se i telefoni sono più di otto, esce il più vecchio
+create function public.entra_account(nick_ text, chiave_ text, seg_ text, ind text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare a public.account; g public.giocatori; z public.zaini;
+begin
+  if public.frena('entra:' || lower(nick_) || ':' || ind, 900, 10) or public.frena('entra:' || lower(nick_), 3600, 60) or public.frena('entra:' || ind, 3600, 40) then return '{"no":"troppo"}'; end if;
+  select * into a from public.account x where lower(x.nick) = lower(nick_) and x.chiave = chiave_;
+  if not found then return '{"no":"password"}'; end if;
+  insert into public.telefoni (chi, segreto) values (a.chi, seg_) on conflict do nothing;
+  delete from public.telefoni t where t.chi = a.chi and t.segreto in (select u.segreto from public.telefoni u where u.chi = a.chi order by u.nato desc offset 8);
+  update public.giocatori set visto = now() where id = a.chi returning * into g;
+  select * into z from public.zaini x where x.chi = a.chi;
+  return jsonb_build_object('id', g.id, 'nick', a.nick, 'nome', g.nome, 'paese', g.paese, 'foto', g.foto, 'foto_n', case when g.foto is null then 0 else g.foto_n end, 'campana', g.campana, 'visibile', g.visibile, 'chat', g.chat, 'livello', g.livello, 'v', coalesce(z.v, 0), 'd', z.d);
+end $$;
+
+-- questo telefono non è più riconosciuto. Solo per chi ha un account: gli altri non saprebbero come rientrare
+create function public.esci_account(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if not exists (select 1 from public.account where chi = io) then return '{"no":"account"}'; end if;
+  delete from public.telefoni where chi = io and segreto = seg;
+  update public.giocatori set segreto = encode(sha256(gen_random_uuid()::text::bytea), 'hex') where id = io and segreto = seg;
+  return '{"fatto":true}';
+end $$;
+
+-- lo zaino: si legge, oppure si scrive partendo dall'ultima versione. Se nel frattempo ha scritto un altro telefono si riceve la sua, così le si mettono insieme e si riprova
+create function public.zaino(io uuid, seg text, v_ int, d_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare z public.zaini;
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if not exists (select 1 from public.account where chi = io) then return '{"no":"account"}'; end if;
+  if d_ is not null then
+    if public.frena('zaino:' || io, 86400, 600) then return '{"no":"troppo"}'; end if;
+    if v_ = 0 then insert into public.zaini (chi, d) values (io, d_) on conflict (chi) do nothing returning * into z;
+    else update public.zaini set ieri = case when quando < date_trunc('day', now()) then d else ieri end, d = d_, v = v + 1, quando = now() where chi = io and v = v_ returning * into z; end if;
+    if found then return jsonb_build_object('v', z.v); end if;
+  end if;
+  select * into z from public.zaini where chi = io;
+  return jsonb_build_object('v', coalesce(z.v, 0), 'd', z.d) || case when d_ is null then '{}'::jsonb else '{"no":"vecchio"}'::jsonb end;
+end $$;
+
 -- cancella tutto quello che c'è di una persona. Le partite aperte le vince l'altro: tornano indietro per avvisarlo
 create function public.cancella(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
 declare r jsonb;
@@ -373,7 +455,7 @@ begin
   delete from public.messaggi where quando < now() - interval '14 days';
   delete from public.partite where stato in ('attesa','annullata') and dal < now() - interval '14 days' or stato = 'gioca' and dal < now() - interval '45 days' or stato = 'finita' and finita < now() - interval '30 days';
   get diagnostics a = row_count;
-  delete from public.giocatori g where visto < now() - interval '180 days' and not exists (select 1 from public.partite where g.id in (bianco, nero, creatore, invitato));
+  delete from public.giocatori g where visto < now() - case when exists (select 1 from public.account a where a.chi = g.id) then interval '2 years' else interval '180 days' end and not exists (select 1 from public.partite where g.id in (bianco, nero, creatore, invitato));
   get diagnostics b = row_count;
   select count(*) into c from public.partite where stato = 'gioca';
   return jsonb_build_object('partite', a, 'persone', b, 'in_corso', c);
@@ -540,7 +622,7 @@ begin
 end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;
