@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- Le statistiche di 64 Squares: un'app a parte, per chi la fa. I numeri li dà la funzione «conti» (sorgenti/server/conti.ts) a chi ha il codice. Come si conta è scritto in sorgenti/server/LEGGIMI.md -->
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>64 Squares, le statistiche</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#44494f">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- su iPhone l'app sulla schermata Home ha un archivio suo: senza manifesto si salva l'indirizzo com'è, col codice in fondo, e così non lo richiede -->
+<script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1)document.querySelector('[rel=manifest]').remove()</script>
+<link rel="icon" href="icona.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icona-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Statistiche"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="../font/gabarito.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../font/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stile.css"></head><body>
+<main id="pagina"></main>
+<nav id="nav" aria-label="Sezioni" hidden></nav>
+<script src="app.js"></script>
+</body></html>
