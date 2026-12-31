@@ -2,9 +2,8 @@
 // ---------- solo nella versione per GitHub: le partite a distanza, quello che si vede. La sfida, l'attesa, l'invito, la partita e gli avvisi
 // Stanno tutte in Gioca: ctx vale «rete», e la partita col computer resta da parte com'era. Mentre si gioca in due il maestro tace; dopo riguarda la partita come le altre
 C.rete={N:{},frecce:[],segni:[],chat:[]};let avvisoR='',occupatoR='',guaioT='',copiatoR=false;
-const OROLOGI=[[0,0,'Senza orologio'],[300,0,'5 minuti'],[600,0,'10 minuti'],[900,10,'15 + 10'],[1800,0,'30 minuti']],sceltaR=Object.assign({colore:'r',oro:0},cassetto('scelta'));
-const orologioR=g=>!g.base?'Senza orologio':`${g.base/60} minut${g.base===60?'o':'i'} a testa`+(g.inc?`, più ${g.inc} second${g.inc===1?'o':'i'} a mossa`:''),colR=l=>l==='w'?'Giochi col bianco':l==='b'?'Giochi col nero':'Colore a caso';
-const tempoT=ms=>{const s=ms/1000;if(s<10)return'0:0'+(Math.floor(s*10)/10).toFixed(1).replace('.',',');const q=Math.ceil(s),h=q/3600|0,m=q%3600/60|0,z=n=>String(n).padStart(2,'0');return(h?h+':'+z(m):m)+':'+z(q%60)};
+const sceltaR=Object.assign({colore:'r',t:[0,0]},cassetto('scelta'));
+const orologioR=g=>!g.base?'Senza orologio':(g.base%3600?`${g.base/60} minut${g.base===60?'o':'i'}`:durataC([g.base,0]))+' a testa'+(g.inc?`, più ${g.inc} second${g.inc===1?'o':'i'} a mossa`:''),colR=l=>l==='w'?'Giochi col bianco':l==='b'?'Giochi col nero':'Colore a caso';
 const guaioR=e=>({troppo:'Troppe richieste in poco tempo: riprova più tardi.',sparito:'Non trovo più questo amico: mandagli un link.',nome:'Prima serve un nome nel tuo profilo.',codice:'Questa sfida non c’è più.',presa:'L’ha già accettata qualcun altro.'})[e&&e.no]||(navigator.onLine===false?'Adesso manca la rete: riprova quando torna.':'Il server delle partite non risponde: riprova fra poco.');
 const schermoR=()=>{const g=apertaR();return Rete.invito?'invito':Rete.nuova||!g?'sfida':g.stato==='attesa'?g.mia?'attesa':'invito':'partita'};
 devia=c=>c==='gioca'&&(Rete.nuova||Rete.invito||apertaR())?'rete':c;
@@ -12,7 +11,7 @@ devia=c=>c==='gioca'&&(Rete.nuova||Rete.invito||apertaR())?'rete':c;
 const vintaR=g=>g.ris==='½'?'½':(g.ris==='1-0')===(g.me==='w')?'1':'0';
 function comeR(g){const v=vintaR(g),chi=v==='1'?'hai vinto':'hai perso';return({matto:'Scacco matto: '+chi,tempo:v==='½'?'Tempo finito, ma è patta':'Tempo finito: '+chi,abbandono:v==='1'?Mai(luiR(g))+' ha lasciato: hai vinto':'Hai lasciato la partita',accordo:'Patta d’accordo',stallo:'Stallo: patta'})[g.motivo]||'Patta: '+(PERCHE[g.motivo]||'nessun vincitore')}
 const idR=g=>'r'+g.id.slice(0,13).replace('-',''),mosseR=g=>g.mosse?g.mosse.split(' '):[];
-function schedaR(g){const ms=mosseR(g),lui=g.lui?g.lui.nome:'Giocatore';return{id:idR(g),rete:g.id,d:new Date(g.finita||Date.now()).toISOString(),mosse:ms,me:g.me,mode:'amico',bianco:g.me==='w'?Io.nome:lui,nero:g.me==='w'?lui:Io.nome,con:g.lui?g.lui.id:'',ris:g.ris,come:comeR(g),ap:apertura(M.partita(INIZIO,ms)).nome}}
+function schedaR(g){const ms=mosseR(g),lui=g.lui?g.lui.nome:'Giocatore';return{id:idR(g),rete:g.id,d:new Date(g.finita||Date.now()).toISOString(),mosse:ms,me:g.me,mode:'amico',bianco:g.me==='w'?Io.nome:lui,nero:g.me==='w'?lui:Io.nome,con:g.lui?g.lui.id:'',ris:g.ris,...(g.base?{oro:[g.base,g.inc]}:{}),come:comeR(g),ap:apertura(M.partita(INIZIO,ms)).nome}}
 function archiviaR(g){if(g.n>3&&g.ris&&!ARCH.has(idR(g)))salvaPartita(schedaR(g))}
 const rivediR=g=>{if(!SF.stato)iniziaSF();apriAnalisi(ARCH.get(idR(g))||schedaR(g),{tab:'riepilogo'})};
 
@@ -22,7 +21,7 @@ function vaiR(x){regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;gu
 function lasciaR(){Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null});salvaR();ctx='gioca';sel=-1;tutto();scrollTo(0,0);filoR();svegliaR();titoloR();if(primaVolta())apriBenv('ciao')}
 const sfidaR=con=>conProfiloR(()=>vaiR({nuova:true,con:con||null})),conProfiloR=f=>Io.nome?f():apriBenv('profilo',f);
 async function occupa(k,f){if(occupatoR)return;occupatoR=k;guaioT='';tutto();try{await f()}catch(e){guaioT=guaioR(e)}occupatoR='';if(ctx==='rete')tutto()}
-const creaR=()=>occupa('crea',async()=>{await iscriviR();const[base,inc]=OROLOGI[sceltaR.oro]||OROLOGI[0],r=await chiamaR('sfida',{scelta:sceltaR.colore,base,inc,...(Rete.con?{con:Rete.con.id}:{})});if(r.no)throw r;arrivaR(r.p,{io:true});apriR(r.p.id)});
+const creaR=()=>occupa('crea',async()=>{await iscriviR();const[base,inc]=sceltaR.t,r=await chiamaR('sfida',{scelta:sceltaR.colore,base,inc,...(Rete.con?{con:Rete.con.id}:{})});if(r.no)throw r;arrivaR(r.p,{io:true});apriR(r.p.id)});
 const accettaR=(x,poi)=>occupa('accetta',async()=>{await iscriviR();const r=await chiamaR('entra',x);if(r.no)throw r;arrivaR(r.p,{io:true});if(poi)poi();apriR(r.p.id)});
 async function azioneR(g,fa,x={}){try{const r=await chiamaR(fa,{g:g.id,...x});if(r.p)arrivaR(r.p,{io:true});else if(r.no==='partita')persaR(g)}catch(e){notiziaR(guaioR(e))}}
 // il codice si può dettare, scrivere, o incollare con tutto il link
@@ -34,8 +33,8 @@ async function invitoR(codice){vaiR({invito:{codice,stato:'cerca'}});const i=awa
 function copertinaR(tit,cls,via,...dis){const c=el('div','copertina carta '+cls),t=el('div');if(via){const b=bott(null,via,'torna','su');b.setAttribute('aria-label','Indietro');c.append(b)}if(tit)t.append(el('h1','',tit));c.append(...dis,t);return c}
 const scelteR=(L,su,f,c)=>{const d=el('div',c);d.setAttribute('role','radiogroup');for(const[k,t,fig]of L){const b=bott(null,()=>f(k));if(fig)b.append(fig);b.append(el('span','',t));b.setAttribute('role','radio');b.setAttribute('aria-checked',k===su);d.append(b)}return d},guaioP=()=>guaioT?el('p','guaio',guaioT):null,due_=(...p)=>{const s=el('span','coppia_');s.append(...p.map(pezzo));return s};
 function pagSfidaR(){const con=Rete.con,q=el('div','modulo'),salvaS=()=>{cassetto('scelta',sceltaR);tutto()},col=scelteR([['w','Bianco',due_('K')],['r','A caso',due_('K','k')],['b','Nero',due_('k')]],sceltaR.colore,k=>{sceltaR.colore=k;salvaS()},'tre'),va=occupatoR==='crea';col.dataset.pezzi='incisi';
-  const oro=scelteR(OROLOGI.map((o,i)=>[i,o[2]]),sceltaR.oro,i=>{sceltaR.oro=i;salvaS()},'scelte'),b=bott(va?'Un attimo…':con?'Sfida '+primoR(con.nome):'Crea la sfida',creaR,'pieno');b.disabled=!!occupatoR;
-  q.append(el('p','et','Il tuo colore'),col,el('p','et','L’orologio'),oro,...[guaioP()].filter(Boolean),b);
+  const oro=sceltaC(sceltaR.t,t=>{sceltaR.t=t;salvaS()}),b=bott(va?'Un attimo…':con?'Sfida '+primoR(con.nome):'Crea la sfida',creaR,'pieno');b.disabled=!!occupatoR;
+  q.append(el('p','et','Il tuo colore'),col,el('p','et','Il tempo'),oro,...[guaioP()].filter(Boolean),b);
   if(!con){const f=el('form','codice'),i=el('input'),k=bott('Entra',null,'panna');i.type='text';i.id='codice';i.placeholder='K7F 3QP';i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;i.maxLength=200;i.setAttribute('aria-label','Codice della sfida');k.type='submit';f.append(i,k);f.onsubmit=e=>{e.preventDefault();const c=codiceR(i.value);if(!c){guaioT='Il codice ha sei segni, per esempio K7F 3QP.';return tutto()}i.blur();conProfiloR(()=>invitoR(c))};q.append(el('p','et','Hai ricevuto un codice?'),f)}
   return[copertinaR(con?'Sfida '+primoR(con.nome):'Sfida un amico','duello',lasciaR,disegno('d-wk-su'),disegno('d-bk-su')),q]}
 // la sfida è pronta: si manda il link e si aspetta. L'altro re è ancora un'ombra
@@ -84,7 +83,7 @@ const pattaR=g=>confermaR('Proponi la patta?',`Se ${luiR(g)} accetta, la partita
 async function rivincitaR(g){const s=Rete.L.get(g.seguito);if(s&&s.stato==='attesa'&&!s.mia)return accettaR({g:s.id});await occupa('rivincita',async()=>{const r=await chiamaR('rivincita',{g:g.id});if(r.no)throw r;g.seguito=r.p.id;arrivaR(r.p,{io:true});salvaR();if(r.p.stato==='gioca')apriR(r.p.id)})}
 // da una partita dell'archivio: se l'arbitro la ricorda ancora è una rivincita, altrimenti una sfida nuova alla stessa persona
 function rivincitaDi(g){const s=Rete.L.get(g.rete);if(!s||!s.lui)return sfidaR(Rete.A.find(a=>a.id===g.con));apriR(s.id);rivincitaR(s)}
-function confermaR(t,x,si,f){$('conft').textContent=t;$('confx').textContent=tip(x);const b=$('confsi');b.textContent=si;b.onclick=()=>{$('conferma').close();f()};$('conferma').showModal()}
+const confermaR=confermaC;
 
 // ---------- quello che succede mentre guardo, o mentre sono altrove
 function eventoR(t,g,e={},o={}){const qui=ctx==='rete'&&Rete.aperta===g.id,n=luiR(g),ap=apertaR();if(!t)return titoloR();

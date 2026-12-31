@@ -7,7 +7,7 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='2.5','31 dicembre 2026'
+NUMERO,DATA='2.6','31 dicembre 2026'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
@@ -15,7 +15,7 @@ cerca="Gioco degli scacchi in italiano con un maestro che parla. Si gioca contro
 dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.'
 QUANTIP=f"{r('problemi.js').count(chr(10))-1+(len(json.load(open('../libro/problemi.json'))['righe']) if os.path.exists('../libro/problemi.json') else 0):,}".replace(',','.')
 js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js'])
-parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','gioca.js','analisi.js','impara.js','allenati.js','repertorio.js','grafite.js','aspetto.js','avvio.js']
+parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','orologio.js','gioca.js','analisi.js','impara.js','allenati.js','repertorio.js','grafite.js','aspetto.js','avvio.js']
 solofuori=['fuori.js','rete.js','amico.js','profilo.js','benvenuto.js']
 app=lambda fuori:''.join(r(f) for f in(parti[:-1]+solofuori+parti[-1:] if fuori else parti)).replace('%QUANTIP%',QUANTIP)
 DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i')

@@ -11,6 +11,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 ## Che cosa si può fare
 
 - **Giocare** contro il computer, da Principiante a Stockfish 19 al massimo della forza, oppure in due sullo stesso schermo. Se una mossa costa cara il maestro ti ferma prima che l'avversario risponda. Quando serve dà un indizio o dice che cosa minaccia l'altro.
+- **Giocare a tempo**, contro il computer, in due o con gli amici: Bullet, Blitz, Rapida e Classica, da 1 minuto a 3 ore a testa, con o senza secondi in più a ogni mossa.
 - **Sfidare un amico a distanza.** Si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. Durante la partita il maestro tace; alla fine la riguarda con te.
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
 - **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno, la sua precisione e una stima dell'abilità in punti Elo. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.

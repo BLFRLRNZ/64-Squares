@@ -166,7 +166,7 @@ async function analizza(q,basta,parz){vai(q.fen,q.mosse||[]);const mpv=q.mpv||1,
 function sequenza(s){const out=[];let n=0;for(const m of s){if(!legali().includes(m))break;const p=LET[bd[m&127]&7],c=LET[m>>14&7].trim(),nm=nome(m);fa(m);n++;out.push({u:uci(m),s:nm,p,c,x:scacco(lato)})}while(n--)disfa();return out}
 async function scegli(q){vai(q.fen,q.mosse||[]);const L=legali();if(!L.length)return null;
   if(q.liv==='p'&&Math.random()<.3)return uci(L[Math.random()*L.length|0]);
-  if(q.liv==='3'||q.liv==='4'){const r=await analizza({...q,ms:q.liv==='4'?1800:q.ms||600,mpv:q.liv==='4'?1:3});const b=r.linee[0],v=r.linee.filter(l=>!b.m&&!l.m&&b.p-l.p<12);return(v.length?v[Math.random()*v.length|0]:b).pv[0].u}
+  if(q.liv==='3'||q.liv==='4'){const r=await analizza({...q,ms:q.liv==='4'?Math.min(1800,q.ms||1800):q.ms||600,mpv:q.liv==='4'?1:3});const b=r.linee[0],v=r.linee.filter(l=>!b.m&&!l.m&&b.p-l.p<12);return(v.length?v[Math.random()*v.length|0]:b).pv[0].u}
   const d=q.liv==='2'?2:1,rum=q.liv==='2'?20:170;fine=ora()+3000;stop=false;let bm=0,bv=-1e9;
   for(const m of L){fa(m);const v=-cerca(d-1,-INF,INF,1,false)+Math.random()*rum;disfa();if(v>bv){bv=v;bm=m}}return uci(bm||L[0])}
 // posizione, nomi e fatti

@@ -16,8 +16,8 @@ const bott=(t,f,c,ic)=>{const b=el('button',c||'');b.type='button';if(ic)b.inner
 const M=Motore();
 
 // ---------- stato
-const NUOVO={nv:3,id:'',mosse:[],mode:FUORI?'1':'claude-sonnet-5-6',me:'w',flip:false,say:'',who:'',note:{},coach:'errori',voce:FUORI?'motore':'claude-sonnet-5-6',aspetto:null,mix:null,parla:true,tel:false,timbro:'',ritmo:.9,barra:false,stile:3};
-const PREF=['mode','coach','voce','aspetto','mix','parla','tel','timbro','ritmo','barra','stile'];
+const NUOVO={nv:3,id:'',mosse:[],mode:FUORI?'1':'claude-sonnet-5-6',me:'w',flip:false,say:'',who:'',note:{},coach:'errori',voce:FUORI?'motore':'claude-sonnet-5-6',aspetto:null,mix:null,parla:true,tel:false,timbro:'',ritmo:.9,barra:false,tempo:[0,0],oro:null,finita:null,stile:3};
+const PREF=['mode','coach','voce','aspetto','mix','parla','tel','timbro','ritmo','barra','tempo','stile'];
 let S={...NUOVO},P=M.partita(INIZIO,[]),ctx='gioca',sel=-1,pronto=false,sample=null,db=null,attrezzi=false;
 let vista=null,pausa=false,guarda=false,pensa=null,rotto=false,avviso='',passoAiuto=0,giro=0;                       // la partita in corso
 let A=null,L=null,Z=null,K=null,O=null;                                                                             // analisi, lezione, problemi, coordinate, aperture
@@ -30,7 +30,7 @@ let devia=c=>c,inCorso=()=>null,primaVolta=()=>false,perNome=()=>'',segnaConto=(
 const conNomi=g=>g.mode==='pgn'||g.mode==='amico';
 const nuovoId=()=>'p'+Date.now().toString(36),impronta=t=>{let h=0;for(const c of t)h=Math.imul(h,31)+c.charCodeAt(0)|0;return'g'+(h>>>0).toString(36)};
 const FINI={matto:'Scacco matto',stallo:'Stallo',materiale:'Patta',cinquanta:'Patta',ripetizione:'Patta'},PERCHE={stallo:'nessuna mossa e nessuno scacco',materiale:'non ci sono più pezzi per dare matto',cinquanta:'cinquanta mosse senza catture',ripetizione:'la stessa posizione tre volte'};
-const esito=(p,me)=>FINI[p.fine]+': '+(p.fine==='matto'?(me&&(p.w?'b':'w')===me?'hai vinto':'vince '+col(!p.w)):PERCHE[p.fine]);
+const esito=(p,me)=>p.fine==='tempo'?'Tempo finito: '+(p.vince==='½'?'patta, mancano i pezzi per dare matto':me?(p.vince===me?'hai vinto':'hai perso'):'vince '+col(p.vince==='w')):p.fine==='abbandono'?(me?(p.vince===me?'L’avversario ha lasciato: hai vinto':'Hai lasciato la partita'):Mai(col(p.vince==='b'))+' ha lasciato: vince '+col(p.vince==='w')):p.fine==='accordo'?'Patta d’accordo':FINI[p.fine]+': '+(p.fine==='matto'?(me&&(p.w?'b':'w')===me?'hai vinto':'vince '+col(!p.w)):PERCHE[p.fine]);
 
 // ---------- i motori nei worker, con riserva nella pagina
 function Operaio(Motore,manda){const m=Motore();let coda=[],va=false,basta=false;
