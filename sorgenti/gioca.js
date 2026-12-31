@@ -3,19 +3,21 @@
 const PART=()=>P[P.length-1],altrui=p=>S.mode!=='0'&&p.w!==(S.me==='w'),segue=()=>!S.oro&&S.mode!=='0'&&(S.coach==='errori'||S.coach==='sempre'),rifai=()=>{P=M.partita(INIZIO,S.mosse);if(S.finita)P[P.length-1]={...P[P.length-1],fine:S.finita.t,vince:S.finita.v}},GN=n=>{C.gioca.N=S.oro&&!n.tit&&!n.x?{...n,nulla:1}:n;return n};
 const tocc=()=>vista==null&&!PART().fine&&!pausa;
 function altroGioco(){const p=PART();menu([['Nuova partita','nuova',apriDlg],S.mosse.length>3&&!p.fine&&!S.oro?['Riguardala fin qui','play',()=>riguarda()]:null,['Gira la scacchiera','flip',()=>{S.flip=!S.flip;tutto()}],S.mosse.length>1&&!p.fine&&!S.oro&&pronto?['Abbandona','x',lasciaC]:null])}
-F.gioca={pagina:()=>false,ora:()=>vista!=null?P[vista]:PART(),girata:()=>S.flip,ultima:()=>F.gioca.ora().u,mosse:p=>p.leg,muovi:gioca,chiudi(){},
+F.gioca={pagina:()=>false,ora:()=>vista!=null?P[vista]:PART(),girata:()=>S.flip,ultima:()=>F.gioca.ora().u,mosse:p=>p.leg,muovi:gioca,chiudi(){},conferma:()=>S.conferma==='si',
+  // le mosse già fatte: una alla volta coi tasti, o toccandole nell'elenco. Un tocco sulla scacchiera riporta alla partita
+  scorri:d=>guardaMossa((vista??P.length-1)+d),tocco:()=>vista!=null&&(guardaMossa(P.length-1),true),fila:()=>S.oro&&S.mosse.length?filaMosse(P,{},vista??S.mosse.length,guardaMossa):null,
   puoi:()=>pronto&&!(S.oro&&S.oro.ferma)&&vista==null&&!pausa&&!guarda&&!PART().fine&&!altrui(PART()),bloccato:t=>{avviso=t;tutto();clearTimeout(F.gioca.t);F.gioca.t=setTimeout(()=>{avviso='';vedi('gioca')},3500)},
   bollo(){const i=(vista??S.mosse.length)-1,n=S.note[i];return n&&TIPI[n.v]&&segue()?{c:S.mosse[i].slice(2,4),v:n.v}:null},
   conBarra:()=>S.barra&&!inTempo(),val(){for(let n=S.mosse.length;n>=0&&n>S.mosse.length-3;n--){const q=P[n];if(q.fine)return{p:q.fine==='matto'?(q.w?-1:1):0,t:q.fine==='matto'?'matto':'½'};const a=An.get(S.mosse.slice(0,n).join(' '))?.r;if(a)return{p:prob(a.linee[0])*(q.w?1:-1),t:breve(a.linee[0],q.w)}}return{p:0,t:'0,0'}},
   testa:()=>testaG(),piede:()=>piedeG(),
-  barra(){const p=PART(),no=!pronto,ch=[['Chiedi',0,()=>apriChiedi(true),no||guarda,'sc']];
-    if(vista!=null)return[['Mossa precedente','su',()=>guardaMossa(vista-1),vista<1,'tondo'],['Mossa successiva','giu',()=>guardaMossa(vista+1),vista>=P.length-1,'tondo'],['Torna alla partita',0,()=>guardaMossa(P.length-1),0,'pr']];
+  barra(){const p=PART(),no=!pronto,prima=['Mossa precedente','su',()=>F.gioca.scorri(-1),!S.mosse.length||guarda,'tondo'],ch=[['Chiedi',0,()=>apriChiedi(true),no||guarda,'sc']];
+    if(vista!=null)return[[...prima.slice(0,3),vista<1,'tondo'],['Mossa successiva','giu',()=>guardaMossa(vista+1),vista>=P.length-1,'tondo'],['Torna alla partita',0,()=>guardaMossa(P.length-1),0,'pr']];
     if(pausa)return[['Riprova',0,annulla,0,'pr'],['Va bene così',0,()=>{pausa=false;C.gioca.frecce=[];zitto();zittaVoce();avanti();tutto()},0,'sc'],...(parlo()?[['Chiedi al maestro','chiedi',()=>apriChiedi(true),0,'tondo']]:[])];
     if(rotto)return[['Fai riprovare Claude',0,()=>{S.say='';avanti();tutto()},0,'pr'],['Cambia',0,apriDlg,0,'sc']];
     if(p.fine)return[['Com’è andata',0,()=>riguarda({tab:'riepilogo'}),0,'pr'],['Nuova partita',0,apriDlg,0,'sc']];
     // con l'orologio il maestro tace: niente indizi, si può solo fermare il tempo o finire
-    if(S.oro)return S.oro.ferma?[['Riprendi','play',riprendiC,no,'pr'],['Abbandona',0,lasciaC,no,'sc']]:[['Pausa','pausa',pausaC,no||S.mosse.length<=S.oro.z,'sc'],...(S.mode==='0'?[['Patta',0,pattaC,no||!partitaC(),'sc']]:[]),['Abbandona',0,lasciaC,no||S.mosse.length<=S.oro.z,'sc']];
-    return[passoAiuto===2&&parlo()?['Perché?',0,perche,no,'pr']:[passoAiuto===1?'Mostrala':'Un indizio',0,aiuto,no||altrui(p)||guarda,'pr'],...(parlo()?ch:[['Minacce',0,minacce,no||altrui(p)||guarda,'sc']]),['Annulla la mossa','undo',annulla,no||!S.mosse.length,'tondo undo']]},
+    if(S.oro)return S.oro.ferma?[['Riprendi','play',riprendiC,no,'pr'],['Abbandona',0,lasciaC,no,'sc']]:[prima,['Pausa','pausa',pausaC,no||S.mosse.length<=S.oro.z,'tondo'],...(S.mode==='0'?[['Patta',0,pattaC,no||!partitaC(),'sc']]:[]),['Abbandona',0,lasciaC,no||S.mosse.length<=S.oro.z,'sc']];
+    return[prima,passoAiuto===2&&parlo()?['Perché?',0,perche,no,'pr']:[passoAiuto===1?'Mostrala':'Un indizio',0,aiuto,no||altrui(p)||guarda,'pr'],...(parlo()?ch:[['Minacce',0,minacce,no||altrui(p)||guarda,'sc']]),['Annulla la mossa','undo',annulla,no||!S.mosse.length,'tondo undo']]},
   quadro(){if(!S.mosse.length)return null;const h=el('h3','','Le mosse');const r=[h,filaMosse(P,segue()?S.note:{},vista??S.mosse.length,guardaMossa)];if(S.who)r.push(el('p','chi',S.who));return r},
   spunti:()=>PART().fine||vista!=null||S.oro?[]:[...(pronto&&tocc()&&!guarda&&!altrui(PART())?[['Che cosa minaccia?',minacce]]:[]),'Che piano ho?','Chi sta meglio?'],riserbo:()=>pausa?' Non dire la mossa migliore, a meno che la chieda in modo esplicito.':'',fenProva:()=>pausa?P[P.length-2].fen:F.gioca.ora().fen,
   async fatti(){if(pausa)return quadroErrore(S.mosse,P,S.mosse.length-1,S.note[S.mosse.length-1],S.me);const i=vista??S.mosse.length,p=P[i],a=p.fine?null:await analisi(S.mosse.slice(0,i)),n=S.note[i-1];

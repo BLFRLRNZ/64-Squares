@@ -2,7 +2,7 @@
 // ---------- solo nella versione per GitHub: l'account. Con un nickname e una password si ritrova tutto su un altro telefono
 // Profilo, amici, Elo e partite a distanza stanno già sul server. Quello che starebbe solo qui (lezioni, problemi, partite giocate, aspetto) viaggia nello «zaino»: un testo compresso, che il server conserva senza guardarci dentro. La chat resta fuori: sta solo sui telefoni
 // La password non esce mai da qui: al server va una chiave ricavata da lei e dal nickname con tanti giri, così provarne tante costa caro. I giri e il modo non si cambiano più, altrimenti chi ha già un account resta fuori. Come password va bene qualunque testo
-const GIRI=600000,TETTOZ=58000,PORTA=['mode','coach','aspetto','mix','ritmo','barra','tempo','stile'];
+const GIRI=600000,TETTOZ=58000,PORTA=['mode','coach','aspetto','mix','ritmo','barra','tempo','conferma','stile'];
 async function chiaveC(nick,pw){const b=t=>new TextEncoder().encode(t),k=await crypto.subtle.importKey('raw',b(pw.normalize('NFKC')),'PBKDF2',false,['deriveBits']);return Array.from(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b('64squares '+nick.toLowerCase()),iterations:GIRI},k,256)),x=>x.toString(16).padStart(2,'0')).join('')}
 
 // ---------- lo zaino. v è la versione che c'è anche sul server, f com'era fatto allora, via le partite cancellate

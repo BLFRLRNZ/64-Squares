@@ -60,7 +60,7 @@ def distanza(g,vedi):
     for i,s in enumerate(('la partita a distanza','aspetto un amico','un amico mi sfida')):
         N('analisi');g.locator('.incorso .partita').nth(i).click();ferma();vedi(s)
         if not i:
-            g.click('#barra >> text=Patta');ferma();vedi('una conferma');g.click('#conferma .testo');ferma(200);g.locator('.mosse button').nth(2).click();ferma();vedi('una mossa di prima')
+            g.click('#barra >> text=Patta');ferma();vedi('una conferma');g.click('#conferma .testo');ferma(200);g.locator('.mosse button:visible').nth(2).click();ferma();vedi('una mossa di prima')
     g.evaluate("localStorage.setItem('64squares-aperta',JSON.stringify('40000000-0000-4000-8000-000000000000'))");g.reload();ferma(1200);vedi('la partita a distanza finita')
     N('profilo');g.locator('.amico_').first.click();ferma(600);vedi('la chat');g.click('#postaf button >> nth=0');ferma(700);vedi('un messaggio non partito');g.click('#postasu')
 def primavolta(g,vedi):

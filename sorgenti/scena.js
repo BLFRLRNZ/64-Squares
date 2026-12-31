@@ -39,7 +39,8 @@ const RESTO={gioca:[312,222],rete:[330,258],esercizio:[332,250],replay:[338,266]
 function confine(pag){if(soloCielo())return innerHeight-RIVA;const q=pag&&$(ctx==='imposta'?'imposta':'pagina'),re=pag&&q.querySelector('.re2'),e=re||(pag?q.querySelector('.prima,.copertina,.foglio'):document.querySelector('.tela'));return!e?200:cima(e)+(re?re.offsetHeight-2:Math.min(e.offsetHeight/2,pag?150:9999))}
 function misura(){const r=document.documentElement,pag=$('schermo').hidden,w=r.clientWidth,h=innerHeight,u=h-bordi(),lg=largo();
   if(!pag){const[comodo,minimo]=RESTO[ctx==='rete'?ctx:r.dataset.modo]||RESTO.gioca;r.classList.toggle('basso',!lg&&u-w<comodo);let l=lg?Math.max(280,Math.min(760,w*.54,u-190)):Math.max(280,u-minimo);if(!lg&&l>w-24)l=w;r.style.setProperty('--lato',Math.round(l)+'px')}
-  trabocca=!pag&&$('schermo').offsetHeight>h+4;r.style.setProperty('--alto',Math.max(h,$('tavolo').offsetHeight)+'px');r.style.setProperty('--confine',Math.round(confine(pag))+'px');prova(mareggia)}
+  // le mosse stanno sotto la scacchiera se ce n'è il posto; altrimenti si trovano scorrendo
+  r.classList.toggle('confila',!pag&&$('fila').childElementCount>0&&$('fila').offsetHeight>=40);trabocca=!pag&&$('schermo').offsetHeight>h+4;r.style.setProperty('--alto',Math.max(h,$('tavolo').offsetHeight)+'px');r.style.setProperty('--confine',Math.round(confine(pag))+'px');prova(mareggia)}
 // un disegno che non riesce non deve mai fermare la partita
 const prova=f=>{try{f()}catch(e){console.warn('disegno',e)}},disegni=q=>{for(const c of q.querySelectorAll('canvas'))if(c.traccia)prova(c.traccia)};
 const rimisura=()=>{cancelAnimationFrame(misTok);misTok=requestAnimationFrame(()=>{misura();velo()})};
