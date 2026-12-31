@@ -91,7 +91,7 @@ const confermaR=confermaC;
 
 // ---------- quello che succede mentre guardo, o mentre sono altrove
 function eventoR(t,g,e={},o={}){const qui=ctx==='rete'&&Rete.aperta===g.id&&!Chat.con,n=luiR(g),ap=apertaR();if(!t)return titoloR();
-  if(/fine|comincia|vecchia/.test(t))Rete.quando=0;if(t==='fine'||t==='vecchia')archiviaR(g);if(t==='vecchia')return;
+  if(/fine|comincia|vecchia/.test(t))Rete.quando=0;if(t==='comincia')setTimeout(allineaR,900); // c'è un amico in piùif(t==='fine'||t==='vecchia')archiviaR(g);if(t==='vecchia')return;
   if(t==='comincia'){if(!o.io){if(qui||ctx==='rete'&&ap&&ap.seguito===g.id){tocR();apriR(g.id)}else notiziaR(n+' ha accettato la sfida','Gioca',()=>apriR(g.id))}}
   else if(t==='sfida'){if(ctx==='rete'&&ap&&ap.stato==='finita'&&ap.lui&&g.lui&&ap.lui.id===g.lui.id){ap.seguito=g.id;tocR();tutto()}else notiziaR((g.lui?g.lui.nome:'Un amico')+' ti sfida','Vedi',()=>apriR(g.id))}
   else if(t==='annullata'){Rete.L.delete(g.id);salvaR();if(!o.io)notiziaR(g.me?n+' ha annullato la partita':g.mia?n+' per ora dice di no':'La sfida è stata ritirata');if(qui&&g.me)Rete.L.set(g.id,g);if(ctx==='rete')qui&&!g.me?lasciaR():tutto()}

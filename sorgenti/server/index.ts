@@ -11,8 +11,9 @@ const M = Motore()
 const manda = (via: string, x: unknown) => fetch(CASA + via, { method: 'POST', headers: TESTE, body: JSON.stringify(x) })
 async function db(f: string, x: Record<string, unknown>) {
   const r = await manda('/rest/v1/rpc/' + f, x)
-  if (!r.ok) throw Error(f + ' ' + r.status + ' ' + (await r.text()).slice(0, 300))
-  return r.json()
+  const t = await r.text()
+  if (!r.ok) throw Error(f + ' ' + r.status + ' ' + t.slice(0, 300))
+  return t ? JSON.parse(t) : null
 }
 
 const esa = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')

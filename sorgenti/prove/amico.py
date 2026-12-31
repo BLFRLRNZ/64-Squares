@@ -11,6 +11,7 @@ def giocano(x,y,mosse):
         muovi(g,u);g.wait_for_timeout(120)
 def cancella(g):
     return g.evaluate("""async s=>{const io=JSON.parse(localStorage.getItem('64squares-io')||'{}');if(!io.id)return'chi';const f=fa=>fetch(s+'/functions/v1/gioco',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:[io.id,io.seg],fa})}).then(r=>r.json());await f('cancella');return(await f('mie')).no}""",SERVER)
+in_viaggio=lambda g:g.evaluate("""async s=>{const io=JSON.parse(localStorage.getItem('64squares-io'));return(await(await fetch(s+'/functions/v1/gioco',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:[io.id,io.seg],fa:'mie'})})).json()).M.length}""",SERVER)
 # gli errori che vengono solo dall'aver staccato la rete apposta non contano
 guai=lambda g:[e for e in g.err if not re.search('WebSocket|ERR_INTERNET|ERR_NETWORK',e)]
 with sync_playwright() as p:
@@ -20,6 +21,7 @@ with sync_playwright() as p:
         print('la sfida');A.click('.nome');A.click('#nw-amico');A.wait_for_timeout(300);A.click('.tre button >> nth=0');A.click('.modulo .tipi button >> text=Blitz');A.click('.modulo .pieno');A.wait_for_selector('.segreto',timeout=15000);cod=re.sub(r'\W','',T(A,'.segreto b'));ok('c’è un codice da mandare',len(cod)==6,cod)
         B.evaluate(f"location.hash='#sfida-{cod}'");ok('chi apre il link vede chi lo sfida',attendi(B,lambda:'Prova Anna' in T(B,'#benvenuto'),15),T(B,'#benvenuto'));ok('e deve dire chi è',B.is_disabled('#benvenuto .pieno'));B.fill('#nomeio','Prova Marco');B.click('#benvenuto .pieno')
         ok('si comincia, su tutti e due',attendi(B,lambda:due(B),15) and attendi(A,lambda:due(A),15),di(A));ok('ognuno vede il nome dell’altro','Prova Marco' in T(A,'#testa') and 'Prova Anna' in T(B,'#testa'))
+        print('la chat');A.click('#testa [aria-label^="Scrivi a"]');A.fill('#postax','Buona fortuna!');A.click('#postas button');ok('un messaggio arriva subito',attendi(B,lambda:B.is_visible('#notizia') and 'Buona fortuna!' in T(B,'#notizia'),15));B.click('#notizia button');B.wait_for_timeout(300);B.click('#postaf button >> nth=0');ok('e torna la risposta',attendi(A,lambda:T(A,'#postal').count('|')>=4,15),T(A,'#postal'));A.click('#postasu');B.click('#postasu');ok('sul server non resta niente',attendi(A,lambda:in_viaggio(A)==0 and in_viaggio(B)==0,8))
         print('la partita');giocano(A,B,'e2e4 e7e5 d1h5 b8c6'.split());ok('le mosse arrivano',attendi(A,lambda:'Tocca a te' in di(A,'#piede'),15),di(A))
         A.click('#barra >> text=Patta');A.click('#confsi');ok('la patta si propone',attendi(B,lambda:'propone la patta' in di(B),15),di(B));B.click('#barra >> text=Continuo');ok('e si può dire di no',attendi(A,lambda:'Niente patta' in di(A,'#piede'),15),di(A,'#piede'))
         ca.set_offline(True);muovi(A,'f1c4');A.wait_for_timeout(1500);ok('senza rete la mossa aspetta','manca la rete' in di(A),di(A));ca.set_offline(False);ok('e parte da sola quando torna',attendi(B,lambda:'Tocca a te' in di(B,'#piede'),25),di(B))

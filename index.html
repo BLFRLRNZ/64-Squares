@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 2.8, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 2.9, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
@@ -434,7 +434,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 2.8, 31 dicembre 2026</small></p></div>
+<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 2.9, 31 dicembre 2026</small></p></div>
 </div>
 </section>
 </main>
@@ -4726,7 +4726,7 @@ const confermaR=confermaC;
 
 // ---------- quello che succede mentre guardo, o mentre sono altrove
 function eventoR(t,g,e={},o={}){const qui=ctx==='rete'&&Rete.aperta===g.id&&!Chat.con,n=luiR(g),ap=apertaR();if(!t)return titoloR();
-  if(/fine|comincia|vecchia/.test(t))Rete.quando=0;if(t==='fine'||t==='vecchia')archiviaR(g);if(t==='vecchia')return;
+  if(/fine|comincia|vecchia/.test(t))Rete.quando=0;if(t==='comincia')setTimeout(allineaR,900); // c'è un amico in piùif(t==='fine'||t==='vecchia')archiviaR(g);if(t==='vecchia')return;
   if(t==='comincia'){if(!o.io){if(qui||ctx==='rete'&&ap&&ap.seguito===g.id){tocR();apriR(g.id)}else notiziaR(n+' ha accettato la sfida','Gioca',()=>apriR(g.id))}}
   else if(t==='sfida'){if(ctx==='rete'&&ap&&ap.stato==='finita'&&ap.lui&&g.lui&&ap.lui.id===g.lui.id){ap.seguito=g.id;tocR();tutto()}else notiziaR((g.lui?g.lui.nome:'Un amico')+' ti sfida','Vedi',()=>apriR(g.id))}
   else if(t==='annullata'){Rete.L.delete(g.id);salvaR();if(!o.io)notiziaR(g.me?n+' ha annullato la partita':g.mia?n+' per ora dice di no':'La sfida è stata ritirata');if(qui&&g.me)Rete.L.set(g.id,g);if(ctx==='rete')qui&&!g.me?lasciaR():tutto()}
@@ -4826,7 +4826,7 @@ if(window.visualViewport)for(const e of['resize','scroll'])visualViewport.addEve
   $('postaaltro').onclick=()=>{const a=Chat.con;menu([['Sfida '+primoR(a.nome),'gioca',()=>{chiudiChat();sfidaR(a)}],['Cancella questa chat','x',()=>confermaR('Cancellare la chat?','I messaggi spariscono da questo telefono. Su quello di '+primoR(a.nome)+' restano.','Cancella',()=>buttaChat(a.id))]])};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&Chat.con&&!document.querySelector('dialog[open]'))chiudiChat()})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)Chat.letta=rileggiM()});
 // il tasto accanto al nome, durante la partita
-const tastoChat=g=>{const a=g.lui&&Rete.A.find(a=>a.id===g.lui.id);if(!a||a.muto||Io.chat===false)return null;const b=bott(null,()=>apriChat(a),nuoviM(a.id)?'segnala':'','chiedi');b.setAttribute('aria-label','Scrivi a '+primoR(a.nome)+(nuoviM(a.id)?', ci sono messaggi nuovi':''));return b};
+const tastoChat=g=>{const a=g.lui&&/gioca|finita/.test(g.stato)&&(Rete.A.find(a=>a.id===g.lui.id)||g.lui);if(!a||a.muto||Io.chat===false)return null;const b=bott(null,()=>apriChat(a),nuoviM(a.id)?'segnala':'','chiedi');b.setAttribute('aria-label','Scrivi a '+primoR(a.nome)+(nuoviM(a.id)?', ci sono messaggi nuovi':''));return b};
 async function accendiChat(si){const era=Io.chat;Io.chat=si;tutto();try{await iscriviR();const r=await chiamaR('parla',{si});if(r.no)throw r}catch(e){Io.chat=era;notiziaR(guaioR(e))}salvaIo();tutto()}
 
 // ---------- solo nella versione per GitHub: le notifiche. Arrivano anche con l'app chiusa: le riceve sw.js, e un tocco porta al punto giusto
