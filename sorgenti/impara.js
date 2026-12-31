@@ -55,7 +55,7 @@ const fatte_=(n,tot,una,tante)=>`${n} ${n===1?una:tante} su ${tot}`;
 function modi(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,a=STUDIO.filter(s=>prog.studi[s.id]).length,e=miei().length,c=Math.max(0,...Object.values(prog.coord));return[
   ['lezioni','Tutte le lezioni','Dai pezzi ai finali, con calma',n?fatte_(n,TUTTE.length,'fatta','fatte'):TUTTE.length+' lezioni',()=>entraIn('lezioni')],
   ['problemi','Problemi','Per tema, per difficoltà, o su misura',daRif().length>4?daRif().length+' da rifare':prog.risolti?`${prog.risolti} risolt${prog.risolti===1?'o':'i'}, livello ${prog.pr}`:QUANTIP+' problemi',()=>entraIn('problemi')],
-  ['aperture','Aperture','Tutte, dalle più giocate alle più strane',daRip().length?daRip().length+' da ripassare':a?fatte_(a,STUDIO.length,'vista','viste'):QUANTE+' aperture',()=>entraIn('aperture')],
+  ['aperture','Aperture','Come sono nate, e come si giocano',daRip().length?daRip().length+' da ripassare':a?fatte_(a,STUDIO.length,'vista','viste'):QUANTE+' aperture',()=>entraIn('aperture')],
   ['errori','I tuoi errori','Le mosse sbagliate, da rifare',e?e+' da ripassare':'Nessuno, per ora',()=>apriProb('miei')],
   ['corsa','Corsa a tempo','Quanti ne risolvi prima di tre errori',Math.max(recordC(3),recordC(5),recordC(0))?'Record: '+Math.max(recordC(3),recordC(5),recordC(0)):'',()=>entraIn('corsa')],
   ['coordinate','Coordinate','Le case e i salti del cavallo, a colpo d’occhio',c?'Record: '+c:'',()=>entraIn('coordinate')],

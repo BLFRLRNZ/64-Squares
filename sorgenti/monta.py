@@ -7,14 +7,14 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib,subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='3.22','31 dicembre 2026'
+NUMERO,DATA='3.23','31 dicembre 2026'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
-cerca="Gioco degli scacchi in italiano con un maestro che parla. Si gioca contro Claude, contro il computer o in due; le partite finite ripartono da sole dalla prima mossa e vengono commentate mossa per mossa. C'è l'analisi con Stockfish 19, con precisione, tipi di mossa e aperture, e un corso con lezioni, problemi, corsa a tempo e coordinate. In Casa 65 le partite più celebri della storia sono raccontate a voce, mossa per mossa, e ogni giocatore ha il suo dossier. Ogni partita finita ha un titolo e un disegno preso dal suo momento più importante. Lo stile è Grafite, con pezzi incisi a tratto su una scacchiera di vetro; dall'aspetto si possono mischiare sfondo, scacchiera, pezzi, caratteri e andamento di altri tre stili, Intarsio, Orizzonte e Manifesto."
+cerca="Gioco degli scacchi in italiano con un maestro che parla. Si gioca contro Claude, contro il computer o in due; le partite finite ripartono da sole dalla prima mossa e vengono commentate mossa per mossa. C'è l'analisi con Stockfish 19, con precisione, tipi di mossa e aperture, e un corso con lezioni, problemi, corsa a tempo e coordinate. In Casa 65 le partite più celebri della storia sono raccontate a voce, mossa per mossa, e ogni giocatore ha il suo dossier. Le aperture raccontano come sono nate, e poi si giocano una mossa alla volta. Ogni partita finita ha un titolo e un disegno preso dal suo momento più importante. Lo stile è Grafite, con pezzi incisi a tratto su una scacchiera di vetro; dall'aspetto si possono mischiare sfondo, scacchiera, pezzi, caratteri e andamento di altri tre stili, Intarsio, Orizzonte e Manifesto."
 dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.'
 QUANTIP=f"{r('problemi.js').count(chr(10))-1+(len(json.load(open('../libro/problemi.json'))['righe']) if os.path.exists('../libro/problemi.json') else 0):,}".replace(',','.')
-js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js','storie.js','gente.js'])
+js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js','storie.js','gente.js','origini.js'])
 parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','suoni.js','mano.js','orologio.js','gioca.js','analisi.js','impara.js','allenati.js','repertorio.js','casa65.js','grafite.js','aspetto.js','avvio.js']
 solofuori=['fuori.js','rete.js','amico.js','banco.js','trova.js','punti.js','coda.js','chat.js','avvisi.js','profilo.js','benvenuto.js','account.js','conta.js']
 app=lambda fuori:''.join(r(f) for f in(parti[:-1]+solofuori+parti[-1:] if fuori else parti)).replace('%QUANTIP%',QUANTIP)
