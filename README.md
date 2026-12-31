@@ -18,7 +18,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
 - **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno, la sua precisione e una stima dell'abilità in punti Elo, tutte e due sulla scala di chess.com: la stima confronta le mosse con quello che ci si aspetta da chi gioca. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
 - **Imparare**, con 80 lezioni, 715 problemi da scegliere per tema e difficoltà, tutte le aperture (3.865, di cui 48 spiegate mossa per mossa), i propri errori da rifare, la corsa a tempo e le coordinate.
-- **Ascoltare Casa 65**: le partite più celebri della storia, raccontate a voce mentre i pezzi si muovono. Al momento decisivo il racconto si ferma e chiede la mossa; chi le ha giocate si scopre ascoltando.
+- **Ascoltare Casa 65**: le partite più celebri della storia, raccontate a voce mentre i pezzi si muovono. Nelle mosse chiave il racconto si ferma e chiede la mossa; chi le ha giocate si scopre ascoltando. Dopo la prima storia si apre la sua pagina, con altre partite e un dossier: chi era, come giocava, che cosa ha lasciato.
 - **Cambiare aspetto**: quattro stili, e ogni parte si può prendere da uno diverso.
 
 ## Che cosa resta sul telefono, e che cosa no

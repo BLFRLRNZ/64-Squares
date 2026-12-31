@@ -1,8 +1,10 @@
 
 // ---------- la voce: quella di Claude dove c'è, altrimenti quella del telefono se la si accende
 const NUM=['','uno','due','tre','quattro','cinque','sei','sette','otto'],LETT={a:'a',b:'bi',c:'ci',d:'di',e:'e',f:'effe',g:'gi',h:'acca'},PAR={C:'cavallo',A:'alfiere',T:'torre',D:'donna',R:'re'};
+// i nomi russi si scrivono in un modo e si dicono in un altro: così le voci italiane li leggono giusti
+const DETTI={Spasskij:'Spaschi',Vasjukov:'Vasiukov',Petrosjan:'Petrosian',Najdorf:'Naidorf'};
 function parlato(t){const q=(a,b)=>LETT[a]+' '+NUM[b],fin=(pr,s)=>(pr?', promuove a '+PAR[pr]:'')+(s==='+'?', scacco':s==='#'?', scacco matto':''),pre='(^|[^A-Za-zÀ-ÿ0-9])',post='(?:=([CATD]))?([+#])?(?![A-Za-z0-9])';
-  return tip(t).replace(/[«»"“”]/g,'').replace(/\s*(\?\?|\?!|!!|!\?)/g,'').replace(/O-O-O/g,'arrocco lungo').replace(/O-O/g,'arrocco corto').replace(/(\d+)(?:\.|…)\s*(?=[CATDR]?[a-h1-8]?x?[a-h][1-8]|arrocco)/g,'mossa $1, ')
+  return tip(t).replace(/Spasskij|Vasjukov|Petrosjan|Najdorf/g,x=>DETTI[x]).replace(/[«»"“”]/g,'').replace(/\s*(\?\?|\?!|!!|!\?)/g,'').replace(/O-O-O/g,'arrocco lungo').replace(/O-O/g,'arrocco corto').replace(/(\d+)(?:\.|…)\s*(?=[CATDR]?[a-h1-8]?x?[a-h][1-8]|arrocco)/g,'mossa $1, ')
   .replace(new RegExp(pre+'([CATDR])([a-h]|[1-8])?(x)?([a-h])([1-8])'+post,'g'),(_,p,k,d,x,a,b,pr,s)=>p+PAR[k]+(d?' '+(LETT[d]||NUM[d]):'')+(x?' prende in ':' in ')+q(a,b)+fin(pr,s))
   .replace(new RegExp(pre+'([a-h])x([a-h])([1-8])'+post,'g'),(_,p,c,a,b,pr,s)=>p+'pedone '+LETT[c]+' prende in '+q(a,b)+fin(pr,s))
   .replace(new RegExp(pre+'([a-h])([1-8])'+post,'g'),(_,p,a,b,pr,s)=>p+q(a,b)+fin(pr,s))

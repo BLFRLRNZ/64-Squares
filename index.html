@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 3.5, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 3.6, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
@@ -241,7 +241,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 .copertina.chi_{min-height:392px}.copertina.chi_>div{padding-top:50px}.copertina.chi_ h1{white-space:pre-line;font-size:54px;line-height:1.02}.copertina.chi_ p{font:600 18px/1.2 var(--ui);margin-top:9px}.copertina.chi_ img{width:352px;right:-10px;bottom:-3px}.copertina.chi_>button{position:absolute;z-index:2;left:6px;top:6px;width:44px;height:44px;display:grid;place-items:center}.copertina.chi_>button svg{width:26px;height:26px;stroke-width:2.1}[data-caratteri=forti] .copertina.chi_ h1{font-size:43px}
 @media(max-height:790px) and (max-width:599px){.copertina.chi_{min-height:340px}.copertina.chi_ h1{font-size:48px}.copertina.chi_ img{width:300px}}@media(max-height:690px) and (max-width:599px){.copertina.chi_{min-height:292px}.copertina.chi_>div{padding-top:46px}.copertina.chi_ h1{font-size:42px}.copertina.chi_ img{width:254px;right:-6px}}
 .dossier{--k:var(--fk);--k2:var(--fk2)}.dossier .sez{padding-top:18px}.dossier .nome_{font-size:30px;line-height:1.1;margin:0}.dossier .sotto_{font-size:16.5px;line-height:1.3;margin:5px 0 16px}.dossier .sez>p:not(.sotto_),.dossier details p{color:var(--fk);font-size:18px;line-height:1.5;margin:0 0 13px}
-.dossier figure{margin:0 0 4px;display:grid;justify-items:center}.dossier figure>img{display:block;width:100%;max-width:340px;border-radius:14px;box-shadow:var(--ril)}.dossier figcaption{font-size:14px;line-height:1.3;color:var(--k2);margin-top:8px;text-align:center}.dossier .inciso{height:196px;border-radius:18px;background:var(--ft);place-items:end center;overflow:hidden}.dossier .inciso>img{width:auto;max-width:86%;height:172px;border-radius:0;box-shadow:none;object-fit:contain;object-position:50% 100%}
+.dossier figure{margin:0 0 4px;display:grid;justify-items:center}.dossier figure:not(.inciso)>img{display:block;width:100%;max-width:300px;aspect-ratio:4/5;object-fit:cover;border-radius:16px;box-shadow:var(--ril)}.dossier figcaption{font-size:14px;line-height:1.3;color:var(--k2);margin-top:8px;text-align:center}.dossier .inciso{height:196px;border-radius:18px;background:var(--ft);place-items:end center;overflow:hidden}.dossier .inciso>img{width:auto;max-width:86%;height:172px;border-radius:0;box-shadow:none;object-fit:contain;object-position:50% 100%}
 .dossier dl{display:grid;grid-template-columns:auto 1fr;margin:14px 0 18px;font-size:16.5px;line-height:1.3}.dossier :is(dt,dd){margin:0;padding:9px 0;border-top:1px solid var(--ft)}.dossier dt{font-weight:700;padding-right:18px}.dossier dd{color:var(--fk)}
 :root .dossier .cifre{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;padding:12px 0 20px}:root .dossier .cifre b{font-size:36px;white-space:nowrap}.dossier .cifre small{display:block;font-size:15.5px;line-height:1.25;margin-top:3px}
 .dossier details{border-top:1.5px solid var(--fk)}.dossier summary{align-items:center}.dossier summary::after{content:"";flex:none;width:11px;height:11px;margin:-5px 5px 0 0;border:solid var(--fk);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);transition:transform .2s}.dossier details[open] summary::after{transform:rotate(225deg);margin-top:6px}.dossier details>:last-child{margin-bottom:20px!important}
@@ -454,7 +454,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.5, 31 dicembre 2026</small></p></div>
+<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.6, 31 dicembre 2026</small></p></div>
 </div>
 </section>
 </main>
@@ -1560,15 +1560,17 @@ r3kb1r/pp3ppp/2pp4/4p3/4P1n1/1QNP1q2/PP1P1P1P/R1B2RK1 b kq -|d1f1|f3h3 b3e6 f7e6
 // ---------- Casa 65: le partite celebri, raccontate. Chi è il protagonista si scopre ascoltando: nell'elenco ci sono solo titolo e indizio
 // m le mosse, casa di partenza e di arrivo; c da che parte si guarda; r il racconto, una riga per scena: [dopo quante mosse, testo, altro]
 //   nel testo ogni | è una mossa che si gioca quando la voce arriva lì. a: le mosse fino a quella scorrono mentre la voce parla
-//   v una variante da far vedere; f le mosse da accendere; prima e dopo sono silenzi, in millesimi; n è la scena in cui si dice il nome
-//   q si ferma e chiede la mossa: ok quella giusta, no la risposta alle altre, secondo la casa da cui partono
+//   v una variante da far vedere: i segni | giocano le sue mosse, e quelle che non hanno un segno si giocano prima di parlare; w la continua da dove era arrivata
+//   f le mosse da accendere; prima e dopo sono silenzi, in millesimi; n è la scena in cui si dice il nome
+//   q si ferma e chiede la mossa: ok quella giusta, no la risposta alle altre: secondo la mossa, o la casa da cui parte
+//   (più chiavi con uno spazio in mezzo dicono la stessa cosa). Due o tre domande per storia, non di più
 // g la persona, in gente.js: la prima storia di ognuno la fa scoprire, le altre si trovano nella sua pagina, dopo.
-// chi, dove e avv si leggono quando il nome si sa; ruba è che cosa imparare; poi la lezione (lez) o l'apertura (ap) da cui continuare; fig il disegno
+// dove e avv si leggono quando il nome si sa; ruba è che cosa imparare; poi la lezione (lez) o l'apertura (ap) da cui continuare; fig il disegno
 // I fatti vengono da: Winter (chesshistory.com), Brady, Edge, Averbakh, Sports Illustrated 1960, ChessBase. Niente frasi inventate: quello che
 // non è certo si racconta come incerto. I giudizi sulle mosse li ha controllati Stockfish 19
 const STORIE=[
 {id:'tredici',g:'fischer',t:'Tredici',d:'Una sera d’ottobre, un caldo fuori stagione. Chi ha il nero non ha ancora vinto una partita.',c:'b',
- chi:'Bobby Fischer',dove:'New York, 1956',avv:'contro Donald Byrne',ruba:'Se il re avversario è rimasto al centro, i pezzi attivi possono valere più della donna.',poi:['Ritrova il colpo','lez','fischer'],fig:{k:'p',w:false},
+ dove:'New York, 1956',avv:'contro Donald Byrne',ruba:'Se il re avversario è rimasto al centro, i pezzi attivi possono valere più della donna.',poi:['Ritrova il colpo','lez','fischer'],fig:{k:'p',w:false},
  m:'g1f3g8f6c2c4g7g6b1c3f8g7d2d4e8g8c1f4d7d5d1b3d5c4b3c4c7c6e2e4b8d7a1d1d7b6c4c5c8g4f4g5b6a4c5a3a4c3b2c3f6e4g5e7d8b6f1c4e4c3e7c5f8e8e1f1g4e6c5b6e6c4f1g1c3e2g1f1e2d4f1g1d4e2g1f1e2c3f1g1a7b6a3b4a8a4b4b6c3d1h2h3a4a2g1h2d1f2h1e1e8e1b6d8g7f8f3e1c4d5e1f3f2e4d8b8b7b5h3h4h7h5f3e5g8g7h2g1f8c5g1f1e4g3f1e1c5b4e1d1d5b3d1c1g3e2c1b1e2c3b1c1a2c2',
  r:[
  [0,'È una sera d’ottobre, a New York, e fa caldo come d’estate. In un vecchio circolo di scacchi, fra tende di velluto e muri di legno, non si respira.',{dopo:500}],
@@ -1601,7 +1603,7 @@ const STORIE=[
  [82,'È morto a Reykjavik, nella città dove aveva vinto il titolo. Aveva sessantaquattro anni. Tanti quante le case di una scacchiera.',{dopo:1100}],
  [82,'Si chiamava Robert James Fischer. Per tutti, Bobby.',{n:1,dopo:600}]]},
 {id:'spalle',g:'morphy',t:'Di spalle',d:'Un palco a teatro, tre uomini, una scacchiera. Uno dei tre non vede lo spettacolo.',c:'w',
- chi:'Paul Morphy',dove:'Parigi, 1858',avv:'contro il duca di Brunswick e il conte Isouard',ruba:'Porta fuori tutti i pezzi, e apri le strade prima che l’altro abbia finito di svegliare i suoi.',poi:['Rifai il finale','lez','opera'],fig:{k:'q',w:true,giu:true},
+ dove:'Parigi, 1858',avv:'contro il duca di Brunswick e il conte Isouard',ruba:'Porta fuori tutti i pezzi, e apri le strade prima che l’altro abbia finito di svegliare i suoi.',poi:['Rifai il finale','lez','opera'],fig:{k:'q',w:true,giu:true},
  m:'e2e4e7e5g1f3d7d6d2d4c8g4d4e5g4f3d1f3d6e5f1c4g8f6f3b3d8e7b1c3c7c6c1g5b7b5c3b5c6b5c4b5b8d7e1c1a8d8d1d7d8d7h1d1e7e6b5d7f6d7b3b8d7b8d1d8',
  r:[
  [0,'Parigi, un autunno dell’Ottocento. Al Teatro Italiano si canta. C’è un palco così vicino alla scena che si potrebbe quasi toccare la prima donna. E dentro quel palco, una scacchiera.',{dopo:500}],
@@ -1631,7 +1633,7 @@ const STORIE=[
  [33,'Voleva fare l’avvocato. Aprì uno studio, ma chi entrava voleva parlare di scacchi. Così voltò le spalle anche a quelli, e non tornò più indietro.',{dopo:900}],
  [33,'Lo chiamarono l’orgoglio e il dolore degli scacchi. Il suo nome era Paul Morphy.',{n:1,dopo:600}]]},
 {id:'rumore',g:'tal',t:'Rumore',d:'Un teatro pieno, e un campione che si è allenato per anni a non sentire niente.',c:'b',
- chi:'Michail Tal',dove:'Mosca, 1960',avv:'contro Michail Botvinnik',ruba:'Quando stanno per ricacciarti indietro, cerca la mossa che fa domande. Chi deve rispondere ha anche l’orologio contro.',poi:['Studia la sua apertura','ap','estindiana'],fig:{k:'n',w:false},
+ dove:'Mosca, 1960',avv:'contro Michail Botvinnik',ruba:'Quando stanno per ricacciarti indietro, cerca la mossa che fa domande. Chi deve rispondere ha anche l’orologio contro.',poi:['Studia la sua apertura','ap','estindiana'],fig:{k:'n',w:false},
  m:'c2c4g8f6g1f3g7g6g2g3f8g7f1g2e8g8d2d4d7d6b1c3b8d7e1g1e7e5e2e4c7c6h2h3d8b6d4d5c6d5c4d5d7c5f3e1c8d7e1d3c5d3d1d3f8c8a1b1f6h5c1e3b6b4d3e2c8c4f1c1a8c8g1h2f7f5e4f5d7f5b1a1h5f4g3f4e5f4e3d2b4b2a1b1f4f3b1b2f3e2b2b3c4d4d2e1g7e5h2g1e5f4c3e2c8c1e2d4c1e1g2f1f5e4d4e2f4e5f2f4e5f6b3b7e4d5b7c7d5a2c7a7a2c4a7a8g8f7a8a7f7e6a7a3d6d5g1f2f6h4f2g2e6d6e2g3h4g3f1c4d5c4g2g3d6d5a3a7c4c3a7c7d5d4',
  r:[
  [0,'Mosca, marzo, la neve. Un teatro da milleduecento posti, e fuori quelli rimasti senza biglietto, che seguono le mosse su una scacchiera gigante. Si gioca per il titolo mondiale.',{dopo:500}],
@@ -1662,15 +1664,192 @@ const STORIE=[
  [92,'A maggio il ragazzo è campione del mondo. Nessuno, fino a quel giorno, lo era diventato così giovane.',{dopo:300}],
  [44,'Più tardi, a casa, si trovò anche la risposta a quel cavallo: dopo averlo preso, un passo del pedone, in a3. A tavolino, nel silenzio, si trova tutto.',{v:['a2a3'],dopo:500}],
  [92,'Trentadue anni dopo, già molto malato, uscì dall’ospedale per giocare un torneo lampo. Quel giorno batté il campione del mondo in carica, Garri Kasparov. Un mese più tardi non c’era più.',{dopo:1000}],
- [92,'Lo chiamavano il Mago di Riga. Il suo nome era Michail Tal.',{n:1,dopo:600}]]}];
+ [92,'Lo chiamavano il Mago di Riga. Il suo nome era Michail Tal.',{n:1,dopo:600}]]},
+{id:'fratello',g:'fischer',t:'Il fratello',d:'Sette anni dopo «Tredici», il cognome di fronte è lo stesso. E nella stanza accanto due maestri spiegano al pubblico come andrà a finire.',c:'b',
+ dove:'New York, 1963',avv:'contro Robert Byrne',ruba:'Se porti via l’alfiere che fa la guardia al re, le case del suo colore restano aperte. È da lì che si entra.',poi:['Studia la Grünfeld','ap','grunfeld'],fig:{k:'b',w:true,giu:true},
+ m:'d2d4g8f6c2c4g7g6g2g3c7c6f1g2d7d5c4d5c6d5b1c3f8g7e2e3e8g8g1e2b8c6e1g1b7b6b2b3c8a6c1a3f8e8d1d2e7e5d4e5c6e5f1d1e5d3d2c2d3f2g1f2f6g4f2g1g4e3c2d2e3g2g1g2d5d4e2d4a6b7g2f1d8d7',
+ r:[
+ [0,'New York, dicembre. Al tavolo c’è un uomo di trentacinque anni, Robert Byrne. Il cognome lo conosci: sette anni fa, in questa città, suo fratello Donald ha perso contro un ragazzino.',{dopo:500}],
+ [0,'Il ragazzino adesso ha vent’anni, e gli sta seduto davanti. Si gioca il campionato degli Stati Uniti. È solo il terzo turno, e Bobby Fischer ha già vinto i primi due.',{a:8,dopo:200}],
+ [8,'Per dieci mosse non succede niente. I pedoni si cambiano, i re vanno al sicuro, i pezzi escono uno alla volta. Le due metà della scacchiera si assomigliano, come due fratelli.',{a:22,dopo:200}],
+ [22,'|La donna bianca sale in d2.| E Fischer fa una cosa che i manuali sconsigliano: spinge un pedone in e5.| Si cambia,| e quello accanto, in d5, resta solo. Un pedone solo, di solito, è un pedone debole.',{dopo:300}],
+ [26,'Byrne lo vede, e gli punta contro una torre. Ne ha due.| Sceglie quella vicina al re. Da questo momento il pedone in f2 ha una guardia sola, il re.',{dopo:300}],
+ [27,'|Il cavallo nero salta in d3, nel cuore della posizione bianca. L’alfiere in a6 lo protegge.| La donna va ad attaccarlo da un’altra parte.'],
+ [29,'Adesso il cavallo è attaccato due volte, e difeso una. Il buon senso dice di riportarlo indietro. Tu che cosa giocheresti?',{q:{ok:['d3f2'],no:{'d3e5 d3c5':'È la ritirata che aspettano tutti. Ma così il pedone in d5 cade, e il bianco sta meglio.',d3:'Il cavallo è quello giusto. La casa no.','':'Il cavallo in d3 è attaccato due volte. Se resta lì, lo mangiano.'}}}],
+ [30,'Il cavallo prende in f2. Il pedone con una guardia sola.',{prima:600,dopo:500}],
+ [30,'|Il re esce a prenderlo.| L’altro cavallo dà scacco, in g4.| Il re torna indietro,| e il cavallo si mangia un altro pedone, in e3. Attacca la donna, la torre e l’alfiere, tutti insieme.',{dopo:200}],
+ [34,'Intanto, in un’altra stanza, due grandi maestri spiegano la partita al pubblico. Contano i pezzi, e scuotono la testa. Per loro Fischer si è sbagliato, e il bianco sta vincendo.',{dopo:300}],
+ [34,'|La donna si sposta, in d2. Anche Byrne è tranquillo. Si chiede solo perché il ragazzo si sia infilato in una posizione così.'],
+ [35,'Il cavallo nero può prendersi la torre in d1. In quelle due stanze tutti aspettano quella mossa. Tu che cosa giocheresti?',{q:{ok:['e3g2'],no:{e3d1:'È la mossa che aspettano tutti. Ma così l’attacco finisce, e la partita torna in equilibrio.',d5d4:'Buona anche questa: quel pedone partirà fra poco. Ma prima lui fece un’altra cosa.',e3:'Il cavallo è quello giusto. Ma c’è qualcosa di meglio da prendere.','':'Così il bianco ha il tempo di rimettersi in ordine. Il cavallo può fare di meglio, subito.'}}}],
+ [36,'Il cavallo lascia stare la torre, e prende l’alfiere.',{prima:600,dopo:600}],
+ [36,'Sembra meno. Invece era l’unico pezzo che sorvegliava le case chiare intorno al re.| Il re lo riprende, e si ritrova in una casa con le porte aperte.| E allora parte il pedone solo, quello debole, in d4.',{dopo:300}],
+ [38,'|Byrne se lo mangia.| L’alfiere cambia diagonale, e dà scacco da b7.| Il re cammina in f1.',{dopo:200}],
+ [41,'|E la donna nera fa un passo solo, in d7. Niente scacchi, niente prese. Una mossa quasi timida.',{dopo:900}],
+ [42,'Nell’altra stanza i due maestri stanno ancora spiegando che il bianco è in vantaggio, quando arriva la notizia: qualcuno ha abbandonato. Per un attimo c’è chi crede che sia Fischer.',{dopo:700}],
+ [42,'È stato Byrne. Dalla sua sedia ha visto quello che da fuori non si vedeva. Ci vuole un grande giocatore, per perdere così.',{dopo:400}],
+ [42,'Il vincitore, invece, ci resta male. Le mosse più belle le aveva ancora tutte in testa, e nessuno gliele ha lasciate giocare.',{dopo:300}],
+ [42,'Allora giochiamole noi. Metti che Byrne vada avanti,| e si difenda con la donna, in f2.| La donna nera entra in h3, scacco.| Il re torna in g1.',{v:['d2f2','d7h3','f1g1'],dopo:200}],
+ [42,'E qui c’è la mossa che gli è rimasta in gola. Falla tu, al posto suo.',{v:[],w:1,q:{ok:['e8e1'],no:{e8:'La torre è quella giusta. Ma deve andare fino in fondo.',h3h2:'Il re se la mangia, e l’attacco finisce.',h3:'La donna è già al posto giusto: guarda la casa g2. Serve qualcuno che la aiuti.','':'Qui ci vuole uno scacco, anche se costa una torre.'}}}],
+ [42,'La torre si butta in e1, scacco.| Il bianco deve prenderla,| e l’alfiere arriva in d4. La donna bianca adesso è inchiodata davanti al suo re, e non può più difendere g2. E in g2 c’è il matto.',{v:['e8e1','d1e1','g7d4'],w:1,dopo:700}],
+ [42,'Sei turni dopo, nello stesso torneo, gli tocca anche Donald, l’altro fratello. Vince anche con lui. Alla fine sono undici partite, e undici vittorie. Non era mai successo, e non è più successo.',{dopo:500}],
+ [42,'Per fare una partita così bisogna essere in due. Nella famiglia Byrne lo sanno bene.',{dopo:700}]]},
+{id:'applausi',g:'fischer',t:'Applausi',d:'Un’isola dove d’estate non fa mai buio. E un uomo che cambia abitudine proprio la sera in cui non dovrebbe.',c:'w',
+ dove:'Reykjavik, 1972',avv:'contro Boris Spasskij',ruba:'Quando l’altro può solo difendersi, non avere fretta. Migliora un pezzo alla volta, e sfonda quando sono tutti pronti.',poi:['Studia il gambetto di donna','ap','gambdonna'],fig:{k:'k',w:false,giu:true},
+ m:'c2c4e7e6g1f3d7d5d2d4g8f6b1c3f8e7c1g5e8g8e2e3h7h6g5h4b7b6c4d5f6d5h4e7d8e7c3d5e6d5a1c1c8e6d1a4c7c5a4a3f8c8f1b5a7a6d4c5b6c5e1g1a8a7b5e2b8d7f3d4e7f8d4e6f7e6e3e4d5d4f2f4f8e7e4e5c8b8e2c4g8h8a3h3d7f8b2b3a6a5f4f5e6f5f1f5f8h7c1f1e7d8h3g3a7e7h2h4b8b7e5e6b7c7g3e5d8e8a2a4e8d8f1f2d8e8f2f3e8d8c4d3d8e8e5e4h7f6f5f6g7f6f3f6h8g8d3c4g8h8e4f4',
+ r:[
+ [0,'Reykjavik, luglio. D’estate, lassù, non fa mai buio. In un palazzetto dello sport più di mille persone, zitte, guardano due uomini seduti.',{dopo:500}],
+ [0,'Uno è il campione del mondo, il sovietico Boris Spasskij. L’altro è l’americano, Bobby Fischer. È arrivato in ritardo, ha perso la prima partita, e alla seconda non si è nemmeno presentato. Sembrava finita prima di cominciare.',{dopo:300}],
+ [0,'Poi si è svegliato. Adesso sono pari, due e mezzo a due e mezzo. È la sesta partita. Fischer ha il bianco, e tutti sanno già che cosa farà.',{dopo:500}],
+ [0,'Perché lui, col bianco, comincia quasi sempre nello stesso modo: il pedone di re, in e4. Per lui è la mossa migliore che ci sia.',{f:['e2e4'],dopo:700}],
+ [0,'|Muove l’altro. Il pedone, in c4. In sala molti non ci credono.',{prima:300,dopo:600}],
+ [1,'E in poche mosse si ritrovano nel gambetto di donna, l’apertura che Fischer ha sempre trovato noiosa. Spasskij risponde con la sua difesa preferita. Con quella, non ha mai perso.',{a:14,dopo:400}],
+ [14,'Si cambiano i cavalli, si cambiano gli alfieri, la posizione si svuota. Sembra una partita tranquilla. Fischer mette una torre in c1, e la donna in a3, dove danno fastidio.',{a:26}],
+ [26,'|L’alfiere bianco va in b5. Efim Geller, il secondo di Spasskij, questa mossa l’aveva studiata insieme a lui, e una risposta c’era: la donna in b7. Al tavolo, Spasskij non la gioca.',{f:['e7b7'],dopo:300}],
+ [27,'Caccia l’alfiere con un pedone, e si cambia al centro. Fischer mette il re al sicuro, porta un cavallo in d4, e lo dà via per l’alfiere in e6. Al nero restano tre pedoni vicini, in c5, d5 ed e6. Un muro.',{a:38,dopo:200}],
+ [38,'Un muro così di solito si rispetta, e ci si gira intorno. Tu che cosa giocheresti?',{q:{ok:['e3e4'],no:{f2f4:'Arriverà anche lui, fra una mossa. Ma prima c’è da rompere il muro.',e2g4:'Attacca il muro da lontano. Lui lo colpisce da vicino, con un pedone.','a3c5 c1c5':'Quel pedone è ben difeso: così ci perdi.','':'Così il nero si sistema. Cerca il pedone che può colpire il muro, subito.'}}}],
+ [39,'Il pedone, in e4, dritto contro il muro.| Spasskij non vuole aprire, e va avanti, in d4. Sembra solido. Ma adesso i suoi pedoni non si muovono più, e davanti a loro c’è una casa comoda per l’alfiere bianco, c4.',{prima:400,dopo:300}],
+ [40,'E Fischer parte. Un pedone in f4, un altro in e5. L’alfiere in c4. La donna attraversa tutta la scacchiera, fino in h3. Poi un pedone in b3, con calma, a tenere fermo tutto.',{a:50,dopo:200}],
+ [50,'Guarda i pezzi neri. Difendono tutti, e nessuno minaccia niente. È il momento di sfondare. Tu che cosa giocheresti?',{q:{ok:['f4f5'],no:{a2a4:'Va bene anche questa, e i motori di oggi la preferiscono. Ma Fischer punta dritto al re.',f1:'La torre aspetta solo che si apra la colonna. A quello ci pensa un pedone.',c1:'Un rinforzo non guasta. Ma il colpo è già pronto, e lo dà un pedone.',h3:'La donna è già dove serve. Il colpo lo dà un pedone.',c4:'L’alfiere sta benissimo lì, a guardare e6. Il colpo lo dà un pedone.','':'Cerca il pedone che apre la strada alla torre.'}}}],
+ [51,'Il pedone, in f5.| Il nero prende,| la torre riprende, e adesso ha una strada tutta sua, fino in fondo.',{prima:400}],
+ [53,'Arriva anche l’altra torre. La donna passa in g3. Un pedone in h4 toglie una casa al cavallo. E quello in e6 si pianta a due passi dal fondo, e taglia in due la posizione del nero.',{a:62}],
+ [62,'|La donna bianca si siede in e5, al centro di tutto.',{dopo:200}],
+ [63,'E Spasskij non può fare più niente. La sua donna va in e8, poi torna in d8, poi di nuovo in e8, poi in d8. Come uno che cammina avanti e indietro in una stanza chiusa.',{a:70,dopo:300}],
+ [70,'Fischer non ha fretta. Migliora un pezzo alla volta.| L’alfiere va in d3.| Poi la donna| passa in e4, e guarda h7.| Il cavallo deve tornare a difendere, in f6.',{dopo:200}],
+ [74,'Adesso sono tutti pronti. Tu che cosa giocheresti?',{q:{ok:['f5f6'],no:{'e4e5 e4f4':'Vince anche questa. Ma lui la porta preferì buttarla giù.',f5:'La torre è quella giusta. Ma deve prendere qualcosa.',f3:'L’altra torre aspetta il suo turno. Comincia quella davanti.',e4:'La donna sta già guardando h7. Togli di mezzo chi la ferma.','':'Il cavallo in f6 regge tutto. Toglilo di mezzo.'}}}],
+ [75,'La torre prende il cavallo.| Il pedone la riprende,| e la seconda torre prende al suo posto.| Il re scappa,| l’alfiere si rimette in c4,| il re torna nell’angolo,| e la donna va in f4.',{prima:400,dopo:300}],
+ [81,'Spasskij guarda la scacchiera, e abbandona. Il matto è questione di poche mosse.',{dopo:800}],
+ [81,'Allora dalla sala parte un applauso, forte, come a teatro. E fra quelli che battono le mani ce n’è uno sul palco. È lui, Boris Spasskij.',{dopo:1200}],
+ [81,'Fischer non se lo aspettava. Disse che quello era un vero sportivo. Un grande maestro argentino, Miguel Najdorf, paragonò la partita a una sinfonia di Mozart.',{dopo:400}],
+ [81,'Da quella sera rimase in testa fino alla fine. Il primo settembre era campione del mondo.',{dopo:400}],
+ [81,'E per giocare la sua partita più bella aveva dovuto rinunciare alla mossa che amava di più.',{dopo:700}]]},
+{id:'attesa',g:'morphy',t:'L’attesa',d:'Sul tavolo non c’è nessun orologio. Uno gioca in un minuto. L’altro, quando vuole.',c:'b',
+ dove:'New York, 1857',avv:'contro Louis Paulsen',ruba:'Un pezzo piantato nel posto giusto può tenere fermi tutti gli altri. Prima di attaccare, guarda quali non possono più uscire.',poi:['Studia i quattro cavalli','ap','quattrocav'],fig:{k:'q',w:false,giu:true},
+ m:'e2e4e7e5g1f3b8c6b1c3g8f6f1b5f8c5e1g1e8g8f3e5f8e8e5c6d7c6b5c4b7b5c4e2f6e4c3e4e8e4e2f3e4e6c2c3d8d3b2b4c5b6a2a4b5a4d1a4c8d7a1a2a8e8a4a6d3f3g2f3e6g6g1h1d7h3f1d1h3g2h1g1g2f3g1f1f3g2f1g1g2h3g1h1b6f2a6f1h3f1d1f1e8e2a2a1g6h6d2d4f2e3',
+ r:[
+ [0,'New York, novembre. È la finale del primo grande torneo d’America. Sul tavolo manca una cosa a cui oggi non facciamo caso: l’orologio. Per gli scacchi non l’hanno ancora inventato. Ognuno pensa quanto vuole.',{dopo:500}],
+ [0,'Paul Morphy ha vent’anni, e gioca come se sapesse già tutto. Un’occhiata, e la mossa è fatta.',{a:6,dopo:300}],
+ [6,'Di fronte, Louis Paulsen pensa.',{dopo:1000}],
+ [6,'E pensa ancora.',{prima:400,dopo:1200}],
+ [6,'La terza partita è durata quindici ore. Per una mossa sola, Paulsen ci ha messo settantacinque minuti.',{dopo:400}],
+ [6,'Morphy è un ragazzo educato, e al tavolo non dice niente. Ma prima di questa partita, a cena, ha stretto i pugni, e ha detto a un amico che Paulsen non gli vincerà mai più una partita.',{a:10,dopo:300}],
+ [10,'|Paulsen mangia un pedone, in e5.| Morphy non corre a riprenderlo: porta la torre in e8, sulla stessa strada.'],
+ [12,'Si cambiano i cavalli, si caccia via un alfiere, e in quattro mosse il conto torna pari. Ma la torre nera, adesso, è al centro della scacchiera.',{a:20}],
+ [20,'|L’alfiere la attacca,| e lei si scansa, in e6.| Paulsen spinge un pedone in c3. Vuole mettere quello accanto in d4, e cominciare a respirare.',{f:['d2d4']}],
+ [23,'|Non fa in tempo. La donna nera entra in d3, e si siede lì. Proprio davanti a quel pedone.',{dopo:400}],
+ [24,'Guarda che cosa ha chiuso, con una mossa sola. Il pedone in d2 non si muove più. L’alfiere in c1, dietro di lui, non esce più di casa. E non uscirà mai, fino alla fine.',{dopo:300}],
+ [24,'Paulsen cerca di mandarla via. Spinge da un lato, gira intorno, porta la donna, poi la torre. E a ogni mossa pensa, e pensa. Lei resta seduta.',{a:32,dopo:200}],
+ [32,'|Alla fine la donna bianca arriva in a6, e le offre il cambio. Se le donne spariscono, il bianco si libera.',{dopo:300}],
+ [33,'E questa volta è Morphy che si ferma. Un minuto. Cinque. Dieci. Alla fine saranno dodici, e per lui è un’eternità. Tu che cosa giocheresti?',{q:{ok:['d3f3'],no:{'d3a6 e6d6':'Così si cambiano le donne, e il bianco tira il fiato. Era quello che voleva.',d3f1:'Prendi una torre, e dai la donna. C’è qualcosa di meglio da prendere.','d3b1 d3f5 d3g6 d3b5 d3d6':'La donna si salva, e il bianco respira. Stava così bene, lì.',d3:'Lì la donna si perde, e in cambio non c’è niente.','':'Il bianco prende la donna, e in cambio non c’è niente.'}}}],
+ [34,'La donna prende l’alfiere, in f3. E resta lì, accanto al pedone che la può mangiare.',{prima:600,dopo:700}],
+ [34,'Chi sta intorno pensa a una svista. Paulsen no. Si mette comodo, e ricomincia a pensare.',{dopo:1300}],
+ [34,'Uno che c’era racconta che ci mise più di un’ora, prima di toccarla. E che doveva essergli venuto in mente il cavallo di Troia.',{dopo:700}],
+ [34,'|Poi la prende.| E Morphy risponde subito: torre in g6, scacco.| Il re va nell’angolo.| L’alfiere, in h3.',{dopo:200}],
+ [38,'Adesso guarda la donna bianca, laggiù in a6. E la torre in a2, e l’alfiere in c1. Tutti dalla parte sbagliata. Intorno al re non è rimasto quasi nessuno.',{dopo:200}],
+ [38,'|Paulsen gli fa spazio.| Scacco.| Il re si sposta.| Un pedone in meno, e un altro scacco.| Il re prova a uscire, in f1.',{dopo:200}],
+ [43,'Qui Morphy vinse lo stesso, ma per la strada più lunga. Ce n’era una molto più breve, e non la vide. Se la trovi, per una volta avrai battuto Paul Morphy.',{q:{ok:['g6g2'],no:{f3g2:'È quella che giocò lui. Vince anche questa, ma ci mette tanto.','f3g4 f3d1':'Vince anche questa, ma con calma. Cerca quella che toglie l’aria al re.',g6:'La torre è quella giusta. La casa no.',e8:'Quella torre sta già tagliando la strada al re. Serve l’altra.',f3:'L’alfiere sta già benissimo lì: copre la casa g2.','':'Così il re si salva. Guarda la torre in g6, e la casa più vicina al re.'}}}],
+ [43,'La torre, in g2, e il re resta senza aria.| Metti che la donna corra a difendere, in d3.| La torre prende in f2, scacco.| Il re si sposta.| La torre torna in g2, scacco.| Il re va nell’angolo.| E la torre, in g1, dà matto.',{v:['g6g2','a6d3','g2f2','f1g1','f2g2','g1h1','g2g1'],dopo:700}],
+ [43,'Lui invece andò avanti a scacchi.| Uno,| il re,| un altro,| il re.| Poi l’alfiere si mangia il pedone in f2, senza nessuna fretta. Tanto il bianco non può fare niente.'],
+ [48,'|La donna bianca torna a casa di corsa, in f1, e si sacrifica lei.| L’alfiere la prende,| la torre riprende,| e una torre nera entra in e2.'],
+ [52,'|Una torre bianca si rintana in a1.| L’altra torre nera va in h6, a puntare il re.| E solo adesso, alla ventottesima mossa, il pedone in d2 riesce a muoversi.',{dopo:400}],
+ [55,'Ha aspettato tutta la partita. E andando avanti ha aperto la strada all’alfiere in c1, che adesso attacca la torre in h6. Una mossa del nero risolve tutto. Quale?',{q:{ok:['f2e3'],no:{f2:'L’alfiere è quello giusto. Ma deve anche chiudere la strada a quello in c1.',h6h2:'Il re se la mangia, e l’attacco finisce.',h6:'La torre si salva, ma il bianco tira il fiato. C’è una mossa che la difende, e intanto minaccia il matto.',e2:'Quella torre sta già benissimo lì.','':'L’alfiere in c1 si mangia la torre in h6, e il bianco si salva.'}}}],
+ [56,'L’alfiere, in e3. Chiude la strada, si toglie da davanti alla torre in e2, e adesso puntano tutte e due h2. Se lo mangiano, è matto in due mosse. Paulsen abbandona.',{prima:400,dopo:700}],
+ [56,'Morphy vinse la finale cinque a uno, con due patte. E Paulsen, contro di lui, non vinse mai più.',{dopo:400}],
+ [56,'Gli orologi arrivarono sui tavoli ventisei anni dopo, in un torneo a Londra. Da allora nessuno può più pensare quanto vuole.',{dopo:500}],
+ [56,'Ma certe mosse, un’ora, la meritano. Quella donna in f3 la stiamo guardando da più di un secolo e mezzo.',{dopo:700}]]},
+{id:'mezzora',g:'morphy',t:'Mezz’ora',d:'La settimana di Natale, in una camera d’albergo. Uno dei due si regge appena in piedi.',c:'w',
+ dove:'Parigi, 1858',avv:'contro Adolf Anderssen',ruba:'Se il re avversario è uscito di casa, non contare i pezzi. Conta gli scacchi, e non lasciargli il tempo di rientrare.',poi:['Studia la siciliana','ap','siciliana'],fig:{k:'k',w:false},
+ m:'e2e4c7c5g1f3b8c6d2d4c5d4f3d4e7e6d4b5d7d6c1f4e6e5f4e3f7f5b1c3f5f4c3d5f4e3b5c7e8f7d1f3g8f6f1c4c6d4d5f6d6d5c4d5f7g6f3h5g6f6f2e3d4c2e1e2',
+ r:[
+ [0,'Parigi, la settimana di Natale. Non siamo in un caffè, e nemmeno a teatro. Siamo in una stanza d’albergo, perché Paul Morphy è malato. Lo hanno curato con le sanguisughe, come si usava allora. Si regge appena in piedi, e vuole giocare lo stesso.',{dopo:500}],
+ [0,'L’altro è venuto fin qui da Breslavia. Si chiama Adolf Anderssen, è il più forte d’Europa, e insegna matematica. È potuto partire solo adesso, che la scuola è chiusa. Il viaggio gliel’ha pagato Morphy.',{dopo:400}],
+ [0,'Al caffè dove tutti aspettano notizie, ogni mezz’ora arriva un messaggero con le mosse. È la nona partita, e Morphy ne ha già vinte cinque. Tieni a mente quella mezz’ora.',{a:4,dopo:300}],
+ [4,'Comincia con una difesa siciliana. Un cavallo bianco corre subito in b5, davanti alla porta, e dà fastidio.',{a:9}],
+ [9,'Anderssen si difende coi pedoni.| Uno in d6,| l’alfiere bianco esce,| uno in e5,| l’alfiere si sposta,| uno in f5. Sembrano mosse energiche.',{dopo:200}],
+ [14,'Adesso però guarda i pezzi neri. A parte un cavallo, sono ancora tutti a casa. E il re è rimasto in mezzo.',{dopo:200}],
+ [14,'|Morphy fa uscire un altro cavallo.| Il pedone attacca l’alfiere, in e3.| E lui non lo salva: il cavallo salta in d5.',{dopo:300}],
+ [17,'|Anderssen si mangia l’alfiere.| Un cavallo entra in c7, scacco.| E il re nero esce di casa, in f7. Non ci tornerà più.',{dopo:300}],
+ [20,'In a8 ci sarebbe una torre da prendere, gratis. Morphy non la guarda nemmeno.| Porta fuori la donna, in f3, scacco.| Il nero si copre col cavallo,| e l’alfiere si mette in c4.',{f:['c7a8'],dopo:200}],
+ [23,'|Anderssen è uno che attacca, anche quando scappa. Il cavallo salta in d4, contro la donna bianca.'],
+ [24,'La donna è attaccata, e un alfiere è già perso. Tu che cosa giocheresti?',{q:{ok:['d5f6'],no:{f3f6:'Quel cavallo è da prendere, sì. Ma non con la donna.',d5:'Il cavallo è quello giusto, e scopre lo scacco dell’alfiere. Ma c’è una casa migliore, vicino al re.',f3:'La donna si sposta, e l’attacco si ferma. C’è uno scacco che non lascia al nero il tempo di mangiarla.','':'Il nero si prende la donna.'}}}],
+ [25,'Il cavallo prende in f6, e scopre lo scacco dell’alfiere. Il nero non ha tempo di mangiare la donna: deve pensare al re.',{prima:400}],
+ [25,'|Ci mette in mezzo un pedone, in d5.| L’alfiere se lo mangia, ancora scacco.',{dopo:200}],
+ [27,'Qui il re ha una casa buona, e7, e da lì si difende ancora.| Ne sceglie un’altra, e va avanti, in g6.',{f:['f7e7'],dopo:400}],
+ [28,'Un re a spasso in mezzo ai pezzi nemici. Tu che cosa giocheresti?',{q:{ok:['f3h5'],no:{f3g3:'Buono scacco, e vince anche questo. Ma ce n’è uno che lascia al re una mossa sola.',f3:'La donna è quella giusta. La casa no.','':'Il nero si mangia la donna, e l’attacco finisce.'}}}],
+ [29,'La donna, in h5, a un passo dal re. Lui non la può toccare, perché il cavallo la protegge.| Può solo prendere quel cavallo.',{prima:400,dopo:300}],
+ [30,'Uno scacco così lo vedono in tanti. La mossa di adesso, no. È piccola, non dà scacco, e la fa un pedone.',{q:{ok:['f2e3'],no:{f2f4:'È quello giusto, e va bene anche così. Ma può mangiare qualcosa, e aprire la stessa strada.',e1g1:'L’idea è quella: portare una torre sulla strada del re. Ma prima bisogna aprirla.',h5:'La donna sta già benissimo lì.','':'Cerca un pedone che possa mangiare, e aprire la strada alle torri.'}}}],
+ [31,'Il pedone prende in e3. Si riprende l’alfiere di prima, e intanto apre la colonna f. In fondo a quella strada c’è il re nero.',{prima:400,dopo:300}],
+ [31,'|Il cavallo dà uno scacco, in c2.| E il re bianco, invece di scappare, fa un passo avanti, e lascia passare le torri.',{dopo:300}],
+ [33,'Anderssen guarda la scacchiera, e si ferma. Sono diciassette mosse, ed è passata mezz’ora. Per raccontarla tutta, al messaggero basta un viaggio solo.',{dopo:700}],
+ [33,'La partita dopo la vince lui, in settantasette mosse. E ci scherza sopra: Morphy per vincere ne usa diciassette, io più di settanta.',{dopo:400}],
+ [33,'Finisce sette a due. Anderssen non cerca scuse: dirà che uno così forte non si era mai visto.',{dopo:400}],
+ [33,'È quasi Capodanno, Morphy è ancora malato, e ha ventun anni. In Europa non resta più nessuno da battere.',{dopo:800}]]},
+{id:'foglio',g:'tal',t:'Il foglio',d:'Prima di muovere, un ragazzo scrive la sua mossa. Poi spinge il foglio verso l’avversario, e lo guarda in faccia.',c:'b',
+ dove:'Belgrado, 1959',avv:'contro Bobby Fischer',ruba:'La faccia dell’avversario non è una mossa. Se hai trovato quella buona, giocala.',poi:['Studia la Najdorf','ap','najdorf'],fig:{k:'r',w:true},
+ m:'e2e4c7c5g1f3d7d6d2d4c5d4f3d4g8f6b1c3a7a6f1c4e7e6c4b3b7b5f2f4b5b4c3a4f6e4e1g1g7g6f4f5g6f5d4f5h8g8b3d5a8a7d5e4e6f5e4f5a7e7f5c8d8c8c1f4c8c6d1f3c6a4f4d6a4c6d6b8c6b6g1h1b6b8f3c6e7d7a1e1f8e7f1f7e8f7c6e6f7f8e6d7b8d6d7b7g8g6c2c3a6a5b7c8f8g7c8c4e7d8c3b4a5b4g2g3d6c6e1e4c6c4e4c4g6b6h1g2g7f6g2f3f6e5f3e3d8g5e3e2e5d5e2d3g5f6c4c2f6e5c2e2b6f6e2c2f6f3d3e2f3f7e2d3e5d4a2a3b4b3c2c8d4b2c8d8d5c6d8b8f7f3d3c4f3c3c4b4c6c7b8b5b2a1a3a4b3b2',
+ r:[
+ [0,'Belgrado, ottobre. In città hanno annullato una partita di calcio, e così, oggi, tutti vanno a vedere gli scacchi.',{dopo:400}],
+ [0,'Michail Tal ha ventidue anni. È il penultimo turno del torneo dei candidati. Se vince è primo, e giocherà per il titolo mondiale.',{dopo:300}],
+ [0,'Di fronte ha un americano di sedici anni, Bobby Fischer. In questo torneo si sono già incontrati tre volte, e tre volte ha vinto Tal. Il ragazzo è arrabbiato.',{a:12,dopo:200}],
+ [12,'Il re di Tal è ancora al centro, e ci vorrebbe prudenza. Lui manda avanti i pedoni, per cacciare via un cavallo.',{a:16}],
+ [16,'|Il cavallo bianco scappa sul bordo.| E Tal va a prendersi un pedone, in e4. È un invito a farsi attaccare.',{dopo:300}],
+ [18,'Fischer non se lo fa dire due volte. Arrocca, apre la colonna f, butta un cavallo in f5. Adesso tutti i suoi pezzi guardano il re nero.',{a:24}],
+ [24,'Poi i pezzi cominciano a sparire, uno dopo l’altro. Un cavallo, un alfiere, un pedone, un altro cavallo. Nessuno dei due si ferma a respirare. È come correre sul ghiaccio.',{a:42,dopo:300}],
+ [42,'Ecco la posizione. Tal ha un alfiere in più. Ma il suo re è rimasto in mezzo alla strada, e tocca a Fischer.',{dopo:300}],
+ [42,'Fischer ha un’abitudine: prima scrive la mossa sul foglio, poi la gioca. Stavolta la scrive all’europea, come non fa mai. E piano piano spinge il foglio verso Tal.',{dopo:800}],
+ [42,'È una domanda, senza parole. Va bene, questa?',{dopo:600}],
+ [42,'Mettiti al posto di Fischer, col bianco. Che cosa c’era scritto, su quel foglio?',{q:{ok:['a1e1'],no:{f3c6:'È quella che giocò davvero, qualche minuto dopo. Ma sul foglio ce n’era un’altra.',f1e1:'Una torre in e1, sì. Ma l’altra.',a1:'La torre è quella giusta. La casa no.',f3:'Prima di muovere la donna, guarda quale pezzo bianco non ha ancora fatto niente.','':'Guarda quale pezzo bianco non ha ancora fatto niente, in tutta la partita.'}}}],
+ [42,'La torre, da a1 in e1. L’ultimo pezzo che mancava, dritto contro il re.',{v:['a1e1'],dopo:500}],
+ [42,'Tal la legge, e pensa di essere perduto. Ma deve decidere che faccia fare. Se si rabbuia, il ragazzo capisce che è la mossa buona. Se sorride, capisce che c’è sotto qualcosa.',{dopo:400}],
+ [42,'Allora si alza, tranquillo, e va a passeggiare sul palco. Incontra Tigran Petrosjan, e gli dice una battuta.',{dopo:500}],
+ [42,'Fischer guarda la prima fila, dove è seduto il suo secondo. Poi guarda Tal. Poi riprende il foglio, e scrive un’altra mossa.',{dopo:900}],
+ [42,'|La donna in c6, scacco.| Tal si copre con la torre.| Adesso la torre bianca arriva davvero, in e1. Una mossa troppo tardi.| E l’alfiere si mette in mezzo.',{dopo:200}],
+ [46,'|Fischer si gioca tutto: torre in f7.| Il re la prende.| La donna dà scacco, in e6.'],
+ [49,'Adesso sei Tal. Il re ha tre case, e una sola è quella buona. Quale?',{q:{ok:['f7f8'],no:{f7g7:'Da lì il bianco si riprende tutto, con gli interessi. C’è una casa più sicura.',f7e8:'Lì è matto, subito.','':'Il re è sotto scacco: deve muoversi lui.'}}}],
+ [50,'In f8.| Fischer si riprende la torre,| e la donna nera si mette in d6. L’attacco è finito, e a Tal è rimasto l’alfiere.',{prima:300,dopo:200}],
+ [52,'Fischer però non molla. Cerca di cambiare tutti i pedoni, uno alla volta: se spariscono, quell’alfiere in più non basta per vincere. Tal lo sa, e se li tiene stretti.',{a:76}],
+ [76,'Il re nero attraversa mezza scacchiera, fino in c7. Alla fine restano in pochi: una torre per parte, un alfiere, e un pedone in b3, a due passi dal fondo.',{a:103,dopo:200}],
+ [103,'Finiscila tu. Dopo questa mossa, Fischer abbandona.',{q:{ok:['b3b2'],no:{a1b2:'Così chiudi la strada al tuo pedone.',c3:'La torre protegge il pedone: lasciala lì.',c7:'Il re può aspettare. Il pedone no.','':'Guarda il pedone in b3. Quanto gli manca?'}}}],
+ [104,'Il pedone va in b2, e Fischer abbandona. Quattro partite contro Tal, quattro sconfitte. E Tal vince il torneo.',{prima:300,dopo:500}],
+ [104,'Più tardi gli chiede perché non ha giocato la torre. E il ragazzo, serio, gli risponde: perché quando l’ho scritta, tu hai riso.',{dopo:1000}],
+ [42,'Per anni tutti hanno pensato che quella torre vincesse. Oggi si sa che non è così.| Il re nero si spostava in d8, e finiva patta.',{v:['a1e1','e8d8'],dopo:500}],
+ [104,'Adesso il regolamento lo vieta: prima si muove, poi si scrive. Ma su quel foglio, a Belgrado, è rimasta una mossa che nessuno ha giocato. Ed è una delle più famose di tutte.',{dopo:800}]]},
+{id:'ippopotamo',g:'tal',t:'L’ippopotamo',d:'Quaranta minuti immobile davanti alla scacchiera. A che cosa pensasse, lo raccontò solo dopo.',c:'w',
+ dove:'Kiev, 1964',avv:'contro Evgenij Vasjukov',ruba:'Non tutto si può calcolare. Se il re avversario resta scoperto, e i tuoi pezzi sono vicini, a volte basta questo.',poi:['Studia la Caro-Kann','ap','carokann'],fig:{k:'n',w:true},
+ m:'e2e4c7c6b1c3d7d5d2d4d5e4c3e4b8d7g1f3g8f6e4g3e7e6f1d3c6c5e1g1c5d4f3d4f8c5d4f3e8g8d1e2b7b6c1f4c8b7a1d1f6d5f4g5d8c7g3h5g8h8d3e4f7f6g5h4c5d6c2c4b7a6h5g7h8g7f3d4d7c5e2g4g7h8d4e6c5e6g4e6a8e8e6d5d6h2g1h1c7f4d5h5f4e4f1e1e4g6h5g6h7g6h4f6h8g8e1e8f8e8h1h2a6c4d1d7e8e6f6c3c4a2d7a7a2c4h2g3c4d5f2f3g8f8c3d4b6b5g3f4d5c4f4g5f8e8a7a8e8f7a8a7f7e8b2b4c4d5a7a3e8f7g2g4e6e2d4c5e2e5g5h6e5e6a3d3d5c6d3d8e6e8d8d4e8e6f3f4f7e8h6g7c6e4c5b6e4f3d4d8e8e7d8d3f3e2b6d8e7e8d3d2e6e3d8g5e2d3f4f5',
+ r:[
+ [0,'Kiev, il trenta dicembre. Fuori si prepara il Capodanno. Dentro si gioca il campionato sovietico, che per molti è più duro di un mondiale.',{dopo:400}],
+ [0,'Michail Tal ha ventotto anni. Il titolo mondiale l’ha già vinto, e l’ha già perso. Contro la difesa di Evgenij Vasjukov comincia con calma.',{a:16,dopo:200}],
+ [16,'Con calma, per modo di dire. A ogni mossa un pezzo bianco si avvicina un po’ al re nero. Un alfiere in g5, un cavallo in h5. L’altro alfiere in e4.',{a:31}],
+ [31,'Vasjukov si chiude. Respinge un alfiere con un pedone, mette uno dei suoi in d6, e con l’altro va ad attaccare c4. Più che una posizione, è un groviglio.',{a:36,dopo:200}],
+ [36,'E qui Tal si ferma. Gli è venuta voglia di buttare via un pezzo. Ma le varianti sono troppe: da una ne nascono dieci, da dieci ne nascono cento, e lui comincia a perdersi.',{dopo:600}],
+ [36,'All’improvviso gli torna in mente una filastrocca per bambini. Parla di un ippopotamo in una palude, e della fatica che ci vuole a tirarlo fuori.',{dopo:800}],
+ [36,'Da quel momento Tal non guarda più la partita. Pensa all’ippopotamo. Come si fa? Con un martinetto? Con delle leve? Con un elicottero? Con una scala di corda?',{dopo:600}],
+ [36,'In sala lo vedono immobile, e pensano che stia calcolando. I minuti passano. Non c’è verso. Alla fine si arrende, e decide che l’ippopotamo può anche affogare.',{dopo:1000}],
+ [36,'E appena l’ippopotamo sparisce, la scacchiera torna semplice. Calcolare tutto non si può. Ma il sacrificio promette una partita interessante, e a lui basta.',{dopo:300}],
+ [36,'Adesso tocca a te. Non contare le varianti. Quale pezzo butteresti nella mischia?',{q:{ok:['h5g7'],no:{e4d3:'Prudente, e non è male. Ma lui aveva voglia di confusione.','e4h7 h4f6 h5f6 f3g5 f3e5 d1d5 e4g6 e4f5':'L’idea di buttare un pezzo è giusta. Ma così il nero si salva.',h5:'È il pezzo giusto. La casa no.','':'Troppo tranquillo, per uno come lui. Guarda il pezzo bianco più vicino al re nero.'}}}],
+ [37,'Il cavallo, in g7.| Il re se lo mangia, e resta allo scoperto.| L’altro cavallo arriva in d4.| Vasjukov risponde col suo, in c5.| La donna dà scacco, in g4.| Il re torna nell’angolo.',{prima:400,dopo:200}],
+ [42,'Tal ha un cavallo in meno, e l’altro è in d4, pronto a saltare. Tu che cosa giocheresti?',{q:{ok:['d4e6'],no:{g4e6:'La casa è quella giusta. Ma ci deve andare il cavallo, non la donna.',d4:'Il cavallo è quello giusto. La casa no.','':'Così l’attacco si ferma, e il nero resta con un pezzo in più.'}}}],
+ [43,'Il cavallo, in e6.| Il nero lo prende,| la donna riprende,| una torre la attacca,| e lei si porta via anche il cavallo in d5. Tutto quello che aveva dato, Tal se l’è ripreso.',{prima:300}],
+ [47,'Ma adesso è il nero che attacca.| L’alfiere dà scacco, in h2.| Il re si sposta.| E la donna, in f4, minaccia due alfieri insieme.'],
+ [50,'Due alfieri attaccati, e una mossa sola per salvarli. Tu che cosa giocheresti?',{q:{ok:['d5h5'],no:{g2g3:'Attacca la donna, e non è male. Ma c’è una mossa che difende, e intanto minaccia il matto.',d5:'La donna, sì. Ma cerca una casa da cui possa difendere e minacciare insieme.','h4 e4':'Ne salvi uno, e perdi l’altro.','':'Il nero si prende un alfiere, e continua ad attaccare.'}}}],
+ [51,'La donna, in h5. Protegge un alfiere, e insieme all’altro minaccia il matto in h7.',{prima:400}],
+ [51,'|Vasjukov mangia quello in e4.| Una torre attacca la sua donna,| e lei si rifugia in g6.'],
+ [54,'Si cambiano le donne, si cambiano due torri, e il re bianco si mangia l’alfiere in h2. Quando la polvere si posa, non c’è più nessun attacco. C’è un finale, e Tal ha un pedone in più.',{a:62,dopo:300}],
+ [62,'E qui comincia la parte che di solito nessuno racconta. Quello che butta via i pezzi si mette a spingere un pedone in più, una casa alla volta, per quasi trenta mosse.',{a:80}],
+ [80,'Il suo re attraversa la scacchiera, sale fino in h6, e si infila in g7, dietro alle linee del nero. Con la pazienza di un ragioniere.',{a:101,dopo:200}],
+ [101,'L’alfiere difende, la torre taglia la strada, e alla fine un pedone si mette a correre.',{a:114}],
+ [114,'|Vasjukov abbandona.',{dopo:700}],
+ [115,'Il giorno dopo Tal apre il giornale. C’è scritto che, dopo quaranta minuti di riflessione, ha calcolato con precisione il sacrificio. La cosa lo mette di buonumore.',{dopo:500}],
+ [115,'Oggi un motore ci mette un secondo. Dice che quel cavallo si poteva buttare, ma che il nero, giocando bene, se la cavava.',{dopo:400}],
+ [115,'Però nessun motore, fino a oggi, si è mai preoccupato per un ippopotamo.',{dopo:800}]]}];
 // ---------- Casa 65: chi sono i protagonisti. Una pagina per ognuno, che si apre quando la sua prima storia è stata ascoltata
-// n il nome, intero quello completo, anni, chi una riga su di lui; scheda la tabella accanto al ritratto; foto [file in img/, chi l'ha fatta e con che licenza]:
-// finché non c'è, al suo posto c'è il pezzo inciso della sua prima storia. testo l'inizio, cap i capitoli, cifre i numeri, date la sua vita per anni, fonti
+// n il nome, intero quello completo, anni, chi una riga su di lui; scheda la tabella sotto il ritratto; foto [file in img/, chi l'ha fatta]: le ha scelte chi fa
+// l'app, e ogni foto nuova deve potersi usare in un'app pubblica. Se manca, al suo posto c'è il pezzo inciso della sua prima storia. testo l'inizio, cap i capitoli, cifre i numeri, date la sua vita per anni, fonti
 //   nel testo [titolo|s:id] porta a una storia, e il titolo esce fra virgolette; [parole|g:id] a un'altra persona, [parole|ap:id] a un'apertura da studiare. Se la persona non si è ancora
 //   scoperta, o la storia non c'è, restano parole normali: così un dossier non svela mai il finale di un altro
 // I fatti vengono dalle fonti in fondo a ogni dossier; quello che le fonti raccontano in modi diversi si dice che è incerto
 const GENTE=[
-{id:'fischer',n:'Bobby Fischer',intero:'Robert James Fischer',anni:'1943–2008',chi:'scacchista statunitense, campione del mondo dal 1972 al 1975',alt:'Un pedone nero in piedi davanti al re bianco caduto',
+{id:'fischer',n:'Bobby Fischer',intero:'Robert James Fischer',anni:'1943–2008',foto:['foto-fischer.webp','Foto John Lent, Associated Press, anni Sessanta'],chi:'scacchista statunitense, campione del mondo dal 1972 al 1975',alt:'Un pedone nero in piedi davanti al re bianco caduto',
  invito:'Un ragazzino che impara da solo, e il mondo che si ferma a guardarlo.',
  scheda:[['Nascita','9 marzo 1943, Chicago'],['Morte','17 gennaio 2008, Reykjavik, a 64 anni'],['Grande maestro','1958, a quindici anni'],['Campione del mondo','1972–1975'],['Elo più alto','2785, luglio 1972']],
  testo:['Per molti è il giocatore più forte che si sia mai visto. A sei anni imparò le regole dal foglietto di una scacchiera comprata in un negozio di dolci. A quindici era grande maestro, a ventinove campione del mondo: da solo, dopo ventiquattro anni di campioni sovietici.','Poi smise. Per vent’anni nessuno lo vide più giocare.'],
@@ -1683,20 +1862,20 @@ const GENTE=[
  ['Che cosa ha lasciato',['L’orologio che regala qualche secondo a ogni mossa l’ha brevettato lui. Oggi lo usano tutti, e lo trovi anche qui, nelle partite a tempo.','Gli scacchi 960: i pezzi della prima fila si mettono a caso, in 960 modi diversi. Le aperture imparate a memoria non servono più, e bisogna pensare dalla prima mossa.','E un libro, «60 partite da ricordare», che si studia ancora. Dentro ci sono anche tre sue sconfitte.']]],
  date:[['1943','Nasce a Chicago.'],['1949','Impara a giocare, con la sorella.'],['1956','Campione dei giovani a tredici anni. In ottobre, [Tredici|s:tredici].'],['1958','Grande maestro a quindici anni, il più giovane fino ad allora.'],['1963','Undici vittorie su undici. Fra queste, [Il fratello|s:fratello].'],['1972','Campione del mondo, a Reykjavik. La sesta partita è [Applausi|s:applausi].'],['1975','Lascia il titolo senza giocare.'],['1992','Torna, e batte di nuovo Spasskij.'],['2008','Muore a Reykjavik.']],
  fonti:[['Wikipedia in inglese, «Bobby Fischer»','https://en.wikipedia.org/wiki/Bobby_Fischer'],['Wikipedia in inglese, «World Chess Championship 1972»','https://en.wikipedia.org/wiki/World_Chess_Championship_1972'],['Edward Winter, Chess Notes','https://www.chesshistory.com/winter/']]},
-{id:'morphy',n:'Paul Morphy',intero:'Paul Charles Morphy',anni:'1837–1884',chi:'scacchista statunitense, il più forte del suo tempo',alt:'Una torre bianca in piedi e, davanti, la donna bianca caduta',
+{id:'morphy',n:'Paul Morphy',intero:'Paul Charles Morphy',anni:'1837–1884',foto:['foto-morphy.webp','Incisione dell’Ottocento'],chi:'scacchista statunitense, il più forte del suo tempo',alt:'Una torre bianca in piedi e, davanti, la donna bianca caduta',
  invito:'Meno di due anni per battere tutti. Poi, più niente.',
  scheda:[['Nascita','22 giugno 1837, New Orleans'],['Morte','10 luglio 1884, New Orleans, a 47 anni'],['Studi','Legge'],['Anni di gioco','1857–1859'],['Titolo mondiale','Non esisteva ancora']],
  testo:['Giocò sul serio per meno di due anni, e batté tutti quelli che accettarono di sedersi davanti a lui. Un campionato del mondo ancora non c’era: a Parigi e a Londra lo chiamarono campione lo stesso.','A ventidue anni aveva già finito. Lo ricordano come l’orgoglio e il dolore degli scacchi.'],
  cifre:[['9','anni, quando batté un generale'],['8','partite insieme, senza vedere le scacchiere'],['17','mosse, quella sera all’opera'],['7 a 2','contro Anderssen, con due patte']],
  cap:[
  ['La vita',['Nasce in una famiglia ricca di New Orleans. Il padre, Alonzo, è un giurista, e arriverà alla corte suprema della Louisiana. La madre ha talento per la musica. La domenica, in casa, si suona e si gioca a scacchi.','Le regole non gliele insegna nessuno: le impara guardando. Si racconta che un giorno il padre e lo zio si accordarono per la patta, e il bambino rimise a posto i pezzi per far vedere che invece si vinceva. Uno dei suoi primi biografi, però, diceva che non era vero.','Nel 1846 il generale Winfield Scott, di passaggio in città, chiede un avversario. Gli portano un bambino di nove anni, e lui si offende. Perde due partite su due.']],
- ['Meno di due anni',['Nell’aprile del 1857 si laurea in legge. Ha diciannove anni, troppo pochi per fare l’avvocato. E allora gioca. In autunno, a New York, vince il primo congresso americano. In finale c’è Louis Paulsen: è la partita di [L’attesa|s:attesa].','Nel 1858 attraversa l’oceano. A Londra batte Johann Löwenthal. Howard Staunton, il più famoso di tutti, la sfida non la giocherà mai. A Parigi batte Daniel Harrwitz, gioca otto partite insieme senza guardare le scacchiere, e una sera va all’opera: [Di spalle|s:spalle].','A Natale arriva Adolf Anderssen, il più forte d’Europa. Morphy è malato, e vince lo stesso: [La febbre|s:febbre].']],
+ ['Meno di due anni',['Nell’aprile del 1857 si laurea in legge. Ha diciannove anni, troppo pochi per fare l’avvocato. E allora gioca. In autunno, a New York, vince il primo congresso americano. In finale c’è Louis Paulsen: è la partita di [L’attesa|s:attesa].','Nel 1858 attraversa l’oceano. A Londra batte Johann Löwenthal. Howard Staunton, il più famoso di tutti, la sfida non la giocherà mai. A Parigi batte Daniel Harrwitz, gioca otto partite insieme senza guardare le scacchiere, e una sera va all’opera: [Di spalle|s:spalle].','A Natale arriva Adolf Anderssen, il più forte d’Europa. Morphy è malato, e vince lo stesso: [Mezz’ora|s:mezzora].']],
  ['Il ritorno',['Torna a casa nel 1859, fra banchetti e discorsi. Dice che d’ora in poi accetta sfide solo dando un pedone e una mossa di vantaggio. Di partite serie, alla pari, non ne giocherà più.','Poi viene la guerra civile. Apre uno studio da avvocato almeno tre volte, e tre volte lo chiude. Vive con i soldi di famiglia.','Col tempo diventa sospettoso, e parla da solo. Nel 1875 i suoi provano a farlo ricoverare, e lui si difende così bene che lo lasciano andare. Nel 1883 incontra per strada Wilhelm Steinitz, che tre anni dopo sarà il primo campione del mondo. Di scacchi non vuole parlare.','Muore nel luglio del 1884, al ritorno da una lunga passeggiata sotto il sole.']],
  ['Come giocava',['Apriva col pedone di re, e gli piacevano i gambetti. Ma il suo segreto non erano i sacrifici: era l’ordine. Prima tutti i pezzi fuori, poi le strade aperte, e solo allora il colpo.','I suoi avversari attaccavano con due pezzi e lasciavano gli altri a dormire. Lui lo aveva capito prima di tutti, e per questo Garri Kasparov lo mette fra i padri degli scacchi moderni. Bobby [Fischer|g:fischer] lo contava fra i dieci più grandi.']],
  ['Che cosa ha lasciato',['La mossa più giocata contro la [partita spagnola|ap:spagnola], il pedone in a6, si chiama ancora difesa Morphy.','E la partita all’opera, che ancora oggi è una delle prime che si fanno vedere a chi comincia.']]],
- date:[['1837','Nasce a New Orleans.'],['1846','Batte il generale Scott. Ha nove anni.'],['1857','Si laurea in legge. In autunno vince a New York, e gioca [L’attesa|s:attesa].'],['1858','Va in Europa. A Parigi, [Di spalle|s:spalle] e [La febbre|s:febbre].'],['1859','Torna in America da campione. Di sfide serie non ne giocherà più.'],['1875','La famiglia prova a farlo ricoverare, e non ci riesce.'],['1884','Muore a New Orleans, a 47 anni.']],
+ date:[['1837','Nasce a New Orleans.'],['1846','Batte il generale Scott. Ha nove anni.'],['1857','Si laurea in legge. In autunno vince a New York, e gioca [L’attesa|s:attesa].'],['1858','Va in Europa. A Parigi, [Di spalle|s:spalle] e [Mezz’ora|s:mezzora].'],['1859','Torna in America da campione. Di sfide serie non ne giocherà più.'],['1875','La famiglia prova a farlo ricoverare, e non ci riesce.'],['1884','Muore a New Orleans, a 47 anni.']],
  fonti:[['Wikipedia in inglese, «Paul Morphy»','https://en.wikipedia.org/wiki/Paul_Morphy'],['Frederick Edge, «The Exploits and Triumphs in Europe of Paul Morphy», 1859'],['Edward Winter, Chess Notes','https://www.chesshistory.com/winter/']]},
-{id:'tal',n:'Michail Tal',intero:'Michail Nechem’evič Tal',anni:'1936–1992',chi:'scacchista sovietico nato in Lettonia, campione del mondo dal 1960 al 1961',alt:'Un cavallo nero in piedi fra due pedoni bianchi caduti',
+{id:'tal',n:'Michail Tal',intero:'Michail Nechem’evič Tal',anni:'1936–1992',foto:['foto-tal.webp',''],chi:'scacchista sovietico nato in Lettonia, campione del mondo dal 1960 al 1961',alt:'Un cavallo nero in piedi fra due pedoni bianchi caduti',
  invito:'Dava via i pezzi, e a perdersi erano gli altri.',
  scheda:[['Nascita','9 novembre 1936, Riga'],['Morte','28 giugno 1992, Mosca, a 55 anni'],['Soprannome','Il mago di Riga'],['Grande maestro','1957'],['Campione del mondo','1960–1961'],['Elo più alto','2705, gennaio 1980']],
  testo:['A ventitré anni fu il campione del mondo più giovane che si fosse mai visto. Lo restò per un anno solo.','Eppure pochi hanno fatto amare gli scacchi quanto lui. Sacrificava i pezzi per creare confusione, e in quella confusione vedeva meglio di chiunque altro.'],
@@ -3644,8 +3823,10 @@ function avvisaSF(){const s=SF.stato==='scarico',v=FUORI&&!s&&SF.stato!=='chiede
 
 // ---------- la voce: quella di Claude dove c'è, altrimenti quella del telefono se la si accende
 const NUM=['','uno','due','tre','quattro','cinque','sei','sette','otto'],LETT={a:'a',b:'bi',c:'ci',d:'di',e:'e',f:'effe',g:'gi',h:'acca'},PAR={C:'cavallo',A:'alfiere',T:'torre',D:'donna',R:'re'};
+// i nomi russi si scrivono in un modo e si dicono in un altro: così le voci italiane li leggono giusti
+const DETTI={Spasskij:'Spaschi',Vasjukov:'Vasiukov',Petrosjan:'Petrosian',Najdorf:'Naidorf'};
 function parlato(t){const q=(a,b)=>LETT[a]+' '+NUM[b],fin=(pr,s)=>(pr?', promuove a '+PAR[pr]:'')+(s==='+'?', scacco':s==='#'?', scacco matto':''),pre='(^|[^A-Za-zÀ-ÿ0-9])',post='(?:=([CATD]))?([+#])?(?![A-Za-z0-9])';
-  return tip(t).replace(/[«»"“”]/g,'').replace(/\s*(\?\?|\?!|!!|!\?)/g,'').replace(/O-O-O/g,'arrocco lungo').replace(/O-O/g,'arrocco corto').replace(/(\d+)(?:\.|…)\s*(?=[CATDR]?[a-h1-8]?x?[a-h][1-8]|arrocco)/g,'mossa $1, ')
+  return tip(t).replace(/Spasskij|Vasjukov|Petrosjan|Najdorf/g,x=>DETTI[x]).replace(/[«»"“”]/g,'').replace(/\s*(\?\?|\?!|!!|!\?)/g,'').replace(/O-O-O/g,'arrocco lungo').replace(/O-O/g,'arrocco corto').replace(/(\d+)(?:\.|…)\s*(?=[CATDR]?[a-h1-8]?x?[a-h][1-8]|arrocco)/g,'mossa $1, ')
   .replace(new RegExp(pre+'([CATDR])([a-h]|[1-8])?(x)?([a-h])([1-8])'+post,'g'),(_,p,k,d,x,a,b,pr,s)=>p+PAR[k]+(d?' '+(LETT[d]||NUM[d]):'')+(x?' prende in ':' in ')+q(a,b)+fin(pr,s))
   .replace(new RegExp(pre+'([a-h])x([a-h])([1-8])'+post,'g'),(_,p,c,a,b,pr,s)=>p+'pedone '+LETT[c]+' prende in '+q(a,b)+fin(pr,s))
   .replace(new RegExp(pre+'([a-h])([1-8])'+post,'g'),(_,p,a,b,pr,s)=>p+q(a,b)+fin(pr,s))
@@ -4606,40 +4787,41 @@ function pagFamiglia(F_){const i=el('div','invito'),f=el('div','foglio'),q=el('d
 // Una storia è una fila di scene: ognuna parte da una posizione e, mentre la voce parla, può giocare altre mosse (N.passi: a quale lettera, che cosa fare).
 // Arrivata a una domanda la regia si ferma e tocca a chi ascolta. Gg è la storia aperta, casa dice quale delle due pagine di Impara si vede
 const SERIE='Casa 65';let Gg=null,casa=false,posG=0;
-function montaG(s){const U=s.m.match(/.{4}/g),pp=M.partita(INIZIO,U),sc=[];let p=0;
-  for(const[k,t,o={}]of s.r){while(p+1<k)sc.push({p:++p});let x='',v=null;const dove=[];for(const c of t)c==='|'?dove.push(x.length):x+=c;
+function montaG(s){const U=s.m.match(/.{4}/g),pp=M.partita(INIZIO,U),sc=[],sa=sueG(s.g)[0]!==s;let p=0,fin=null;
+  for(const[k,t,o={}]of s.r){while(p+1<k)sc.push({p:++p});let x='',v=null,giu;const dove=[];for(const c of t)c==='|'?dove.push(x.length):x+=c;
+    // una variante: le mosse senza segno si giocano prima della frase, le altre quando la voce ci arriva. fin è dove si è fermata, per chi la continua (w)
+    if(o.v){let f=(o.w?fin:pp[k]).fen;const V=o.v.map(u=>{const P=M.dopo(f,u);P.u=u;f=P.fen;return P}),n=V.length-dove.length;v=n?V[n-1]:o.w?fin:pp[k];for(const P of V.slice(0,Math.max(0,n-1)))sc.push({p:k,v:P});giu=dove.map((i,j)=>({i,P:V[n+j]}));fin=V[V.length-1]||v}
     // le mosse di una scena: dove c'è il segno, oppure distribuite lungo tutta la frase
-    const n=o.a?o.a-k:dove.length,giu=Array.from({length:n},(_,i)=>({i:o.a?Math.round(x.length*(.08+.84*i/n)):dove[i],p:k+1+i}));
-    if(o.v){let f=pp[k].fen;const V=o.v.map(u=>{const P=M.dopo(f,u);f=P.fen;return{P,u}});v=V.pop();for(const z of V)sc.push({v:z})}else p=k+n;
+    else{const n=o.a?o.a-k:dove.length;giu=Array.from({length:n},(_,i)=>({i:o.a?Math.round(x.length*(.08+.84*i/n)):dove[i],P:pp[k+1+i]}));p=k+n}
     sc.push({...o,p:k,v,x,giu})}
-  return{s,pp,sc,i:0,P:pp[0],u:null,nome:false,fine:false,q:null,prese:0}}
+  return{s,sa,pp,sc,i:0,P:pp[0],u:null,nome:sa,fine:false,q:null,prese:0}}
 const durataG=(sc,da=0)=>sc.slice(da).reduce((n,z)=>n+(z.x?z.x.length/13+((z.prima||0)+(z.dopo||0)+250)/1000:.75),0),minutiG=t=>{const m=Math.max(1,Math.round(t/60));return m===1?'1 minuto':m+' minuti'};
 // mette in scena la k: posizione, testo e mosse da giocare. Risponde vero se sulla scacchiera è cambiato qualcosa
-function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.nome=true;if(z.v){g.P=z.v.P;g.u=z.v.u}else{g.P=g.pp[z.p];g.u=z.p?g.pp[z.p].u:null}sel=-1;QI().segni=[];QI().frecce=(z.f||[]).map(u=>[u,'si']);
-  if(x)IN({x,passi:z.giu.map(q=>({i:q.i,f(){if(Gg!==g||g.i!==k||ctx!=='impara')return;g.P=g.pp[q.p];g.u=g.P.u;luciPassa();disegna(true)}}))});return g.P!==prima}
+function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.nome=true;g.P=z.v||g.pp[z.p];g.u=g.P===g.pp[0]?null:g.P.u;sel=-1;QI().segni=[];QI().frecce=(z.f||[]).map(u=>[u,'si']);
+  if(x)IN({x,passi:z.giu.map(q=>({i:q.i,f(){if(Gg!==g||g.i!==k||ctx!=='impara')return;g.P=q.P;g.u=q.P.u;luciPassa();disegna(true)}}))});return g.P!==prima}
 const sceneG=(g,da)=>{let fin=g.sc.findIndex((z,i)=>i>=da&&z.q);if(fin<0)fin=g.sc.length-1;return{fin,testo:async k=>{const z=g.sc[k];return z.x?{x:z.x,prima:z.prima||0,dopo:z.dopo||0}:{x:'',muta:true}},
   mostra(k,x){if(Gg!==g)return;const mossa=mostraG(g,k,x);if(ctx==='impara')tutto(mossa)},finita(){if(Gg===g)g.sc[fin].q?chiediG(g):fineG(g)}}};
-const raccontaG=(g,k)=>{spegniQ(g);if(!k){g.nome=false;g.prese=0}regiaParti(sceneG(g,k),k)};
+const raccontaG=(g,k)=>{spegniQ(g);if(!k){g.nome=g.sa;g.prese=0}regiaParti(sceneG(g,k),k)};
 let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=scrollY;daG=ctx==='impara'&&/^chi:/.test(dentro)?dentro:''}chiudiI();ctx='impara';casa=true;const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scrollTo(0,0);raccontaG(g,0)}
 function chiudiG(){const y=posG;chiudiI();dentro=daG;casa=true;tutto();scrollTo(0,y)}
-// ---- la domanda: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
+// ---- la domanda resta scritta finché non si risponde: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
 const spegniQ=g=>{if(g&&g.q){clearTimeout(g.q.t);g.q=null}},vediG=g=>['Fammela vedere',()=>raccontaG(g,g.i+1),1];
-function chiediG(g){const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:'Muovi il pezzo che sceglieresti. Se non tocchi niente, fra poco vado avanti io.',b:[vediG(g)]});tutto()}
+function chiediG(g){const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:g.sc[g.i].x.split(/(?<=[.?!]) /).slice(-2).join(' '),mot:'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}
 async function muoviG(u){const g=Gg,z=g.sc[g.i].q;clearTimeout(g.q.t);zittaVoce();
   if(z.ok.includes(u)){if(!g.q.n)g.prese++;spegniQ(g);g.P=M.dopo(g.P.fen,u);g.u=u;IN({tit:'È proprio quella',tono:'si',nulla:1});tutto(true);const k=g.i+1;await aspetta(1000);if(Gg===g&&!Reg.on&&!g.q)raccontaG(g,k);return}
-  g.q.n++;const t=z.no[u]||z.no[u.slice(0,2)]||z.no[''];IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
+  g.q.n++;const dice=k=>{const c=Object.keys(z.no).find(x=>x.split(' ').includes(k));return c&&z.no[c]},t=dice(u)||dice(u.slice(0,2))||z.no[''];IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
 // ---- la fine: chi era, che cosa rubargli, e da dove continuare
 function fineG(g){const s=g.s,P_=g.pp[g.pp.length-1];g.fine=g.nome=true;g.P=P_;g.u=P_.u;(prog.casa=prog.casa||{})[s.id]=1;const altra=dopoG(s.g),[t,che,id]=s.poi;
-  const Q=g.sc.filter(z=>z.q).length,n=g.prese;QI().frecce=[];IN({tit:s.chi,...(n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{}),x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),['Il suo dossier',()=>apriChi(s.g,'dossier')],[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
+  const Q=g.sc.filter(z=>z.q).length,n=g.prese;QI().frecce=[];IN({tit:chiG(s),...(n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{}),x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),['Il suo dossier',()=>apriChi(s.g,'dossier')],[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
 const primaG=(g,d)=>{for(let i=g.i+d;i>=0&&i<g.sc.length;i+=d)if(g.sc[i].x)return i;return-1};
 // avanti e indietro di una scena: se stava raccontando continua da lì, altrimenti si legge
 function saltaG(d){const g=Gg,k=g.fine&&d<0?g.sc.length-1:primaG(g,d);if(k<0)return;const va=Reg.on&&!Reg.ferma;if(va)return raccontaG(g,k);spegniQ(g);regiaFerma();zittaVoce();const z=g.sc[k];tutto(mostraG(g,k,z.x));if(z.giu.length)luciVoce(z.x,{ms:1500+z.x.length*50})}
 const GIG={ora:()=>Gg.P,girata:()=>Gg.s.c==='b',ultima:()=>Gg.u,mosse:p=>p.leg,puoi:()=>!!Gg.q,muovi:muoviG,tocco(){if(Gg.q)clearTimeout(Gg.q.t);return false},bloccato(t){Object.assign(QI().N,{tit:t,x:'',tono:'no'});tutto()},
-  testa(){const g=Gg,s=g.s;return titolo(s.t,g.nome?s.chi+', '+s.dove:SERIE,g.fine||g.q?null:minutiG(durataG(g.sc,g.i)),chiudiG)},
+  testa(){const g=Gg,s=g.s;return titolo(s.t,g.nome?chiG(s)+', '+s.dove:SERIE,g.fine||g.q?null:minutiG(durataG(g.sc,g.i)),chiudiG)},
   barra(){const g=Gg;return[['Scena precedente','su',()=>saltaG(-1),!g.fine&&primaG(g,-1)<0,'tondo'],tastoPlay(()=>raccontaG(g,g.q?g.i+1:g.fine?0:g.i)),['Scena successiva','giu',()=>saltaG(1),g.fine||primaG(g,1)<0,'tondo'],[String(Reg.vel).replace('.',',')+'×',0,velocita,0,'sc vel_']]},
   spunti:()=>[],fen:()=>Gg.P.fen,fatti:async()=>`Chi impara ascolta il racconto di una partita celebre, «${Gg.s.t}».\n`+await quadroPos(Gg.P,null)};
 // ---- chi è già stato scoperto, e che cosa ascoltare dopo
-const F65=()=>prog.casa||{},sueG=g=>STORIE.filter(s=>s.g===g),primeG=()=>STORIE.filter(s=>sueG(s.g)[0]===s),noto=g=>sueG(g).length>0&&!!F65()[sueG(g)[0].id],daS=s=>!F65()[s.id];
+const chiG=s=>GENTE.find(p=>p.id===s.g).n,F65=()=>prog.casa||{},sueG=g=>STORIE.filter(s=>s.g===g),primeG=()=>STORIE.filter(s=>sueG(s.g)[0]===s),noto=g=>sueG(g).length>0&&!!F65()[sueG(g)[0].id],daS=s=>!F65()[s.id];
 const dopoG=g=>(g&&noto(g)&&sueG(g).find(daS))||primeG().find(daS)||STORIE.find(daS);
 function rigaG(s,nomi){const p=GENTE.find(x=>x.id===s.g),chi=nomi&&noto(s.g),n=sueG(s.g).length,b=bott(null,()=>chi?apriChi(s.g):apriG(s.id),'partita'),k=el('span','quadretto carta'),d=el('span','dati'),z=el('small');k.append(figura(s.fig));
   z.append(el('b','',chi?(n>1?n+' partite e il dossier':'La partita e il dossier'):daS(s)?minutiG(durataG(montaG(s).sc)):s.dove));d.append(el('span','tp',chi?p.n:s.t),el('span','contro',chi?`${s.t}, ${s.dove}`:daS(s)?s.d:Mai(s.avv)),z);b.append(k,d);return b}
@@ -4659,7 +4841,7 @@ function rinvii(e,t){for(const x of t.split(/(\[[^\]]+\])/)){const m=/^\[([^|]+)
   if(k==='s')e.append('«');e.append(va?bott(n,va,'rinvio'):tip(n));if(k==='s')e.append('»')}return e}
 function dossierDi(p){const f=el('div','foglio dossier'),q=el('div','sez'),r=el('figure'),dl=el('dl'),h=(n,...x)=>{const k=p.id+n,d=document.createElement('details'),s=document.createElement('summary');d.open=letti.has(k);d.ontoggle=()=>{d.open?letti.add(k):letti.delete(k);velo()};s.append(el('h2','',n));d.append(s,...x);return d};
   // il ritratto: la fotografia, se c'è, altrimenti il pezzo inciso della prima storia
-  if(p.foto){const i=new Image;i.src='img/'+p.foto[0];i.alt=p.n;r.append(i,el('figcaption','',p.foto[1]))}else{r.className='inciso';r.append(figura(sueG(p.id)[0].fig))}
+  if(p.foto){const i=new Image;i.src='img/'+p.foto[0];i.alt=p.n;r.append(i);if(p.foto[1])r.append(el('figcaption','',p.foto[1]))}else{r.className='inciso';r.append(figura(sueG(p.id)[0].fig))}
   for(const[a,b]of p.scheda)dl.append(el('dt','',a),el('dd','',b));const n=el('div','cifre');for(const[a,b]of p.cifre){const d=el('div');d.append(el('b','',a),el('small','',b));n.append(d)}
   const o=el('ol','anni');for(const[a,t]of p.date){const l=el('li');l.append(el('b','',a),rinvii(el('span'),t));o.append(l)}const u=el('ul','fonti');for(const[t,l]of p.fonti){const li=el('li'),a=el(l?'a':'span','',t);if(l){a.href=l;a.target='_blank';a.rel='noopener'}li.append(a);u.append(li)}
   if(!letti.has(p.id)){letti.add(p.id);letti.add(p.id+p.cap[0][0])}
