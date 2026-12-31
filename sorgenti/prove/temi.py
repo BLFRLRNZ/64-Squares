@@ -64,7 +64,7 @@ def distanza(g,vedi):
     g.evaluate("localStorage.setItem('64squares-aperta',JSON.stringify('40000000-0000-4000-8000-000000000000'))");g.reload();ferma(1200);vedi('la partita a distanza finita')
     N('profilo');g.locator('.amico_').first.click();ferma(600);vedi('la chat');g.click('#postaf button >> nth=0');ferma(700);vedi('un messaggio non partito');g.click('#postasu')
 def primavolta(g,vedi):
-    vedi('benvenuto');g.click('#benvenuto .pieno');g.wait_for_timeout(400);g.click('#benvenuto .sceglie >> nth=1');g.wait_for_timeout(400);vedi('scegli la voce');g.click('#benvenuto .piede_ .testo');g.wait_for_timeout(400);g.fill('#nomeio','Anna');vedi('chi sei')
+    vedi('benvenuto');g.click('#benvenuto .pieno');g.wait_for_timeout(400);g.click('#benvenuto .sceglie >> nth=1');g.wait_for_timeout(400);vedi('scegli la voce');g.click('#benvenuto .piede_ .testo');g.wait_for_timeout(400);g.fill('#nomeio','Anna');vedi('chi sei');g.click('#benvenuto .pieno');g.wait_for_timeout(500);vedi('Casa 65 nel benvenuto')
 # ---- le schermate, una dopo l'altra
 def giro(g,vedi):
     ferma=lambda ms=420:g.wait_for_timeout(ms);giu=lambda y:(g.evaluate(f'app.scrollTo(0,{y})'),ferma(250));N=lambda c:(g.click(f'#nav [data-c={c}]'),ferma())
