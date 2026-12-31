@@ -1,11 +1,12 @@
 # Le partite a distanza: il server
 
-Sta su Supabase, nel progetto `64-squares` (piano gratuito, Francoforte). È fatto di quattro pezzi:
+Sta su Supabase, nel progetto `64-squares` (piano gratuito, Francoforte). È fatto di cinque pezzi:
 
 - `schema.sql`: le tabelle e le funzioni del database. Da fuori non le può leggere né scrivere nessuno: le usa solo l'arbitro.
 - `index.ts`: l'arbitro, la funzione `gioco`. Riconosce chi chiama, controlla che ogni mossa sia permessa e che tocchi a lui, tiene il tempo e avvisa l'altro.
 - `bussa.ts`: le notifiche. Le cifra e le firma come vogliono gli standard del web, e le manda ai servizi di Apple, Google, Mozilla e Microsoft. La chiave per firmare se l'è fatta il server da solo la prima volta e sta nella tabella `chiavi`: se si perde, tutti devono riaccendere le notifiche.
 - `motore.js`: le regole, le stesse dell'app. Lo scrive `monta.py` da `sorgenti/motore.js`, non si tocca a mano.
+- `conti.ts`: la funzione `conti`, per le statistiche. È separata dall'arbitro: se si rompe una, l'altra va avanti.
 
 L'app non ha nessuna chiave segreta: in `sorgenti/rete.js` c'è solo quella pubblica, fatta per stare nelle pagine.
 
@@ -18,3 +19,15 @@ La chat sta sui telefoni. Nella tabella `messaggi` ci sono solo quelli in viaggi
 Il punteggio Elo lo tiene il database da solo (la funzione `conta`, che scatta quando una partita comincia o finisce): uno per ogni tipo di partita, col metodo Glicko, come su chess.com. Non serve chiamarlo dall'arbitro, che si limita a farlo vedere.
 
 Quello che resta sul server: nome, foto e paese di chi gioca a distanza o si fa trovare, i suoi punteggi Elo e il livello da cui è partito, quando ha avuto l'app aperta l'ultima volta, chi ha bloccato, l'indirizzo delle sue notifiche, e le mosse delle sue partite. Le partite finite si cancellano dopo un mese, i profili dopo sei mesi che nessuno li usa, e chiunque può cancellare il suo dall'app.
+
+## Le statistiche
+
+L'app conta sul telefono (`sorgenti/conta.js`) e manda solo somme a `conti`; la pagina `statistiche/` le legge con un codice. Le partite fra persone, le sfide, i messaggi e i profili li conta il database da solo, quando succedono (la funzione `registra`): un telefono non può inventarsi una partita a distanza.
+
+Nelle tabelle `conteggi` e `presenze` non c'è niente che parli di una persona: né un nome, né un numero, né un indirizzo. Per dire quante persone diverse ci sono in un periodo, il telefono manda da quanti giorni non faceva quella cosa, e si contano quelli che l'ultima volta erano venuti prima. Va bene per periodi fino a 31 giorni, e per «da sempre».
+
+Per contare una cosa nuova: si chiama `uso('famiglia', 'quale')` nell'app, si aggiunge la famiglia all'elenco `CHE` in `conti.ts`, e la si fa vedere in `statistiche/app.js`. La funzione si aggiorna come l'arbitro, con una riga sola: `import 'https://raw.githubusercontent.com/BLFRLRNZ/64-Squares/<commit>/sorgenti/server/conti.ts'`, e `verify_jwt` spento.
+
+Il codice per aprire la pagina è di dodici segni (niente I, L, O, 0 e 1), e qui se ne conserva solo l'impronta, nella tabella `accessi`. Per darne uno nuovo, dal pannello SQL di Supabase: `insert into accessi (impronta, nome) values (encode(sha256('CODICEDIDODICI'::bytea), 'hex'), 'di chi è')`. Per toglierne uno si cancella la sua riga.
+
+`node sorgenti/prove/conti.mjs` prova tutto su un database in memoria, come `server.mjs`.

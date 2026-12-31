@@ -451,8 +451,96 @@ begin
   return '{"fatto":true}';
 end $$;
 
+-- ---- le statistiche: le riceve e le fa leggere la funzione «conti» (conti.ts), le mostra la cartella statistiche/
+-- Ci sono solo somme, giorno per giorno: nessuna riga parla di una persona, e non c'è modo di risalire a chi è stato.
+-- conteggi: quante volte è successa una cosa. che è la famiglia (lezione, storia, partita…), cosa quale; cosa '*' è il totale della famiglia
+create table public.conteggi (giorno date not null, che text not null, cosa text not null, volte bigint not null default 0, primary key (giorno, che, cosa));
+-- presenze: quante persone l'hanno fatta quel giorno, divise per da quanti giorni mancavano: 0 è la prima volta di sempre, 31 più di un mese.
+-- Lo dice il telefono, che ricorda solo per sé l'ultima volta. Così si contano le persone diverse di un periodo senza riconoscerne nessuna: sono quelle che l'ultima volta erano venute prima che cominciasse. Vale per periodi fino a 31 giorni
+create table public.presenze (giorno date not null, che text not null, cosa text not null, da smallint not null check (da between 0 and 31), n int not null default 0, primary key (giorno, che, cosa, da));
+-- chi può leggerle. Del codice c'è solo l'impronta: come se ne fa uno nuovo sta in LEGGIMI.md
+create table public.accessi (impronta text primary key check (impronta ~ '^[0-9a-f]{64}$'), nome text not null default '', nato timestamptz not null default now(), visto timestamptz);
+alter table public.conteggi enable row level security;
+alter table public.presenze enable row level security;
+alter table public.accessi enable row level security;
+revoke all on public.conteggi, public.presenze, public.accessi from public, anon, authenticated;
+
+-- le somme che manda un telefono. Le righe sono già controllate da conti.ts: g giorno, c che, q cosa, v volte, d da quanti giorni mancava (niente, se oggi era già passato di lì)
+create function public.segna(lotto text, righe jsonb, chi text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare oggi date := (now() at time zone 'Europe/Rome')::date;
+begin
+  if public.frena('segna:' || chi, 3600, 600) or public.frena('segna', 86400, 200000) then return '{"no":"troppo"}'; end if;
+  -- lo stesso pacco due volte, perché la prima si era persa la risposta: si conta una volta sola
+  if public.frena('lotto:' || lotto, 1000000000, 1) then return '{"fatto":true}'; end if;
+  insert into public.conteggi as t (giorno, che, cosa, volte)
+    select least(x.g, oggi), x.c, x.q, sum(x.v) from jsonb_to_recordset(righe) as x(g date, c text, q text, v int) where x.g between oggi - 40 and oggi + 1 and x.v > 0 group by 1, 2, 3 order by 1, 2, 3
+    on conflict (giorno, che, cosa) do update set volte = t.volte + excluded.volte;
+  insert into public.presenze as t (giorno, che, cosa, da, n)
+    select least(x.g, oggi), x.c, x.q, x.d, count(*) from jsonb_to_recordset(righe) as x(g date, c text, q text, d int) where x.g between oggi - 40 and oggi + 1 and x.d is not null group by 1, 2, 3, 4 order by 1, 2, 3, 4
+    on conflict (giorno, che, cosa, da) do update set n = t.n + excluded.n;
+  return '{"fatto":true}';
+end $$;
+
+-- quello che passa di qui lo conta il database da solo, quando succede: le sfide, le partite fra persone, i messaggi (quanti, non quali) e i profili. Così resta il conto anche quando le partite si cancellano
+create function public.conteggia(che_ text, cosa_ text) returns void language sql volatile set search_path = '' as $$
+  insert into public.conteggi as t (giorno, che, cosa, volte) select (now() at time zone 'Europe/Rome')::date, che_, q, 1 from unnest(array['*', cosa_]) q where q is not null order by q
+  on conflict (giorno, che, cosa) do update set volte = t.volte + 1;
+$$;
+create function public.registra() returns trigger language plpgsql volatile set search_path = '' as $$
+declare t text;
+begin
+  if tg_table_name = 'partite' then
+    -- le partite di prova (prove/amico.py, giocatori che si chiamano «Prova …») non contano
+    if exists (select 1 from public.giocatori where id in (new.creatore, new.bianco, new.nero) and nome like 'Prova %') then return null; end if;
+    t := public.tipo(new.base, new.inc);
+    if tg_op = 'INSERT' then perform public.conteggia('sfida', t);
+    elsif new.stato = 'gioca' and old.stato = 'attesa' then perform public.conteggia('online-via', t);
+    elsif new.stato = 'finita' and old.stato = 'gioca' then perform public.conteggia('online', t); perform public.conteggia('online-fine', nullif(new.motivo, ''));
+    end if;
+  elsif tg_table_name = 'messaggi' then
+    if not exists (select 1 from public.giocatori where id = new.da and nome like 'Prova %') then perform public.conteggia('messaggio', null); end if;
+  elsif new.nome not like 'Prova %' then perform public.conteggia('profilo', null);
+  end if;
+  return null;
+-- un conto che non riesce non deve mai fermare una partita
+exception when others then return null;
+end $$;
+create trigger registra after insert or update of stato on public.partite for each row execute function public.registra();
+create trigger registra after insert on public.messaggi for each row execute function public.registra();
+create trigger registra after insert on public.giocatori for each row execute function public.registra();
+
+-- tutto quello che serve alla pagina delle statistiche, in una volta sola. Chi prova codici a caso si ferma dopo venti
+create function public.statistiche(impronta_ text, chi text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare oggi date := (now() at time zone 'Europe/Rome')::date;
+begin
+  if (select f.n from public.freni f where f.chiave = 'accesso:' || chi and f.finestra = floor(extract(epoch from now()) / 3600)::bigint) >= 20 then return '{"no":"troppo"}'; end if;
+  update public.accessi set visto = now() where impronta = impronta_;
+  if not found then perform public.frena('accesso:' || chi, 3600, 20); return '{"no":"codice"}'; end if;
+  return jsonb_build_object('oggi', oggi, 'quando', floor(extract(epoch from now()) * 1000)::bigint, 'dal', (select min(giorno) from public.conteggi),
+    -- di ogni cosa, le volte e le persone. Quattro periodi (oggi, 7 giorni, 30 giorni, sempre), e i tre che vengono prima dei primi (ieri, i 7 giorni prima, i 30 prima): [volte ×4, persone ×4, volte prima ×3, persone prima ×3]
+    'C', coalesce((select jsonb_object_agg(z.che, z.o) from (select y.che, jsonb_object_agg(y.cosa, y.a) as o from (
+      select che, cosa, jsonb_build_array(coalesce(v.v1, 0), coalesce(v.v7, 0), coalesce(v.v30, 0), coalesce(v.vv, 0), coalesce(p.p1, 0), coalesce(p.p7, 0), coalesce(p.p30, 0), coalesce(p.pp, 0),
+        coalesce(v.w1, 0), coalesce(v.w7, 0), coalesce(v.w30, 0), coalesce(p.q1, 0), coalesce(p.q7, 0), coalesce(p.q30, 0)) as a
+      from (select che, cosa, sum(volte) filter (where giorno = oggi) as v1, sum(volte) filter (where giorno > oggi - 7) as v7, sum(volte) filter (where giorno > oggi - 30) as v30, sum(volte) as vv,
+          sum(volte) filter (where giorno = oggi - 1) as w1, sum(volte) filter (where giorno between oggi - 13 and oggi - 7) as w7, sum(volte) filter (where giorno between oggi - 59 and oggi - 30) as w30 from public.conteggi group by che, cosa) v
+      full join (select che, cosa, sum(n) filter (where giorno = oggi) as p1, sum(n) filter (where giorno > oggi - 7 and (da = 0 or giorno - da <= oggi - 7)) as p7, sum(n) filter (where giorno > oggi - 30 and (da = 0 or giorno - da <= oggi - 30)) as p30, sum(n) filter (where da = 0) as pp,
+          sum(n) filter (where giorno = oggi - 1) as q1, sum(n) filter (where giorno between oggi - 13 and oggi - 7 and (da = 0 or giorno - da < oggi - 13)) as q7, sum(n) filter (where giorno between oggi - 59 and oggi - 30 and (da = 0 or giorno - da < oggi - 59)) as q30 from public.presenze group by che, cosa) p using (che, cosa)) y group by y.che) z), '{}'),
+    -- giorno per giorno, gli ultimi sessantaquattro, e mese per mese da sempre: di ogni famiglia le volte, le persone e quelle nuove
+    'G', coalesce((select jsonb_agg(jsonb_build_array(giorno, che, coalesce(v, 0), coalesce(p, 0), coalesce(u, 0)) order by giorno) from (select giorno, che, volte as v from public.conteggi where cosa = '*' and giorno > oggi - 64) a
+      full join (select giorno, che, sum(n) as p, sum(n) filter (where da = 0) as u from public.presenze where cosa = '*' and giorno > oggi - 64 group by giorno, che) b using (giorno, che)), '[]'),
+    'M', coalesce((select jsonb_agg(jsonb_build_array(mese, che, coalesce(v, 0), coalesce(p, 0), coalesce(u, 0)) order by mese) from (select to_char(giorno, 'YYYY-MM') as mese, che, sum(volte) as v from public.conteggi where cosa = '*' group by 1, 2) a
+      full join (select to_char(giorno, 'YYYY-MM') as mese, che, sum(n) filter (where da = 0 or giorno - da < date_trunc('month', giorno)::date) as p, sum(n) filter (where da = 0) as u from public.presenze where cosa = '*' group by 1, 2) b using (mese, che)), '[]'),
+    -- chi poteva tornare: le persone arrivate almeno un giorno, una settimana e un mese fa
+    'B', (select jsonb_build_array(coalesce(sum(n) filter (where giorno <= oggi - 1), 0), coalesce(sum(n) filter (where giorno <= oggi - 7), 0), coalesce(sum(n) filter (where giorno <= oggi - 30), 0)) from public.presenze where che = 'app' and cosa = '*' and da = 0),
+    -- com'è adesso chi gioca a distanza
+    'O', (with g as (select * from public.giocatori where nome not like 'Prova %') select jsonb_build_object('profili', (select count(*) from g), 'visibili', (select count(*) from g where visibile), 'qui', (select count(*) from g where qui > now() - interval '100 seconds'),
+      'avvisi', (select count(distinct v.chi) from public.avvisi v join g on g.id = v.chi), 'amicizie', (select count(*) / 2 from public.amici a join g on g.id = a.chi), 'corso', (select count(*) from public.partite where stato = 'gioca'), 'attesa', (select count(*) from public.partite where stato = 'attesa'),
+      'paesi', coalesce((select jsonb_agg(jsonb_build_array(paese, n) order by n desc, paese) from (select paese, count(*) as n from g group by paese) x), '[]'),
+      'elo', coalesce((select jsonb_agg(jsonb_build_array(e, n) order by e) from (select floor(k.elo / 200)::int * 200 as e, count(*) as n from (select distinct on (s.chi) s.elo from public.punteggi s join g on g.id = s.chi order by s.chi, s.n desc, s.quando desc) k group by 1) x), '[]'))));
+end $$;
+
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;
