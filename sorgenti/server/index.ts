@@ -34,7 +34,9 @@ function vista(p: P, io: string) {
   const me = lato(p, io), lui = me ? (me === 'w' ? p.N : p.B) : p.creatore === io ? p.I : p.C
   return {
     id: p.id, v: p.v, stato: p.stato, me, mia: p.creatore === io, codice: p.creatore === io && p.stato === 'attesa' ? p.codice || '' : '', salone: p.salone, scelta: p.scelta, diretta: !!p.invitato,
-    lui: lui ? { id: lui.id, nome: lui.nome, paese: lui.paese, foto: lui.foto_n } : null, mosse: p.mosse, n: p.n, base: p.base, inc: p.inc, tw: p.tw, tb: p.tb, da: p.da, patta: p.patta, ris: p.ris, motivo: p.motivo,
+    lui: lui ? { id: lui.id, nome: lui.nome, paese: lui.paese, foto: lui.foto_n, elo: (me ? p['e' + altro(me)] : p.creatore === io ? null : p.ec) ?? null, de: (me && p['d' + altro(me)]) ?? null } : null,
+    // il mio punteggio Elo in questo tipo di partita e, alla fine, di quanto è cambiato: li calcola il database
+    elo: (me ? p['e' + me] : p.creatore === io ? p.ec : null) ?? null, de: (me && p['d' + me]) ?? null, mosse: p.mosse, n: p.n, base: p.base, inc: p.inc, tw: p.tw, tb: p.tb, da: p.da, patta: p.patta, ris: p.ris, motivo: p.motivo,
     seguito: p.seguito || '', nata: p.nata, finita: p.finita,
   }
 }
@@ -83,7 +85,9 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     const dati = { io, seg, nome_: nome, paese_: paese, cambia, foto_: foto, campana_: 'io-' + esa(caso(20)), chi: await chi() }
     // mentre il database si aggiorna può non conoscere ancora la forma nuova: il profilo si salva lo stesso, senza farsi trovare
     const r = await db('profilo', { ...dati, cerca_: cerca, visibile_: visibile }).catch((e) => { if (!String(e).includes('profilo 404')) throw e; return db('profilo', dati) })
-    return r.no ? r : { nome: r.nome, paese: r.paese, foto_n: r.foto_n, campana: r.campana, visibile: r.visibile }
+    if (r.no) return r
+    if (Number.isInteger(x.livello) && x.livello >= 100 && x.livello <= 2400) await db('livello', { io, seg, l: x.livello })
+    return { nome: r.nome, paese: r.paese, foto_n: r.foto_n, campana: r.campana, visibile: r.visibile }
   },
   async sfida(io, seg, x) {
     const con = UUID.test(x.con) ? x.con : null, scelta = /^[wbr]$/.test(x.scelta) ? x.scelta : 'r', base = Math.max(0, Math.min(10800, x.base | 0)), inc = Math.max(0, Math.min(base ? 180 : 14, x.inc | 0))
@@ -99,7 +103,11 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   // per nome fra chi si fa trovare; senza un nome, chi è in linea adesso
   async trova(io, seg, x, chi) {
     const q = semplice(x.q).slice(0, 24).trim()
-    return q.length === 1 ? { L: [] } : await db('trova', { io: io || null, seg, q, chi: await chi() })
+    if (q.length === 1) return { L: [] }
+    const r = await db('trova', { io: io || null, seg, q, chi: await chi() })
+    if (r.no || !r.L.length) return r
+    const e = await db('elo_di', { x: r.L.map((p: P) => p.id) })
+    return { L: r.L.map((p: P) => ({ ...p, elo: e[p.id] ?? null })) }
   },
   qui: (io, seg, x) => db('presente', { io, seg, si: x.si !== false }),
   async leggi(io, _seg, x, chi) {
@@ -147,11 +155,11 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     return { p: vista(r, io) }
   },
   async mie(io, seg) {
-    const r = await db('mie', { io, seg })
+    const [r, e] = await Promise.all([db('mie', { io, seg }), db('punti', { io, seg })])
     if (r.no) return r
     // le partite finite per il tempo mentre nessuno guardava si chiudono adesso
     const L = await Promise.all(r.L.map(async (p: P) => scaduta(p, 700) ? (await cambia(io, seg, p.id, solo)).p || vista(p, io) : vista(p, io)))
-    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile }
+    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, E: e.E || [], livello: e.livello ?? null }
   },
   volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
   dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),

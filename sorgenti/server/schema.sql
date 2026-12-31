@@ -16,7 +16,8 @@ create table public.giocatori (
   visto timestamptz not null default now(),
   visibile boolean not null default false,             -- si fa trovare per nome? Lo decide lui, dal Profilo
   cerca text not null default '',                      -- il nome senza accenti e maiuscole: lo prepara l'arbitro
-  qui timestamptz                                      -- quando ha detto l'ultima volta di avere l'app aperta. Solo per chi si fa trovare
+  qui timestamptz,                                     -- quando ha detto l'ultima volta di avere l'app aperta. Solo per chi si fa trovare
+  livello int check (livello between 100 and 2400)     -- quanto dice di essere forte: serve solo a scegliere da che punteggio parte
 );
 -- fra chi si fa trovare un nome è di uno solo
 create unique index giocatori_cerca on public.giocatori (cerca) where visibile;
@@ -44,7 +45,8 @@ create table public.partite (
   motivo text not null default '',
   seguito uuid references public.partite(id) on delete set null,     -- la rivincita
   nata timestamptz not null default now(),
-  finita timestamptz
+  finita timestamptz,
+  ec int, ew int, eb int, dw int, db int               -- i punteggi Elo: di chi sfida, dei due quando comincia, e alla fine quelli nuovi e di quanto sono cambiati
 );
 create index partite_creatore on public.partite (creatore);
 create index partite_invitato on public.partite (invitato);
@@ -156,7 +158,7 @@ end $$;
 -- che cosa vede chi apre un link prima di accettare: chi lo sfida e come si gioca
 create function public.leggi(codice_ text, io uuid) returns jsonb language sql stable set search_path = '' as $$
   select coalesce((select jsonb_build_object('id', p.id, 'stato', p.stato, 'scelta', p.scelta, 'base', p.base, 'inc', p.inc, 'mia', io is not null and io in (p.creatore, p.bianco, p.nero),
-    'nome', g.nome, 'paese', g.paese, 'foto', g.foto) from public.partite p join public.giocatori g on g.id = p.creatore where p.codice = codice_), '{"no":"codice"}');
+    'nome', g.nome, 'paese', g.paese, 'foto', g.foto, 'elo', p.ec) from public.partite p join public.giocatori g on g.id = p.creatore where p.codice = codice_), '{"no":"codice"}');
 $$;
 
 -- entra in una sfida, col codice oppure, per una rivincita, col numero della partita. Il primo che arriva la prende
@@ -292,8 +294,80 @@ begin
   return jsonb_build_object('partite', a, 'persone', b, 'in_corso', c);
 end $$;
 
+-- il punteggio Elo: uno per ogni tipo di partita e col metodo Glicko, come su chess.com. Cambia solo con le partite fra persone, perché solo quelle passano di qui
+create table public.punteggi (
+  chi uuid not null references public.giocatori(id) on delete cascade,
+  tipo text not null check (tipo in ('libera','bullet','blitz','rapida','classica','giornaliera')),
+  elo double precision not null,
+  rd double precision not null,                        -- quanto è incerto: tanto all'inizio, poco dopo una ventina di partite
+  n int not null default 0,
+  massimo int not null,
+  quando timestamptz not null default now(),
+  primary key (chi, tipo)
+);
+alter table public.punteggi enable row level security;
+revoke all on public.punteggi from public, anon, authenticated;
+
+create function public.tipo(base int, inc int) returns text language sql immutable set search_path = '' as $$
+  select case when base = 0 then case when inc > 0 then 'giornaliera' else 'libera' end when base + 40 * inc < 180 then 'bullet' when base + 40 * inc < 600 then 'blitz' when base + 40 * inc < 2700 then 'rapida' else 'classica' end;
+$$;
+-- con che punteggio si gioca: quello di quel tipo di partita; la prima volta quello del tipo più vicino; se non ha mai giocato con nessuno, il livello che ha scelto. Se non gioca per un po', l'incertezza ricresce
+create function public.forza(g uuid, t text, out elo double precision, out rd double precision) language plpgsql stable set search_path = '' as $$
+declare fila constant text[] := array['bullet','blitz','rapida','classica','libera','giornaliera']; suo text;
+begin
+  select s.elo, sqrt(s.rd * s.rd + 100 * extract(epoch from now() - s.quando) / 86400), s.tipo into elo, rd, suo from public.punteggi s where s.chi = g order by abs(array_position(fila, s.tipo) - array_position(fila, t)), s.rd limit 1;
+  if not found then select coalesce(q.livello, 800), 350 into elo, rd from public.giocatori q where q.id = g;
+  elsif suo <> t then rd := greatest(rd, 200); end if;
+  rd := least(350, rd);
+end $$;
+-- un passo di Glicko: come diventa il punteggio r1, incerto d1, di chi ha fatto s (1, mezzo o 0) contro r2, incerto d2. Sotto 53 l'incertezza non scende: così una partita alla pari sposta sempre circa otto punti
+create function public.passo(r1 double precision, d1 double precision, r2 double precision, d2 double precision, s double precision, out elo double precision, out rd double precision) language plpgsql immutable set search_path = '' as $$
+declare q constant double precision := ln(10::double precision) / 400; g double precision := 1 / sqrt(1 + 3 * (q * d2 / pi()) ^ 2); e double precision := 1 / (1 + 10 ^ (-g * (r1 - r2) / 400)); k double precision := 1 / (1 / (d1 * d1) + q * q * g * g * e * (1 - e));
+begin elo := greatest(100, least(3500, r1 + q * k * g * (s - e))); rd := greatest(53, sqrt(k)); end $$;
+-- lo fa il database da solo: quando una partita comincia segna i due punteggi, quando finisce li aggiorna
+create function public.conta() returns trigger language plpgsql volatile set search_path = '' as $$
+declare t text := public.tipo(new.base, new.inc); a record; b record; x record; y record; s double precision := case new.ris when '1-0' then 1 when '0-1' then 0 else .5 end;
+begin
+  if tg_op = 'INSERT' then select round(f.elo) into new.ec from public.forza(new.creatore, t) f;
+  elsif new.stato = 'gioca' and old.stato = 'attesa' then
+    select round(f.elo) into new.ew from public.forza(new.bianco, t) f;
+    select round(f.elo) into new.eb from public.forza(new.nero, t) f;
+  -- come su chess.com, una partita a giorni lasciata o scaduta prima della quarta mossa del bianco non conta
+  elsif new.stato = 'finita' and old.stato = 'gioca' and new.bianco is not null and new.nero is not null and not (t = 'giornaliera' and new.n < 7 and new.motivo in ('tempo', 'abbandono')) then
+    -- se uno finisce due partite nello stesso momento, si contano una dopo l'altra
+    perform pg_advisory_xact_lock(hashtextextended(least(new.bianco, new.nero)::text, 64));
+    perform pg_advisory_xact_lock(hashtextextended(greatest(new.bianco, new.nero)::text, 64));
+    select * into a from public.forza(new.bianco, t);
+    select * into b from public.forza(new.nero, t);
+    select * into x from public.passo(a.elo, a.rd, b.elo, b.rd, s);
+    select * into y from public.passo(b.elo, b.rd, a.elo, a.rd, 1 - s);
+    insert into public.punteggi as p (chi, tipo, elo, rd, n, massimo) values (new.bianco, t, x.elo, x.rd, 1, round(x.elo)), (new.nero, t, y.elo, y.rd, 1, round(y.elo))
+    on conflict (chi, tipo) do update set elo = excluded.elo, rd = excluded.rd, n = p.n + 1, massimo = greatest(p.massimo, excluded.massimo), quando = now();
+    new.ew := round(x.elo); new.eb := round(y.elo); new.dw := round(x.elo) - round(a.elo); new.db := round(y.elo) - round(b.elo);
+  end if;
+  return new;
+end $$;
+create trigger conta before insert or update of stato on public.partite for each row execute function public.conta();
+
+-- i miei punteggi, tipo per tipo, e quello di ogni amico nel tipo a cui gioca di più
+create function public.punti(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  return jsonb_build_object('E', coalesce((select jsonb_agg(jsonb_build_object('tipo', s.tipo, 'elo', round(s.elo), 'rd', round(s.rd), 'n', s.n, 'massimo', s.massimo) order by s.n desc, s.quando desc) from public.punteggi s where s.chi = io), '[]'),
+    'livello', (select g.livello from public.giocatori g where g.id = io), 'A', public.elo_di((select coalesce(jsonb_agg(a.con), '[]') from public.amici a where a.chi = io)));
+end $$;
+create function public.elo_di(x jsonb) returns jsonb language sql stable set search_path = '' as $$
+  select coalesce(jsonb_object_agg(k.chi, k.elo), '{}') from (select distinct on (s.chi) s.chi, round(s.elo) as elo from public.punteggi s where s.chi in (select y::uuid from jsonb_array_elements_text(x) y) order by s.chi, s.n desc, s.quando desc) k;
+$$;
+create function public.livello(io uuid, seg text, l int) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  update public.giocatori set livello = l where id = io;
+  return '{"fatto":true}';
+end $$;
+
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','cancella','pulizia') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

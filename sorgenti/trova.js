@@ -14,7 +14,7 @@ const statoV=()=>guaioV?el('p','guaio',guaioV):el('p','nota_',occupatoV?'Un atti
 // ---- la ricerca, in cima a «Sfida un amico». Senza un nome, dice chi è online adesso
 async function trovaR(){const n=++Trova.n,q=Trova.q.trim();if(q.length===1){Trova.L=null;Trova.guaio='';return riempiT()}
   try{const r=await chiamaR('trova',{q});if(n!==Trova.n)return;if(r.no)throw r;Object.assign(Trova,{L:r.L,di:q,guaio:''})}catch(e){if(n!==Trova.n)return;Object.assign(Trova,{L:null,guaio:guaioR(e)})}riempiT()}
-const rigaT=p=>{const d=el('div','partita'),t=el('span','dati'),k=el('span','tp',p.nome),b=bandieraR(p.paese);if(b)k.append(el('i','',' '+b));t.append(k,el('span','contro',p.linea?'È online':'Adesso non è online'));d.append(facciaR(voltoR(p),p.nome,'media'+(p.linea?' qui':'')),t,bott('Sfida',()=>sfidaR(p),'panna'));return d};
+const rigaT=p=>{const d=el('div','partita'),t=el('span','dati'),k=el('span','tp',p.nome),b=bandieraR(p.paese);if(b)k.append(el('i','',' '+b));if(p.elo!=null)k.append(eloE(p.elo));t.append(k,el('span','contro',p.linea?'È online':'Adesso non è online'));d.append(facciaR(voltoR(p),p.nome,'media'+(p.linea?' qui':'')),t,bott('Sfida',()=>sfidaR(p),'panna'));return d};
 function riempiT(z=$('trovati')){if(!z)return;const q=Trova.q.trim(),L=Trova.di===q?Trova.L:null,r=[];if(Trova.guaio)r.push(el('p','guaio',Trova.guaio));
   else if(L&&L.length){if(!q)r.push(el('p','nota_','Online adesso'));r.push(...L.map(rigaT))}
   else if(L)r.push(el('p','nota_',q?`Nessuno si fa trovare come «${q}». Se è un tuo amico, digli di accendere «Fatti trovare» nel suo Profilo, oppure mandagli un link.`:'Adesso non c’è nessun altro online.'));z.replaceChildren(...r);z.hidden=!r.length;velo()}
