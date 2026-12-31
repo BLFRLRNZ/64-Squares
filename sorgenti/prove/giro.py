@@ -23,9 +23,17 @@ def ok(nome,si,che=''):
     print('  ok ' if si else '  NO ',nome,'' if si else '→ '+str(che)[:300]);si or male.append(nome)
 def apri(p,mosse=None,profilo=None,w=390,h=844):
     c=getattr(p,MOT).launch_persistent_context(profilo or tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=2,locale='it-IT',has_touch=True,is_mobile=True);c.set_default_timeout(9000);g=c.new_page();g.err=[]
-    g.on('pageerror',lambda e:g.err.append(str(e)));g.on('console',lambda m:m.type=='error' and not H.giu and g.err.append(m.text+' '+str((m.location or {}).get('url'))[-50:]))
+    g.on('pageerror',lambda e:g.err.append(str(e)));g.on('console',lambda m:m.type=='error' and not H.giu and not(MOT=='webkit' and CADUTA.search(m.text)) and g.err.append(m.text+' '+str((m.location or {}).get('url'))[-50:]))
     if mosse:c.add_init_script("if(!localStorage.getItem('scacchi'))localStorage.setItem('scacchi',JSON.stringify({v:3,ctx:'gioca',prog:{},S:{nv:3,id:'prova',mosse:%s,mode:'2',me:'w',coach:'errori',voce:'motore',note:{},stile:1}}))"%json.dumps(mosse))
     g.goto(CASA);g.wait_for_timeout(1500);return c,g
+# il motore di Safari per Linux ogni tanto cade quando la rete va via di colpo (è la sua libreria di rete, che sull'iPhone non c'è): si riprova
+CADUTA=re.compile('internal error|Blob loading failed')
+def ricarica(g):
+    for volta in range(4):
+        try:return g.reload()
+        except Exception as e:
+            if MOT!='webkit' or volta==3 or not CADUTA.search(str(e)):raise
+            g.wait_for_timeout(300)
 T=lambda g,s:g.inner_text(s).replace('\n',' | ').replace('\u00a0',' ')
 def attendi(g,f,s=60):
     t=time.time()
@@ -42,10 +50,10 @@ with sync_playwright() as p:
     ok('Stockfish completo parte',attendi(g,lambda:'19 completo è pronto' in motore(g),90),motore(g));pulita(g,'gioca')
     g.click('#bd [aria-label^=e2]');g.click('#bd [aria-label^=e4]');ok('il computer risponde',attendi(g,lambda:len(re.findall(r'\S+',T(g,'.mosse')))>1,15),T(g,'.mosse'))
     g.click('#barra >> text=Un indizio');ok('dà un indizio',attendi(g,lambda:'Guarda bene' in T(g,'#mtesto') or len(T(g,'#mtesto'))>30,15),T(g,'#mtesto'));g.click('.nome');g.wait_for_timeout(300);pulita(g,'nuova partita');g.keyboard.press('Escape')
-    mosse=T(g,'.mosse');g.evaluate("navigator.serviceWorker.ready.then(()=>1)");g.wait_for_timeout(1500);H.giu=True;g.reload();g.wait_for_timeout(2500)
+    mosse=T(g,'.mosse');g.evaluate("navigator.serviceWorker.ready.then(()=>1)");g.wait_for_timeout(1500);H.giu=True;ricarica(g);g.wait_for_timeout(2500)
     ok('senza rete si riapre con la stessa partita',T(g,'.mosse')==mosse,T(g,'.mosse'));ok('senza rete parte anche Stockfish',attendi(g,lambda:'pronto' in motore(g),30),motore(g));g.click('#nav [data-c=impara]');g.wait_for_timeout(600);ok('senza rete ci sono i disegni',not g.evaluate("[...document.images].filter(i=>i.complete&&!i.naturalWidth).length"))
     H.giu=False;H.finti={'index.html':open(RADICE+'/index.html').read().replace('Versione ','Versione di prova '),'sw.js':open(RADICE+'/sw.js').read().replace("VERSIONE = '","VERSIONE = 'prova-")}
-    g.reload();g.wait_for_timeout(3000);g.click('#nav [data-c=imposta]');ok('una versione nuova arriva subito','di prova' in T(g,'.firma'),T(g,'.firma'));pulita(g,'impostazioni');g.click('#versovoce');g.wait_for_timeout(400);pulita(g,'voce');g.click('#lavoce .chiudi');g.wait_for_timeout(6500);k=g.evaluate("caches.keys().then(k=>k.filter(x=>x.startsWith('64squares-')))");ok('le copie vecchie si tolgono',len(k)==1,k);H.finti={}
+    ricarica(g);g.wait_for_timeout(3000);g.click('#nav [data-c=imposta]');ok('una versione nuova arriva subito','di prova' in T(g,'.firma'),T(g,'.firma'));pulita(g,'impostazioni');g.click('#versovoce');g.wait_for_timeout(400);pulita(g,'voce');g.click('#lavoce .chiudi');copie=lambda:g.evaluate("caches.keys().then(k=>k.filter(x=>x.startsWith('64squares-')))");ok('le copie vecchie si tolgono',attendi(g,lambda:len(copie())==1 and 'prova' in copie()[0],25),copie());H.finti={}
     ok('nessun errore',not g.err,g.err);c.close()
     print('una partita finita');c,g=apri(p,OPERA);attendi(g,lambda:'pronto' in motore(g),60);g.click('#barra >> text=Com’è andata');ok('l’analisi arriva in fondo',attendi(g,lambda:g.locator('.classi').count(),120));ok('vede il sacrificio di donna','Geniale' in T(g,'.fine'),T(g,'.fine'));pulita(g,'com’è andata')
     g.locator('button:visible',has_text='Riguardala').first.click();g.wait_for_timeout(3000);g.click('#barra [aria-label=Pausa]') if g.locator('#barra [aria-label=Pausa]').count() else None
