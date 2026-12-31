@@ -16,7 +16,8 @@ create table public.giocatori (
   visto timestamptz not null default now(),
   visibile boolean not null default false,             -- si fa trovare per nome? Lo decide lui, dal Profilo
   cerca text not null default '',                      -- il nome senza accenti e maiuscole: lo prepara l'arbitro
-  qui timestamptz                                      -- quando ha detto l'ultima volta di avere l'app aperta. Solo per chi si fa trovare
+  qui timestamptz,                                     -- quando ha detto l'ultima volta di avere l'app aperta
+  chat boolean not null default true                   -- gli amici possono scrivergli?
 );
 -- fra chi si fa trovare un nome è di uno solo
 create unique index giocatori_cerca on public.giocatori (cerca) where visibile;
@@ -72,6 +73,29 @@ create table public.blocchi (
 );
 create index blocchi_con on public.blocchi (con);
 
+-- la chat sta sui telefoni: qui ci sono solo i messaggi in viaggio. Appena il telefono di chi li riceve dice che li ha, si cancellano
+create table public.messaggi (
+  id bigint generated always as identity primary key,
+  da uuid not null references public.giocatori(id) on delete cascade,
+  a uuid not null references public.giocatori(id) on delete cascade,
+  testo text not null check (char_length(testo) between 1 and 500),
+  quando timestamptz not null default now()
+);
+create index messaggi_a on public.messaggi (a, id);
+create index messaggi_da on public.messaggi (da);
+
+-- le notifiche: dove bussare quando uno ha l'app chiusa. L'indirizzo lo dà il telefono, ed è di Apple, Google, Mozilla o Microsoft
+create table public.avvisi (
+  indirizzo text primary key,
+  chi uuid not null references public.giocatori(id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  nato timestamptz not null default now()
+);
+create index avvisi_chi on public.avvisi (chi);
+-- la chiave con cui l'arbitro firma le notifiche. Se la fa da solo la prima volta che gli serve, e non esce mai da qui
+create table public.chiavi (una boolean primary key default true check (una), pubblica text not null, privata text not null);
+
 -- quante volte qualcuno ha fatto una cosa in un certo tempo: serve a fermare chi esagera
 create table public.freni (chiave text not null, finestra bigint not null, n int not null default 0, nato timestamptz not null default now(), primary key (chiave, finestra));
 
@@ -80,7 +104,10 @@ alter table public.partite enable row level security;
 alter table public.amici enable row level security;
 alter table public.freni enable row level security;
 alter table public.blocchi enable row level security;
-revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi from public, anon, authenticated;
+alter table public.messaggi enable row level security;
+alter table public.avvisi enable row level security;
+alter table public.chiavi enable row level security;
+revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.messaggi, public.avvisi, public.chiavi from public, anon, authenticated;
 
 create function public.frena(k text, ogni int, massimo int) returns boolean language sql volatile set search_path = '' as $$
   insert into public.freni as f (chiave, finestra, n) values (k, floor(extract(epoch from now()) / ogni)::bigint, 1)
@@ -89,7 +116,7 @@ $$;
 
 -- una persona come la vede il server; la foto si chiede a parte
 create function public.persona(g uuid) returns jsonb language sql stable set search_path = '' as $$
-  select jsonb_build_object('id', id, 'nome', nome, 'paese', paese, 'foto_n', case when foto is null then 0 else foto_n end, 'campana', campana) from public.giocatori where id = g;
+  select jsonb_build_object('id', id, 'nome', nome, 'paese', paese, 'foto_n', case when foto is null then 0 else foto_n end, 'campana', campana, 'chat', chat, 'avvisi', exists (select 1 from public.avvisi v where v.chi = g)) from public.giocatori where id = g;
 $$;
 -- una partita con le due persone, e da quanti millisecondi pensa chi deve muovere
 create function public.scheda(p public.partite) returns jsonb language sql stable set search_path = '' as $$
@@ -218,14 +245,19 @@ begin
   return public.scheda(q);
 end $$;
 
--- le partite aperte e quelle finite da poco, e gli amici con il conto
+create function public.messaggio(m public.messaggi) returns jsonb language sql immutable set search_path = '' as $$
+  select jsonb_build_object('id', m.id, 'da', m.da, 'testo', m.testo, 'quando', floor(extract(epoch from m.quando) * 1000)::bigint);
+$$;
+-- le partite aperte e quelle finite da poco, gli amici con il conto, e i messaggi da consegnare
 create function public.mie(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
 begin
   if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
   return jsonb_build_object('L', coalesce((select jsonb_agg(public.scheda(p) order by p.dal desc) from (select * from public.partite where io in (bianco, nero, creatore, invitato)
     and (stato in ('attesa','gioca') or stato = 'finita' and finita > now() - interval '10 days') order by dal desc limit 40) p), '[]'),
     'A', coalesce((select jsonb_agg(public.persona(a.con) - 'campana' || jsonb_build_object('linea', (select public.in_linea(g) from public.giocatori g where g.id = a.con), 'vinte', a.vinte, 'perse', a.perse, 'patte', a.patte, 'ultima', floor(extract(epoch from a.ultima) * 1000)::bigint) order by a.ultima desc)
-      from (select * from public.amici where chi = io order by ultima desc limit 60) a), '[]'), 'campana', (select campana from public.giocatori where id = io), 'visibile', (select visibile from public.giocatori where id = io));
+      from (select * from public.amici where chi = io order by ultima desc limit 60) a), '[]'), 'campana', (select campana from public.giocatori where id = io), 'visibile', (select visibile from public.giocatori where id = io), 'chat', (select chat from public.giocatori where id = io),
+    -- i messaggi da consegnare: restano finché il telefono non risponde di averli
+    'M', coalesce((select jsonb_agg(public.messaggio(m) order by m.id) from (select * from public.messaggi where a = io order by id limit 200) m), '[]'));
 end $$;
 
 -- chi ha l'app aperta e si fa trovare lo ripete ogni minuto; quando la chiude lo dice, se ci riesce
@@ -262,8 +294,60 @@ begin
   if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
   delete from public.partite where stato = 'attesa' and (creatore = io and invitato = con_ or creatore = con_ and invitato = io);
   delete from public.amici where chi = io and con = con_ or chi = con_ and con = io;
+  delete from public.messaggi where da = io and a = con_ or da = con_ and a = io;
   insert into public.blocchi (chi, con) select io, id from public.giocatori where id = con_ and id <> io on conflict do nothing;
   return '{"fatto":true}';
+end $$;
+
+-- ---- la chat. Un messaggio a un amico parte da qui: torna con le due persone, per avvisare chi lo riceve
+create function public.scrive(io uuid, seg text, con_ uuid, testo_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare m public.messaggi;
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if not exists (select 1 from public.amici where chi = io and con = con_) then return '{"no":"sparito"}'; end if;
+  if exists (select 1 from public.giocatori where id in (io, con_) and not chat) then return '{"no":"muto"}'; end if;
+  if public.frena('scrive:' || io, 300, 60) or public.frena('scrive:' || io, 86400, 1000) then return '{"no":"troppo"}'; end if;
+  insert into public.messaggi (da, a, testo) values (io, con_, testo_) returning * into m;
+  return jsonb_build_object('m', public.messaggio(m), 'da', public.persona(io), 'a', public.persona(con_));
+end $$;
+-- consegnati: il telefono li ha salvati, qui non servono più
+create function public.ricevuti(io uuid, seg text, quali bigint[]) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  delete from public.messaggi where a = io and id = any (quali);
+  return '{"fatto":true}';
+end $$;
+create function public.parla(io uuid, seg text, si boolean) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  update public.giocatori set chat = si where id = io;
+  return jsonb_build_object('chat', si);
+end $$;
+
+-- ---- le notifiche. Il telefono dice dove bussare; se ne tengono al massimo tre a testa
+create function public.avviso(io uuid, seg text, indirizzo_ text, p text, a text) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if public.frena('avviso:' || io, 86400, 60) then return '{"no":"troppo"}'; end if;
+  if p is null then delete from public.avvisi where indirizzo = indirizzo_ and chi = io;
+  else
+    insert into public.avvisi (indirizzo, chi, p256dh, auth) values (indirizzo_, io, p, a) on conflict (indirizzo) do update set chi = io, p256dh = excluded.p256dh, auth = excluded.auth, nato = now();
+    delete from public.avvisi where chi = io and indirizzo in (select indirizzo from public.avvisi where chi = io order by nato desc offset 3);
+  end if;
+  return '{"fatto":true}';
+end $$;
+-- dove bussare, solo se negli ultimi secondi non ha dato segno di avere l'app aperta
+create function public.avvisi_per(chi_ uuid, secondi int) returns jsonb language sql stable set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('indirizzo', v.indirizzo, 'p', v.p256dh, 'a', v.auth)), '[]') from public.avvisi v join public.giocatori g on g.id = v.chi
+  where v.chi = chi_ and (g.qui is null or g.qui < now() - secondi * interval '1 second');
+$$;
+create function public.avviso_morto(indirizzo_ text) returns void language sql volatile set search_path = '' as $$
+  delete from public.avvisi where indirizzo = indirizzo_;
+$$;
+create function public.chiave(p text, s text) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if p is not null then insert into public.chiavi (pubblica, privata) values (p, s) on conflict do nothing; end if;
+  return (select jsonb_build_object('p', pubblica, 's', privata) from public.chiavi);
 end $$;
 
 -- cancella tutto quello che c'è di una persona. Le partite aperte le vince l'altro: tornano indietro per avvisarlo
@@ -284,6 +368,7 @@ create function public.pulizia() returns jsonb language plpgsql volatile set sea
 declare a int; b int; c int;
 begin
   delete from public.freni where nato < now() - interval '2 days';
+  delete from public.messaggi where quando < now() - interval '14 days';
   delete from public.partite where stato in ('attesa','annullata') and dal < now() - interval '14 days' or stato = 'gioca' and dal < now() - interval '45 days' or stato = 'finita' and finita < now() - interval '30 days';
   get diagnostics a = row_count;
   delete from public.giocatori g where visto < now() - interval '180 days' and not exists (select 1 from public.partite where g.id in (bianco, nero, creatore, invitato));
@@ -293,7 +378,7 @@ begin
 end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','cancella','pulizia') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','cancella','pulizia') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

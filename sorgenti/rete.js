@@ -38,7 +38,7 @@ function arrivaR(p,o={}){const g=Rete.L.get(p.id),t0=Date.now();
 function persaR(g){if(!Rete.L.delete(g.id))return;if(Rete.aperta===g.id)Rete.aperta='';salvaR();filoR();eventoR('persa',g)}
 const chiediR=g=>{g.chiesto=Date.now();return chiamaR('stato',{g:g.id}).then(r=>{if(r.p)arrivaR(r.p);else if(r.no==='partita')persaR(g)}).catch(()=>{})};
 // tutte insieme: quando l'app si apre, quando torna la rete, quando il filo si riattacca
-function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
+function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;if(r.chat!==undefined&&r.chat!==(Io.chat!==false)){Io.chat=r.chat;salvaIo()}if(r.M&&r.M.length)arrivanoM(r.M);for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
 
 // ---------- la mossa: si vede subito, e intanto viaggia. Se la rete manca si riprova finché non arriva, anche riaprendo l'app
 function muoviR(g,u){g.invio={n:g.n,u,ms:g.da+Date.now()-g.t0,t:Date.now()};salvaR();spedisciR(g)}
@@ -50,16 +50,18 @@ async function spedisciR(g){if(g.spedendo)return;g.spedendo=true;let pausa_=700;
 // Se cade si riattacca da solo, e quello che si è perso si rilegge; finché manca, ogni tanto si chiede all'arbitro (battitoR)
 const Filo={ws:null,pronto:false,saputo:0,n:0,sale:new Map(),qui:new Map(),cuore:0,silenzi:0,tenta:0,t:0};
 const manda_=(topic,event,payload,j)=>{const ref=String(++Filo.n);Filo.ws.send(JSON.stringify({topic,event,payload,ref,join_ref:j||(event==='phx_join'?ref:null)}));return ref};
-function filoR(){const g=apertaR(),vuole=!!Io.campana&&navigator.onLine!==false&&(inCorsoR().length>0||(Rete.A.length>0||Io.visibile)&&!document.hidden||!!g&&ctx==='rete'&&g.stato==='finita');clearTimeout(Filo.t);
+function filoR(){const g=apertaR(),vuole=!!Io.campana&&navigator.onLine!==false&&(inCorsoR().length>0||(Rete.A.length>0||Io.visibile||Io.avvisi)&&!document.hidden||!!g&&ctx==='rete'&&g.stato==='finita');clearTimeout(Filo.t);
   if(!vuole){if(Filo.ws){const w=Filo.ws;Filo.ws=null;staccaR();w.close()}return}if(!Filo.ws)return attaccaR();if(Filo.ws.readyState===1)saleR()}
 function staccaR(){Filo.pronto=false;Filo.saputo=0;clearInterval(Filo.cuore);Filo.sale.clear();Filo.qui.clear()}
 function attaccaR(){let w;try{w=Filo.ws=new WebSocket(`${RETE.casa.replace('https','wss')}/realtime/v1/websocket?apikey=${RETE.chiave}&vsn=1.0.0`)}catch(e){return}
   const via=()=>{if(Filo.ws!==w)return;Filo.ws=null;staccaR();Filo.t=setTimeout(filoR,Math.min(30000,800*2**Filo.tenta++)+Math.random()*500);quiR()};w.onclose=w.onerror=via;
   w.onopen=()=>{if(Filo.ws!==w)return;Filo.silenzi=0;saleR();Filo.cuore=setInterval(()=>{if(Filo.silenzi++>1)return w.close();manda_('phoenix','heartbeat',{})},20000)};
   w.onmessage=e=>{if(Filo.ws!==w)return;Filo.silenzi=0;let m;try{m=JSON.parse(e.data)}catch(_){return}const s=Filo.sale.get(m.topic),x=m.payload||{};if(!s)return;
+    if(m.event==='broadcast'&&!s.presenza&&Io.avvisi&&!document.hidden)presenteR(true); // l'app è aperta: la notifica non serve
     if(m.event==='phx_reply'&&m.ref===s.j){if(x.status!=='ok')return w.close();if(s.presenza)manda_(m.topic,'presence',{type:'presence',event:'track',payload:{}},s.j);else{Filo.pronto=true;Filo.tenta=0;if(Date.now()-Rete.quando>4000)allineaR()}}
     else if(m.event==='phx_error'||m.event==='phx_close'&&m.ref===s.j)w.close();
     else if(m.event==='broadcast'&&!s.presenza&&x.event==='partita'&&x.payload&&x.payload.p)arrivaR(x.payload.p);
+    else if(m.event==='broadcast'&&!s.presenza&&x.event==='messaggio'&&x.payload&&x.payload.m){arrivanoM([x.payload.m],x.payload.da)}
     else if(m.event==='presence_state'){Filo.qui=new Map(Object.entries(x).map(([k,v])=>[k,new Set(v.metas.map(y=>y.phx_ref))]));Filo.saputo=Date.now();quiR();setTimeout(()=>quiR(),2600)}
     else if(m.event==='presence_diff'){for(const k in x.leaves||{}){const q=Filo.qui.get(k);if(q){for(const y of x.leaves[k].metas)q.delete(y.phx_ref);if(!q.size)Filo.qui.delete(k)}}for(const k in x.joins||{}){const q=Filo.qui.get(k)||new Set;for(const y of x.joins[k].metas)q.add(y.phx_ref);Filo.qui.set(k,q)}quiR()}}}
 // i canali: il mio, dove arrivano gli avvisi, e la sala della partita che sto guardando, dove si vede chi c'è
