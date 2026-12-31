@@ -4,14 +4,17 @@
 const Reg={on:false,ferma:false,tok:0,prox:0,vis:-1,modo:'muto',alim:0,vel:1,testi:{},src:null,t:0,g:0,via:0,coda:0,mute:[],batt:{},riga:-1,detto:-1,dopo:0,tm:[]},SVELTA=720;
 const battuta=r=>typeof r==='string'?{x:r,muta:false,prima:0,dopo:0}:{prima:0,dopo:0,...r,muta:!r.x},azzeraTm=()=>{Reg.tm.forEach(clearTimeout);Reg.tm=[]};
 const finche=async(f,ms)=>{const t=Date.now()+ms;while(Date.now()<t){if(f())return true;await aspetta(110)}return!!f()};
-function regiaFerma(){Reg.via++;if(chiamata)smetti();if(!Reg.on)return;Reg.on=Reg.ferma=false;Reg.tok++;clearTimeout(Reg.t);clearTimeout(Reg.g);azzeraTm();zittaVoce()}
+// mentre il maestro racconta lo schermo resta acceso
+let luceS=null;async function sveglio(si){try{if(si&&!luceS&&navigator.wakeLock&&!document.hidden){const l=luceS=await navigator.wakeLock.request('screen');l.addEventListener('release',()=>{if(luceS===l)luceS=null});if(!Reg.on||Reg.ferma)sveglio(false)}else if(!si&&luceS){const l=luceS;luceS=null;await l.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Reg.on&&!Reg.ferma)sveglio(true)});
+function regiaFerma(){Reg.via++;if(chiamata)smetti();if(!Reg.on)return;sveglio(false);Reg.on=Reg.ferma=false;Reg.tok++;clearTimeout(Reg.t);clearTimeout(Reg.g);azzeraTm();zittaVoce()}
 // il tasto play: se la voce c'è ma è spenta, prima chiede di accenderla
 async function regiaParti(src,da){regiaFerma();const v=Reg.via;rileggiVoci();if(usaTel()&&S.parla)sbloccaTel();if(usaLib())Vm.sblocca();
   if(!voceOk&&!usaLib()){chiamata={attende:true,c:ctx};tutto();await Promise.race([vocePronta,aspetta(4000)]);if(v!==Reg.via)return;smetti()}
   if(spenta()&&!senzaVoce)return chiama(()=>regiaAvvia(src,da),()=>{senzaVoce=true;regiaAvvia(src,da)});
   if(!voceOn()&&!senzaVoce)accenna();regiaAvvia(src,da)}
-function regiaAvvia(src,da){regiaFerma();zitto();Object.assign(Reg,{on:true,ferma:false,src,prox:da,vis:da-1,testi:{},alim:0,coda:0,mute:[],batt:{},riga:da-1,detto:-1,dopo:0,modo:voceOn()?(usaLib()?'lib':usaTel()?'tel':'claude'):'muto'});if(Reg.modo==='claude')voceNota='';regiaPasso(++Reg.tok);tutto()}
-function regiaPausa(){if(!Reg.on)return;luciPausa(!Reg.ferma);if(Reg.modo==='claude'){Reg.ferma=!Reg.ferma;(Reg.ferma?T.pause():T.resume()).catch(()=>{})}else if(Reg.modo==='lib'&&(!Reg.ferma||Reg.viva===Reg.tok)){Reg.ferma=!Reg.ferma;Reg.ferma?Vm.pausa():Vm.riprendi();staPreparando(false);statoVoce(!Reg.ferma)}else if(!Reg.ferma){Reg.ferma=true;Reg.tok++;telTok++;if(telVoci.length)speechSynthesis.cancel();statoVoce(false)}else{Reg.ferma=false;Reg.prox=Math.max(0,Reg.detto===Reg.vis?Reg.vis+1:Reg.vis);regiaPasso(++Reg.tok)}tutto()}
+function regiaAvvia(src,da){regiaFerma();zitto();Object.assign(Reg,{on:true,ferma:false,src,prox:da,vis:da-1,testi:{},alim:0,coda:0,mute:[],batt:{},riga:da-1,detto:-1,dopo:0,modo:voceOn()?(usaLib()?'lib':usaTel()?'tel':'claude'):'muto'});if(Reg.modo==='claude')voceNota='';sveglio(true);regiaPasso(++Reg.tok);tutto()}
+function regiaPausa(){if(!Reg.on)return;sveglio(Reg.ferma);luciPausa(!Reg.ferma);if(Reg.modo==='claude'){Reg.ferma=!Reg.ferma;(Reg.ferma?T.pause():T.resume()).catch(()=>{})}else if(Reg.modo==='lib'&&(!Reg.ferma||Reg.viva===Reg.tok)){Reg.ferma=!Reg.ferma;Reg.ferma?Vm.pausa():Vm.riprendi();staPreparando(false);statoVoce(!Reg.ferma)}else if(!Reg.ferma){Reg.ferma=true;Reg.tok++;telTok++;if(telVoci.length)speechSynthesis.cancel();statoVoce(false)}else{Reg.ferma=false;Reg.prox=Math.max(0,Reg.detto===Reg.vis?Reg.vis+1:Reg.vis);regiaPasso(++Reg.tok)}tutto()}
 const regiaVive=t=>Reg.on&&Reg.tok===t;
 async function regiaPasso(t){const s=Reg.src;if(Reg.modo==='claude')return regiaAlimenta(t);if(Reg.modo==='lib')return regiaLib(t).finally(()=>{if(Reg.viva===t)Reg.viva=0});const riposa=ms=>new Promise(r=>Reg.t=setTimeout(r,ms/Reg.vel));
   while(regiaVive(t)){const k=Reg.prox;if(k>s.fin)return regiaFine(t);const b=battuta(await s.testo(k,()=>regiaVive(t)));if(!regiaVive(t))return;
@@ -48,7 +51,7 @@ async function regiaGuasto(e,t){if(!regiaVive(t))return;const c=e&&e.code,basta=
   if(c==='stopped'){if(e.reason==='replaced'||e.reason==='stopped')return;if(dellApp()){await aspetta(250);if(!regiaVive(t))return;if(!suono.on)return cambiaVoce(false)}return basta()}
   if(c==='no_gesture'||c==='busy'){guastoVoce(e);return basta()}
   if(T&&T.active())T.stop().catch(()=>{});guastoVoce(e);clearTimeout(Reg.g);azzeraTm();Reg.modo=voceOn()&&usaTel()?'tel':'muto';Reg.prox=Reg.vis+1;regiaPasso(++Reg.tok);tutto()}
-function regiaFine(t){if(!regiaVive(t))return;Reg.on=false;Reg.tok++;clearTimeout(Reg.g);Reg.src.finita&&Reg.src.finita();tutto()}
+function regiaFine(t){if(!regiaVive(t))return;sveglio(false);Reg.on=false;Reg.tok++;clearTimeout(Reg.g);Reg.src.finita&&Reg.src.finita();tutto()}
 const velocita=()=>{const v=[1,1.25,1.5,.8],prima=Reg.vel;Reg.vel=v[(v.indexOf(Reg.vel)+1)%v.length];if(Luci.oro&&Reg.modo!=='tel'&&Reg.modo!=='muto'){const u=luciDove();Luci.oro.v*=Reg.vel/prima;Luci.oro.pace*=Reg.vel/prima;luciAncora(u)}if(Vm&&Reg.modo==='lib')Vm.ritmo(ritmoLib());if(T&&T.setRate)T.setRate(Math.max(.7,Math.min(1.5,S.ritmo*Reg.vel))).catch(()=>{});tutto()};
 const tastoPlay=avvia=>[Reg.on&&!Reg.ferma?'Pausa':'Riproduci',Reg.on&&!Reg.ferma?'pausa':'play',()=>{chiede=false;Reg.on?regiaPausa():avvia()},0,'gira'];
 

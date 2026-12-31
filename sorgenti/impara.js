@@ -4,11 +4,11 @@ const TUTTE=CORSO.flatMap(c=>c.l.map(l=>({...l,cap:c.c}))),lezione=id=>TUTTE.fin
 // una lezione aperta dalla fine di una partita, quando si esce, riporta a quella partita
 let dallaPartita=false;function esciL(){const p=dallaPartita&&!!A;dallaPartita=false;chiudiI();if(p){ctx='analisi';notaSe()}tutto();scrollTo(0,0)}
 function apri(id){zitto();regiaFerma();zittaVoce();dallaPartita=ctx==='analisi'&&!!A||!!L&&dallaPartita;chiudiI();ctx='impara';L={l:lezione(id)};passo(0);scrollTo(0,0)}
-function chiudiI(){regiaFerma();if(K)clearInterval(K.t);if(Z&&Z.t)clearInterval(Z.t);L=Z=K=O=null;sel=-1;Object.assign(QI(),{N:{},frecce:[],segni:[],chat:[]})}
+function chiudiI(){regiaFerma();if(K)clearInterval(K.t);if(Z&&Z.t)clearInterval(Z.t);spegniQ(Gg);L=Z=K=O=Gg=null;sel=-1;Object.assign(QI(),{N:{},frecce:[],segni:[],chat:[]})}
 function passo(k){zitto();zittaVoce();const l=L.l,q=l.p[k],p=M.foto(q.f);let da=-1;if(q.prendi||q.stelle)da=p.b.findIndex(x=>x&&x===x.toUpperCase()&&x!=='P');
   L={l,k,q,p,fen:q.f,j:0,n:0,pz:da,stelle:q.stelle?[...q.stelle]:[],fatto:!(q.s||q.prendi||q.stelle||q.gioca||q.q),fermo:false,ult:null,ind:0,fb:'',tono:'',nera:!!q.nera||!p.w&&!q.q};sel=-1;QI().frecce=(q.a||[]).map(u=>[u,'no']);QI().segni=q.k||[];testoLez();tutto();di(q.x)}
 function testoLez(){const q=L.q,ult=L.k===L.l.p.length-1;IN({x:q.x,fb:L.fb,tono:L.tono,b:[]});if(q.q&&!L.fatto){QI().N.quiz=1;QI().N.b=q.q.map(([t,ok,r])=>[t,()=>{if(ok)completa(r);else{nota(r,'no');tutto()}}])}
-  const tl=TEMAL[L.l.id];if(L.fatto&&ult)QI().N.b=[...(tl&&PROB.some(x=>x.t.includes(tl))?[['Problemi: '+nomeT(tl),()=>{dallaPartita=false;apriProb('prob',{tema:tl})}]]:[]),['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scrollTo(0,0)}]]}
+  const tl=TEMAL[L.l.id];const st=STORIE.find(s=>s.poi[2]===L.l.id);if(L.fatto&&ult)QI().N.b=[...(st?[['Ascolta tutta la storia',()=>{dallaPartita=false;apriG(st.id)}]]:[]),...(tl&&PROB.some(x=>x.t.includes(tl))?[['Problemi: '+nomeT(tl),()=>{dallaPartita=false;apriProb('prob',{tema:tl})}]]:[]),['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scrollTo(0,0)}]]}
 const nota=(t,c)=>{L.fb=t;L.tono=c;testoLez();if(c&&t)di(t)};
 function completa(t){L.fatto=true;L.fb=t;L.tono='si';if(L.k===L.l.p.length-1)prog.fatte[L.l.id]=1;testoLez();tutto();di(t)}
 function dopoLez(){if(L.k<L.l.p.length-1)return passo(L.k+1);const n=TUTTE[TUTTE.findIndex(l=>l.id===L.l.id)+1];if(n)apri(n.id);else{chiudiI();tutto()}}
@@ -38,7 +38,7 @@ const LEZ={ora:()=>L.p,girata:()=>L.nera,ultima:()=>L.ult,mosse:p=>L.pz>=0?p.leg
   spunti:()=>['Spiegamelo in un altro modo'],fen:()=>L.fen,async fatti(){const q=L.q,s=q.s&&(q.s[L.j]==='#'?L.p.leg.filter(m=>M.dopo(L.fen,m.u).fine==='matto').map(m=>m.u):(q.s[L.j]||'').split('|')).filter(u=>L.p.leg.some(m=>m.u===u)).map(u=>M.dopo(L.fen,u).san).join(' oppure ');
     return[`Lezione «${L.l.t}», capitolo «${L.l.cap}».`,'Testo dell’esercizio: '+q.x,'Muove il '+(L.p.w?'bianco':'nero')+'.',...pezziTesto(L.fen),...(s?['Soluzione: '+s]:[]),...(q.q?['Risposta giusta: '+q.q.find(x=>x[1])[0]+'. '+q.q.find(x=>x[1])[2]]:[]),...(L.fatto?['L’esercizio è già risolto. '+(q.ok||'')]:[])].join('\n')}};
 
-const qui=()=>L?LEZ:Z?PRO:K?COO:O?APE:null;
+const qui=()=>L?LEZ:Z?PRO:K?COO:O?APE:Gg?GIG:null;
 F.impara={pagina:()=>!qui(),chiudi(){dentro='';chiudiI()},entra(){dentro=''},ora:()=>qui().ora(),girata:()=>qui().girata(),ultima:()=>qui().ultima(),mosse:p=>qui().mosse(p),puoi:()=>qui().puoi(),muovi:u=>qui().muovi(u),stelle:()=>qui().stelle?qui().stelle():[],tocco:i=>qui().tocco?qui().tocco(i):false,bloccato:t=>qui().bloccato(t),
   testa:()=>qui().testa(),piede:()=>qui().piede?qui().piede():stato('Il maestro'),barra:()=>qui().barra(),quadro:()=>null,spunti:()=>qui().spunti(),riserbo:()=>' Se l’esercizio non è ancora risolto non rivelare la soluzione, a meno che la domanda la chieda in modo esplicito: dai un indizio.',fenProva:()=>qui().fen(),fatti:()=>qui().fatti(),
   elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():/^fam:/.test(dentro)&&LB.stato==='si'?pagFamiglia(LB.fam[dentro.slice(4)]):dentro==='problemi'?pagProblemi():dentro==='corsa'?pagCorsa():dentro==='coordinate'?pagCoord():pagImparaG(),
@@ -53,7 +53,7 @@ function prossimaLez(){const g=[...ARCH.values()].filter(g=>g.nv>=3&&g.mode!=='0
 // i modi di allenarsi: nome, che cosa si fa, a che punto sei
 const fatte_=(n,tot,una,tante)=>`${n} ${n===1?una:tante} su ${tot}`;
 function modi(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,a=STUDIO.filter(s=>prog.studi[s.id]).length,e=miei().length,c=Math.max(0,...Object.values(prog.coord));return[
-  ['lezioni','Lezioni','Dai pezzi ai finali, con calma',n?fatte_(n,TUTTE.length,'fatta','fatte'):TUTTE.length+' lezioni',()=>entraIn('lezioni')],
+  ['lezioni','Tutte le lezioni','Dai pezzi ai finali, con calma',n?fatte_(n,TUTTE.length,'fatta','fatte'):TUTTE.length+' lezioni',()=>entraIn('lezioni')],
   ['problemi','Problemi','Per tema, per difficoltà, o su misura',daRif().length>4?daRif().length+' da rifare':prog.risolti?`${prog.risolti} risolt${prog.risolti===1?'o':'i'}, livello ${prog.pr}`:QUANTIP+' problemi',()=>entraIn('problemi')],
   ['aperture','Aperture','Tutte, dalle più giocate alle più strane',daRip().length?daRip().length+' da ripassare':a?fatte_(a,STUDIO.length,'vista','viste'):QUANTE+' aperture',()=>entraIn('aperture')],
   ['errori','I tuoi errori','Le mosse sbagliate, da rifare',e?e+' da ripassare':'Nessuno, per ora',()=>apriProb('miei')],

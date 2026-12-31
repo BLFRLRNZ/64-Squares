@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 3.1, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 3.2, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
@@ -235,6 +235,12 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 .cadenze{display:grid;gap:9px}.cadenze>div{display:flex;flex-wrap:wrap;gap:7px}.cadenze button{min-height:42px;padding:0 15px;border-radius:21px;background:var(--gpil);color:var(--gpilt);box-shadow:var(--ril);font-size:15.5px;font-weight:700;transition:transform .1s,box-shadow .1s}.cadenze button:active{transform:translateY(2px);box-shadow:var(--ril1)}.cadenze .tipi{flex-wrap:nowrap;gap:0;border-radius:22px;background:var(--gpil);box-shadow:var(--ril)}.cadenze .tipi button{flex:1 1 auto;padding:0 6px;background:none;box-shadow:none;font-size:15px}.cadenze .tipi.sei{display:grid;grid-template-columns:repeat(3,1fr)}.cadenze [aria-checked=true],.cadenze .tipi [aria-checked=true]{background:var(--gacc);color:var(--gacct)}dialog .cadenze [aria-checked=true],dialog .cadenze .tipi [aria-checked=true]{background:var(--fk);color:var(--gpil)}#dlgnota{margin-top:9px}
 /* ---- impara */
 .copertina{position:relative;min-height:336px;overflow:hidden;box-shadow:var(--letto)}.copertina>div{position:relative;z-index:1;padding:30px 22px 0;width:max-content}.copertina h1{font-size:58px;line-height:1.1;letter-spacing:-.02em}[data-caratteri=forti] .copertina h1{font-size:47px}.copertina img{position:absolute;right:-30px;bottom:-4px;width:264px;height:auto}@media(max-height:790px) and (max-width:599px){.copertina{min-height:290px}.copertina>div{padding-top:22px}.copertina img{width:228px;right:-24px}.copertina h1{font-size:54px}}@media(max-height:690px) and (max-width:599px){.copertina{min-height:232px}.copertina>div{padding-top:14px}.copertina img{width:184px;right:-12px}}
+.copertina.c65 img{width:352px;right:-12px;bottom:-3px}@media(max-height:790px) and (max-width:599px){.copertina.c65 img{width:304px;right:-12px}}@media(max-height:690px) and (max-width:599px){.copertina.c65 img{width:246px;right:-8px}}@media(min-width:860px),(min-width:640px) and (orientation:landscape){.copertina.c65 img{width:470px;right:40px}}
+.capitoli{position:relative;display:flex;gap:10px;padding:18px 22px 0}.capitoli button{flex:1 1 0;min-height:56px;padding:4px 10px;border-radius:28px;background:var(--rig);color:var(--rigt);box-shadow:var(--ril);font:700 23px/1.1 var(--tit);letter-spacing:-.012em;transition:background .2s,color .2s,transform .1s}.capitoli button:active{transform:translateY(2px);box-shadow:var(--ril1)}.capitoli [aria-pressed=true]{background:var(--gpil);color:var(--gpilt)}
+/* chi ascolta una storia legge da lontano: parole più grandi, e un'ombra ai bordi della scacchiera come in una sala */
+.racconto:not(.basso) #mtesto p.dx{font-size:20px;line-height:1.42}.racconto:not(.basso) #mtesto p.dx:has(+*){margin-bottom:4px}.racconto .tela::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 46%,rgba(var(--om),0) 52%,rgba(var(--om),.34))}
+.capitoli+.invito h3{font:700 20px/1.2 var(--ui);color:var(--ga)}.quadretto.gira_ img{transform:scaleX(-1)}
+@media(prefers-reduced-motion:no-preference){.volta .copertina img{animation:entra .6s cubic-bezier(.2,.8,.3,1)}.volta .copertina h1{animation:entra .45s cubic-bezier(.2,.8,.3,1)}}@keyframes entra{from{opacity:0;transform:translateX(34px)}}
 :root:has(.copertina)[data-modo=pagina] #suono{color:var(--fk)}:root .invito{padding:16px 22px 10px;gap:4px;justify-items:stretch}:root .invito p{font-size:18px}:root .invito .pieno{margin-top:12px}
 :root :is(#pagina,#imposta) .foglio{padding:8px 0 14px;box-shadow:var(--letto)}:root :is(#pagina,#imposta) .tassello{background:none!important;box-shadow:none!important;border-radius:0;width:44px;height:50px;overflow:visible;color:var(--fk)}:root :is(#pagina,#imposta) .riga{border-radius:0;min-height:62px}:root :is(#pagina,#imposta) .riga b{font-weight:700}
 /* ---- finestre e aspetto */
@@ -437,7 +443,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.1, 31 dicembre 2026</small></p></div>
+<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.2, 31 dicembre 2026</small></p></div>
 </div>
 </section>
 </main>
@@ -1540,6 +1546,101 @@ r3kb1r/pp3ppp/2pp4/4p3/4P1n1/1QNP1q2/PP1P1P1P/R1B2RK1 b kq -|d1f1|f3h3 b3e6 f7e6
 2b1R2N/2k2Bpp/2p2q2/2b5/Q7/P7/1r3PPP/5RK1 b - -|e1e8|f6f2 f1f2 b2b1 a4d1 b1d1 e8e1 d1e1|1780|m4,sacr,corr|
 5rk1/1Q3pp1/p1R5/8/4q3/6P1/1P3P1P/6K1 b - -|g2g1|f8d8 c6c8 e4b7 c8d8 g8h7|1810|finale|d8d2 b7e4 d2d7 f7f6
 2krr3/2p5/2p3p1/Qp6/4p1q1/1bPp2P1/1P1R1P2/4K2R w - -|d7c8|h1h7 g4e2 d2e2 b3f7 h7f7 e8e7 f7e7|1850||d3d2 e2d2 c8b7 e7c7`.split('\n');
+// ---------- Casa 65: le partite celebri, raccontate. Chi è il protagonista si scopre ascoltando: nell'elenco ci sono solo titolo e indizio
+// m le mosse, casa di partenza e di arrivo; c da che parte si guarda; r il racconto, una riga per scena: [dopo quante mosse, testo, altro]
+//   nel testo ogni | è una mossa che si gioca quando la voce arriva lì. a: le mosse fino a quella scorrono mentre la voce parla
+//   v una variante da far vedere; f le mosse da accendere; prima e dopo sono silenzi, in millesimi; n è la scena in cui si dice il nome
+//   q si ferma e chiede la mossa: ok quella giusta, no la risposta alle altre, secondo la casa da cui partono
+// chi, dove e avv si leggono quando il nome si sa; ruba è che cosa imparare; poi la lezione (lez) o l'apertura (ap) da cui continuare; fig il disegno
+// I fatti vengono da: Winter (chesshistory.com), Brady, Edge, Averbakh, Sports Illustrated 1960, ChessBase. Niente frasi inventate: quello che
+// non è certo si racconta come incerto. I giudizi sulle mosse li ha controllati Stockfish 19
+const STORIE=[
+{id:'tredici',t:'Tredici',d:'Una sera d’ottobre, un caldo fuori stagione. Chi ha il nero non ha ancora vinto una partita.',c:'b',
+ chi:'Bobby Fischer',dove:'New York, 1956',avv:'contro Donald Byrne',ruba:'Se il re avversario è rimasto al centro, i pezzi attivi possono valere più della donna.',poi:['Ritrova il colpo','lez','fischer'],fig:{k:'p',w:false},
+ m:'g1f3g8f6c2c4g7g6b1c3f8g7d2d4e8g8c1f4d7d5d1b3d5c4b3c4c7c6e2e4b8d7a1d1d7b6c4c5c8g4f4g5b6a4c5a3a4c3b2c3f6e4g5e7d8b6f1c4e4c3e7c5f8e8e1f1g4e6c5b6e6c4f1g1c3e2g1f1e2d4f1g1d4e2g1f1e2c3f1g1a7b6a3b4a8a4b4b6c3d1h2h3a4a2g1h2d1f2h1e1e8e1b6d8g7f8f3e1c4d5e1f3f2e4d8b8b7b5h3h4h7h5f3e5g8g7h2g1f8c5g1f1e4g3f1e1c5b4e1d1d5b3d1c1g3e2c1b1e2c3b1c1a2c2',
+ r:[
+ [0,'È una sera d’ottobre, a New York, e fa caldo come d’estate. In un vecchio circolo di scacchi, fra tende di velluto e muri di legno, non si respira.',{dopo:500}],
+ [0,'Chi ha il bianco ha ventisei anni, ed è fra i giocatori più forti d’America. In questo torneo ha appena battuto il favorito. I suoi primi pezzi escono quasi da soli.',{a:8,dopo:200}],
+ [8,'Chi ha il nero, invece, qui non ha ancora vinto una partita. Di lui ti dico solo un’altra cosa: è venuto con sua madre. Lei è uscita a guardare i libri, in un negozio lì vicino.',{a:15,dopo:500}],
+ [15,'Otto mosse, e il bianco sembra il padrone. Ha due pedoni affiancati, in d4 ed e4, e la donna già in campo. Forse un po’ troppo presto.'],
+ [20,'Il nero non ha fretta. Porta fuori i cavalli e gli alfieri, e mette il re al sicuro dietro i pedoni. Quello bianco è ancora al centro, in e1. Tienilo d’occhio.',{dopo:200}],
+ [21,'Al bianco basterebbe una mossa tranquilla, l’alfiere in e2, e poi arroccare. Invece porta l’altro in g5, all’attacco. È un tempo perso. La partita gira qui, senza che si veda.',{f:['f1e2'],dopo:300}],
+ [22,'Il cavallo nero salta in a4, sul bordo. Sembra una svista: lì lo possono prendere subito.'],
+ [22,'Ma guarda che cosa succede, se lo prendono. L’altro cavallo mangia in e4, e attacca insieme la donna in c5 e l’alfiere in g5. Il bianco non riesce a salvare tutto.',{v:['c3a4','f6e4'],dopo:400}],
+ [22,'Lui lo capisce,| e sposta la donna.| Il cavallo prende in c3,| il bianco riprende,| e il pedone in e4 cade lo stesso. Davanti al re bianco, adesso, c’è una strada aperta.'],
+ [28,'Intanto attorno al tavolo si è fatta la folla. Di solito la partita di chi non vince mai non la guarda nessuno.',{a:30}],
+ [31,'L’alfiere bianco va in c5, e attacca la donna nera, in b6.'],
+ [32,'La torre dà scacco.| Il re non può più arroccare: deve spostarsi a piedi, in f1.',{dopo:300}],
+ [33,'Adesso fermati, e guarda. La donna nera è attaccata. Se scappa, il bianco si mangia il cavallo in c3. All’orologio del nero restano venti minuti, per ventiquattro mosse. Tu che cosa giocheresti?',{q:{ok:['g4e6'],no:{b6:'La donna si salva, ma il cavallo in c3 resta solo, e il bianco lo mangia.',c3:'Il cavallo si salva, e il bianco si porta via la donna.',g4:'Quell’alfiere è il pezzo giusto. Ma la casa è un’altra.','':'Così il bianco prende la donna, e in cambio non c’è niente.'}}}],
+ [34,'L’alfiere, in e6. La donna rimane lì, in presa, come se lui non se ne fosse accorto. Attorno al tavolo qualcuno chiede se è un sacrificio, o una svista.',{prima:600,dopo:600}],
+ [34,'Non è una svista. È l’unica mossa che vince: con tutte le altre starebbe peggio. E chi l’ha appena giocata, ha tredici anni.',{dopo:1300}],
+ [35,'Il bianco prende la donna. A un ragazzino. Chi non lo farebbe?',{dopo:300}],
+ [35,'E allora comincia la giostra.| L’alfiere prende in c4, scacco.| Il re si sposta.| Il cavallo, scacco.| Il re torna indietro.| Il cavallo si porta via un pedone, e scopre un altro scacco.| Avanti,| e indietro,| e avanti,| e ancora scacco.| Il re non ha mai scelta.| E solo alla fine, con calma, il nero si prende l’alfiere che gli aveva mangiato la donna.',{dopo:300}],
+ [50,'Fai i conti. Il bianco ha la donna. Il nero ha una torre, due alfieri e un pedone, e sono tutti al lavoro. In h1, intanto, c’è una torre bianca che non si è mai mossa.'],
+ [57,'La donna bianca corre dappertutto, da sola. Dà uno scacco in d8, e finisce lì: non c’è nessuno che possa aiutarla.'],
+ [62,'Fra maestri, a questo punto, si abbandona. Lui no. Va avanti, e lascia che il ragazzino arrivi fino in fondo.'],
+ [69,'E il ragazzino ci arriva.| Scacco con l’alfiere.| Il re scappa,| scacco col cavallo.| Scappa,| ancora l’alfiere.| Scappa,| l’altro alfiere.| Scappa,| il cavallo.| Scappa,| di nuovo il cavallo.| E in c1 non c’è più dove andare.| Torre in c2. Scacco matto.',{dopo:900}],
+ [82,'È quasi mezzanotte. Qualcuno applaude. Dagli altri tavoli chiedono silenzio, perché lì si gioca ancora.',{dopo:300}],
+ [82,'L’arbitro, che scrive per una rivista, la chiamerà la partita del secolo. Il ragazzo, anni dopo, dirà soltanto che aveva giocato le mosse che gli sembravano migliori, e che aveva avuto fortuna.',{dopo:300}],
+ [82,'Sedici anni più tardi sarà campione del mondo. Poi sparirà, e per vent’anni non giocherà più una partita ufficiale.',{dopo:300}],
+ [82,'È morto a Reykjavik, nella città dove aveva vinto il titolo. Aveva sessantaquattro anni. Tanti quante le case di una scacchiera.',{dopo:1100}],
+ [82,'Si chiamava Robert James Fischer. Per tutti, Bobby.',{n:1,dopo:600}]]},
+{id:'spalle',t:'Di spalle',d:'Un palco a teatro, tre uomini, una scacchiera. Uno dei tre non vede lo spettacolo.',c:'w',
+ chi:'Paul Morphy',dove:'Parigi, 1858',avv:'contro il duca di Brunswick e il conte Isouard',ruba:'Porta fuori tutti i pezzi, e apri le strade prima che l’altro abbia finito di svegliare i suoi.',poi:['Rifai il finale','lez','opera'],fig:{k:'q',w:true,giu:true},
+ m:'e2e4e7e5g1f3d7d6d2d4c8g4d4e5g4f3d1f3d6e5f1c4g8f6f3b3d8e7b1c3c7c6c1g5b7b5c3b5c6b5c4b5b8d7e1c1a8d8d1d7d8d7h1d1e7e6b5d7f6d7b3b8d7b8d1d8',
+ r:[
+ [0,'Parigi, un autunno dell’Ottocento. Al Teatro Italiano si canta. C’è un palco così vicino alla scena che si potrebbe quasi toccare la prima donna. E dentro quel palco, una scacchiera.',{dopo:500}],
+ [0,'I padroni del palco sono due, un duca e un conte. Giocano insieme contro il loro ospite, e discutono a ogni mossa. Della musica non si curano.',{dopo:300}],
+ [0,'L’ospite è un americano di ventun anni. Lui l’opera la adora. Ma gli hanno dato la sedia sbagliata, quella di spalle al palcoscenico. Avrebbe solo voluto guardare lo spettacolo.',{a:6,dopo:400}],
+ [6,'Se vuole vedere almeno il finale, deve sbrigarsi. E i due gli danno subito una mano: l’alfiere in g4 sembra una buona mossa, ed è già un errore.'],
+ [6,'Il bianco prende in e5.| Il nero,| per riavere il pedone, deve cambiare l’alfiere.| La donna riprende,| e si trova già in gioco, senza averci speso niente.'],
+ [11,'Alfiere in c4. Adesso la donna e l’alfiere guardano la stessa casa, f7. È già una minaccia di matto.',{dopo:200}],
+ [12,'Il nero para col cavallo.| La donna passa in b3, e i bersagli diventano due: il pedone in f7, e quello in b7.'],
+ [14,'Il pedone in b7 si potrebbe mangiare, e il bianco vincerebbe senza fatica. Ma la donna nera darebbe scacco, si cambierebbero le donne, e la serata diventerebbe lunga.| Lui fa uscire un altro cavallo.',{f:['b3b7'],dopo:300}],
+ [17,'Guarda la differenza. Il bianco ha quattro pezzi in gioco. Il nero ne ha due, e si danno fastidio: la donna in e7 chiude la porta al suo alfiere.'],
+ [18,'Il duca e il conte si consultano, e spingono un pedone in b5, per cacciare l’alfiere.',{dopo:300}],
+ [18,'L’americano non lo sposta.| Dà il cavallo.| Il nero prende,| e l’alfiere entra in b5, scacco. È costato un pezzo, per due pedoni. Ma adesso ogni strada porta al re.'],
+ [22,'Il nero si copre con un cavallo, in d7.| E qui il bianco arrocca, dalla parte lunga. In una mossa sola mette al riparo il re, e porta la torre sulla colonna d, contro quel cavallo.'],
+ [24,'Una torre nera corre a difenderlo.| La torre bianca prende lo stesso, in d7.| Il nero riprende,| e al suo posto ne arriva subito un’altra, in d1.'],
+ [27,'È tutto qui il segreto. Il bianco non ha un pezzo che stia a guardare. Al nero, l’alfiere in f8 e la torre in h8 non si sono mai mossi.',{dopo:200}],
+ [28,'Il nero prova a liberarsi.| L’alfiere prende in d7, scacco,| e il cavallo riprende.',{dopo:200}],
+ [30,'Eccoci. Sul palcoscenico si canta ancora. La donna bianca è in b3, e ha una cosa sola da fare. Alla fine mancano due mosse. Tu che cosa giocheresti?',{q:{ok:['b3b8'],no:{b3:'È lei che deve muoversi, sì. Ma serve uno scacco che non lasci scelta.',d1:'La torre arriva dopo. Prima bisogna togliere di mezzo il cavallo in d7.',g5:'L’alfiere sta già facendo il suo lavoro: copre la casa d8.','':'Qui non c’è tempo per preparare niente: serve uno scacco.'}}}],
+ [31,'La donna, in b8. Dà scacco, e si lascia prendere davanti a tutti. La prima donna esce di scena.',{prima:600,dopo:700}],
+ [31,'Il nero ha una mossa sola, e deve farla:| il cavallo prende la donna. Ma così lascia la colonna d.| Torre in d8. Scacco matto.',{dopo:900}],
+ [33,'Al bianco erano rimasti due pezzi, una torre e un alfiere. Sono bastati. Diciassette mosse: forse, per l’ultimo atto, ha fatto in tempo.',{dopo:500}],
+ [33,'Che opera fosse, quella sera, non si sa con certezza. Chi dice il Barbiere di Siviglia, chi dice la Norma. La partita, invece, si insegna ancora oggi.',{dopo:300}],
+ [33,'In quei mesi l’americano batté tutti i grandi d’Europa che accettarono di sfidarlo. Era il più forte del mondo. Poi tornò a casa, e smise.',{dopo:400}],
+ [33,'Voleva fare l’avvocato. Aprì uno studio, ma chi entrava voleva parlare di scacchi. Così voltò le spalle anche a quelli, e non tornò più indietro.',{dopo:900}],
+ [33,'Lo chiamarono l’orgoglio e il dolore degli scacchi. Il suo nome era Paul Morphy.',{n:1,dopo:600}]]},
+{id:'rumore',t:'Rumore',d:'Un teatro pieno, e un campione che si è allenato per anni a non sentire niente.',c:'b',
+ chi:'Michail Tal',dove:'Mosca, 1960',avv:'contro Michail Botvinnik',ruba:'Quando stanno per ricacciarti indietro, cerca la mossa che fa domande. Chi deve rispondere ha anche l’orologio contro.',poi:['Studia la sua apertura','ap','estindiana'],fig:{k:'n',w:false},
+ m:'c2c4g8f6g1f3g7g6g2g3f8g7f1g2e8g8d2d4d7d6b1c3b8d7e1g1e7e5e2e4c7c6h2h3d8b6d4d5c6d5c4d5d7c5f3e1c8d7e1d3c5d3d1d3f8c8a1b1f6h5c1e3b6b4d3e2c8c4f1c1a8c8g1h2f7f5e4f5d7f5b1a1h5f4g3f4e5f4e3d2b4b2a1b1f4f3b1b2f3e2b2b3c4d4d2e1g7e5h2g1e5f4c3e2c8c1e2d4c1e1g2f1f5e4d4e2f4e5f2f4e5f6b3b7e4d5b7c7d5a2c7a7a2c4a7a8g8f7a8a7f7e6a7a3d6d5g1f2f6h4f2g2e6d6e2g3h4g3f1c4d5c4g2g3d6d5a3a7c4c3a7c7d5d4',
+ r:[
+ [0,'Mosca, marzo, la neve. Un teatro da milleduecento posti, e fuori quelli rimasti senza biglietto, che seguono le mosse su una scacchiera gigante. Si gioca per il titolo mondiale.',{dopo:500}],
+ [0,'Il campione ha quarantotto anni. È un ingegnere, e gioca come un ingegnere: ogni pezzo ha un compito, ogni mossa ha una ragione.',{a:8,dopo:200}],
+ [8,'Aveva un punto debole, il rumore. Ma ha risolto anche quello. Si è allenato con la radio accesa, a tutto volume, finché non l’ha sentita più.',{a:16,dopo:400}],
+ [16,'Lo sfidante ne ha ventitré. Non riesce a stare seduto: muove, si alza, cammina avanti e indietro sul palco, torna, guarda. E il pubblico, con lui, non riesce a stare zitto.',{a:26,dopo:300}],
+ [26,'È la sesta partita. Il ragazzo ha il nero, ed è avanti di un punto. Ma oggi sembra comandare l’altro. Il nero mette due torri sulla colonna c, e il bianco chiude le porte, una per una.',{a:36,dopo:200}],
+ [37,'Allora il nero prova dall’altra parte.| Spinge in f5,| si cambiano i pedoni,| e l’alfiere punta la torre, laggiù in b1.'],
+ [41,'La torre si scansa, in a1. E adesso il bianco ha una minaccia semplice: il pedone in g4, che attacca insieme il cavallo e l’alfiere.',{f:['g3g4'],dopo:300}],
+ [41,'La cosa logica è ritirare il cavallo, in silenzio, e ricominciare. Il campione aspetta quella. Tu che cosa giocheresti?',{q:{ok:['h5f4'],no:{h5:'È la ritirata che il campione aspettava. Il bianco spinge in g4, e respira.',f5:'L’alfiere si salva, ma il bianco spinge lo stesso in g4, e tocca al cavallo tornare indietro.','':'Il bianco spinge in g4, e attacca due pezzi insieme.'}}}],
+ [42,'Il cavallo salta in f4, in mezzo ai pedoni, dove lo prendono gratis. È come far cadere un vassoio in una biblioteca.',{prima:600,dopo:700}],
+ [42,'La sala esplode. Gli arbitri chiedono silenzio, e non serve a niente.',{dopo:300}],
+ [42,'|Il campione prende il cavallo.| Il pedone riprende, e all’improvviso l’alfiere in g7, che dormiva dall’inizio, guarda lontano, fino in c3.'],
+ [44,'|L’alfiere bianco si toglie di mezzo,| e la donna nera entra, in b2.'],
+ [46,'Sulla carta il bianco ha un cavallo in più, e sta meglio. Ma deve trovare la mossa giusta, poi un’altra, poi un’altra ancora. E l’orologio del campione corre.',{dopo:300}],
+ [46,'|La torre attacca la donna.| Il ragazzo non la sposta nemmeno. Spinge un pedone, in f3.',{dopo:400}],
+ [48,'C’era una risposta sola: l’alfiere prende in f3, e il bianco sta ancora bene.',{f:['g2f3'],dopo:300}],
+ [48,'Ma i minuti sono pochi.| Il campione prende la donna.| Il pedone prende la sua, e si ferma in e2, a un passo dal diventarne un’altra.',{dopo:400}],
+ [50,'A un certo punto gli arbitri si arrendono. Portano tutto, i giocatori, i pezzi, l’orologio, in una stanza dietro le quinte, lontano dal pubblico.',{dopo:300}],
+ [50,'Finalmente c’è silenzio, come voleva il campione. E non cambia niente. Perché il rumore non veniva dalla sala. Veniva dalla scacchiera.',{dopo:1100}],
+ [50,'Un colpo dopo l’altro.| La torre bianca scappa,| quella nera entra in d4.| Una difesa,| uno scacco,| il re si nasconde,| un’altra minaccia.| Si prende,| si riprende,| si prende ancora,| scacco.| E quando la polvere si posa,| al nero restano due alfieri che tagliano la scacchiera in due.',{dopo:200}],
+ [62,'Il resto è un lungo finale. Un pedone bianco cade in d5, uno in a2, e piano piano un pedone nero si mette in cammino verso il fondo.',{a:78}],
+ [78,'Dopo cinque ore la partita viene sospesa. Il campione scrive la sua mossa e la chiude in una busta. Ma non servirà: abbandona, senza tornare a giocare.',{a:92,dopo:500}],
+ [92,'A maggio il ragazzo è campione del mondo. Nessuno, fino a quel giorno, lo era diventato così giovane.',{dopo:300}],
+ [44,'Più tardi, a casa, si trovò anche la risposta a quel cavallo: dopo averlo preso, un passo del pedone, in a3. A tavolino, nel silenzio, si trova tutto.',{v:['a2a3'],dopo:500}],
+ [92,'Trentadue anni dopo, già molto malato, uscì dall’ospedale per giocare un torneo lampo. Quel giorno batté il campione del mondo in carica, Garri Kasparov. Un mese più tardi non c’era più.',{dopo:1000}],
+ [92,'Lo chiamavano il Mago di Riga. Il suo nome era Michail Tal.',{n:1,dopo:600}]]}];
 {
 // ---------- il maestro senza Claude: l'occhio trova i fatti, le frasi li raccontano
 // L'occhio del maestro: dalla posizione e dalle linee del motore ricava che cosa succede e perché. Niente testo, solo fatti controllati.
@@ -3746,6 +3847,8 @@ function luciSpegni(){luciZitte();if(Luci.oro)clearInterval(Luci.oro.giro);Luci.
 function luciGiro(){let t=0;for(const[u,k]of Luci.F){fraPoco(()=>scia(u,tintaL(u,k),{sola:false}),t);t+=percorso(u).length*125+430}if(Luci.F.length&&Luci.giri<2&&!calma()){Luci.giri++;fraPoco(()=>{if(!Luci.oro)luciGiro()},t+3800)}}
 // a ogni disegno: se è cambiata la posizione, il testo o le mosse da mostrare, si ricomincia
 function luciSegui(M_,p,g){const N=X().N,k=[ctx,p.fen,g,M_.join(),N.x||''].join('|');if(k===Luci.k)return;Luci.k=k;Luci.g=g;luciSpegni();Luci.F=M_;if(M_.length||(N.gesti||[]).length)fraPoco(luciLeggi,300)}
+// la posizione cambia a metà di un racconto: le case si spengono, il discorso no
+function luciPassa(){$('luci').replaceChildren();Luci.vive=[];Luci.k=[ctx,F[ctx].ora().fen,F[ctx].girata(),X().frecce.join(),X().N.x||''].join('|')}
 // nessuna voce: le strade seguono chi legge. Se la voce sta per partire la si aspetta
 function luciLeggi(){if(Luci.oro)return;if(Reg.on&&Reg.modo!=='muto'||performance.now()<Luci.attesa)return void fraPoco(luciLeggi,300);const t=X().N.x||'';if(ctx!=='impara'&&cueDi(t).some(q=>q.u))luciVoce(t,{ms:700+t.length*46,legge:true});else luciGiro()}
 // le mosse e le case nominate in un testo, in ordine. La mossa si riconosce dalla frase lasciata dal racconto, poi dalla notazione, poi dalla casa d'arrivo
@@ -3767,7 +3870,8 @@ function luciVoce(t,o={}){luciZitte();if(Luci.oro)clearInterval(Luci.oro.giro);L
   for(const q of cue){const a=dove(q.i),b=dove(q.j);
     // la strada arriva in fondo proprio quando la voce dice la casa
     if(q.u){const n=percorso(q.u).length-1,passo=Math.max(90,Math.min(185,(b-a)/v/n));ev.push({p:Math.max(a-1,b-3-passo*n*v),f(){scia(q.u,tintaL(q.u,'si',q.w),{passo});if(!o.legge)segnaTesto(t,q)}})}else if(!o.legge)ev.push({p:b-3,f(){lampo(q.c);segnaTesto(t,q)}})}
-  ev.sort((a,b)=>a.p-b.p);
+  // le mosse che si giocano mentre la voce racconta
+  for(const z of X().N.passi||[])ev.push({p:dove(z.i),f:z.f});ev.sort((a,b)=>a.p-b.p);
   // chi legge in silenzio non aspetta: la prima strada parte quasi subito
   Luci.oro={ev,k:0,tot,v,u0:o.legge&&ev[0]?Math.max(0,ev[0].p-250*v):0,t0:performance.now(),fermo:false,id:o.id,f:o.f,durata,pace:o.pace||1,ms:0,um:0,giro:setInterval(luciBatti,45)};if(Luci.F.length&&!cue.some(q=>q.u))luciGiro();luciBatti()}
 function luciBatti(){const O=Luci.oro;if(!O||O.fermo)return;if(O.f&&O.f.fine&&!O.giusta){const u=luciDove();O.giusta=true;O.v=O.tot/O.durata()*O.pace;luciAncora(u)}const u=luciDove();while(O.k<O.ev.length&&O.ev[O.k].p<=u)O.ev[O.k++].f();if(u>=O.tot)luciFine()}
@@ -3822,7 +3926,7 @@ let trabocca=false;const attaccati=(e,fondo)=>e.classList.toggle('velata',fondo-
   d.classList.toggle('scorre',d.scrollHeight-innerHeight-scrollY>10&&(D.modo==='pagina'||D.tab==='altro'||scrollY>6||trabocca));
   if(!s.hidden){const f=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);attaccati($('barra'),f);attaccati($('dialogo'),f)}
   if(n)attaccati(t,n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).marginTop))};
-function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;if(cambia!==D.modo)chiede=false;
+function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;d.classList.toggle('racconto',ctx==='impara'&&!!Gg);if(cambia!==D.modo)chiede=false;
   const posto=ctx==='rete'?'gioca':ctx;for(const b of $('nav').children)b.dataset.c===posto?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(D.scena!==scenaDi(S.aspetto,ctx)||D.tinta!==tintaDi(S.aspetto,ctx))vesti();
   $('schermo').hidden=pag;$('pagina').hidden=!pag||ctx==='imposta';$('imposta').hidden=ctx!=='imposta';if(pag){if(Luci.k){Luci.k='';luciSpegni()}if(ctx==='imposta')disegnaImposta();$('quadro').replaceChildren();$('andamento').hidden=true;$('pagina').replaceChildren(...f.elenco().filter(Boolean));disegni($('pagina'))}
   else{disegna(anima);$('testa').replaceChildren(...[f.testa()].flat().filter(Boolean));$('piede').replaceChildren(...[f.piede()].flat().filter(Boolean));$('barra').hidden=chiede&&parlo()&&D.modo!=='replay';barra(f.barra());
@@ -3972,14 +4076,17 @@ async function minacce(){passoAiuto=0;zitto();zittaVoce();const p=PART(),g=giro,
 const Reg={on:false,ferma:false,tok:0,prox:0,vis:-1,modo:'muto',alim:0,vel:1,testi:{},src:null,t:0,g:0,via:0,coda:0,mute:[],batt:{},riga:-1,detto:-1,dopo:0,tm:[]},SVELTA=720;
 const battuta=r=>typeof r==='string'?{x:r,muta:false,prima:0,dopo:0}:{prima:0,dopo:0,...r,muta:!r.x},azzeraTm=()=>{Reg.tm.forEach(clearTimeout);Reg.tm=[]};
 const finche=async(f,ms)=>{const t=Date.now()+ms;while(Date.now()<t){if(f())return true;await aspetta(110)}return!!f()};
-function regiaFerma(){Reg.via++;if(chiamata)smetti();if(!Reg.on)return;Reg.on=Reg.ferma=false;Reg.tok++;clearTimeout(Reg.t);clearTimeout(Reg.g);azzeraTm();zittaVoce()}
+// mentre il maestro racconta lo schermo resta acceso
+let luceS=null;async function sveglio(si){try{if(si&&!luceS&&navigator.wakeLock&&!document.hidden){const l=luceS=await navigator.wakeLock.request('screen');l.addEventListener('release',()=>{if(luceS===l)luceS=null});if(!Reg.on||Reg.ferma)sveglio(false)}else if(!si&&luceS){const l=luceS;luceS=null;await l.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Reg.on&&!Reg.ferma)sveglio(true)});
+function regiaFerma(){Reg.via++;if(chiamata)smetti();if(!Reg.on)return;sveglio(false);Reg.on=Reg.ferma=false;Reg.tok++;clearTimeout(Reg.t);clearTimeout(Reg.g);azzeraTm();zittaVoce()}
 // il tasto play: se la voce c'è ma è spenta, prima chiede di accenderla
 async function regiaParti(src,da){regiaFerma();const v=Reg.via;rileggiVoci();if(usaTel()&&S.parla)sbloccaTel();if(usaLib())Vm.sblocca();
   if(!voceOk&&!usaLib()){chiamata={attende:true,c:ctx};tutto();await Promise.race([vocePronta,aspetta(4000)]);if(v!==Reg.via)return;smetti()}
   if(spenta()&&!senzaVoce)return chiama(()=>regiaAvvia(src,da),()=>{senzaVoce=true;regiaAvvia(src,da)});
   if(!voceOn()&&!senzaVoce)accenna();regiaAvvia(src,da)}
-function regiaAvvia(src,da){regiaFerma();zitto();Object.assign(Reg,{on:true,ferma:false,src,prox:da,vis:da-1,testi:{},alim:0,coda:0,mute:[],batt:{},riga:da-1,detto:-1,dopo:0,modo:voceOn()?(usaLib()?'lib':usaTel()?'tel':'claude'):'muto'});if(Reg.modo==='claude')voceNota='';regiaPasso(++Reg.tok);tutto()}
-function regiaPausa(){if(!Reg.on)return;luciPausa(!Reg.ferma);if(Reg.modo==='claude'){Reg.ferma=!Reg.ferma;(Reg.ferma?T.pause():T.resume()).catch(()=>{})}else if(Reg.modo==='lib'&&(!Reg.ferma||Reg.viva===Reg.tok)){Reg.ferma=!Reg.ferma;Reg.ferma?Vm.pausa():Vm.riprendi();staPreparando(false);statoVoce(!Reg.ferma)}else if(!Reg.ferma){Reg.ferma=true;Reg.tok++;telTok++;if(telVoci.length)speechSynthesis.cancel();statoVoce(false)}else{Reg.ferma=false;Reg.prox=Math.max(0,Reg.detto===Reg.vis?Reg.vis+1:Reg.vis);regiaPasso(++Reg.tok)}tutto()}
+function regiaAvvia(src,da){regiaFerma();zitto();Object.assign(Reg,{on:true,ferma:false,src,prox:da,vis:da-1,testi:{},alim:0,coda:0,mute:[],batt:{},riga:da-1,detto:-1,dopo:0,modo:voceOn()?(usaLib()?'lib':usaTel()?'tel':'claude'):'muto'});if(Reg.modo==='claude')voceNota='';sveglio(true);regiaPasso(++Reg.tok);tutto()}
+function regiaPausa(){if(!Reg.on)return;sveglio(Reg.ferma);luciPausa(!Reg.ferma);if(Reg.modo==='claude'){Reg.ferma=!Reg.ferma;(Reg.ferma?T.pause():T.resume()).catch(()=>{})}else if(Reg.modo==='lib'&&(!Reg.ferma||Reg.viva===Reg.tok)){Reg.ferma=!Reg.ferma;Reg.ferma?Vm.pausa():Vm.riprendi();staPreparando(false);statoVoce(!Reg.ferma)}else if(!Reg.ferma){Reg.ferma=true;Reg.tok++;telTok++;if(telVoci.length)speechSynthesis.cancel();statoVoce(false)}else{Reg.ferma=false;Reg.prox=Math.max(0,Reg.detto===Reg.vis?Reg.vis+1:Reg.vis);regiaPasso(++Reg.tok)}tutto()}
 const regiaVive=t=>Reg.on&&Reg.tok===t;
 async function regiaPasso(t){const s=Reg.src;if(Reg.modo==='claude')return regiaAlimenta(t);if(Reg.modo==='lib')return regiaLib(t).finally(()=>{if(Reg.viva===t)Reg.viva=0});const riposa=ms=>new Promise(r=>Reg.t=setTimeout(r,ms/Reg.vel));
   while(regiaVive(t)){const k=Reg.prox;if(k>s.fin)return regiaFine(t);const b=battuta(await s.testo(k,()=>regiaVive(t)));if(!regiaVive(t))return;
@@ -4016,7 +4123,7 @@ async function regiaGuasto(e,t){if(!regiaVive(t))return;const c=e&&e.code,basta=
   if(c==='stopped'){if(e.reason==='replaced'||e.reason==='stopped')return;if(dellApp()){await aspetta(250);if(!regiaVive(t))return;if(!suono.on)return cambiaVoce(false)}return basta()}
   if(c==='no_gesture'||c==='busy'){guastoVoce(e);return basta()}
   if(T&&T.active())T.stop().catch(()=>{});guastoVoce(e);clearTimeout(Reg.g);azzeraTm();Reg.modo=voceOn()&&usaTel()?'tel':'muto';Reg.prox=Reg.vis+1;regiaPasso(++Reg.tok);tutto()}
-function regiaFine(t){if(!regiaVive(t))return;Reg.on=false;Reg.tok++;clearTimeout(Reg.g);Reg.src.finita&&Reg.src.finita();tutto()}
+function regiaFine(t){if(!regiaVive(t))return;sveglio(false);Reg.on=false;Reg.tok++;clearTimeout(Reg.g);Reg.src.finita&&Reg.src.finita();tutto()}
 const velocita=()=>{const v=[1,1.25,1.5,.8],prima=Reg.vel;Reg.vel=v[(v.indexOf(Reg.vel)+1)%v.length];if(Luci.oro&&Reg.modo!=='tel'&&Reg.modo!=='muto'){const u=luciDove();Luci.oro.v*=Reg.vel/prima;Luci.oro.pace*=Reg.vel/prima;luciAncora(u)}if(Vm&&Reg.modo==='lib')Vm.ritmo(ritmoLib());if(T&&T.setRate)T.setRate(Math.max(.7,Math.min(1.5,S.ritmo*Reg.vel))).catch(()=>{});tutto()};
 const tastoPlay=avvia=>[Reg.on&&!Reg.ferma?'Pausa':'Riproduci',Reg.on&&!Reg.ferma?'pausa':'play',()=>{chiede=false;Reg.on?regiaPausa():avvia()},0,'gira'];
 
@@ -4180,11 +4287,11 @@ const TUTTE=CORSO.flatMap(c=>c.l.map(l=>({...l,cap:c.c}))),lezione=id=>TUTTE.fin
 // una lezione aperta dalla fine di una partita, quando si esce, riporta a quella partita
 let dallaPartita=false;function esciL(){const p=dallaPartita&&!!A;dallaPartita=false;chiudiI();if(p){ctx='analisi';notaSe()}tutto();scrollTo(0,0)}
 function apri(id){zitto();regiaFerma();zittaVoce();dallaPartita=ctx==='analisi'&&!!A||!!L&&dallaPartita;chiudiI();ctx='impara';L={l:lezione(id)};passo(0);scrollTo(0,0)}
-function chiudiI(){regiaFerma();if(K)clearInterval(K.t);if(Z&&Z.t)clearInterval(Z.t);L=Z=K=O=null;sel=-1;Object.assign(QI(),{N:{},frecce:[],segni:[],chat:[]})}
+function chiudiI(){regiaFerma();if(K)clearInterval(K.t);if(Z&&Z.t)clearInterval(Z.t);spegniQ(Gg);L=Z=K=O=Gg=null;sel=-1;Object.assign(QI(),{N:{},frecce:[],segni:[],chat:[]})}
 function passo(k){zitto();zittaVoce();const l=L.l,q=l.p[k],p=M.foto(q.f);let da=-1;if(q.prendi||q.stelle)da=p.b.findIndex(x=>x&&x===x.toUpperCase()&&x!=='P');
   L={l,k,q,p,fen:q.f,j:0,n:0,pz:da,stelle:q.stelle?[...q.stelle]:[],fatto:!(q.s||q.prendi||q.stelle||q.gioca||q.q),fermo:false,ult:null,ind:0,fb:'',tono:'',nera:!!q.nera||!p.w&&!q.q};sel=-1;QI().frecce=(q.a||[]).map(u=>[u,'no']);QI().segni=q.k||[];testoLez();tutto();di(q.x)}
 function testoLez(){const q=L.q,ult=L.k===L.l.p.length-1;IN({x:q.x,fb:L.fb,tono:L.tono,b:[]});if(q.q&&!L.fatto){QI().N.quiz=1;QI().N.b=q.q.map(([t,ok,r])=>[t,()=>{if(ok)completa(r);else{nota(r,'no');tutto()}}])}
-  const tl=TEMAL[L.l.id];if(L.fatto&&ult)QI().N.b=[...(tl&&PROB.some(x=>x.t.includes(tl))?[['Problemi: '+nomeT(tl),()=>{dallaPartita=false;apriProb('prob',{tema:tl})}]]:[]),['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scrollTo(0,0)}]]}
+  const tl=TEMAL[L.l.id];const st=STORIE.find(s=>s.poi[2]===L.l.id);if(L.fatto&&ult)QI().N.b=[...(st?[['Ascolta tutta la storia',()=>{dallaPartita=false;apriG(st.id)}]]:[]),...(tl&&PROB.some(x=>x.t.includes(tl))?[['Problemi: '+nomeT(tl),()=>{dallaPartita=false;apriProb('prob',{tema:tl})}]]:[]),['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scrollTo(0,0)}]]}
 const nota=(t,c)=>{L.fb=t;L.tono=c;testoLez();if(c&&t)di(t)};
 function completa(t){L.fatto=true;L.fb=t;L.tono='si';if(L.k===L.l.p.length-1)prog.fatte[L.l.id]=1;testoLez();tutto();di(t)}
 function dopoLez(){if(L.k<L.l.p.length-1)return passo(L.k+1);const n=TUTTE[TUTTE.findIndex(l=>l.id===L.l.id)+1];if(n)apri(n.id);else{chiudiI();tutto()}}
@@ -4214,7 +4321,7 @@ const LEZ={ora:()=>L.p,girata:()=>L.nera,ultima:()=>L.ult,mosse:p=>L.pz>=0?p.leg
   spunti:()=>['Spiegamelo in un altro modo'],fen:()=>L.fen,async fatti(){const q=L.q,s=q.s&&(q.s[L.j]==='#'?L.p.leg.filter(m=>M.dopo(L.fen,m.u).fine==='matto').map(m=>m.u):(q.s[L.j]||'').split('|')).filter(u=>L.p.leg.some(m=>m.u===u)).map(u=>M.dopo(L.fen,u).san).join(' oppure ');
     return[`Lezione «${L.l.t}», capitolo «${L.l.cap}».`,'Testo dell’esercizio: '+q.x,'Muove il '+(L.p.w?'bianco':'nero')+'.',...pezziTesto(L.fen),...(s?['Soluzione: '+s]:[]),...(q.q?['Risposta giusta: '+q.q.find(x=>x[1])[0]+'. '+q.q.find(x=>x[1])[2]]:[]),...(L.fatto?['L’esercizio è già risolto. '+(q.ok||'')]:[])].join('\n')}};
 
-const qui=()=>L?LEZ:Z?PRO:K?COO:O?APE:null;
+const qui=()=>L?LEZ:Z?PRO:K?COO:O?APE:Gg?GIG:null;
 F.impara={pagina:()=>!qui(),chiudi(){dentro='';chiudiI()},entra(){dentro=''},ora:()=>qui().ora(),girata:()=>qui().girata(),ultima:()=>qui().ultima(),mosse:p=>qui().mosse(p),puoi:()=>qui().puoi(),muovi:u=>qui().muovi(u),stelle:()=>qui().stelle?qui().stelle():[],tocco:i=>qui().tocco?qui().tocco(i):false,bloccato:t=>qui().bloccato(t),
   testa:()=>qui().testa(),piede:()=>qui().piede?qui().piede():stato('Il maestro'),barra:()=>qui().barra(),quadro:()=>null,spunti:()=>qui().spunti(),riserbo:()=>' Se l’esercizio non è ancora risolto non rivelare la soluzione, a meno che la domanda la chieda in modo esplicito: dai un indizio.',fenProva:()=>qui().fen(),fatti:()=>qui().fatti(),
   elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():/^fam:/.test(dentro)&&LB.stato==='si'?pagFamiglia(LB.fam[dentro.slice(4)]):dentro==='problemi'?pagProblemi():dentro==='corsa'?pagCorsa():dentro==='coordinate'?pagCoord():pagImparaG(),
@@ -4229,7 +4336,7 @@ function prossimaLez(){const g=[...ARCH.values()].filter(g=>g.nv>=3&&g.mode!=='0
 // i modi di allenarsi: nome, che cosa si fa, a che punto sei
 const fatte_=(n,tot,una,tante)=>`${n} ${n===1?una:tante} su ${tot}`;
 function modi(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,a=STUDIO.filter(s=>prog.studi[s.id]).length,e=miei().length,c=Math.max(0,...Object.values(prog.coord));return[
-  ['lezioni','Lezioni','Dai pezzi ai finali, con calma',n?fatte_(n,TUTTE.length,'fatta','fatte'):TUTTE.length+' lezioni',()=>entraIn('lezioni')],
+  ['lezioni','Tutte le lezioni','Dai pezzi ai finali, con calma',n?fatte_(n,TUTTE.length,'fatta','fatte'):TUTTE.length+' lezioni',()=>entraIn('lezioni')],
   ['problemi','Problemi','Per tema, per difficoltà, o su misura',daRif().length>4?daRif().length+' da rifare':prog.risolti?`${prog.risolti} risolt${prog.risolti===1?'o':'i'}, livello ${prog.pr}`:QUANTIP+' problemi',()=>entraIn('problemi')],
   ['aperture','Aperture','Tutte, dalle più giocate alle più strane',daRip().length?daRip().length+' da ripassare':a?fatte_(a,STUDIO.length,'vista','viste'):QUANTE+' aperture',()=>entraIn('aperture')],
   ['errori','I tuoi errori','Le mosse sbagliate, da rifare',e?e+' da ripassare':'Nessuno, per ora',()=>apriProb('miei')],
@@ -4426,6 +4533,47 @@ function pagFamiglia(F_){const i=el('div','invito'),f=el('div','foglio'),q=el('d
     if(L_.length===1)q.append(rigaC(L_[0][0],Mai(a)+(L_[0][1]?', '+L_[0][1]:'')));else q.append(piega('f'+F_.i+a,Mai(a),String(L_.length),()=>L_.map(([r,b])=>rigaC(r,b?Mai(b):Mai(a)))))}
   f.append(q);return[testaP(F_.n,()=>entraIn('aperture')),i,f]}
 
+// ---------- Casa 65: le partite celebri raccontate a voce. Le storie stanno in storie.js, la voce e i tempi sono quelli della regia
+// Una storia è una fila di scene: ognuna parte da una posizione e, mentre la voce parla, può giocare altre mosse (N.passi: a quale lettera, che cosa fare).
+// Arrivata a una domanda la regia si ferma e tocca a chi ascolta. Gg è la storia aperta, casa dice quale delle due pagine di Impara si vede
+const SERIE='Casa 65';let Gg=null,casa=false,posG=0;
+function montaG(s){const U=s.m.match(/.{4}/g),pp=M.partita(INIZIO,U),sc=[];let p=0;
+  for(const[k,t,o={}]of s.r){while(p+1<k)sc.push({p:++p});let x='',v=null;const dove=[];for(const c of t)c==='|'?dove.push(x.length):x+=c;
+    // le mosse di una scena: dove c'è il segno, oppure distribuite lungo tutta la frase
+    const n=o.a?o.a-k:dove.length,giu=Array.from({length:n},(_,i)=>({i:o.a?Math.round(x.length*(.08+.84*i/n)):dove[i],p:k+1+i}));
+    if(o.v){let f=pp[k].fen;const V=o.v.map(u=>{const P=M.dopo(f,u);f=P.fen;return{P,u}});v=V.pop();for(const z of V)sc.push({v:z})}else p=k+n;
+    sc.push({...o,p:k,v,x,giu})}
+  return{s,pp,sc,i:0,P:pp[0],u:null,nome:false,fine:false,q:null}}
+const durataG=(sc,da=0)=>sc.slice(da).reduce((n,z)=>n+(z.x?z.x.length/13+((z.prima||0)+(z.dopo||0)+250)/1000:.75),0),minutiG=t=>{const m=Math.max(1,Math.round(t/60));return m===1?'1 minuto':m+' minuti'};
+// mette in scena la k: posizione, testo e mosse da giocare. Risponde vero se sulla scacchiera è cambiato qualcosa
+function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.nome=true;if(z.v){g.P=z.v.P;g.u=z.v.u}else{g.P=g.pp[z.p];g.u=z.p?g.pp[z.p].u:null}sel=-1;QI().segni=[];QI().frecce=(z.f||[]).map(u=>[u,'si']);
+  if(x)IN({x,passi:z.giu.map(q=>({i:q.i,f(){if(Gg!==g||g.i!==k||ctx!=='impara')return;g.P=g.pp[q.p];g.u=g.P.u;luciPassa();disegna(true)}}))});return g.P!==prima}
+const sceneG=(g,da)=>{let fin=g.sc.findIndex((z,i)=>i>=da&&z.q);if(fin<0)fin=g.sc.length-1;return{fin,testo:async k=>{const z=g.sc[k];return z.x?{x:z.x,prima:z.prima||0,dopo:z.dopo||0}:{x:'',muta:true}},
+  mostra(k,x){if(Gg!==g)return;const mossa=mostraG(g,k,x);if(ctx==='impara')tutto(mossa)},finita(){if(Gg===g)g.sc[fin].q?chiediG(g):fineG(g)}}};
+const raccontaG=(g,k)=>{spegniQ(g);if(!k)g.nome=false;regiaParti(sceneG(g,k),k)};
+function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg&&!L)posG=scrollY;chiudiI();ctx='impara';casa=true;const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scrollTo(0,0);raccontaG(g,0)}
+function chiudiG(){const y=posG;chiudiI();dentro='';casa=true;tutto();scrollTo(0,y)}
+// ---- la domanda: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
+const spegniQ=g=>{if(g&&g.q){clearTimeout(g.q.t);g.q=null}},vediG=g=>['Fammela vedere',()=>raccontaG(g,g.i+1),1];
+function chiediG(g){const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:'Muovi il pezzo che sceglieresti. Se non tocchi niente, fra poco vado avanti io.',b:[vediG(g)]});tutto()}
+async function muoviG(u){const g=Gg,z=g.sc[g.i].q;clearTimeout(g.q.t);zittaVoce();
+  if(z.ok.includes(u)){spegniQ(g);g.P=M.dopo(g.P.fen,u);g.u=u;IN({tit:'È proprio quella',tono:'si',nulla:1});tutto(true);const k=g.i+1;await aspetta(1000);if(Gg===g&&!Reg.on&&!g.q)raccontaG(g,k);return}
+  const t=z.no[u.slice(0,2)]||z.no[''];IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
+// ---- la fine: chi era, che cosa rubargli, e da dove continuare
+function fineG(g){const s=g.s,P_=g.pp[g.pp.length-1];g.fine=g.nome=true;g.P=P_;g.u=P_.u;(prog.casa=prog.casa||{})[s.id]=1;const altra=STORIE.find(x=>!prog.casa[x.id]),[t,che,id]=s.poi;
+  QI().frecce=[];IN({tit:s.chi,x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
+const primaG=(g,d)=>{for(let i=g.i+d;i>=0&&i<g.sc.length;i+=d)if(g.sc[i].x)return i;return-1};
+// avanti e indietro di una scena: se stava raccontando continua da lì, altrimenti si legge
+function saltaG(d){const g=Gg,k=g.fine&&d<0?g.sc.length-1:primaG(g,d);if(k<0)return;const va=Reg.on&&!Reg.ferma;if(va)return raccontaG(g,k);spegniQ(g);regiaFerma();zittaVoce();const z=g.sc[k];tutto(mostraG(g,k,z.x));if(z.giu.length)luciVoce(z.x,{ms:1500+z.x.length*50})}
+const GIG={ora:()=>Gg.P,girata:()=>Gg.s.c==='b',ultima:()=>Gg.u,mosse:p=>p.leg,puoi:()=>!!Gg.q,muovi:muoviG,tocco(){if(Gg.q)clearTimeout(Gg.q.t);return false},bloccato(t){Object.assign(QI().N,{tit:t,x:'',tono:'no'});tutto()},
+  testa(){const g=Gg,s=g.s;return titolo(s.t,g.nome?s.chi+', '+s.dove:SERIE,g.fine||g.q?null:minutiG(durataG(g.sc,g.i)),chiudiG)},
+  barra(){const g=Gg;return[['Scena precedente','su',()=>saltaG(-1),!g.fine&&primaG(g,-1)<0,'tondo'],tastoPlay(()=>raccontaG(g,g.q?g.i+1:g.fine?0:g.i)),['Scena successiva','giu',()=>saltaG(1),g.fine||primaG(g,1)<0,'tondo'],[String(Reg.vel).replace('.',',')+'×',0,velocita,0,'sc vel_']]},
+  spunti:()=>[],fen:()=>Gg.P.fen,fatti:async()=>`Chi impara ascolta il racconto di una partita celebre, «${Gg.s.t}».\n`+await quadroPos(Gg.P,null)};
+// ---- la pagina, accanto alle lezioni
+function pagCasa(){const F_=prog.casa||{},pr=STORIE.find(s=>!F_[s.id]),u=pr||STORIE[0],i=el('div','invito'),f=el('div','archivio modi');
+  i.append(el('p','','Sulla scacchiera le case sono sessantaquattro. La sessantacinquesima è quella di chi ci sta seduto davanti. Storie vere: chi le ha giocate lo scopri ascoltando.'),bott((pr?'Ascolta':'Riascolta')+` «${u.t}»`,()=>apriG(u.id),'pieno'));
+  for(const s of STORIE){const b=bott(null,()=>apriG(s.id),'partita'),k=el('span','quadretto carta'+(s.gira?' gira_':'')),d=el('span','dati'),z=el('small');k.append(figura(s.fig));z.append(el('b','',F_[s.id]?s.chi+', '+s.dove:minutiG(durataG(montaG(s).sc))));d.append(el('span','tp',s.t),el('span','contro',s.d),z);b.append(k,d);f.append(b)}return[i,f]}
+
 // ---------- le pagine disegnate, uguali in tutti i temi, e il titolo che ogni partita prende dal suo momento più importante
 const SEGNI={geniale:'!!',ottima:'!',impre:'?!',mancata:'?',errore:'?',grave:'??'},CHIB=m=>MOD[m]||m==='k'?'Claude':String(m)[0]==='s'?'Stockfish':'il computer';
 const breveE=(g,w)=>{const mio_=g.me===(w?'w':'b');return g.mode==='0'?(w?'il bianco':'il nero'):mio_?'tu':conNomi(g)?(g[w?'bianco':'nero']||'').split(/[ ,]/)[0]||(w?'il bianco':'il nero'):CHIB(g.mode)};
@@ -4516,10 +4664,13 @@ function pagPartite(){const L=[...ARCH.values()].sort((a,b)=>b.d<a.d?-1:1),T=tit
   return r}
 // ---------- impara: il cavallo, la lezione da cui ripartire, e una riga per ogni modo di allenarsi
 const FIGURE={lezioni:'wr',problemi:'bq',aperture:'wp',errori:'wb-',corsa:'bn',coordinate:'wk',libera:'bp'};
-function pagImparaG(){const p=prossimaLez(),l=p.l,c=el('div','copertina carta'),t=el('div'),i=el('div','invito'),f=el('div','archivio modi');
-  t.append(el('h1','','Impara'));c.append(disegno('cavallo','Un cavallo bianco, inciso a tratto'),t);i.append(el('h2','',l.t),el('p','',p.x),bott(prog.fatte[l.id]?'Rifai la lezione':'Comincia la lezione',()=>apri(l.id),'pieno'));
+// in alto la copertina, sotto i due pulsanti: le lezioni e le storie di Casa 65. La copertina cambia con loro
+let pronta65=null;function pagImparaG(){const c=el('div','copertina carta'+(casa?' c65':'')),t=el('div'),d=el('div','capitoli');t.append(el('h1','',casa?SERIE:'Impara'));c.append(casa?disegno('casa65','Una donna bianca in piedi e, ai suoi piedi, il re nero caduto'):disegno('cavallo','Un cavallo bianco, inciso a tratto'),t);
+  for(const[n,v]of[['Lezioni',false],[SERIE,true]]){const b=bott(n,()=>{if(casa===v)return;casa=v;const h=document.documentElement.classList;h.add('volta');tutto();setTimeout(()=>h.remove('volta'),700)});b.setAttribute('aria-pressed',casa===v);d.append(b)}
+  if(!pronta65)pronta65=disegno('casa65');return[c,d,...(casa?pagCasa():pagLez())]}
+function pagLez(){const p=prossimaLez(),l=p.l,i=el('div','invito'),f=el('div','archivio modi');i.append(el('h3','',l.t),el('p','',p.x),bott(prog.fatte[l.id]?'Rifai la lezione':'Comincia la lezione',()=>apri(l.id),'pieno'));
   for(const[k,n,x,q,va]of modi()){const z=FIGURE[k],b=bott(null,va,'partita'),k_=el('span','quadretto carta'),d=el('span','dati'),s=el('small');k_.append(figura({w:z[0]==='w',k:z[1],giu:!!z[2]}));d.append(el('span','tp',n),el('span','contro',x));if(q){s.append(el('b','',q));d.append(s)}b.append(k_,d);f.append(b)}
-  return[c,i,f]}
+  return[i,f]}
 // ---------- la schermata Aspetto: la scacchiera resta in vista e cambia mentre scegli
 let parteA='temi';
 const CAMPIONE=[2,6,4,8,5,-6,2,14,9,22,30,24,12,-8,-34,-28,-46,-40,-22,-30,4,18,30,26,44,60,52,72,84,96];
@@ -5013,7 +5164,7 @@ function salva(){try{localStorage.setItem('scacchi',JSON.stringify(snap()))}catc
   const doc={nv:3,id:S.id,mosse:S.mosse,me:S.me,flip:S.flip,commento:S.say,chi:S.who,fen:p.fen,stato,legali:p.leg.map(m=>m.u),note:S.note,oro:S.oro,finita:S.finita};for(const k of PREF)doc[k]=S[k];const j=JSON.stringify(doc);if(j!==inviato){inviato=j;scriviDoc(j)}
   const f=JSON.stringify(prog);if(f!==inviatoP){const primo=!inviatoP;inviatoP=f;if(!primo||Object.keys(prog.fatte).length)db.doc('maestro/progressi').set(JSON.parse(f)).catch(()=>{})}}
 const maxK=(a={},b={})=>{const o={...a};for(const k in b)o[k]=Math.max(o[k]||0,b[k]||0);return o},piuT=(a={},b={})=>{const o={...a};for(const k in b)if(!o[k]||b[k][1]>=o[k][1])o[k]=b[k];return o};
-const unisci=(a,b)=>({...a,...b,fatte:{...a.fatte,...b.fatte},coord:maxK(a.coord,b.coord),corse:maxK(a.corse,b.corse),temi:piuT(a.temi,b.temi),rifai:{...a.rifai,...b.rifai},corsa:Math.max(a.corsa||0,b.corsa||0),studi:{...a.studi,...b.studi},rip:{...a.rip,...b.rip},ripresi:{...a.ripresi,...b.ripresi},visti:b.visti&&b.visti.length?b.visti:a.visti||[]});
+const unisci=(a,b)=>({...a,...b,fatte:{...a.fatte,...b.fatte},coord:maxK(a.coord,b.coord),corse:maxK(a.corse,b.corse),temi:piuT(a.temi,b.temi),rifai:{...a.rifai,...b.rifai},corsa:Math.max(a.corsa||0,b.corsa||0),studi:{...a.studi,...b.studi},casa:{...a.casa,...b.casa},rip:{...a.rip,...b.rip},ripresi:{...a.ripresi,...b.ripresi},visti:b.visti&&b.visti.length?b.visti:a.visti||[]});
 function carica(d){ // legge anche i salvataggi delle versioni di prima
   const ms=(d.mosse||d.moves||[]).map(m=>typeof m==='string'?m:nc(m.f)+nc(m.t)+(m.pr||'')),p=M.partita(INIZIO,ms);if(!p)return;let mode=String(d.mode??NUOVO.mode);if(mode==='c'||mode==='x')mode=NUOVO.mode;const note={};for(const k in d.note||{}){const n={...d.note[k]};if(n.v==='bella')n.v='ottima';if(TIPI[n.v])note[k]=n}
   const q={},gia=S;for(const k of PREF)if(d[k]!==undefined)q[k]=d[k];S={...NUOVO,...q,id:d.id||(ms.length?impronta(ms.join('')+mode):''),mosse:ms,mode:AVV[mode]||mode==='0'?mode:'2',me:d.me==='b'?'b':'w',flip:!!d.flip,say:d.say||d.commento||'',who:d.who||d.chi||'',note,finita:d.finita||null,oro:d.oro?{...d.oro,da:null,ferma:!d.finita&&ms.length>(d.oro.z||0)}:null};S.aspetto=buono(S.aspetto);S.mix=S.mix?buono(S.mix):null;if(!d.stile){S.mix=gia.mix||S.mix||(d.aspetto&&!puro(S.aspetto)?S.aspetto:null);S.aspetto=buono(gia.aspetto)}if(!(d.stile>1)){S.aspetto=comune(S.aspetto);S.mix=comune(S.mix)}if(!(d.stile>2))S.aspetto=alVetro(S.aspetto);S.stile=3;P=p;if(S.finita)rifai()}

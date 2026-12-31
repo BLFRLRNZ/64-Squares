@@ -45,6 +45,8 @@ function luciSpegni(){luciZitte();if(Luci.oro)clearInterval(Luci.oro.giro);Luci.
 function luciGiro(){let t=0;for(const[u,k]of Luci.F){fraPoco(()=>scia(u,tintaL(u,k),{sola:false}),t);t+=percorso(u).length*125+430}if(Luci.F.length&&Luci.giri<2&&!calma()){Luci.giri++;fraPoco(()=>{if(!Luci.oro)luciGiro()},t+3800)}}
 // a ogni disegno: se è cambiata la posizione, il testo o le mosse da mostrare, si ricomincia
 function luciSegui(M_,p,g){const N=X().N,k=[ctx,p.fen,g,M_.join(),N.x||''].join('|');if(k===Luci.k)return;Luci.k=k;Luci.g=g;luciSpegni();Luci.F=M_;if(M_.length||(N.gesti||[]).length)fraPoco(luciLeggi,300)}
+// la posizione cambia a metà di un racconto: le case si spengono, il discorso no
+function luciPassa(){$('luci').replaceChildren();Luci.vive=[];Luci.k=[ctx,F[ctx].ora().fen,F[ctx].girata(),X().frecce.join(),X().N.x||''].join('|')}
 // nessuna voce: le strade seguono chi legge. Se la voce sta per partire la si aspetta
 function luciLeggi(){if(Luci.oro)return;if(Reg.on&&Reg.modo!=='muto'||performance.now()<Luci.attesa)return void fraPoco(luciLeggi,300);const t=X().N.x||'';if(ctx!=='impara'&&cueDi(t).some(q=>q.u))luciVoce(t,{ms:700+t.length*46,legge:true});else luciGiro()}
 // le mosse e le case nominate in un testo, in ordine. La mossa si riconosce dalla frase lasciata dal racconto, poi dalla notazione, poi dalla casa d'arrivo
@@ -66,7 +68,8 @@ function luciVoce(t,o={}){luciZitte();if(Luci.oro)clearInterval(Luci.oro.giro);L
   for(const q of cue){const a=dove(q.i),b=dove(q.j);
     // la strada arriva in fondo proprio quando la voce dice la casa
     if(q.u){const n=percorso(q.u).length-1,passo=Math.max(90,Math.min(185,(b-a)/v/n));ev.push({p:Math.max(a-1,b-3-passo*n*v),f(){scia(q.u,tintaL(q.u,'si',q.w),{passo});if(!o.legge)segnaTesto(t,q)}})}else if(!o.legge)ev.push({p:b-3,f(){lampo(q.c);segnaTesto(t,q)}})}
-  ev.sort((a,b)=>a.p-b.p);
+  // le mosse che si giocano mentre la voce racconta
+  for(const z of X().N.passi||[])ev.push({p:dove(z.i),f:z.f});ev.sort((a,b)=>a.p-b.p);
   // chi legge in silenzio non aspetta: la prima strada parte quasi subito
   Luci.oro={ev,k:0,tot,v,u0:o.legge&&ev[0]?Math.max(0,ev[0].p-250*v):0,t0:performance.now(),fermo:false,id:o.id,f:o.f,durata,pace:o.pace||1,ms:0,um:0,giro:setInterval(luciBatti,45)};if(Luci.F.length&&!cue.some(q=>q.u))luciGiro();luciBatti()}
 function luciBatti(){const O=Luci.oro;if(!O||O.fermo)return;if(O.f&&O.f.fine&&!O.giusta){const u=luciDove();O.giusta=true;O.v=O.tot/O.durata()*O.pace;luciAncora(u)}const u=luciDove();while(O.k<O.ev.length&&O.ev[O.k].p<=u)O.ev[O.k++].f();if(u>=O.tot)luciFine()}
@@ -121,7 +124,7 @@ let trabocca=false;const attaccati=(e,fondo)=>e.classList.toggle('velata',fondo-
   d.classList.toggle('scorre',d.scrollHeight-innerHeight-scrollY>10&&(D.modo==='pagina'||D.tab==='altro'||scrollY>6||trabocca));
   if(!s.hidden){const f=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);attaccati($('barra'),f);attaccati($('dialogo'),f)}
   if(n)attaccati(t,n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).marginTop))};
-function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;if(cambia!==D.modo)chiede=false;
+function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;d.classList.toggle('racconto',ctx==='impara'&&!!Gg);if(cambia!==D.modo)chiede=false;
   const posto=ctx==='rete'?'gioca':ctx;for(const b of $('nav').children)b.dataset.c===posto?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(D.scena!==scenaDi(S.aspetto,ctx)||D.tinta!==tintaDi(S.aspetto,ctx))vesti();
   $('schermo').hidden=pag;$('pagina').hidden=!pag||ctx==='imposta';$('imposta').hidden=ctx!=='imposta';if(pag){if(Luci.k){Luci.k='';luciSpegni()}if(ctx==='imposta')disegnaImposta();$('quadro').replaceChildren();$('andamento').hidden=true;$('pagina').replaceChildren(...f.elenco().filter(Boolean));disegni($('pagina'))}
   else{disegna(anima);$('testa').replaceChildren(...[f.testa()].flat().filter(Boolean));$('piede').replaceChildren(...[f.piede()].flat().filter(Boolean));$('barra').hidden=chiede&&parlo()&&D.modo!=='replay';barra(f.barra());

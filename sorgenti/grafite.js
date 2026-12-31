@@ -89,7 +89,10 @@ function pagPartite(){const L=[...ARCH.values()].sort((a,b)=>b.d<a.d?-1:1),T=tit
   return r}
 // ---------- impara: il cavallo, la lezione da cui ripartire, e una riga per ogni modo di allenarsi
 const FIGURE={lezioni:'wr',problemi:'bq',aperture:'wp',errori:'wb-',corsa:'bn',coordinate:'wk',libera:'bp'};
-function pagImparaG(){const p=prossimaLez(),l=p.l,c=el('div','copertina carta'),t=el('div'),i=el('div','invito'),f=el('div','archivio modi');
-  t.append(el('h1','','Impara'));c.append(disegno('cavallo','Un cavallo bianco, inciso a tratto'),t);i.append(el('h2','',l.t),el('p','',p.x),bott(prog.fatte[l.id]?'Rifai la lezione':'Comincia la lezione',()=>apri(l.id),'pieno'));
+// in alto la copertina, sotto i due pulsanti: le lezioni e le storie di Casa 65. La copertina cambia con loro
+let pronta65=null;function pagImparaG(){const c=el('div','copertina carta'+(casa?' c65':'')),t=el('div'),d=el('div','capitoli');t.append(el('h1','',casa?SERIE:'Impara'));c.append(casa?disegno('casa65','Una donna bianca in piedi e, ai suoi piedi, il re nero caduto'):disegno('cavallo','Un cavallo bianco, inciso a tratto'),t);
+  for(const[n,v]of[['Lezioni',false],[SERIE,true]]){const b=bott(n,()=>{if(casa===v)return;casa=v;const h=document.documentElement.classList;h.add('volta');tutto();setTimeout(()=>h.remove('volta'),700)});b.setAttribute('aria-pressed',casa===v);d.append(b)}
+  if(!pronta65)pronta65=disegno('casa65');return[c,d,...(casa?pagCasa():pagLez())]}
+function pagLez(){const p=prossimaLez(),l=p.l,i=el('div','invito'),f=el('div','archivio modi');i.append(el('h3','',l.t),el('p','',p.x),bott(prog.fatte[l.id]?'Rifai la lezione':'Comincia la lezione',()=>apri(l.id),'pieno'));
   for(const[k,n,x,q,va]of modi()){const z=FIGURE[k],b=bott(null,va,'partita'),k_=el('span','quadretto carta'),d=el('span','dati'),s=el('small');k_.append(figura({w:z[0]==='w',k:z[1],giu:!!z[2]}));d.append(el('span','tp',n),el('span','contro',x));if(q){s.append(el('b','',q));d.append(s)}b.append(k_,d);f.append(b)}
-  return[c,i,f]}
+  return[i,f]}
