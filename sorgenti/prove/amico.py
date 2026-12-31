@@ -17,7 +17,7 @@ with sync_playwright() as p:
     io={'nome':'Prova Anna','paese':'IT','foto':'','dal':'2026-12-31T00:00:00Z'}
     ca,A=apri(p,{'64squares-io':io},rete=True,stockfish=False);cb,B=apri(p,rete=True,stockfish=False,benvenuto=True)
     try:
-        print('la sfida');A.click('.nome');A.click('#nw-amico');A.wait_for_timeout(300);A.click('.tre button >> nth=0');A.click('.tipi button >> text=Blitz');A.click('.modulo .pieno');A.wait_for_selector('.segreto',timeout=15000);cod=re.sub(r'\W','',T(A,'.segreto b'));ok('c’è un codice da mandare',len(cod)==6,cod)
+        print('la sfida');A.click('.nome');A.click('#nw-amico');A.wait_for_timeout(300);A.click('.tre button >> nth=0');A.click('.modulo .tipi button >> text=Blitz');A.click('.modulo .pieno');A.wait_for_selector('.segreto',timeout=15000);cod=re.sub(r'\W','',T(A,'.segreto b'));ok('c’è un codice da mandare',len(cod)==6,cod)
         B.evaluate(f"location.hash='#sfida-{cod}'");ok('chi apre il link vede chi lo sfida',attendi(B,lambda:'Prova Anna' in T(B,'#benvenuto'),15),T(B,'#benvenuto'));ok('e deve dire chi è',B.is_disabled('#benvenuto .pieno'));B.fill('#nomeio','Prova Marco');B.click('#benvenuto .pieno')
         ok('si comincia, su tutti e due',attendi(B,lambda:due(B),15) and attendi(A,lambda:due(A),15),di(A));ok('ognuno vede il nome dell’altro','Prova Marco' in T(A,'#testa') and 'Prova Anna' in T(B,'#testa'))
         print('la partita');giocano(A,B,'e2e4 e7e5 d1h5 b8c6'.split());ok('le mosse arrivano',attendi(A,lambda:'Tocca a te' in di(A,'#piede'),15),di(A))

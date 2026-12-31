@@ -13,7 +13,9 @@ const apertaR=()=>Rete.L.get(Rete.aperta)||null,inCorsoR=()=>[...Rete.L.values()
 // ---- a chi tocca, contando anche la mossa che sta ancora viaggiando
 const altroL=l=>l==='w'?'b':'w',toccaR=g=>(g.n+(g.invio?1:0))%2?'b':'w',miaR=g=>g.stato==='gioca'&&toccaR(g)===g.me;
 // i millisecondi rimasti a una parte. Le prime due mosse non costano tempo
-function tempoR(g,l){let t=g['t'+l];if(g.stato!=='gioca'||!g.base||g.n<2)return t;if(g.invio){const x=g.invio;return l===g.me?Math.max(0,t-x.ms+g.inc*1000):Math.max(0,t-(Date.now()-x.t))}return Math.max(0,l===toccaR(g)?t-g.da-(Date.now()-g.t0):t)}
+// se base è 0 e inc no, la partita è a giorni: ce ne sono inc per ogni mossa, e a ogni mossa si riparte da capo
+const giorniR=g=>!g.base&&g.inc>0,aTempoR=g=>g.base>0||g.inc>0;
+function tempoR(g,l){const t=giorniR(g)?g.inc*864e5:g['t'+l];if(g.stato!=='gioca'||!aTempoR(g)||g.n<2)return t;if(g.invio){const x=g.invio;return l===g.me?giorniR(g)?t:Math.max(0,t-x.ms+g.inc*1000):Math.max(0,t-(Date.now()-x.t))}return Math.max(0,l===toccaR(g)?t-g.da-(Date.now()-g.t0):t)}
 
 // ---------- l'arbitro: una richiesta, una risposta. Se la rete manca, l'errore lo raccoglie chi ha chiamato
 async function chiamaR(fa,x={},ultima){const c=new AbortController(),t=setTimeout(()=>c.abort(),13000);let r;
@@ -68,7 +70,7 @@ const cheR=g=>!!g&&Filo.qui.has(altroL(g.me)),assenteR=g=>Filo.saputo>0&&Date.no
 
 // ---------- una volta al secondo: le mosse rimaste qui ripartono, il tempo finito si dice all'arbitro, e se il filo tace si va a vedere
 function battitoR(){if(document.hidden||!Rete.L.size)return;for(const q of Rete.L.values())if(q.invio&&!q.spedendo)spedisciR(q);const g=apertaR();if(!g||ctx!=='rete'||!/attesa|gioca/.test(g.stato)||g.invio)return;const muto=Date.now()-Math.max(g.t0,g.chiesto||0);
-  if(g.stato==='gioca'&&g.base&&g.n>1&&tempoR(g,toccaR(g))<=0?muto>1200:(g.stato==='attesa'||!miaR(g))&&muto>(Filo.pronto?45000:3500))chiediR(g)}
+  if(g.stato==='gioca'&&aTempoR(g)&&g.n>1&&tempoR(g,toccaR(g))<=0?muto>1200:(g.stato==='attesa'||!miaR(g))&&muto>(Filo.pronto?45000:3500))chiediR(g)}
 setInterval(battitoR,1000);
 // dopo un po' in secondo piano il telefono taglia il filo senza dirlo: al ritorno se ne attacca uno nuovo e si rilegge tutto
 let viaDa=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){viaDa=Date.now();return}if(Filo.ws&&Date.now()-viaDa>6000){const w=Filo.ws;Filo.ws=null;staccaR();w.close()}Filo.tenta=0;filoR();if(inCorsoR().length||Rete.A.length&&Date.now()-Rete.quando>20000)allineaR()});addEventListener('online',()=>{Filo.tenta=0;filoR();if(inCorsoR().length)allineaR()});

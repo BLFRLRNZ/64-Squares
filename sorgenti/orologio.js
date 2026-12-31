@@ -2,11 +2,13 @@
 // ---------- l'orologio: i tipi di partita, e le partite a tempo su questo schermo (contro il computer, contro Claude, in due)
 // Una cadenza è [secondi a testa, secondi in più a ogni mossa]. Il terzo numero di ogni tipo dice da quale durata si comincia
 const CADENZE=[['Libera',[[0,0]],0],['Bullet',[[60,0],[60,1],[120,1]],0],['Blitz',[[180,0],[180,2],[300,0],[300,3]],2],['Rapida',[[600,0],[600,5],[900,0],[900,10],[1200,0],[1800,0]],0],['Classica',[[2700,0],[3600,0],[5400,30],[7200,0],[10800,0]],1]];
-const stessaC=(a,b)=>a[0]===b[0]&&a[1]===b[1],durataC=([b,i])=>!b?'Senza orologio':i?b/60+' + '+i:b%3600?b/60+(b===60?' minuto':' minuti'):b/3600+(b===3600?' ora':' ore'),tipoC=c=>{const t=CADENZE.find(x=>x[1].some(y=>stessaC(y,c)));if(t)return t[0];const s=c[0]+40*c[1];return s<180?'Bullet':s<600?'Blitz':s<=3600?'Rapida':'Classica'};
+// solo con gli amici, a distanza: [0, giorni] vuol dire quanti giorni ci sono per ogni mossa
+const AGIORNI=['Giornaliera',[1,2,3,5,7,14].map(n=>[0,n]),2];
+const stessaC=(a,b)=>a[0]===b[0]&&a[1]===b[1],durataC=([b,i])=>!b?i?i+(i===1?' giorno':' giorni'):'Senza orologio':i?b/60+' + '+i:b%3600?b/60+(b===60?' minuto':' minuti'):b/3600+(b===3600?' ora':' ore'),tipoC=c=>{const t=CADENZE.find(x=>x[1].some(y=>stessaC(y,c)));if(t)return t[0];const s=c[0]+40*c[1];return s<180?'Bullet':s<600?'Blitz':s<=3600?'Rapida':'Classica'};
 const tempoT=ms=>{const s=ms/1000;if(s<10)return'0:0'+(Math.floor(s*10)/10).toFixed(1).replace('.',',');const q=Math.ceil(s),h=q/3600|0,m=q%3600/60|0,z=n=>String(n).padStart(2,'0');return(h?h+':'+z(m):m)+':'+z(q%60)};
 // la scelta: sopra il tipo di partita, sotto le sue durate
-function sceltaC(su,f){const d=el('div','cadenze'),g=Math.max(0,CADENZE.findIndex(c=>c[1].some(x=>stessaC(x,su)))),riga=(c,L)=>{const r=el('div',c);r.setAttribute('role','radiogroup');for(const[t,si,v]of L){const b=bott(t,()=>f(v));b.setAttribute('role','radio');b.setAttribute('aria-checked',si);r.append(b)}return r};
-  d.append(riga('tipi',CADENZE.map(([n,L,k],i)=>[n,i===g,i===g?su:L[k]])));if(g)d.append(riga('durate',CADENZE[g][1].map(c=>[durataC(c).replace(/ minut[io]/,' min'),stessaC(c,su),c])));return d}
+function sceltaC(su,f,...altre){const C_=[...CADENZE,...altre],d=el('div','cadenze'),g=Math.max(0,C_.findIndex(c=>c[1].some(x=>stessaC(x,su)))),riga=(c,L)=>{const r=el('div',c);r.setAttribute('role','radiogroup');for(const[t,si,v]of L){const b=bott(t,()=>f(v));b.setAttribute('role','radio');b.setAttribute('aria-checked',si);r.append(b)}return r};
+  d.append(riga('tipi'+(altre.length?' sei':''),C_.map(([n,L,k],i)=>[n,i===g,i===g?su:L[k]])));if(g)d.append(riga('durate',C_[g][1].map(c=>[durataC(c).replace(/ minut[io]/,' min'),stessaC(c,su),c])));return d}
 // S.oro è l'orologio della partita aperta: base e inc, i millisecondi che restano a w e b, da quando corre (da), se è in pausa (ferma), quante mosse c'erano già all'inizio (z)
 // Come nelle partite a distanza parte quando hanno mosso tutti e due. Claude non ha fretta: contro di lui corre solo quello di chi gioca
 const inTempo=()=>!!S.oro&&!PART().fine,latoC=()=>PART().w?'w':'b',diClaude=l=>S.mode!=='0'&&l!==S.me&&(!!MOD[S.mode]||S.mode==='k');

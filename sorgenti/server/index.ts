@@ -42,11 +42,12 @@ function annuncia(p: P, chi: string) {
   if (L.length) EdgeRuntime.waitUntil(manda('/realtime/v1/api/broadcast', { messages: L.map((x) => ({ topic: x.campana, event: 'partita', payload: { p: vista(p, x.id) }, private: false })) }).then(async (r) => { if (!r.ok) console.error('avviso', r.status, (await r.text()).slice(0, 200)) }, (e) => console.error('avviso', String(e))))
 }
 const mosse = (p: P): string[] => (p.mosse ? p.mosse.split(' ') : [])
+// quanto resta a chi deve muovere. Con base 0 e inc maggiore di 0 la partita è a giorni: inc dice quanti per ogni mossa, e a ogni mossa si riparte da capo
+const resta = (p: P) => (p.base ? p['t' + tocca(p)] : p.inc ? p.inc * 864e5 : Infinity) - p.da
 // tempo finito: vince l'altro, a meno che col suo materiale non possa dare matto
 function scaduta(p: P, grazia: number) {
-  if (p.stato !== 'gioca' || !p.base || p.n < 2) return null
+  if (p.stato !== 'gioca' || p.n < 2 || resta(p) > -grazia) return null
   const l = tocca(p), v = altro(l)
-  if (p['t' + l] - p.da > -grazia) return null
   const q = M.partita(INIZIO, mosse(p)), forza = q[q.length - 1].b.filter((x: string) => x && (x === x.toUpperCase()) === (v === 'w'))
   return { stato: 'finita', ris: forza.length > 2 || forza.some((x: string) => /[pqr]/i.test(x)) ? vinta(v) : '½', motivo: 'tempo', patta: '', ['t' + l]: 0 }
 }
@@ -78,7 +79,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     return r.no ? r : { nome: r.nome, paese: r.paese, foto_n: r.foto_n, campana: r.campana }
   },
   async sfida(io, seg, x) {
-    const con = UUID.test(x.con) ? x.con : null, scelta = /^[wbr]$/.test(x.scelta) ? x.scelta : 'r', base = Math.max(0, Math.min(10800, x.base | 0)), inc = base ? Math.max(0, Math.min(180, x.inc | 0)) : 0
+    const con = UUID.test(x.con) ? x.con : null, scelta = /^[wbr]$/.test(x.scelta) ? x.scelta : 'r', base = Math.max(0, Math.min(10800, x.base | 0)), inc = Math.max(0, Math.min(base ? 180 : 14, x.inc | 0))
     for (let k = 0; k < 5; k++) {
       const r = await db('sfida', { io, seg, codice_: nuovoCodice(), salone_: 'sala-' + esa(caso(20)), scelta_: scelta, base_: base, inc_: inc, con_: con })
       if (r.no === 'codice') continue
@@ -112,9 +113,9 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     const t: P = {}
     if (p.base && p.n > 1) {
       // la rete non si paga: il telefono dice quanto ci ha pensato, e gli si crede fino a un secondo
-      const usato = Math.max(0, p.da - 1000, Math.min(p.da, Number.isFinite(x.ms) ? x.ms : p.da)), resta = p['t' + l] - usato
-      if (resta <= 0) return scaduta({ ...p, da: 1e9 }, 0)
-      t['t' + l] = Math.round(resta + p.inc * 1000)
+      const usato = Math.max(0, p.da - 1000, Math.min(p.da, Number.isFinite(x.ms) ? x.ms : p.da)), r = p['t' + l] - usato
+      if (r <= 0) return scaduta({ ...p, da: 1e9 }, 0)
+      t['t' + l] = Math.round(r + p.inc * 1000)
     }
     const L = [...mosse(p), x.u], q = M.partita(INIZIO, L)
     if (!q) return { no: 'vietata' }
@@ -134,7 +135,10 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   },
   async mie(io, seg) {
     const r = await db('mie', { io, seg })
-    return r.no ? r : { L: r.L.map((p: P) => vista(p, io)), A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana }
+    if (r.no) return r
+    // le partite finite per il tempo mentre nessuno guardava si chiudono adesso
+    const L = await Promise.all(r.L.map(async (p: P) => scaduta(p, 700) ? (await cambia(io, seg, p.id, solo)).p || vista(p, io) : vista(p, io)))
+    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana }
   },
   volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
   dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),

@@ -30,7 +30,7 @@ create table public.partite (
   n int not null default 0,                            -- quante mosse
   v int not null default 1,                            -- cresce a ogni cambiamento: chi scrive parte sempre dall'ultima
   base int not null default 0 check (base between 0 and 10800),      -- secondi a testa, 0 senza orologio
-  inc int not null default 0 check (inc between 0 and 180),
+  inc int not null default 0 check (inc between 0 and 180),          -- secondi in più a ogni mossa; se base è 0, quanti giorni ci sono per ogni mossa
   tw int not null default 0,                           -- millisecondi rimasti quando è stata fatta l'ultima mossa
   tb int not null default 0,
   dal timestamptz not null default now(),              -- da quando sta pensando chi deve muovere

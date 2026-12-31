@@ -76,7 +76,7 @@ function pagFine(){const a=A,g=a.g,due=g.mode==='0',ok=intera(a),sx=due||g.me===
 function rigioca(g){if(g.mode==='amico')return rivincitaDi(g);const m=AVV[g.mode]||g.mode==='0'?g.mode:S.mode;S.tempo=g.oro||[0,0];if(S.mosse.length>1&&!PART().fine){apriDlg();$('md').value=m;testoDlg();return}S.mode=m;chiudiA();nuova(g.me)}
 
 // ---------- le tue partite: ognuna col suo titolo e il suo disegno
-const conT=g=>g.oro&&g.oro[0]?', '+(g.oro[1]?durataC(g.oro):tipoC(g.oro).toLowerCase()+' da '+durataC(g.oro)):'';
+const conT=g=>g.oro&&!g.oro[0]&&g.oro[1]?', '+durataC(g.oro)+' a mossa':g.oro&&g.oro[0]?', '+(g.oro[1]?durataC(g.oro):tipoC(g.oro).toLowerCase()+' da '+durataC(g.oro)):'';
 const contro=g=>g.mode==='0'?'Due giocatori'+conT(g):({1:'Vinta',0:'Persa','½':'Patta'}[risultato(g)]?{1:'Vinta',0:'Persa','½':'Patta'}[risultato(g)]+' contro ':'Contro ')+chiE(g,g.me!=='w').split(',').reverse().join(' ').trim()+conT(g),precD=g=>g.mode!=='0'&&g.prec?g.prec[g.me]:null,abiD=g=>g.mode!=='0'&&g.prec&&g.val&&g.note?abilita(g.val,g.note,g.mosse,g.me==='w'):null;
 function pagPartite(){const L=[...ARCH.values()].sort((a,b)=>b.d<a.d?-1:1),T=titoli(),r=[testaP('Le tue partite'),inCorso()],u=L[0],apre=g=>apriAnalisi(g,{tab:'riepilogo'});
   if(u){const b=T.get(u.id)||baseT(u),c=bott(null,()=>apre(u),'prima carta'),t=el('span','dati'),p=precD(u);t.append(el('span','tp',b.t),el('span','contro',contro(u)+', '+quando(u.d)));if(p!=null)t.append(el('b','',conV(p)),el('span','','la tua'),el('span','','precisione'));if(abiD(u))t.append(el('b','abi',abiD(u)),el('span','','abilità'),el('span','','stimata'));c.append(t,figura(b));c.setAttribute('aria-label',b.t+'. '+contro(u)+'. Apri la partita');r.push(c)}

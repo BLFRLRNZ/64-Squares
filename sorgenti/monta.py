@@ -7,7 +7,7 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='2.6','31 dicembre 2026'
+NUMERO,DATA='2.7','31 dicembre 2026'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()

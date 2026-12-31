@@ -3,15 +3,18 @@
 // Stanno tutte in Gioca: ctx vale «rete», e la partita col computer resta da parte com'era. Mentre si gioca in due il maestro tace; dopo riguarda la partita come le altre
 C.rete={N:{},frecce:[],segni:[],chat:[]};let avvisoR='',occupatoR='',guaioT='',copiatoR=false;
 const sceltaR=Object.assign({colore:'r',t:[0,0]},cassetto('scelta'));
-const orologioR=g=>!g.base?'Senza orologio':(g.base%3600?`${g.base/60} minut${g.base===60?'o':'i'}`:durataC([g.base,0]))+' a testa'+(g.inc?`, più ${g.inc} second${g.inc===1?'o':'i'} a mossa`:''),colR=l=>l==='w'?'Giochi col bianco':l==='b'?'Giochi col nero':'Colore a caso';
+const orologioR=g=>giorniR(g)?durataC([0,g.inc])+' per ogni mossa':!g.base?'Senza orologio':(g.base%3600?`${g.base/60} minut${g.base===60?'o':'i'}`:durataC([g.base,0]))+' a testa'+(g.inc?`, più ${g.inc} second${g.inc===1?'o':'i'} a mossa`:''),colR=l=>l==='w'?'Giochi col bianco':l==='b'?'Giochi col nero':'Colore a caso';
 const guaioR=e=>({troppo:'Troppe richieste in poco tempo: riprova più tardi.',sparito:'Non trovo più questo amico: mandagli un link.',nome:'Prima serve un nome nel tuo profilo.',codice:'Questa sfida non c’è più.',presa:'L’ha già accettata qualcun altro.'})[e&&e.no]||(navigator.onLine===false?'Adesso manca la rete: riprova quando torna.':'Il server delle partite non risponde: riprova fra poco.');
+// quanto manca: nelle partite a giorni si contano i giorni, poi le ore, e solo alla fine i minuti
+const mancaR=(g,t)=>!giorniR(g)||t<36e5?tempoT(t):t<1296e5?Math.ceil(t/36e5)+(t<=36e5?' ora':' ore'):Math.round(t/864e5)+' giorni',pocoR=(g,t)=>t<(giorniR(g)?216e5:20000);
+const scadeR=g=>{const d=new Date(Date.now()+tempoR(g,toccaR(g)));return d.toLocaleDateString('it',{weekday:'long',day:'numeric',month:'long'})+' alle '+d.toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'})};
 const schermoR=()=>{const g=apertaR();return Rete.invito?'invito':Rete.nuova||!g?'sfida':g.stato==='attesa'?g.mia?'attesa':'invito':'partita'};
 devia=c=>c==='gioca'&&(Rete.nuova||Rete.invito||apertaR())?'rete':c;
 // da qui in poi una partita a distanza ha un esito e può andare in archivio, dove il maestro la riguarda dalla parte di chi gioca
 const vintaR=g=>g.ris==='½'?'½':(g.ris==='1-0')===(g.me==='w')?'1':'0';
 function comeR(g){const v=vintaR(g),chi=v==='1'?'hai vinto':'hai perso';return({matto:'Scacco matto: '+chi,tempo:v==='½'?'Tempo finito, ma è patta':'Tempo finito: '+chi,abbandono:v==='1'?Mai(luiR(g))+' ha lasciato: hai vinto':'Hai lasciato la partita',accordo:'Patta d’accordo',stallo:'Stallo: patta'})[g.motivo]||'Patta: '+(PERCHE[g.motivo]||'nessun vincitore')}
 const idR=g=>'r'+g.id.slice(0,13).replace('-',''),mosseR=g=>g.mosse?g.mosse.split(' '):[];
-function schedaR(g){const ms=mosseR(g),lui=g.lui?g.lui.nome:'Giocatore';return{id:idR(g),rete:g.id,d:new Date(g.finita||Date.now()).toISOString(),mosse:ms,me:g.me,mode:'amico',bianco:g.me==='w'?Io.nome:lui,nero:g.me==='w'?lui:Io.nome,con:g.lui?g.lui.id:'',ris:g.ris,...(g.base?{oro:[g.base,g.inc]}:{}),come:comeR(g),ap:apertura(M.partita(INIZIO,ms)).nome}}
+function schedaR(g){const ms=mosseR(g),lui=g.lui?g.lui.nome:'Giocatore';return{id:idR(g),rete:g.id,d:new Date(g.finita||Date.now()).toISOString(),mosse:ms,me:g.me,mode:'amico',bianco:g.me==='w'?Io.nome:lui,nero:g.me==='w'?lui:Io.nome,con:g.lui?g.lui.id:'',ris:g.ris,...(aTempoR(g)?{oro:[g.base,g.inc]}:{}),come:comeR(g),ap:apertura(M.partita(INIZIO,ms)).nome}}
 function archiviaR(g){if(g.n>3&&g.ris&&!ARCH.has(idR(g)))salvaPartita(schedaR(g))}
 const rivediR=g=>{if(!SF.stato)iniziaSF();apriAnalisi(ARCH.get(idR(g))||schedaR(g),{tab:'riepilogo'})};
 
@@ -33,10 +36,10 @@ async function invitoR(codice){vaiR({invito:{codice,stato:'cerca'}});const i=awa
 function copertinaR(tit,cls,via,...dis){const c=el('div','copertina carta '+cls),t=el('div');if(via){const b=bott(null,via,'torna','su');b.setAttribute('aria-label','Indietro');c.append(b)}if(tit)t.append(el('h1','',tit));c.append(...dis,t);return c}
 const scelteR=(L,su,f,c)=>{const d=el('div',c);d.setAttribute('role','radiogroup');for(const[k,t,fig]of L){const b=bott(null,()=>f(k));if(fig)b.append(fig);b.append(el('span','',t));b.setAttribute('role','radio');b.setAttribute('aria-checked',k===su);d.append(b)}return d},guaioP=()=>guaioT?el('p','guaio',guaioT):null,due_=(...p)=>{const s=el('span','coppia_');s.append(...p.map(pezzo));return s};
 function pagSfidaR(){const con=Rete.con,q=el('div','modulo'),salvaS=()=>{cassetto('scelta',sceltaR);tutto()},col=scelteR([['w','Bianco',due_('K')],['r','A caso',due_('K','k')],['b','Nero',due_('k')]],sceltaR.colore,k=>{sceltaR.colore=k;salvaS()},'tre'),va=occupatoR==='crea';col.dataset.pezzi='incisi';
-  const oro=sceltaC(sceltaR.t,t=>{sceltaR.t=t;salvaS()}),b=bott(va?'Un attimo…':con?'Sfida '+primoR(con.nome):'Crea la sfida',creaR,'pieno');b.disabled=!!occupatoR;
-  q.append(el('p','et','Il tuo colore'),col,el('p','et','Il tempo'),oro,...[guaioP()].filter(Boolean),b);
+  const oro=sceltaC(sceltaR.t,t=>{sceltaR.t=t;salvaS()},AGIORNI),a_=!sceltaR.t[0]&&sceltaR.t[1]>0,b=bott(va?'Un attimo…':con?'Sfida '+primoR(con.nome):'Crea la sfida',creaR,'pieno');b.disabled=!!occupatoR;
+  q.append(el('p','et','Il tuo colore'),col,el('p','et','Il tempo'),oro,...(a_?[el('p','nota','È il tempo per ogni mossa: ognuno muove quando può, e chi lo supera perde. Potete giocare più partite insieme.')]:[]),...[guaioP()].filter(Boolean),b);
   if(!con){const f=el('form','codice'),i=el('input'),k=bott('Entra',null,'panna');i.type='text';i.id='codice';i.placeholder='K7F 3QP';i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;i.maxLength=200;i.setAttribute('aria-label','Codice della sfida');k.type='submit';f.append(i,k);f.onsubmit=e=>{e.preventDefault();const c=codiceR(i.value);if(!c){guaioT='Il codice ha sei segni, per esempio K7F 3QP.';return tutto()}i.blur();conProfiloR(()=>invitoR(c))};q.append(el('p','et','Hai ricevuto un codice?'),f)}
-  return[copertinaR(con?'Sfida '+primoR(con.nome):'Sfida un amico','duello',lasciaR,disegno('d-wk-su'),disegno('d-bk-su')),q]}
+  return[copertinaR(con?'Sfida '+primoR(con.nome):'Sfida un amico','duello bassa',lasciaR,disegno('d-wk-su'),disegno('d-bk-su')),q]}
 // la sfida è pronta: si manda il link e si aspetta. L'altro re è ancora un'ombra
 function pagAttesaR(g){const c=copertinaR(g.lui?'Aspetto '+luiR(g):'Sfida pronta','duello attesa',()=>vaiA_('gioca'),disegno(g.scelta==='b'?'d-bk-su':'d-wk-su'),disegno(g.scelta==='b'?'d-wk-su':'d-bk-su')),q=el('div','modulo'),k=el('div','segreto'),cop=bott(copiatoR?'Copiato':'Copia il link',()=>copiaR(g),'panna'),m=bott('Manda il link',()=>mandaR(g),'pieno');
   k.append(el('b','',spazia(g.codice)),el('small','','il codice, per chi ha già l’app'));q.append(el('p','dice2',g.lui?`${luiR(g)} la trova appena apre 64 Squares. Per avvisare subito, manda anche il link.`:'Manda il link a chi vuoi: appena lo apre, si comincia.'),el('p','come_',colR(g.scelta==='r'?'':g.scelta)+' · '+orologioR(g)));
@@ -55,7 +58,7 @@ function pagInvitoR(){const i=Rete.invito,q=el('div','modulo');if(i&&i.stato!=='
 // ---------- la partita
 let posK='',posP=null;function posR(g){const ms=[...mosseR(g),...(g.invio?[g.invio.u]:[])],k=ms.join('');if(!posP||posK!==k){posK=k;posP=M.partita(INIZIO,ms)||M.partita(INIZIO,mosseR(g))||M.partita(INIZIO,[])}return posP}
 function rigaR(g,l){const io=l===g.me,p=F.rete.ora(),chi=io?{nome:Io.nome||'Tu',paese:Io.paese}:g.lui||{nome:'Giocatore'},d=el('div','giocatore'+(g.stato==='gioca'&&toccaR(g)===l?' tocca':'')),t=el('div','chi_'),b=el('b','',chi.nome),f=bandieraR(chi.paese),q=presi(l==='w',p),s=el('span','bottini');if(f)b.append(el('i','',f));t.append(b);if(q.childElementCount){s.append(q);const n=q.querySelectorAll('.pz').length;s.style.setProperty('--stretta',Math.min(1,150/17/n).toFixed(3));s.style.setProperty('--piccola',Math.max(.7,Math.min(1,150/17/n)).toFixed(3));t.append(s)}else if(!io&&g.stato==='gioca'&&(cheR(g)||assenteR(g)))t.append(el('small','',cheR(g)?'è qui':'non è qui'));
-  d.append(facciaR(io?dataR(Io.foto):voltoR(g.lui),chi.nome,!io&&cheR(g)?'qui':''),t);if(g.base){const o=el('span','orologio'+(tempoR(g,l)<20000?' poco':''),tempoT(tempoR(g,l)));o.dataset.l=l;d.append(o)}return d}
+  d.append(facciaR(io?dataR(Io.foto):voltoR(g.lui),chi.nome,!io&&cheR(g)?'qui':''),t);if(g.base||giorniR(g)&&g.stato==='gioca'&&g.n>1&&toccaR(g)===l){const t_=tempoR(g,l),o=el('span','orologio'+(pocoR(g,t_)?' poco':'')+(giorniR(g)?' lungo':''),mancaR(g,t_));o.dataset.l=l;d.append(o)}return d}
 function notaR(g){const N={nulla:true},n=luiR(g);if(Rete.vista!=null)return N;
   if(g.stato==='finita'){const s=Rete.L.get(g.seguito);N.tit=comeR(g);N.x=s&&s.stato==='attesa'&&!s.mia?`${n} vuole la rivincita.`:s&&s.stato==='attesa'?`Ho chiesto la rivincita a ${n}: aspetto la risposta.`:g.n>3?'Vediamo com’è andata, mossa per mossa.':''}
   else if(g.stato==='annullata'){N.tit='Partita annullata';N.x='Nessuno ha perso.'}
@@ -63,6 +66,7 @@ function notaR(g){const N={nulla:true},n=luiR(g);if(Rete.vista!=null)return N;
   else if(g.patta===altroL(g.me))N.x=miaR(g)?'Tocca a te: puoi accettare, oppure continuare.':'';
   else if(g.patta===g.me)N.x=`Hai proposto la patta: ${n} può accettarla, o rispondere con una mossa.`;
   else if(g.n<2&&miaR(g))N.x=g.me==='w'?'Hai il bianco: cominci tu.':`${n} ha cominciato: rispondi con calma.`;
+  else if(giorniR(g)&&g.n>1&&miaR(g))N.x=`Hai tempo fino a ${scadeR(g)}.`;
   else if(!miaR(g)&&!g.base&&assenteR(g))N.x=`${n} adesso non è qui. La partita resta dov’è: puoi chiudere l’app e tornare quando vuoi.`;
   if(guaioT){N.x=guaioT}return N}
 F.rete={pagina:()=>schermoR()!=='partita',elenco:()=>({sfida:pagSfidaR,attesa:()=>pagAttesaR(apertaR()),invito:pagInvitoR})[schermoR()](),chiudi(){if(schermoR()!=='partita')lasciaR()},
@@ -109,11 +113,11 @@ function tocR(){try{if(navigator.vibrate)navigator.vibrate(18);if(!S.parla||!toc
 // lo schermo non si spegne mentre si gioca con l'orologio, o mentre l'altro è qui
 let veglia=null;async function svegliaR(){const g=apertaR(),vuole=ctx==='rete'&&!!g&&g.stato==='gioca'&&(g.base>0||cheR(g))&&!document.hidden;try{if(vuole&&!veglia&&navigator.wakeLock){veglia=await navigator.wakeLock.request('screen');veglia.addEventListener('release',()=>{veglia=null})}else if(!vuole&&veglia){const v=veglia;veglia=null;await v.release()}}catch(e){veglia=null}}
 document.addEventListener('visibilitychange',svegliaR);
-setInterval(()=>{const g=apertaR();if(ctx!=='rete'||!g||!g.base||g.stato!=='gioca'||document.hidden)return;for(const o of document.querySelectorAll('#schermo .orologio')){const t=tempoR(g,o.dataset.l),s=tempoT(t);if(o.textContent!==s)o.textContent=s;o.classList.toggle('poco',t<20000)}},120);
+setInterval(()=>{const g=apertaR();if(ctx!=='rete'||!g||!aTempoR(g)||g.stato!=='gioca'||document.hidden)return;for(const o of document.querySelectorAll('#schermo .orologio')){const t=tempoR(g,o.dataset.l),s=mancaR(g,t);if(o.textContent!==s)o.textContent=s;o.classList.toggle('poco',pocoR(g,t))}},120);
 
 // ---------- in cima alle partite, quelle ancora aperte
-inCorso=()=>{const L_=inCorsoR().sort((a,b)=>miaR(b)-miaR(a)||b.t0-a.t0);if(!L_.length)return null;const f=el('div','archivio incorso');f.append(el('h2','','In corso'));
-  for(const g of L_){const b=bott(null,()=>apriR(g.id),'partita'),t=el('span','dati'),mia=miaR(g)||g.stato==='attesa'&&!g.mia;t.append(el('span','tp',g.lui?g.lui.nome:'Sfida aperta'),el('span','contro'+(mia?' tocca':''),g.stato==='attesa'?g.mia?g.lui?'Aspetto la risposta':'Aspetto che qualcuno apra il link':'Ti sfida: accetti?':miaR(g)?'Tocca a te':'Tocca '+aR(luiR(g))),el('small','',g.n>1?'Mossa '+(g.n+2>>1)+(g.base?', '+orologioR(g).toLowerCase():''):orologioR(g)));b.append(facciaR(voltoR(g.lui),g.lui?g.lui.nome:'?','media'),t);f.append(b)}return f};
+inCorso=()=>{const q=g=>giorniR(g)&&g.stato==='gioca'&&g.n>1?tempoR(g,toccaR(g)):1e12,L_=inCorsoR().sort((a,b)=>miaR(b)-miaR(a)||(q(a)===q(b)?b.t0-a.t0:q(a)-q(b)));if(!L_.length)return null;const f=el('div','archivio incorso');f.append(el('h2','','In corso'));
+  for(const g of L_){const b=bott(null,()=>apriR(g.id),'partita'),t=el('span','dati'),mia=miaR(g)||g.stato==='attesa'&&!g.mia;t.append(el('span','tp',g.lui?g.lui.nome:'Sfida aperta'),el('span','contro'+(mia?' tocca':''),g.stato==='attesa'?g.mia?g.lui?'Aspetto la risposta':'Aspetto che qualcuno apra il link':'Ti sfida: accetti?':miaR(g)?'Tocca a te':'Tocca '+aR(luiR(g))),el('small','',g.n>1?'Mossa '+(g.n+2>>1)+(giorniR(g)&&g.stato==='gioca'?', ancora '+mancaR(g,q(g)):g.base?', '+orologioR(g).toLowerCase():''):orologioR(g)));b.append(facciaR(voltoR(g.lui),g.lui?g.lui.nome:'?','media'),t);f.append(b)}return f};
 $('nw-amico').onclick=()=>{$('dlg').close();sfidaR()};
 
 // ---------- all'avvio: se c'è un invito nel link si va lì, se è la prima volta c'è il benvenuto, e intanto si rileggono le partite aperte
