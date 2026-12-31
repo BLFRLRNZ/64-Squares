@@ -773,7 +773,7 @@ const STORIE=[
  [80,'Restano i pedoni. Il bianco li spinge tutti, uno alla volta, finché finiscono. Alekhine intanto va avanti e indietro col re, e aspetta.',{a:93,dopo:300}],
  [93,'Finalmente una torre bianca si è liberata, ed è in d2. Vinci in tanti modi, ma uno chiude subito la porta. Quale?',{q:{ok:['e4e2'],no:{e4f4:'Un pedone in più, e vinci lo stesso. Ma la strada è lunga. Qui si può finire subito, regalando qualcosa.',f3f2:'È proprio quel pedone che deve arrivare in fondo. Ma da solo non ci arriva: se lo mangiano.','':'Guarda il pedone in f3, e la casa e2. Da lì sarebbe a un passo dalla fine.'}}}],
  [94,'La donna, in e2. La seconda, regalata anche lei.',{prima:400,dopo:500}],
- [94,'La torre se la mangia,| il pedone riprende,| e il re bianco gli corre incontro.| Troppo tardi: mangia il cavallo, e diventa donna.|',{dopo:300}],
+ [94,'La torre se la mangia,| il pedone riprende,| e il re bianco gli corre incontro.| Troppo tardi: il pedone mangia il cavallo, e diventa donna.|',{dopo:300}],
  [98,'La terza. Il re si prende anche questa.|',{dopo:500}],
  [99,'Adesso non c’è quasi più niente. Due re, e qualche pedone. Quelli neri sono tre, quelli bianchi due. Basta uno in più, e il re nero lo sa accompagnare.',{a:106,dopo:300}],
  [106,'Cinquantatré mosse. Bogoljubov abbandona.',{dopo:600}],
