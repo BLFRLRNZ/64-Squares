@@ -1,5 +1,5 @@
 
-// ---------- lo stile Grafite: le pagine disegnate, e il titolo che ogni partita prende dal suo momento più importante
+// ---------- le pagine disegnate, uguali in tutti i temi, e il titolo che ogni partita prende dal suo momento più importante
 const SEGNI={geniale:'!!',ottima:'!',impre:'?!',mancata:'?',errore:'?',grave:'??'},CHIB=m=>MOD[m]||m==='k'?'Claude':String(m)[0]==='s'?'Stockfish':'il computer';
 const breveE=(g,w)=>{const mio_=g.me===(w?'w':'b');return g.mode==='0'?(w?'il bianco':'il nero'):mio_?'tu':g.mode==='pgn'?(g[w?'bianco':'nero']||'').split(/[ ,]/)[0]||(w?'il bianco':'il nero'):CHIB(g.mode)};
 const quellaDi=(g,w)=>{const n=breveE(g,w);return n==='tu'?'la tua precisione':n==='il computer'?'quella del computer':/^il /.test(n)?'quella del '+n.slice(3):/^[aeiou]/i.test(n)?'quella di '+n:'quella di '+n};
@@ -62,7 +62,7 @@ function barraAG(){const a=A;return[['Mossa precedente','su',()=>vaiI(a.i-1),a.i
 function pagFine(){const a=A,g=a.g,due=g.mode==='0',ok=intera(a),sx=due||g.me==='w',ris=risultato(g),vSx=due?ris==='1-0':ris==='1',vDx=due?ris==='0-1':ris==='0';
   const r=[insegna('','',null,esciA)],f=el('div','fine');r.push(f);
   f.append(el('h1','',ok?titoloDi(g.bozza?{...g,note:a.note}:g).t:'Com’è andata'),el('p','sotto',PARTfine(a)));
-  const re=el('div','re2'),v=scuro()?'r':'d';for(const[w,giu,lato]of[[sx,vDx,'sx'],[!sx,vSx,'dx']]){const i=disegno(`${v}-${w?'w':'b'}k-${giu?'giu':'su'}`,`Il re ${w?'bianco':'nero'} ${giu?'coricato':'in piedi'}, inciso a tratto`);i.className=(giu?'cade ':'ritto ')+lato;re.append(i)}f.append(re);
+  const re=el('div','re2'),v=scuroSu()?'r':'d';for(const[w,giu,lato]of[[sx,vDx,'sx'],[!sx,vSx,'dx']]){const i=disegno(`${v}-${w?'w':'b'}k-${giu?'giu':'su'}`,`Il re ${w?'bianco':'nero'} ${giu?'coricato':'in piedi'}, inciso a tratto`);i.className=(giu?'cade ':'ritto ')+lato;re.append(i)}f.append(re);
   const n=el('div','numeri');for(const w of[sx,!sx]){const d=el('div');d.append(el('b','',ok?conV(precisione(a.val,w)):'–'),el('small','',quellaDi(g,w)));n.append(d)}f.append(n);
   if(!ok){const d=el('div','avanza'),i=el('i'),p=el('p','sotto','Controllo le mosse una per una, ci vuole poco.');i.style.width=(a.prog||0)*100+'%';d.append(i);f.append(d,p)}
   else{const c=el('div','classi'),Q=Object.keys(TIPI).map(k=>{const q=w=>g.mosse.filter((_,i)=>a.note[i].v===k&&a.pp[i].w===w).length;return[k,q(sx),q(!sx)]}).filter(x=>x[1]||x[2]),mx=Math.max(...Q.map(x=>Math.max(x[1],x[2])));

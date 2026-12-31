@@ -1,35 +1,43 @@
-// ---------- l'aspetto: Grafite è lo stile di 64 Squares; gli altri restano a disposizione, e ogni parte si può prendere da uno diverso
-const STILE={grafite:['Grafite',{sfondo:'grafite',tavola:'carta',pezzi:'incisi',caratteri:'stampa',andamento:'monti'}],intarsio:['Intarsio',{sfondo:'luce',tavola:'legno',pezzi:'bosso',caratteri:'classici',andamento:'tarsia'}],orizzonte:['Orizzonte',{sfondo:'mare',tavola:'vetro',pezzi:'porcellana',caratteri:'morbidi',andamento:'acqua'}],manifesto:['Manifesto',{sfondo:'colore',tavola:'colore',pezzi:'sagome',caratteri:'forti',andamento:'colore'}]};
+// ---------- l'aspetto. L'interfaccia è una sola: un tema cambia lo sfondo, i colori, la scacchiera e i pezzi, e non sposta niente.
+// Tutto quello che dipende dal tema sta in colori.css; caratteri e andamento sono scelte a parte, e un tema non le tocca
+const STILE={grafite:['Grafite',{sfondo:'grafite',tavola:'carta',pezzi:'incisi'}],intarsio:['Intarsio',{sfondo:'luce',tavola:'legno',pezzi:'bosso'}],orizzonte:['Orizzonte',{sfondo:'mare',tavola:'vetro',pezzi:'porcellana'}],manifesto:['Manifesto',{sfondo:'colore',tavola:'colore',pezzi:'sagome'}]};
 const PARTI={sfondo:['Sfondo',{grafite:'Grafite',luce:'Finestra',mare:'Mare',colore:'Colore'}],tavola:['Scacchiera',{carta:'Carta',legno:'Legno',vetro:'Vetro',colore:'Piatta'}],pezzi:['Pezzi',{incisi:'Incisi',primi:'Originali',bosso:'Legno',porcellana:'Porcellana',sagome:'Sagome'}],caratteri:['Caratteri',{stampa:'Da libro',classici:'Classici',morbidi:'Morbidi',forti:'Forti'}],andamento:['Andamento',{monti:'Montagne',tarsia:'Intarsio',acqua:'Mare',colore:'Due colori'}]};
-const VARIE={luce:{giorno:'Giorno',sera:'Sera'},mare:{auto:'Cambia da sola',mattina:'Mattina',tramonto:'Tramonto',notte:'Notte'},tinta:{auto:'Cambia da sola',rosso:'Rosso',blu:'Blu',verde:'Verde'}};
-const BASE_ASPETTO={...STILE.grafite[1],luce:'giorno',mare:'auto',tinta:'auto'},ORE={gioca:'mattina',analisi:'tramonto',impara:'notte'},TINTE={gioca:'rosso',analisi:'blu',impara:'verde'},CAMPI={rosso:'#f2502f',blu:'#5b74ff',verde:'#17a06f'},ROSA='#ffcbd6',NERO='#22090f';
-const tintaDi=(a,c)=>a.tinta==='auto'?TINTE[c]||TINTE.gioca:a.tinta,graf=()=>S.aspetto.sfondo==='grafite',scenaDi=(a,c)=>a.sfondo==='grafite'?'grafite':a.sfondo==='luce'?a.luce:a.sfondo==='mare'?(a.mare==='auto'?ORE[c]||ORE.gioca:a.mare):tintaDi(a,c);
+// le varianti di uno sfondo, e sotto quale nome si salvano
+const VARIE={luce:{giorno:'Giorno',sera:'Sera'},mare:{auto:'Cambia da sola',mattina:'Mattina',tramonto:'Tramonto',notte:'Notte'},tinta:{auto:'Cambia da sola',rosso:'Rosso',blu:'Blu',verde:'Verde'}},VARIA={luce:'luce',mare:'mare',colore:'tinta'};
+const BASE_ASPETTO={...STILE.grafite[1],caratteri:'stampa',andamento:'monti',luce:'giorno',mare:'auto',tinta:'auto'},ORE={gioca:'mattina',analisi:'tramonto',impara:'notte'},TINTE={gioca:'rosso',analisi:'blu',impara:'verde'},CAMPI={rosso:'#f2502f',blu:'#5b74ff',verde:'#17a06f'},ROSA='#ffcbd6',NERO='#22090f';
+const tintaDi=(a,c)=>a.tinta==='auto'?TINTE[c]||TINTE.gioca:a.tinta,scenaDi=(a,c)=>a.sfondo==='grafite'?'grafite':a.sfondo==='luce'?a.luce:a.sfondo==='mare'?(a.mare==='auto'?ORE[c]||ORE.gioca:a.mare):tintaDi(a,c);
 const buono=a=>{const r={...BASE_ASPETTO};for(const k in r)if(a&&typeof a[k]==='string'&&(PARTI[k]?PARTI[k][1][a[k]]:VARIE[k][a[k]]))r[k]=a[k];return r},puro=a=>Object.keys(STILE).find(k=>Object.entries(STILE[k][1]).every(([p,v])=>a[p]===v));
+// fino alla 1.2 un tema portava con sé caratteri e andamento: la prima volta tornano quelli dell'interfaccia, poi restano come li si sceglie
+const comune=a=>a&&{...buono(a),caratteri:BASE_ASPETTO.caratteri,andamento:BASE_ASPETTO.andamento};
 S.aspetto=buono(null); // finché non si leggono i dati salvati vale lo stile di partenza
-const scuro=()=>/sera|notte|mattina|grafite/.test(document.documentElement.dataset.scena||'');
+// l'inchiostro è chiaro? Sotto la scacchiera, e in cima alla pagina: di mattina il cielo è chiaro e il mare scuro. Accanto alla scacchiera,
+// su uno schermo largo, di mattina c'è solo cielo
+const scena_=()=>document.documentElement.dataset.scena||'',soloCielo=()=>scena_()==='mattina'&&largo()&&document.documentElement.dataset.modo!=='pagina',scuro=()=>/sera|notte|grafite/.test(scena_())||scena_()==='mattina'&&!soloCielo(),scuroSu=()=>/sera|notte|grafite/.test(scena_()),tono=()=>scuroSu()?'dark':'light';
 // scrive le scelte sulla pagina: il resto lo fa lo stile
-function vesti(){const a=S.aspetto,d=document.documentElement.dataset,s=scenaDi(a,ctx),prima=d.scena;d.sfondo=a.sfondo;d.scena=s;d.tavola=a.tavola;d.tinta=tintaDi(a,ctx);d.caratteri=a.caratteri;d.andamento=a.andamento;cielo(s);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=CIMA[s]||CAMPI[s];
+function vesti(){const a=S.aspetto,d=document.documentElement.dataset,s=scenaDi(a,ctx),prima=d.scena;d.scena=s;d.tavola=a.tavola;d.tinta=tintaDi(a,ctx);d.caratteri=a.caratteri;d.andamento=a.andamento;cielo(s);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=CIMA[s]||CAMPI[s];
   Pezzi.prepara(a.pezzi).then(ok=>{if(S.aspetto.pezzi===a.pezzi){if(ok){d.pezzi=a.pezzi;delete d.glifi}else d.glifi=1}});
   if(prima!==s&&suono.drawn)mettiSlot()}
 // il colore in cima a ogni sfondo, per la barra di stato del telefono
 const CIMA={grafite:'#44494f',giorno:'#f3f3ec',sera:'#4c382a',mattina:'#8bc4d8',tramonto:'#71a4be',notte:'#081b2c'};
-const tono=()=>/sera|notte|grafite/.test(document.documentElement.dataset.scena||'')?'dark':'light';
 // il cielo nuovo sfuma sopra quello di prima
 const FOTO={grafite:1,giorno:1,sera:1,mattina:1,tramonto:1,notte:1};
 function cielo(s){const v=$('scena'),u=v.querySelectorAll('.cielo'),ult=u[u.length-1];if(ult&&ult.dataset.s===s)return;const n=el('div','cielo');n.dataset.s=s;v.insertBefore(n,$('onda'));if(!ult)return;const via=()=>{for(const x of u)x.remove()};
   const entra=()=>{if(!n.isConnected)return;if(!n.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return via();n.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}).onfinish=via};if(!FOTO[s])return entra();n.style.opacity=0;const i=new Image;i.src='img/'+s+'.jpg';Promise.race([i.decode().catch(()=>{}),aspetta(260)]).then(()=>{n.style.opacity='';entra()})}
 // gli altri momenti dello stesso sfondo si caricano dopo, con calma
 setTimeout(()=>{if(S.aspetto.sfondo==='mare'&&S.aspetto.mare==='auto')for(const s of['mattina','tramonto','notte'])new Image().src='img/'+s+'.jpg'},3500);
-// misure che lo stile da solo non sa: quanto è alta la prima schermata, quanto è larga la scacchiera, dove si incontrano i due colori
+// misure che lo stile da solo non sa: quanto è larga la scacchiera, e dove il cielo incontra il mare o un colore l'altro
 let misTok=0;const largo=()=>innerWidth>=860||innerWidth>=640&&innerWidth>innerHeight;
 // posizione nella pagina, anche quando la pagina è rimpicciolita nell'anteprima
 const bordi=()=>{const s=getComputedStyle(document.body),n=k=>parseFloat(s.getPropertyValue(k))||0;return n('--tetto')+n('--safe')};
 const cima=e=>{let y=0;for(;e&&e!==$('app');e=e.offsetParent)y+=e.offsetTop;return y};
-function misura(){const r=document.documentElement,pag=$('schermo').hidden,q=$(ctx==='imposta'?'imposta':'pagina'),w=r.clientWidth,h=innerHeight,u=h-bordi(),lg=largo(),vetro=S.aspetto.tavola==='vetro',carta=S.aspetto.tavola==='carta';
-  if(!pag){const modo=r.dataset.modo,togli=(modo==='replay'?308:S.aspetto.caratteri==='forti'?330:300)+(w>=600?110:0)+(graf()?modo==='replay'?46:60:0)+(carta?34:0);let l=lg?Math.max(280,Math.min(640,w*.52,u-172)):Math.min(w,Math.max(carta?modo==='replay'?266:284:296,u-togli));if(!lg&&l>w-22)l=w;if(vetro)l=Math.min(l,(lg?l:w)-32);if(carta){l=lg?l-44:Math.min(l,w-38);r.style.setProperty('--bordo',(lg?22:Math.max(16,Math.ceil((w-l)/2)))+'px')}r.style.setProperty('--lato',Math.round(l)+'px');r.classList.toggle('afilo',!lg&&!vetro&&!carta&&l===w)}
-  const alto=Math.max(h,pag?0:$('schermo').offsetHeight);trabocca=!pag&&alto>h+4;r.style.setProperty('--alto',alto+'px');
-  if(S.aspetto.sfondo==='colore'){const e=pag?q.querySelector('.confine')||q.querySelector('.gigante,.invito')||q.querySelector('.ptesta'):document.querySelector('.tela'),y=!e?0:r.dataset.modo==='replay'?alto:cima(e)+e.offsetHeight*(pag?1:.5);r.style.setProperty('--confine',Math.round(y)+'px')}
-  prova(mareggia)}
+// la scacchiera è larga quanto lo schermo. Quanto spazio serve a tutto il resto: per stare comodi, e al minimo. Se lo schermo è basso si stringono
+// la testata, i tasti e la barra in fondo (la classe «basso»); solo se non basta neanche così si stringe anche la scacchiera
+const RESTO={gioca:[312,222],esercizio:[332,250],replay:[338,266]};
+// dove il cielo incontra il mare, o un colore l'altro: a metà della scacchiera, ai piedi dei due re, dietro il primo foglio della pagina
+function confine(pag){if(soloCielo())return innerHeight-RIVA;const q=pag&&$(ctx==='imposta'?'imposta':'pagina'),re=pag&&q.querySelector('.re2'),e=re||(pag?q.querySelector('.prima,.copertina,.foglio'):document.querySelector('.tela'));return!e?200:cima(e)+(re?re.offsetHeight-2:Math.min(e.offsetHeight/2,pag?150:9999))}
+function misura(){const r=document.documentElement,pag=$('schermo').hidden,w=r.clientWidth,h=innerHeight,u=h-bordi(),lg=largo();
+  if(!pag){const[comodo,minimo]=RESTO[r.dataset.modo]||RESTO.gioca;r.classList.toggle('basso',!lg&&u-w<comodo);let l=lg?Math.max(280,Math.min(760,w*.54,u-190)):Math.max(280,u-minimo);if(!lg&&l>w-24)l=w;r.style.setProperty('--lato',Math.round(l)+'px')}
+  trabocca=!pag&&$('schermo').offsetHeight>h+4;r.style.setProperty('--alto',Math.max(h,$('tavolo').offsetHeight)+'px');r.style.setProperty('--confine',Math.round(confine(pag))+'px');prova(mareggia)}
 // un disegno che non riesce non deve mai fermare la partita
 const prova=f=>{try{f()}catch(e){console.warn('disegno',e)}},disegni=q=>{for(const c of q.querySelectorAll('canvas'))if(c.traccia)prova(c.traccia)};
 const rimisura=()=>{cancelAnimationFrame(misTok);misTok=requestAnimationFrame(()=>{misura();velo()})};
@@ -75,18 +83,17 @@ const Onde=(()=>{const IMG={},tela=(w,h)=>{const c=document.createElement('canva
 // il posto della mossa scorre invece di saltare
 const Posto={v:0,a:0,t:0};
 function scorriPosto(a,f){if(Posto.a===a&&!Posto.t){f();return}Posto.a=a;const da=Posto.v,t0=performance.now(),dur=Math.abs(a-da)>12||matchMedia('(prefers-reduced-motion:reduce)').matches?0:420;cancelAnimationFrame(Posto.t);const passo=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=1-(1-k)**3;Posto.v=da+(a-da)*e;Posto.t=k<1?requestAnimationFrame(passo):0;f()};passo(t0)}
-const replay=()=>ctx==='analisi'&&!!A&&!A.libera&&A.tab==='commento',conGraf=()=>replay()&&!A.prova&&!chiede&&!(graf()&&chiamata&&chiamata.c===ctx);
-const aperto=()=>{const a=S.aspetto;return a.andamento==='acqua'&&a.sfondo==='mare'&&scenaDi(a,ctx)!=='mattina'||a.andamento==='colore'&&a.sfondo==='colore'};
+const replay=()=>ctx==='analisi'&&!!A&&!A.libera&&A.tab==='commento',conGraf=()=>replay()&&!A.prova&&!chiede&&!(chiamata&&chiamata.c===ctx);
 // il legno e i colori dicono bianco e nero; le montagne salgono quando sta vincendo chi gioca
 const verso=g=>S.aspetto.andamento==='monti'&&g.me==='b'&&g.mode!=='0'?-1:1,valori=a=>{const s=verso(a.g),v=a.val.map(x=>s*(x||0)),n=a.pp.length;while(v.length<n)v.push(v.length?v[v.length-1]:0);return v};
-// il mare in fondo alla schermata: piatto, oppure col livello che segue la partita
-function mareggia(){const c=$('onda'),a=S.aspetto,s=scenaDi(a,ctx),ap=conGraf()&&aperto(),mare=a.sfondo==='mare'&&s!=='mattina';c.hidden=!ap&&!mare;const box=$('andamento');box.classList.toggle('aperto',ap);if(c.hidden)return;
-  const alto=parseFloat(document.documentElement.style.getPropertyValue('--alto'))||innerHeight,W=document.documentElement.clientWidth,barra=68+(parseFloat(getComputedStyle(document.body).getPropertyValue('--sotto'))||0);
-  if(ap){const y0=cima(box)+6,y1=y0+box.offsetHeight-12,su=mare?Math.max(0,Math.min(210,y0)):20,H=alto-y0+su;c.style.height=H+'px';const o={c,W,H,v:valori(A),stile:a.andamento,ora:s,tinta:tintaDi(a,ctx),aperto:true,x0:20,x1:W-20,y0:su,y1:su+y1-y0,fondo:Math.max(150,alto-y0),liscia:5};document.documentElement.style.setProperty('--riva',Math.round(alto-y1)+'px');scorriPosto(Math.min(A.i,o.v.length-1),()=>Onde.dipingi({...o,posto:Posto.v}))}
-  else{const H=barra+210;c.style.height=H+'px';document.documentElement.style.setProperty('--riva',barra-10+'px');Onde.dipingi({c,W,H,v:[0,0],stile:'acqua',ora:s,aperto:true,x0:0,x1:W,y0:210,y1:210,fondo:Math.max(120,barra*1.7),nudo:s==='notte',calmo:true,posto:s==='notte'?.74:.70})}}
-// il grafico nella pagina: la striscia incorniciata, o il posto vuoto da toccare quando il disegno è nello sfondo
+// al tramonto e di notte in fondo allo schermo c'è il mare: sta fermo mentre la pagina scorre, dietro ai tasti. Dove in fondo non ci sono tasti
+// ma scritte, resta più basso
+function mareggia(){const c=$('onda'),r=document.documentElement,s=r.dataset.scena,notte=s==='notte';c.hidden=!notte&&s!=='tramonto';if(c.hidden)return;
+  const W=r.clientWidth,riva=(r.dataset.tab==='fine'||largo()&&/replay|esercizio/.test(r.dataset.modo)?28:RIVA)+(parseFloat(getComputedStyle(document.body).getPropertyValue('--sotto'))||0),H=riva+210;c.style.height=H+'px';r.style.setProperty('--riva',riva+'px');Onde.dipingi({c,W,H,v:[0,0],stile:'acqua',ora:s,aperto:true,x0:0,x1:W,y0:210,y1:210,fondo:notte?Math.max(120,riva*1.7):riva*6,nudo:notte,calmo:true,posto:notte?.74:.70})}
+const RIVA=84;
+// il grafico nella pagina: una striscia sopra i tasti
 function andamento(){const b=$('andamento'),si=conGraf();b.hidden=!si;if(!si)return;const a=S.aspetto,n=A.pp.length,k=Math.min(A.i,n-1);b.setAttribute('aria-valuemax',n-1);b.setAttribute('aria-valuenow',k);b.setAttribute('aria-valuetext',k?num(k-1)+A.pp[k].san+', '+(F.analisi.val()?.t||''):'inizio della partita');
-  if(aperto())return;let c=b.querySelector('canvas');if(!c){c=document.createElement('canvas');b.append(c,el('i'))}const W=b.clientWidth,H=b.clientHeight,ora=scenaDi(a,ctx)==='notte'?'notte':'tramonto';
+  let c=b.querySelector('canvas');if(!c){c=document.createElement('canvas');b.append(c,el('i'))}const W=b.clientWidth,H=b.clientHeight,ora=scenaDi(a,ctx)==='notte'?'notte':'tramonto';
   const mt=a.andamento==='monti',o={c,W,H,v:valori(A),stile:a.andamento,ora,tinta:tintaDi(a,ctx),x0:mt?12:0,x1:mt?W-18:W,y0:mt?24:a.andamento==='acqua'?16:6,y1:mt?H-8:H-6,fondo:H*1.15,liscia:2.5,piccolo:!mt,ink:scuro()?'scuro':'carta',palo:13,bandiere:mt?sbagliE(A):null};scorriPosto(k,()=>{const p=Onde.dipingi({...o,posto:Posto.v});b.style.setProperty('--qui',p.x+'px');b.style.setProperty('--quy',p.y+'px')})}
-{const b=$('andamento');let giu=false,ult=-1;const va=e=>{if(!A)return;const q=b.getBoundingClientRect(),m=aperto()?20:S.aspetto.andamento==='monti'?15:0,n=A.pp.length-1,i=Math.max(0,Math.min(n,Math.round((e.clientX-q.left-m)/(q.width-2*m)*n)));if(i!==ult){ult=i;vaiI(i)}};
+{const b=$('andamento');let giu=false,ult=-1;const va=e=>{if(!A)return;const q=b.getBoundingClientRect(),m=S.aspetto.andamento==='monti'?15:0,n=A.pp.length-1,i=Math.max(0,Math.min(n,Math.round((e.clientX-q.left-m)/(q.width-2*m)*n)));if(i!==ult){ult=i;vaiI(i)}};
   b.onpointerdown=e=>{giu=true;ult=-1;try{b.setPointerCapture(e.pointerId)}catch(x){}va(e)};b.onpointermove=e=>{if(giu)va(e)};b.onpointerup=b.onpointercancel=()=>{giu=false};b.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d&&A){e.preventDefault();e.stopPropagation();vaiI(Math.max(0,Math.min(A.pp.length-1,A.i+d)))}}}

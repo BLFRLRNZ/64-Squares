@@ -16,7 +16,7 @@ const bott=(t,f,c,ic)=>{const b=el('button',c||'');b.type='button';if(ic)b.inner
 const M=Motore();
 
 // ---------- stato
-const NUOVO={nv:3,id:'',mosse:[],mode:FUORI?'1':'claude-sonnet-5-6',me:'w',flip:false,say:'',who:'',note:{},coach:'errori',voce:FUORI?'motore':'claude-sonnet-5-6',aspetto:null,mix:null,parla:true,tel:false,timbro:'',ritmo:.9,barra:false,stile:1};
+const NUOVO={nv:3,id:'',mosse:[],mode:FUORI?'1':'claude-sonnet-5-6',me:'w',flip:false,say:'',who:'',note:{},coach:'errori',voce:FUORI?'motore':'claude-sonnet-5-6',aspetto:null,mix:null,parla:true,tel:false,timbro:'',ritmo:.9,barra:false,stile:2};
 const PREF=['mode','coach','voce','aspetto','mix','parla','tel','timbro','ritmo','barra','stile'];
 let S={...NUOVO},P=M.partita(INIZIO,[]),ctx='gioca',sel=-1,pronto=false,sample=null,db=null,attrezzi=false;
 let vista=null,pausa=false,guarda=false,pensa=null,rotto=false,avviso='',passoAiuto=0,giro=0;                       // la partita in corso

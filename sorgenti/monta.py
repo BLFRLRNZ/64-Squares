@@ -7,7 +7,7 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='1.2','31 dicembre 2026'
+NUMERO,DATA='1.3','31 dicembre 2026'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
@@ -18,12 +18,12 @@ parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','t
 app=lambda fuori:''.join(r(f) for f in(parti[:-1]+['fuori.js']+parti[-1:] if fuori else parti))
 DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i')
 pz=''.join('[data-pezzi='+s+']{'+''.join(f'--{c}{k}:url(img/{DIS[s]}-{c}{k}.webp);' for c in'wb' for k in'kqrbnp')+'}' if s!='primi' else '[data-pezzi=primi]{'+''.join(f'--{c}{k}:var(--primi-{c}{k});' for c in'wb' for k in'kqrbnp')+'}' for s in ['bosso','porcellana','sagome','primi','incisi'])+''.join(f'.pz.{c}{k}{{background-image:var(--{c}{k})}}' for c in'wb' for k in'kqrbnp')
-css=(r('stile.css')+r('grafite.css')).replace('/*PEZZI*/',pz)
+css=(r('stile.css')+r('grafite.css')+r('colori.css')).replace('/*PEZZI*/',pz)
 def taglia(t,fuori):
     via='dentro' if fuori else 'fuori';t=re.sub(rf'<!--{via}-->.*?<!--/-->','',t,flags=re.S)
     return re.sub(r'<!--(dentro|fuori|/)-->','',t).replace('{versione}',VERSIONE)
 # prima di disegnare qualcosa: l'aspetto scelto l'ultima volta, così la pagina non cambia faccia mentre si apre
-via='''try{const d=JSON.parse(localStorage.getItem('scacchi')),a=d&&d.S&&d.S.stile===1&&d.S.aspetto;if(a&&a.sfondo){const e=document.documentElement.dataset,c=d.ctx||'gioca',t=a.tinta==='auto'?{gioca:'rosso',analisi:'blu',impara:'verde'}[c]:a.tinta;e.sfondo=a.sfondo;e.tavola=a.tavola;e.caratteri=a.caratteri;e.andamento=a.andamento;e.tinta=t;if(a.pezzi==='primi')delete e.pezzi;else e.pezzi=a.pezzi;e.scena=a.sfondo==='grafite'?'grafite':a.sfondo==='luce'?a.luce:a.sfondo==='mare'?a.mare==='auto'?{gioca:'mattina',analisi:'tramonto',impara:'notte'}[c]:a.mare:t}}catch(e){}'''
+via='''try{const d=JSON.parse(localStorage.getItem('scacchi')),a=d&&d.S&&d.S.stile&&d.S.aspetto;if(a&&a.sfondo){const e=document.documentElement.dataset,c=d.ctx||'gioca',t=a.tinta==='auto'?{gioca:'rosso',analisi:'blu',impara:'verde'}[c]:a.tinta;e.tavola=a.tavola;if(d.S.stile>1){e.caratteri=a.caratteri;e.andamento=a.andamento}e.tinta=t;if(a.pezzi==='primi')delete e.pezzi;else e.pezzi=a.pezzi;e.scena=a.sfondo==='grafite'?'grafite':a.sfondo==='luce'?a.luce:a.sfondo==='mare'?a.mare==='auto'?{gioca:'mattina',analisi:'tramonto',impara:'notte'}[c]:a.mare:t}}catch(e){}'''
 nota="Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo."
 testa=lambda fuori:f'''<title>{NOME}</title>
 '''+(f'''<meta name="description" content="{dice}">
@@ -35,7 +35,7 @@ testa=lambda fuori:f'''<title>{NOME}</title>
 <meta property="og:type" content="website"><meta property="og:title" content="{NOME}"><meta property="og:description" content="{dice}"><meta property="og:url" content="{CASA}"><meta property="og:image" content="{CASA}icone/anteprima.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="it_IT"><meta name="twitter:card" content="summary_large_image">''' if fuori else f'''<meta name="claude:search" content="{cerca}">''')
 pagina=lambda fuori:f'''<!DOCTYPE html>
 <!-- {NOME} {VERSIONE}. {'I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py.' if fuori else 'Per cambiarla si parte sempre dalla versione online: più chat ci lavorano. I sorgenti sono anche su github.com/BLFRLRNZ/64-Squares, cartella sorgenti/, e monta.py ne ricava questa pagina e quella per GitHub.'} {nota} -->
-<html lang="it" data-sfondo="grafite" data-scena="grafite" data-tavola="carta" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<html lang="it" data-scena="grafite" data-tavola="carta" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 {testa(fuori)}
 <script>{via}</script>
 <style>

@@ -12,9 +12,9 @@ function disegna(anima){const f=F[ctx],p=f.ora(),g=f.girata(),tg=sel<0?[]:f.moss
   if(anima&&u&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const va=g?63-a:a,vd=g?63-da:da,s=celle[va].querySelector('.pz'),w=celle[0].getBoundingClientRect().width;
     if(s&&s.animate){celle[va].style.zIndex=2;s.animate([{transform:`translate(${((vd&7)-(va&7))*w}px,${((vd>>3)-(va>>3))*w}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,.1,.2,1)'}).onfinish=()=>celle[va].style.zIndex=''}}
   luciSegui(frecce,p,g);
-  const b=f.bollo&&f.bollo(),B=$('bollo'),kb=b?p.fen+b.v:'';$('bd').classList.toggle('sbaglio',!!b&&MALE.test(b.v));B.hidden=!b;if(b){const i=ic(b.c),v=g?63-i:i;B.textContent=TIPI[b.v][0];B.style.setProperty('--cc',TIPI[b.v][2]);B.dataset.v=/geniale|ottima/.test(b.v)?'bella':VERSO(b.v);B.dataset.t=b.v;B.style.left=Math.min(98,((v&7)+1)*12.5)+'%';B.style.top=Math.max(3.4,(v>>3)*12.5)+'%'}
+  const b=f.bollo&&f.bollo(),B=$('bollo'),kb=b?p.fen+b.v:'';$('bd').classList.toggle('sbaglio',!!b&&MALE.test(b.v));B.hidden=!b;if(b){const i=ic(b.c),v=g?63-i:i;B.textContent=TIPI[b.v][0];B.style.setProperty('--cc',TIPI[b.v][2]);B.dataset.v=/geniale|ottima/.test(b.v)?'bella':VERSO(b.v);B.dataset.t=b.v;B.style.left=Math.min(96,((v&7)+1)*12.5)+'%';B.style.top=Math.max(3.4,(v>>3)*12.5)+'%'}
   if(kb!==neonK){neonK=kb;if(b&&b.v==='migliore'&&!calma())accendiNeon(B,anima?190:0)}
-  const e=f.val&&f.val(),q=$('valuta'),viva=!!(f.conBarra&&f.conBarra());q.classList.toggle('viva',viva);if(viva&&e)q.firstChild.style.width=50+e.p*50+'%';const z=$('numero');if(z)z.textContent=e?e.t:''}
+  const e=f.val&&f.val(),q=$('valuta'),viva=!!(f.conBarra&&f.conBarra());q.classList.toggle('viva',viva);if(viva&&e)q.firstChild.style.width=50+e.p*50+'%'}
 // ---------- le luci: al posto delle frecce le case si accendono una dopo l'altra, dal pezzo fino a quella d'arrivo, che resta accesa
 // oro le mosse di chi gioca, rosso quelle dell'avversario. Quando il maestro parla, ogni strada si accende mentre lui la nomina
 const Luci={k:'',F:[],tm:[],vive:[],oro:null,g:false,giri:0,attesa:0,conto:0},CASE=/((?:[CATDR][a-h]?[1-8]?x?|[a-h]x)?[a-h][1-8](?![0-9a-z])[+#]?)/g;
@@ -79,28 +79,26 @@ function segnaTesto(t,q){const e=document.querySelector('#mtesto .dx'),x=X().N.x
 function luciTocca(t,i,c){const q=cueDi(t).find(q=>i>=q.i&&i<q.j);luciZitte();if(!q||!q.u)return lampo(c,2600);const ms=scia(q.u,tintaL(q.u,'si',q.w));fraPoco(()=>{if(!Luci.oro&&Luci.F.length)for(const x of[...Luci.vive])Luci.F.some(f=>f[0]===x.u)?alza(x):spegniVia(x)},ms+2600)}
 // i pezzi presi da una parte, col vantaggio
 function presi(w,p){const c=el('span','presi'),ini={p:8,n:2,b:2,r:2,q:1};let pt=0;for(const k of'qrbnp'){const h=x=>p.b.filter(y=>y===x).length,suo=w?k:k.toUpperCase(),mio=w?k.toUpperCase():k;pt+=(h(mio)-h(suo))*PUNTI[k];for(let i=h(suo);i<ini[k];i++)c.append(pezzo(suo))}if(pt>0)c.append(el('em','','+'+pt));return c}
-function targa(w,muove,nome,sub,p,f){const e=el(f?'button':'div','targa'+(muove?' muove':''));if(f){e.type='button';e.onclick=f}
-  const m=el('span'),b=el('b','',nome);if(f)b.insertAdjacentHTML('beforeend','<svg class="giu" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>');m.append(b);if(sub)m.append(el('small','',sub));e.append(m,presi(w,p));return e}
 // la riga del maestro: dice a chi tocca, e toccandola si riascolta
 const ascolta=()=>{if(staParlando||preparo){if(Reg.on)regiaPausa();else zittaVoce();return}di(testoN(),{forza:true})};
 const titN=N=>N.tit||(N.v&&TIPI[N.v]?TIPI[N.v][1]:'');
-function stato(t,pr){const G=graf(),u=G&&t!==avviso&&(/^(Il maestro|L’inizio)$/.test(t)||!!X().N.tit),z=u?titN(X().N):'';if(u)t=z;const d=el('div','stato'+(X().N.tit?' piano':'')+(u?' unito':'')+(G&&!t?' solo':'')+(u&&!X().N.tit&&MALE.test(X().N.v||'')?' male':'')),b=bott(t,ascolta,'ascolta'+(G?t.length<15?' corto':t.length<27?' medio':'':/^(Tocca a te|Scacco!)$/.test(t)&&!X().N.tit?' corto':''),'voce');b.disabled=!cePer();if(cePer())b.setAttribute('aria-label',(t?t+'. ':'')+'Ascolta il maestro');if(G&&/[+#=-]/.test(t)){const z=b.querySelector('span');z.textContent='';conSegni(z,t)}d.append(b);if(pr)d.append(pr);return d}
-function titolo(t,sub,dx,f,schede){const d=el('div','titolo'),b=bott(null,f,'','su'),h=el('div');b.setAttribute('aria-label','Indietro');if(t)h.append(el('h2','',t));if(sub)h.append(el('small','',sub));
-  if(schede){const s=el('div','schede');s.setAttribute('role','tablist');for(const[t,on,g]of schede){const x=bott(t,g);x.setAttribute('role','tab');x.setAttribute('aria-selected',!!on);s.append(x)}h.append(s)}d.append(b,h);if(dx!=null)d.append(typeof dx==='string'?el('span','',dx):dx);return d}
-// la testata di Grafite: chi gioca o il titolo della partita, e il menu
+function stato(t,pr){const u=t!==avviso&&(/^(Il maestro|L’inizio)$/.test(t)||!!X().N.tit),z=u?titN(X().N):'';if(u)t=z;const d=el('div','stato'+(X().N.tit?' piano':'')+(u?' unito':'')+(t?'':' solo')+(u&&!X().N.tit&&MALE.test(X().N.v||'')?' male':'')),b=bott(t,ascolta,'ascolta'+(t.length<15?' corto':t.length<27?' medio':''),'voce');b.disabled=!cePer();if(cePer())b.setAttribute('aria-label',(t?t+'. ':'')+'Ascolta il maestro');if(/[+#=-]/.test(t)){const z=b.querySelector('span');z.textContent='';conSegni(z,t)}d.append(b);if(pr)d.append(pr);return d}
+function titolo(t,sub,dx,f){const d=el('div','titolo'),b=bott(null,f,'','su'),h=el('div');b.setAttribute('aria-label','Indietro');if(t)h.append(el('h2','',t));if(sub)h.append(el('small','',sub));
+  d.append(b,h);if(dx!=null)d.append(typeof dx==='string'?el('span','',dx):dx);return d}
+// la testata: chi gioca o il titolo della partita, e il menu
 function insegna(t,sub,f,via,menu_,al){const d=el('div','insegna'+(via?' dentro':''));if(via){const b=bott(null,via,'','su');b.setAttribute('aria-label','Indietro');d.append(b)}
   const c=f?bott(null,f,'nome'):el('div','nome'),b=el('b',al||'',t);c.append(b);if(f)b.insertAdjacentHTML('beforeend','<svg class="giu" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>');if(sub)c.append(typeof sub==='string'?el('small','',sub):sub);d.append(c);
   if(menu_){const m=bott(null,menu_,'','altro');m.setAttribute('aria-label','Altro');d.append(m)}return d}
-function barra(B){const z=B.some(b=>/gira/.test(b[4]||''));$('barra').classList.toggle('trasporto',z);$('barra').classList.toggle('fitta',B.reduce((n,b)=>n+(/solo|gira|tondo|onde/.test(b[4]||'')?4:String(b[0]).length),0)>21);$('barra').replaceChildren(...B.map(([t,i,f,dis,c])=>{const muto=/solo|gira|tondo|onde/.test(c||''),b=bott(muto?null:t,f,c,i);if(muto||/vel/.test(c||''))b.setAttribute('aria-label',/vel/.test(c)?'Velocità '+t:t);b.disabled=!!dis;return b}))}
+function barra(B){const z=B.some(b=>/gira/.test(b[4]||''));$('barra').classList.toggle('trasporto',z);$('barra').classList.toggle('fitta',B.reduce((n,b)=>n+(/solo|gira|tondo/.test(b[4]||'')?4:String(b[0]).length),0)>21);$('barra').replaceChildren(...B.map(([t,i,f,dis,c])=>{const muto=/solo|gira|tondo/.test(c||''),b=bott(muto?null:t,f,c,i);if(muto||/vel/.test(c||''))b.setAttribute('aria-label',/vel/.test(c)?'Velocità '+t:t);b.disabled=!!dis;return b}))}
 function menu(v){$('voci').replaceChildren(...v.filter(Boolean).map(([t,i,f,dis])=>{const b=bott(t,()=>{$('menu').close();f()},'',i);b.disabled=!!dis;return b}));$('menu').showModal()}
 const inVista=()=>{if(scrollY>16)scrollTo({top:0,behavior:'smooth'})};
 function ricco(e,t){e.replaceChildren();let da=0;for(const[i,x]of tip(t).split(CASE).entries()){const qui=da;da+=x.length;
   if(!(i%2)){e.append(x);continue}const c=x.replace(/[+#]/,'').slice(-2),b=el('span','casa',x);b.role='button';b.tabIndex=0;b.onclick=()=>{luciTocca(t,qui,c);inVista()};b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();b.onclick()}};e.append(b)}return e}
 let pv=null,chiede=false;const VERSO=v=>v==='impre'?'me':MALE.test(v)?'no':/geniale|ottima|migliore|eccellente|buona/.test(v)?'si':'k2',parlo=()=>!!sample&&S.voce!=='motore';
-function maestro(){if(graf()&&!replay()&&!F[ctx].pagina())$('piede').replaceChildren(...[F[ctx].piede()].flat().filter(Boolean));const inv=!!chiamata&&chiamata.c===ctx,N=inv?invito():X().N,r=[],rep=replay(),lun=[N.fb,N.x,N.dom,N.voce].filter(Boolean).join(' ').length,tit=titN(N),unito=!rep&&!inv&&!!$('piede').querySelector('.unito');let capo=null;pv=null;
+function maestro(){if(!replay()&&!F[ctx].pagina())$('piede').replaceChildren(...[F[ctx].piede()].flat().filter(Boolean));const inv=!!chiamata&&chiamata.c===ctx,N=inv?invito():X().N,r=[],rep=replay(),lun=[N.fb,N.x,N.dom,N.voce].filter(Boolean).join(' ').length,tit=titN(N),unito=!rep&&!inv&&!!$('piede').querySelector('.unito');pv=null;
   // da solo il maestro parla in grande; con un titolo o un discorso lungo il testo torna di misura normale
   const voce=rep||tit||N.fb||lun>200?'':lun<=104?'dice1':'dice2';
-  if(tit&&graf()&&rep&&!inv)r.push(capo=capoG(tit,N));else if(tit&&!unito){const h=el('p','giud '+(N.tono||'')+(tit.length<13?' breve':'')+(!N.tit&&MALE.test(N.v||'')?' male':''),tit);if(N.v&&N.tit&&TIPI[N.v]){const e=el('em','',TIPI[N.v][1]);e.style.setProperty('--cv',`var(--${VERSO(N.v)})`);h.append(e)}if(rep){const d=el('div','capo'),n=el('span','',F.analisi.val()?.t||'');n.id='numero';if(A.i&&!A.fin&&!A.prova&&!inv)h.append(n);d.append(h);r.push(d);capo=d}else r.push(h)}
+  if(tit&&rep&&!inv)r.push(capoG(tit,N));else if(tit&&!unito){const h=el('p','giud '+(N.tono||'')+(tit.length<13?' breve':'')+(!N.tit&&MALE.test(N.v||'')?' male':''),tit);if(N.v&&N.tit&&TIPI[N.v]){const e=el('em','',TIPI[N.v][1]);e.style.setProperty('--cv',`var(--${VERSO(N.v)})`);h.append(e)}if(rep){const d=el('div','capo');d.append(h);r.push(d)}else r.push(h)}
   if(N.fb)r.push(ricco(el('p','resp '+(N.tono||'')),N.fb));if(N.x)r.push(ricco(el('p',(voce+' dx').trim()),N.x));
   if(N.prog!=null){const a=el('div','avanza'),i=el('i');i.style.width=N.prog*100+'%';a.append(i);r.push(a)}
   if(N.dom)r.push(el('p','dom',N.dom));if(N.att)r.push(el('p','attesa','Ci penso…'));
@@ -109,10 +107,8 @@ function maestro(){if(graf()&&!replay()&&!F[ctx].pagina())$('piede').replaceChil
   // se la voce manca, si dice perché
   const muta=Reg.on&&(voceNota||voceOk&&!cePer()&&'Qui non trovo nessuna voce: il commento resta scritto.')||!Reg.on&&/di nuovo play/.test(voceNota)&&voceNota;if(muta)r.push(el('p','motorino',muta));
   const az=[...(N.b||[])],va=Reg.on&&!Reg.ferma;for(const id of N.lez||[]){const l=lezione(id);if(l)az.push(['Lezione: '+l.t,()=>apri(id)])}
-  // nella partita commentata lo spazio è del commento: le azioni stanno dietro un solo pulsante, accanto alla mossa
-  if(graf()&&!inv&&rep&&A.i&&!A.fin&&!A.prova&&!A.ramo&&N.prog==null)az.length=0;
-  else if(!inv&&rep&&capo&&!va&&A.i&&N.prog==null&&!chiede&&!A.prova&&!A.ramo&&!largo()&&innerHeight<850&&!A.fin){const v=N.v&&MALE.test(N.v)&&az.length?az.map(([t,f],i)=>[t,['mirino','stella','libro'][i]||'libro',f]):null,ch=parlo()?['Chiedi al maestro','chiedi',()=>apriChiedi(true)]:null;
-    if(v||ch){const b=bott(v?'Perché?':'Chiedi',()=>v?menu([...v,ch]):ch[2](),v?'pr':'');capo.append(b)}az.length=0}
+  // nella partita commentata lo spazio è del commento: le azioni stanno nel quarto tasto e nel menu
+  if(!inv&&rep&&A.i&&!A.fin&&!A.prova&&!A.ramo&&N.prog==null)az.length=0;
   else if(!inv&&rep&&parlo()&&N.prog==null&&!chiede&&A.i)az.push(['Chiedi',()=>apriChiedi(true)]);
   $('azioni').className=N.quiz?'quiz':'';$('azioni').replaceChildren(...(rep&&va?[]:az).map(([t,f,p])=>bott(t,f,p?'pr':'')));$('mtesto').classList.toggle('lungo',lun>150);$('mtesto').replaceChildren(...r);
   $('dialogo').hidden=!chiede||!parlo();$('spunti').replaceChildren(...(chiede&&!N.att?F[ctx].spunti():[]).map(t=>Array.isArray(t)?bott(t[0],()=>{chiede=false;tutto();t[1]()}):bott(t,()=>chiedi(t))))}
