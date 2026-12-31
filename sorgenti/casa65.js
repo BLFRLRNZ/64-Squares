@@ -18,8 +18,8 @@ function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.no
 const sceneG=(g,da)=>{let fin=g.sc.findIndex((z,i)=>i>=da&&z.q);if(fin<0)fin=g.sc.length-1;return{fin,testo:async k=>{const z=g.sc[k];return z.x?{x:z.x,prima:z.prima||0,dopo:z.dopo||0}:{x:'',muta:true}},
   mostra(k,x){if(Gg!==g)return;const mossa=mostraG(g,k,x);if(ctx==='impara')tutto(mossa)},finita(){if(Gg===g)g.sc[fin].q?chiediG(g):fineG(g)}}};
 const raccontaG=(g,k)=>{spegniQ(g);if(!k){g.nome=g.sa;g.prese=0}regiaParti(sceneG(g,k),k)};
-let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=scrollY;daG=ctx==='impara'&&/^chi:/.test(dentro)?dentro:''}chiudiI();ctx='impara';casa=true;const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scrollTo(0,0);raccontaG(g,0)}
-function chiudiG(){const y=posG;chiudiI();dentro=daG;casa=true;tutto();scrollTo(0,y)}
+let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=quota();daG=ctx==='impara'&&/^chi:/.test(dentro)?dentro:''}chiudiI();ctx='impara';casa=true;const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scorri(0,0);raccontaG(g,0)}
+function chiudiG(){const y=posG;chiudiI();dentro=daG;casa=true;tutto();scorri(0,y)}
 // ---- la domanda resta scritta finché non si risponde: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
 const spegniQ=g=>{if(g&&g.q){clearTimeout(g.q.t);g.q=null}},vediG=g=>['Fammela vedere',()=>raccontaG(g,g.i+1),1];
 function chiediG(g){const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:g.sc[g.i].x.split(/(?<=[.?!]) /).slice(-2).join(' '),mot:'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}

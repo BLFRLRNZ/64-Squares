@@ -55,7 +55,7 @@ def lontano(id,**k):return {'id':f'{id}0000000-0000-4000-8000-000000000000','v':
 RETE={'64squares-io':{'nome':'Anna Rossi','paese':'IT','foto':'','dal':'2027-01-01T00:00:00Z','id':'b1','seg':'x','campana':'io-x'},'64squares-amici':[{'id':'a1','nome':'Bruno Verdi','paese':'CH','foto':0,'vinte':3,'perse':1,'patte':2,'ultima':ORA},{'id':'a2','nome':'Carla','paese':'','foto':0,'vinte':0,'perse':0,'patte':0,'ultima':ORA}],
  '64squares-partite':[lontano(1),lontano(2,stato='attesa',me='',codice='K7F3QP',lui=None,mosse='',n=0),lontano(3,stato='attesa',me='',mia=False,diretta=True,scelta='b',lui={'id':'a2','nome':'Carla','paese':'','foto':0},mosse='',n=0),lontano(4,stato='finita',ris='1-0',motivo='matto',base=0,mosse='e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7',n=7,finita=ORA)],'scacchi-vizi':{'a':{'messa':2},'b':{'messa':1},'c':{'forchetta':1}}}
 def distanza(g,vedi):
-    ferma=lambda ms=420:g.wait_for_timeout(ms);giu=lambda y:(g.evaluate(f'scrollTo(0,{y})'),ferma(250));N=lambda c:(g.click(f'#nav [data-c={c}]'),ferma())
+    ferma=lambda ms=420:g.wait_for_timeout(ms);giu=lambda y:(g.evaluate(f'app.scrollTo(0,{y})'),ferma(250));N=lambda c:(g.click(f'#nav [data-c={c}]'),ferma())
     g.click('#aspok');ferma(500);N('profilo');vedi('profilo');giu(9999);vedi('profilo, in fondo');giu(0);g.locator('.modulo .pieno',has_text='Sfida').first.click();ferma();vedi('sfida un amico');giu(9999);vedi('sfida un amico, in fondo');giu(0);N('analisi');vedi('partite in corso')
     for i,s in enumerate(('la partita a distanza','aspetto un amico','un amico mi sfida')):
         N('analisi');g.locator('.incorso .partita').nth(i).click();ferma();vedi(s)
@@ -67,7 +67,7 @@ def primavolta(g,vedi):
     vedi('benvenuto');g.click('#benvenuto .pieno');g.wait_for_timeout(400);g.click('#benvenuto .sceglie >> nth=1');g.wait_for_timeout(400);vedi('scegli la voce');g.click('#benvenuto .piede_ .testo');g.wait_for_timeout(400);g.fill('#nomeio','Anna');vedi('chi sei')
 # ---- le schermate, una dopo l'altra
 def giro(g,vedi):
-    ferma=lambda ms=420:g.wait_for_timeout(ms);giu=lambda y:(g.evaluate(f'scrollTo(0,{y})'),ferma(250));N=lambda c:(g.click(f'#nav [data-c={c}]'),ferma())
+    ferma=lambda ms=420:g.wait_for_timeout(ms);giu=lambda y:(g.evaluate(f'app.scrollTo(0,{y})'),ferma(250));N=lambda c:(g.click(f'#nav [data-c={c}]'),ferma())
     vedi('gioca');g.click('.nome');ferma();vedi('nuova partita');g.keyboard.press('Escape');ferma(150);g.click('#testa [aria-label=Altro]');ferma();vedi('menu');g.keyboard.press('Escape');ferma(150)
     N('analisi');vedi('partite');g.locator('.prima').click();ferma(700);vedi('com’è andata');giu(420);vedi('com’è andata, più giù');giu(9999);vedi('com’è andata, in fondo');giu(0);g.locator('button:visible',has_text='Riguardala').first.click();attendi(g,lambda:g.locator('#barra [aria-label=Pausa],#barra .gira').count(),5);ferma(500)
     if g.locator('#barra [aria-label=Pausa]').count():g.click('#barra [aria-label=Pausa]')

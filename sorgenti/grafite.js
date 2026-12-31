@@ -36,7 +36,7 @@ const disegno=(n,alt)=>{const i=new Image;i.decoding='async';i.src='img/'+n+'.we
 const conV=x=>x==null?'–':Number(x).toFixed(1).replace('.',',');
 // gli errori di chi impara, da segnare con una bandiera
 const sbagliE=a=>a.g.mosse.map((_,i)=>i).filter(i=>a.note[i]&&mio(a,i)&&STOP.test(a.note[i].v)).sort((x,y)=>a.note[y].l-a.note[x].l).slice(0,5).map(i=>i+1).sort((x,y)=>x-y);
-const scheda=k=>{regiaFerma();if(!A)return;A.ramo=A.prova=null;A.tab=k;if(k==='commento')notaSe();if(k==='motore')vivoK='';tutto();scrollTo(0,0)};
+const scheda=k=>{regiaFerma();if(!A)return;A.ramo=A.prova=null;A.tab=k;if(k==='commento')notaSe();if(k==='motore')vivoK='';tutto();scorri(0,0)};
 
 // ---------- la partita
 function testaG(){const p=F.gioca.ora(),io=S.mode==='0'||S.me==='w',b=el('span','bottini');for(const x of[!io,io]){const q=presi(x,p);if(q.childElementCount)b.append(q)}const k=Math.min(1,(Math.min(innerWidth,560)-(S.oro?258:164))/({primi:18.5,incisi:15.5}[S.aspetto.pezzi]||17)/(b.querySelectorAll('.pz').length||1));b.style.setProperty('--stretta',k.toFixed(3));b.style.setProperty('--piccola',Math.max(.76,k).toFixed(3));const d=insegna(S.mode==='0'?'Due giocatori':AVV[S.mode],b.childElementCount?b:null,apriDlg,null,altroGioco),o=orologioC(S.flip?'w':'b');if(o)d.insertBefore(o,d.lastChild);return d}
@@ -72,7 +72,7 @@ function pagFine(){const a=A,g=a.g,due=g.mode==='0',ok=intera(a),sx=due||g.me===
     for(const[k,x,y]of Q){const e=el('div','classe'+(STOP.test(k)?' male':'')),un=(n,c)=>{const s=el('span',c+(n?'':' z')),i=el('i');i.style.setProperty('--n',n/mx);s.append(el('b','',n),i);return s};e.append(un(x,'sx'),el('span','',TIPI[k][1]),un(y,'dx'));c.append(e)}f.append(c);
     const st=striscia(valori(a),null,i=>{a.tab='commento';vaiI(i)},sbagliE(a));f.append(st);
     const ko=g.mosse.map((_,i)=>i).filter(i=>mio(a,i)&&MALE.test(a.note[i].v)).sort((x,y)=>a.note[y].l-a.note[x].l).slice(0,4).sort((x,y)=>x-y);if(ko.length){const d=el('div','momenti');for(const i of ko){const b=bott(null,()=>{a.tab='commento';vaiI(i+1)});b.innerHTML='<svg viewBox="0 0 15 18" aria-hidden="true"><path d="M1.500 1v16.500"/><path class="tela_" d="M2 1 14 5.500 2 10z"/></svg>';b.append(el('b','',num(i)+a.pp[i+1].san),el('span','',breveR(a.note[i],due)));d.append(b)}f.append(d)}}
-  const t=el('div','tasti');t.append(bott('Riguardala',()=>{a.tab='commento';regiaParti(sceneA(a),0);scrollTo(0,0)},'pieno'),bott(g.mode==='amico'?'Rivincita':'Rigioca',()=>rigioca(g),'panna'));f.append(t);
+  const t=el('div','tasti');t.append(bott('Riguardala',()=>{a.tab='commento';regiaParti(sceneA(a),0);scorri(0,0)},'pieno'),bott(g.mode==='amico'?'Rivincita':'Rigioca',()=>rigioca(g),'panna'));f.append(t);
   const fn=ok&&daSolo()?finisci(a):null,fin=fn?fn.t:ok&&a.finale,lz=fn?fn.lez.slice(0,2):ok?a.lez:[];if(fin){const d=el('div','detto');d.append(el('h2','','Il maestro dice'),ricco(el('p'),fin));if(lz.length){const z=el('div','az');for(const id of lz)if(lezione(id))z.append(bott('Lezione: '+lezione(id).t,()=>apri(id)));d.append(z)}f.append(d)}
   const giu=el('div','infondo');giu.append(bott('Copia le mosse',e=>copiaPgn(a,e.currentTarget),'testo'));if(!g.bozza)giu.append(bott('Togli dall’archivio',e=>togliA(a,e.currentTarget),'testo'));f.append(giu);return r}
 function rigioca(g){if(g.mode==='amico')return rivincitaDi(g);const m=AVV[g.mode]||g.mode==='0'?g.mode:S.mode;S.tempo=g.oro||[0,0];if(S.mosse.length>1&&!PART().fine){apriDlg();$('md').value=m;testoDlg();return}S.mode=m;chiudiA();nuova(g.me)}

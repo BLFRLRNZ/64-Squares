@@ -14,6 +14,7 @@
 - In fondo ci sono cinque posti: Gioca, Partite, Impara, Profilo (non dentro Claude) e Impostazioni.
 - Lo stile definitivo è Grafite. Le scelte stanno tutte in Impostazioni; nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Una cosa nuova si aggiunge in un posto solo.
 - Niente zoom: `touch-action` è in cima a `stile.css`, i gesti di Safari si fermano in `avvio.js`.
+- La pagina non scorre mai: scorre `#app`. Su iPhone, dopo che la tastiera si è aperta e chiusa, una pagina che scorre si porta via la barra in fondo e tutto quello che è fissato allo schermo. Quindi niente `scrollTo` e `scrollY` della finestra, che qui non fanno niente: si usano `scorri()` e `quota()` (in `base.js`). `riaggancia()` in `avvio.js` rimette a posto lo schermo quando la tastiera si chiude.
 - I margini del telefono sono `--tetto` (in alto) e `--safe` (in basso): ogni cosa nuova attaccata a un bordo deve usarli.
 - Le altre app dello stesso indirizzo condividono l'archivio del browser: le chiavi di questa cominciano con `scacchi` o `64squares-`, e si cancellano solo quelle.
 - Le aperture: `libro/aperture.json` è il catalogo completo e lo scrive `sorgenti/libro.js` (dai dati CC0 di lichess, coi nomi in italiano). Quelle spiegate a mano stanno in `studio.js` e `studio2.js`, un commento per ogni mossa; `repertorio.js` fa la ricerca, l'esplorazione, la prova a memoria e il ripasso (`prog.rip`).

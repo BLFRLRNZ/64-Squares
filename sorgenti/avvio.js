@@ -17,7 +17,7 @@ $('md').onchange=testoDlg;$('nw-no').onclick=()=>{const m=$('md').value;$('dlg')
 $('versoaspetto').onclick=apriAspetto;$('versovoce').onclick=apriVoci;$('chiudi').innerHTML=svg('x');$('chiudi').onclick=()=>apriChiedi(false);$('chiedi').querySelector('[type=submit]').innerHTML=svg('invia');
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const b of d.querySelectorAll('.chiudi'))b.onclick=()=>d.close()}
 $('lavoce').addEventListener('close',()=>{zittaProva();salva();if(!F[ctx].pagina())maestro()});
-addEventListener('scroll',velo,{passive:true});addEventListener('resize',()=>{rimisura();if(!F[ctx].pagina())prova(andamento);disegni($('tavolo'));if(!$('aspetto').hidden)disegnaAspetto()});new ResizeObserver(rimisura).observe($('schermo'));document.fonts&&document.fonts.ready.then(rimisura);
+$('app').addEventListener('scroll',velo,{passive:true});addEventListener('resize',()=>{rimisura();if(!F[ctx].pagina())prova(andamento);disegni($('tavolo'));if(!$('aspetto').hidden)disegnaAspetto()});new ResizeObserver(rimisura).observe($('schermo'));document.fonts&&document.fonts.ready.then(rimisura);
 $('altop').onclick=()=>{S.parla=!S.parla;smetti();pulsantiVoce();cambiaVoce(voceOn());if(!S.parla&&Vm)Vm.chiudi();tutto()};
 $('provavoce').onclick=()=>di(SALUTO,{forza:true,regia:true});
 $('timbro').onchange=e=>{S.timbro=e.target.value;voceNota='';zittaVoce();cambiaTimbro();if($('lavoce').open)disegnaVoci();$('provavoce').click()};$('ritmo').onchange=e=>{S.ritmo=+e.target.value;if(T&&T.setRate)T.setRate(S.ritmo).catch(()=>{});$('provavoce').click();salva()};
@@ -30,6 +30,11 @@ addEventListener('keydown',()=>{document.documentElement.dataset.tasti=''},true)
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;const f=ctx==='analisi'&&A&&!A.ramo&&!A.prova&&!A.libera;if(f&&e.key==='ArrowRight'){e.preventDefault();vaiI(A.i+1)}else if(f&&e.key==='ArrowLeft'){e.preventDefault();vaiI(A.i-1)}});
 
 // niente zoom, né con le dita né col doppio tocco: la pagina si comporta come un'app (il resto lo fa touch-action, in cima allo stile)
+// su iPhone, chiusa la tastiera, lo schermo dell'app può restare spostato o più corto di prima: lo si rimette a posto. Più corto resta finché qualcosa di grande quanto lo schermo non si spegne e riaccende
+let altoMax=0,largoMax=0;const staScrivendo=()=>{const e=document.activeElement;return!!e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)};
+function riaggancia(){const v=window.visualViewport;if(innerWidth!==largoMax){largoMax=innerWidth;altoMax=0}altoMax=Math.max(altoMax,innerHeight);if(staScrivendo())return;if(window.scrollY||v&&v.offsetTop>0)window.scrollTo(0,0);
+  if(navigator.standalone===true&&innerHeight<altoMax-4){const a=$('app'),y=a.scrollTop;a.style.display='none';void a.offsetHeight;a.style.display='';a.scrollTop=y;rimisura()}}
+riaggancia();for(const e of['focusout','visibilitychange','pageshow'])addEventListener(e,()=>{for(const t of[80,400,900])setTimeout(riaggancia,t)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(riaggancia,120));
 for(const e of['gesturestart','gesturechange'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 
 // ---------- salvare e riprendere

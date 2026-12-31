@@ -94,7 +94,7 @@ function insegna(t,sub,f,via,menu_,al){const d=el('div','insegna'+(via?' dentro'
   if(menu_){const m=bott(null,menu_,'','altro');m.setAttribute('aria-label','Altro');d.append(m)}return d}
 function barra(B){const z=B.some(b=>/gira/.test(b[4]||''));$('barra').classList.toggle('trasporto',z);$('barra').classList.toggle('fitta',B.reduce((n,b)=>n+(/solo|gira|tondo/.test(b[4]||'')?4:String(b[0]).length),0)>21);$('barra').replaceChildren(...B.map(([t,i,f,dis,c])=>{const muto=/solo|gira|tondo/.test(c||''),b=bott(muto?null:t,f,c,i);if(muto||/vel/.test(c||''))b.setAttribute('aria-label',/vel/.test(c)?'Velocità '+t:t);b.disabled=!!dis;return b}))}
 function menu(v){$('voci').replaceChildren(...v.filter(Boolean).map(([t,i,f,dis])=>{const b=bott(t,()=>{$('menu').close();f()},'',i);b.disabled=!!dis;return b}));$('menu').showModal()}
-const inVista=()=>{if(scrollY>16)scrollTo({top:0,behavior:'smooth'})};
+const inVista=()=>{if(quota()>16)scorri({top:0,behavior:'smooth'})};
 function ricco(e,t){e.replaceChildren();let da=0;for(const[i,x]of tip(t).split(CASE).entries()){const qui=da;da+=x.length;
   if(!(i%2)){e.append(x);continue}const c=x.replace(/[+#]/,'').slice(-2),b=el('span','casa',x);b.role='button';b.tabIndex=0;b.onclick=()=>{luciTocca(t,qui,c);inVista()};b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();b.onclick()}};e.append(b)}return e}
 let pv=null,chiede=false;const VERSO=v=>v==='impre'?'me':MALE.test(v)?'no':/geniale|ottima|migliore|eccellente|buona/.test(v)?'si':'k2',parlo=()=>!!sample&&S.voce!=='motore';
@@ -121,7 +121,7 @@ function filaMosse(pp,note,cor,f){const d=el('div','mosse');let ora=null;pp.slic
   if(ora)requestAnimationFrame(()=>{d.scrollTop=ora.offsetTop-110});return d}
 // il velo dietro ai tasti serve solo mentre la pagina ci passa sotto: quando i tasti sono fermi al loro posto non deve coprire le scritte vicine
 let trabocca=false;const attaccati=(e,fondo)=>e.classList.toggle('velata',fondo-e.getBoundingClientRect().bottom>1.5),velo=()=>{const d=document.documentElement,D=d.dataset,s=$('schermo'),t=document.querySelector('.fine .tasti'),n=t&&t.nextElementSibling;
-  d.classList.toggle('scorre',d.scrollHeight-innerHeight-scrollY>10&&(D.modo==='pagina'||D.tab==='altro'||scrollY>6||trabocca));
+  d.classList.toggle('scorre',$('app').scrollHeight-$('app').clientHeight-quota()>10&&(D.modo==='pagina'||D.tab==='altro'||quota()>6||trabocca));
   if(!s.hidden){const f=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);attaccati($('barra'),f);attaccati($('dialogo'),f)}
   if(n)attaccati(t,n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).marginTop))};
 function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;d.classList.toggle('racconto',ctx==='impara'&&!!Gg);if(cambia!==D.modo)chiede=false;
@@ -130,7 +130,7 @@ function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement
   else{disegna(anima);$('testa').replaceChildren(...[f.testa()].flat().filter(Boolean));$('piede').replaceChildren(...[f.piede()].flat().filter(Boolean));$('barra').hidden=chiede&&parlo()&&D.modo!=='replay';barra(f.barra());
     const q=[f.quadro()].flat().filter(Boolean);$('quadro').className=q.length?'foglio':'';$('quadro').replaceChildren(...q);disegni($('quadro'));$('maestro').hidden=!!(f.muto&&f.muto());maestro();prova(andamento)}
   misura();velo();salva()}
-function vaiA(c){c=devia(c);if(c===ctx){if(c!=='gioca'){F[c].chiudi();tutto();scrollTo(0,0)}return}zitto();regiaFerma();zittaVoce();sel=-1;ctx=c;F[c].entra&&F[c].entra();tutto();scrollTo(0,0)}
+function vaiA(c){c=devia(c);if(c===ctx){if(c!=='gioca'){F[c].chiudi();tutto();scorri(0,0)}return}zitto();regiaFerma();zittaVoce();sel=-1;ctx=c;F[c].entra&&F[c].entra();tutto();scorri(0,0)}
 function tocca(i){const f=F[ctx];if(f.tocco)if(f.tocco(i))return;if(!f.puoi())return;const p=f.ora(),q=f.mosse(p),ms=q.filter(m=>m.f===sel&&m.t===i);
   if(ms.length>1)return promuovi(ms);if(ms.length){sel=-1;X().segni=[];return f.muovi(ms[0].u)}
   const x=p.b[i],mio=x&&(x===x.toUpperCase())===p.w;X().segni=[];sel=mio&&sel!==i?i:-1;

@@ -13,9 +13,10 @@
 #testa,.ptesta,.ptesta+.invito{--k:var(--su);--k2:var(--su2);--a:var(--su)}
 dialog,#aspetto,.foglio,#sfbarra{--k:var(--fk);--k2:var(--fk2);--a:var(--fa);--acc:var(--facc);--acct:var(--facct);--pil:var(--ft);--pilt:var(--fk);--t:var(--ft);--si:var(--fsi);--no:var(--fno);--me:var(--fme)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;touch-action:pan-x pan-y}[hidden]{display:none!important}
-html{background:var(--fondo);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+/* la pagina non scorre mai: scorre #app. Su iPhone, chiusa la tastiera, una pagina che scorre si porta via quello che è fissato allo schermo (WebKit 297779), e la barra in fondo finiva a metà */
+html{background:var(--fondo);-webkit-text-size-adjust:100%;overscroll-behavior:none;height:100%;overflow:hidden}
 @media(pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}}
-body{--sotto:var(--safe);--safe:env(safe-area-inset-bottom,0px);--tetto:env(safe-area-inset-top,0px);color:var(--k);font:var(--g-nor) var(--fz)/1.42 var(--ui);font-variant-numeric:lining-nums;overflow-x:clip;position:relative;min-height:100dvh;-webkit-font-smoothing:antialiased}
+body{--sotto:var(--safe);--safe:env(safe-area-inset-bottom,0px);--tetto:env(safe-area-inset-top,0px);color:var(--k);font:var(--g-nor) var(--fz)/1.42 var(--ui);font-variant-numeric:lining-nums;overflow:hidden;position:relative;height:100%;-webkit-font-smoothing:antialiased}
 #schermo,:is(#pagina,#imposta),#quadro,#nav,dialog,#aspetto,.foglio,.ptesta,.invito,#testa,#maestro,#dialogo,#barra,#sfbarra{color:var(--k)}
 button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent;font-stretch:inherit}
 /* il contorno di dove si è serve a chi usa la tastiera (data-tasti, in avvio.js): Safari altrimenti lo mette da solo sul primo tasto di ogni finestra che si apre */
@@ -24,7 +25,7 @@ h1,h2,h3{font-family:var(--tit);font-weight:var(--g-tit);font-stretch:var(--stir
 b{font-weight:var(--g-for)}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{position:relative;min-height:100dvh}
+#app{position:relative;height:100%;overflow:hidden auto;overscroll-behavior:none}
 /* ---- la scena: di solito sta ferma dietro alla pagina; quali sfondi scorrono lo dice colori.css */
 #scena{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
 .cielo{position:absolute;inset:0;background:var(--fondo) center/cover no-repeat}

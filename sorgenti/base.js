@@ -1,4 +1,6 @@
 const $=i=>document.getElementById(i),V='\uFE0E',G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
+// dove si trova chi legge, e come lo si sposta: scorre #app, non la pagina (il perché è in stile.css)
+const quota=()=>document.getElementById('app').scrollTop,scorri=(...a)=>document.getElementById('app').scrollTo(...a);
 const tip=t=>String(t).replace(/'/g,'’'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=tip(x);return e};
 // FUORI vale vero nella versione per GitHub, che vive da sola: lì Claude non c'è, né come avversario né per le spiegazioni o la voce
 const MOD=FUORI?{}:{'claude-fable-5-2':'Claude Fable 5.2','claude-opus-5-6':'Claude Opus 5.6','claude-sonnet-5-6':'Claude Sonnet 5.6','claude-haiku-5-5':'Claude Haiku 5.5'};

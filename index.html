@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 3.6, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 3.7, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
@@ -26,9 +26,10 @@
 #testa,.ptesta,.ptesta+.invito{--k:var(--su);--k2:var(--su2);--a:var(--su)}
 dialog,#aspetto,.foglio,#sfbarra{--k:var(--fk);--k2:var(--fk2);--a:var(--fa);--acc:var(--facc);--acct:var(--facct);--pil:var(--ft);--pilt:var(--fk);--t:var(--ft);--si:var(--fsi);--no:var(--fno);--me:var(--fme)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;touch-action:pan-x pan-y}[hidden]{display:none!important}
-html{background:var(--fondo);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+/* la pagina non scorre mai: scorre #app. Su iPhone, chiusa la tastiera, una pagina che scorre si porta via quello che è fissato allo schermo (WebKit 297779), e la barra in fondo finiva a metà */
+html{background:var(--fondo);-webkit-text-size-adjust:100%;overscroll-behavior:none;height:100%;overflow:hidden}
 @media(pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}}
-body{--sotto:var(--safe);--safe:env(safe-area-inset-bottom,0px);--tetto:env(safe-area-inset-top,0px);color:var(--k);font:var(--g-nor) var(--fz)/1.42 var(--ui);font-variant-numeric:lining-nums;overflow-x:clip;position:relative;min-height:100dvh;-webkit-font-smoothing:antialiased}
+body{--sotto:var(--safe);--safe:env(safe-area-inset-bottom,0px);--tetto:env(safe-area-inset-top,0px);color:var(--k);font:var(--g-nor) var(--fz)/1.42 var(--ui);font-variant-numeric:lining-nums;overflow:hidden;position:relative;height:100%;-webkit-font-smoothing:antialiased}
 #schermo,:is(#pagina,#imposta),#quadro,#nav,dialog,#aspetto,.foglio,.ptesta,.invito,#testa,#maestro,#dialogo,#barra,#sfbarra{color:var(--k)}
 button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent;font-stretch:inherit}
 /* il contorno di dove si è serve a chi usa la tastiera (data-tasti, in avvio.js): Safari altrimenti lo mette da solo sul primo tasto di ogni finestra che si apre */
@@ -37,7 +38,7 @@ h1,h2,h3{font-family:var(--tit);font-weight:var(--g-tit);font-stretch:var(--stir
 b{font-weight:var(--g-for)}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{position:relative;min-height:100dvh}
+#app{position:relative;height:100%;overflow:hidden auto;overscroll-behavior:none}
 /* ---- la scena: di solito sta ferma dietro alla pagina; quali sfondi scorrono lo dice colori.css */
 #scena{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
 .cielo{position:absolute;inset:0;background:var(--fondo) center/cover no-repeat}
@@ -454,7 +455,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.6, 31 dicembre 2026</small></p></div>
+<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.7, 31 dicembre 2026</small></p></div>
 </div>
 </section>
 </main>
@@ -3678,6 +3679,8 @@ function pericolo(sans){usate.t++;const n=mosse.length,p=pp[n],w=!p.w,R=O.colpo(
 st.gesti=st.gesti||[];const puliti=()=>{const v=new Set();return gesti.filter(z=>{const k=(z.s||'')+(z.casa||'')+(z.u||'')+z.re;if(v.has(k))return false;v.add(k);return true})},con_=(f,k)=>(...a)=>{gesti=[];const t=f(...a);st.ora=puliti();if(k)st.gesti[a[0]]=st.ora;return t},gestiDi=n=>(n==null?st.ora:st.gesti[n])||[];
 return{commenta:con_(commenta,true),scena,peso,espone,avverti:con_(avverti),indizio:con_(indizio),mostra:con_(mostra),pericolo:con_(pericolo),segui:con_(segui),gestiDi,apri,chiudi,errori:F,dett:st.dett,usate}}
 const $=i=>document.getElementById(i),V='\uFE0E',G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
+// dove si trova chi legge, e come lo si sposta: scorre #app, non la pagina (il perché è in stile.css)
+const quota=()=>document.getElementById('app').scrollTop,scorri=(...a)=>document.getElementById('app').scrollTo(...a);
 const tip=t=>String(t).replace(/'/g,'’'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=tip(x);return e};
 // FUORI vale vero nella versione per GitHub, che vive da sola: lì Claude non c'è, né come avversario né per le spiegazioni o la voce
 const MOD=FUORI?{}:{'claude-fable-5-2':'Claude Fable 5.2','claude-opus-5-6':'Claude Opus 5.6','claude-sonnet-5-6':'Claude Sonnet 5.6','claude-haiku-5-5':'Claude Haiku 5.5'};
@@ -3881,7 +3884,7 @@ function pulsantiVoce(){const a=$('altop'),on=voceOn(),c=cePer(),prima=document.
 // il posto dell'altoparlante dev'essere visibile prima di chiedere all'app di disegnarlo
 async function mettiSlot(){if(!T||!T.soundButton)return false;$('suono').classList.remove('vuoto');const r=await T.soundButton(sceltaTel()||usaLib()?null:$('suono'),{tone:tono()}).catch(()=>false);if(r)suono.drawn=true;return r}
 // voce spenta: lo dice, indica l'altoparlante e aspetta; appena è acceso fa quello che doveva fare
-function chiama(f,muta,no){chiamata={f,muta,no:no||'Vai senza voce',c:ctx};mettiSlot();$('suono').classList.add('chiama');tutto();if(scrollY>8)scrollTo({top:0,behavior:'smooth'})}
+function chiama(f,muta,no){chiamata={f,muta,no:no||'Vai senza voce',c:ctx};mettiSlot();$('suono').classList.add('chiama');tutto();if(quota()>8)scorri({top:0,behavior:'smooth'})}
 function smetti(){chiamata=null;$('suono').classList.remove('chiama')}
 function accenna(){if(accennato||!cePer())return;accennato=true;$('suono').classList.add('chiama');setTimeout(()=>{if(!chiamata)$('suono').classList.remove('chiama')},7000)}
 const invito=()=>chiamata.attende?{x:'Un attimo, preparo la voce…'}:{tit:'Accendi la voce',x:'Tocca l’altoparlante qui in alto e comincio a parlare. Si spegne da solo ogni volta che la pagina si riapre.',b:[[chiamata.no,()=>{const m=chiamata.muta;smetti();m()}],...(telVoci.length?[['Usa la voce del '+mioTel(),()=>{const f=chiamata.f;S.timbro='tel:'+telVoci[0].name;S.parla=true;smetti();cambiaTimbro();f()}]]:[]),...(Vm&&Vm.stato!=='senza'?[['Scegli un’altra voce',()=>{smetti();tutto();apriVoci()}]]:[])]};
@@ -4144,7 +4147,7 @@ function insegna(t,sub,f,via,menu_,al){const d=el('div','insegna'+(via?' dentro'
   if(menu_){const m=bott(null,menu_,'','altro');m.setAttribute('aria-label','Altro');d.append(m)}return d}
 function barra(B){const z=B.some(b=>/gira/.test(b[4]||''));$('barra').classList.toggle('trasporto',z);$('barra').classList.toggle('fitta',B.reduce((n,b)=>n+(/solo|gira|tondo/.test(b[4]||'')?4:String(b[0]).length),0)>21);$('barra').replaceChildren(...B.map(([t,i,f,dis,c])=>{const muto=/solo|gira|tondo/.test(c||''),b=bott(muto?null:t,f,c,i);if(muto||/vel/.test(c||''))b.setAttribute('aria-label',/vel/.test(c)?'Velocità '+t:t);b.disabled=!!dis;return b}))}
 function menu(v){$('voci').replaceChildren(...v.filter(Boolean).map(([t,i,f,dis])=>{const b=bott(t,()=>{$('menu').close();f()},'',i);b.disabled=!!dis;return b}));$('menu').showModal()}
-const inVista=()=>{if(scrollY>16)scrollTo({top:0,behavior:'smooth'})};
+const inVista=()=>{if(quota()>16)scorri({top:0,behavior:'smooth'})};
 function ricco(e,t){e.replaceChildren();let da=0;for(const[i,x]of tip(t).split(CASE).entries()){const qui=da;da+=x.length;
   if(!(i%2)){e.append(x);continue}const c=x.replace(/[+#]/,'').slice(-2),b=el('span','casa',x);b.role='button';b.tabIndex=0;b.onclick=()=>{luciTocca(t,qui,c);inVista()};b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();b.onclick()}};e.append(b)}return e}
 let pv=null,chiede=false;const VERSO=v=>v==='impre'?'me':MALE.test(v)?'no':/geniale|ottima|migliore|eccellente|buona/.test(v)?'si':'k2',parlo=()=>!!sample&&S.voce!=='motore';
@@ -4171,7 +4174,7 @@ function filaMosse(pp,note,cor,f){const d=el('div','mosse');let ora=null;pp.slic
   if(ora)requestAnimationFrame(()=>{d.scrollTop=ora.offsetTop-110});return d}
 // il velo dietro ai tasti serve solo mentre la pagina ci passa sotto: quando i tasti sono fermi al loro posto non deve coprire le scritte vicine
 let trabocca=false;const attaccati=(e,fondo)=>e.classList.toggle('velata',fondo-e.getBoundingClientRect().bottom>1.5),velo=()=>{const d=document.documentElement,D=d.dataset,s=$('schermo'),t=document.querySelector('.fine .tasti'),n=t&&t.nextElementSibling;
-  d.classList.toggle('scorre',d.scrollHeight-innerHeight-scrollY>10&&(D.modo==='pagina'||D.tab==='altro'||scrollY>6||trabocca));
+  d.classList.toggle('scorre',$('app').scrollHeight-$('app').clientHeight-quota()>10&&(D.modo==='pagina'||D.tab==='altro'||quota()>6||trabocca));
   if(!s.hidden){const f=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);attaccati($('barra'),f);attaccati($('dialogo'),f)}
   if(n)attaccati(t,n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).marginTop))};
 function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;d.classList.toggle('racconto',ctx==='impara'&&!!Gg);if(cambia!==D.modo)chiede=false;
@@ -4180,7 +4183,7 @@ function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement
   else{disegna(anima);$('testa').replaceChildren(...[f.testa()].flat().filter(Boolean));$('piede').replaceChildren(...[f.piede()].flat().filter(Boolean));$('barra').hidden=chiede&&parlo()&&D.modo!=='replay';barra(f.barra());
     const q=[f.quadro()].flat().filter(Boolean);$('quadro').className=q.length?'foglio':'';$('quadro').replaceChildren(...q);disegni($('quadro'));$('maestro').hidden=!!(f.muto&&f.muto());maestro();prova(andamento)}
   misura();velo();salva()}
-function vaiA(c){c=devia(c);if(c===ctx){if(c!=='gioca'){F[c].chiudi();tutto();scrollTo(0,0)}return}zitto();regiaFerma();zittaVoce();sel=-1;ctx=c;F[c].entra&&F[c].entra();tutto();scrollTo(0,0)}
+function vaiA(c){c=devia(c);if(c===ctx){if(c!=='gioca'){F[c].chiudi();tutto();scorri(0,0)}return}zitto();regiaFerma();zittaVoce();sel=-1;ctx=c;F[c].entra&&F[c].entra();tutto();scorri(0,0)}
 function tocca(i){const f=F[ctx];if(f.tocco)if(f.tocco(i))return;if(!f.puoi())return;const p=f.ora(),q=f.mosse(p),ms=q.filter(m=>m.f===sel&&m.t===i);
   if(ms.length>1)return promuovi(ms);if(ms.length){sel=-1;X().segni=[];return f.muovi(ms[0].u)}
   const x=p.b[i],mio=x&&(x===x.toUpperCase())===p.w;X().segni=[];sel=mio&&sel!==i?i:-1;
@@ -4295,7 +4298,7 @@ function risponde(u){if(!battiC())return;S.mosse.push(u);rifai();if(vista!=null)
 function fermaAvv(){if(pensa&&pensa.abort)pensa.abort();pensa=null;rotto=false}
 function annulla(){if(!S.mosse.length)return;sordo=Date.now()+5000;fermaAvv();zitto();zittaVoce();daCapo();guarda=false;const era=pausa,x=C.gioca.N;pausa=false;C.gioca.frecce=[];vista=null;passoAiuto=0;let n=S.mosse.length-1;while(n>0&&S.mode!=='0'&&(n%2===0)!==(S.me==='w'))n--;
   S.mosse=S.mosse.slice(0,n);for(const k in S.note)if(+k>=n)delete S.note[k];S.say='';rifai();GN(era?{tit:'Cerca un’altra mossa',x:x.x,voce:x.voce}:{});avanti();tutto()}
-function nuova(me,ms){chiede=false;sordo=Date.now()+5000;fermaAvv();zitto();zittaVoce();regiaFerma();daCapo();guarda=pausa=false;vista=null;sel=-1;passoAiuto=0;Object.assign(C.gioca,{frecce:[],segni:[],chat:[]});S={...S,id:nuovoId(),mosse:ms?ms.slice():[],note:{},say:'',who:'',me,flip:me==='b',...nuovoOro(ms)};rifai();GN(saluto());nuovePartite++;ctx='gioca';avanti();tutto();di(C.gioca.N.x);scrollTo(0,0)}
+function nuova(me,ms){chiede=false;sordo=Date.now()+5000;fermaAvv();zitto();zittaVoce();regiaFerma();daCapo();guarda=pausa=false;vista=null;sel=-1;passoAiuto=0;Object.assign(C.gioca,{frecce:[],segni:[],chat:[]});S={...S,id:nuovoId(),mosse:ms?ms.slice():[],note:{},say:'',who:'',me,flip:me==='b',...nuovoOro(ms)};rifai();GN(saluto());nuovePartite++;ctx='gioca';avanti();tutto();di(C.gioca.N.x);scorri(0,0)}
 const saluto=()=>({x:perNome()+(S.oro?'Buona partita. Con l’orologio io taccio: ne parliamo alla fine.':S.coach==='no'?'Buona partita.':segue()?'Gioca pure, con calma. Se una mossa ti costa cara ti fermo prima che l’avversario risponda.':'Buona partita. Se vuoi un parere, chiedi.')});
 async function chiediMossa(){if(!sample){rotto=true;S.say='qui Claude non è disponibile: scegli il computer';return}
   const c=pensa=new AbortController(),p=PART(),g=giro,want=S.mode;
@@ -4427,9 +4430,9 @@ async function completaMinacce(a){const t=a.turno=(a.turno||0)+1,via=()=>A!==a||
 const intera=a=>a.val.length===a.pp.length&&a.g.mosse.every((_,i)=>a.note[i]);
 function apriAnalisi(g,o={}){zitto();regiaFerma();zittaVoce();if(A)chiudiA();const pp=M.partita(INIZIO,g.mosse);if(!pp)return;const v=g.nv>=3;sel=-1;ctx='analisi';Object.assign(C.analisi,{frecce:[],segni:[],chat:[]});
   A={g,pp,ap:apertura(pp),i:0,fin:false,ramo:null,prova:null,tab:o.tab||'commento',note:v?{...g.note}:{},val:v&&g.val?[...g.val]:[],comm:{...(g.comm||{})},finale:g.finale||'',lez:g.lez||[],mot:v?g.mot||'':'',flip:g.me==='b',libera:!!o.libera,lin:null};
-  if(g.mosse.length&&(!intera(A)||serveSF(A)))analizzaTutta(A);else if(g.mosse.length&&A.note&&g.mosse.some((_,i)=>A.note[i].tn===undefined))completaMinacce(A);if(g.mosse.length)commentaTutta(A);notaA();if(o.play)regiaParti(sceneA(A),0);else tutto();scrollTo(0,0)}
+  if(g.mosse.length&&(!intera(A)||serveSF(A)))analizzaTutta(A);else if(g.mosse.length&&A.note&&g.mosse.some((_,i)=>A.note[i].tn===undefined))completaMinacce(A);if(g.mosse.length)commentaTutta(A);notaA();if(o.play)regiaParti(sceneA(A),0);else tutto();scorri(0,0)}
 // «indietro» da una partita: quella in corso torna in Gioca, la scacchiera libera torna in Impara, le altre nell'elenco
-function esciA(){const c=!A?'':A.g.bozza?'gioca':A.libera?'impara':'';chiudiA();if(c){ctx=c;sel=-1}tutto();scrollTo(0,0)}
+function esciA(){const c=!A?'':A.g.bozza?'gioca':A.libera?'impara':'';chiudiA();if(c){ctx=c;sel=-1}tutto();scorri(0,0)}
 function chiudiA(){if(!A)return;regiaFerma();if(A.ctl)A.ctl.abort();A=null;vivoK='';if(W2)W2.svuota();if(SF.svuota)SF.svuota(true)}
 // una partita controllata dal motore di riserva si ricontrolla con Stockfish
 const serveSF=a=>sfPronto()&&!a.libera&&a.g.mosse.length>0&&a.mot!=='completo'&&a.mot!==SF.quale;
@@ -4504,7 +4507,7 @@ async function muoviA(u){const a=A,cx=C.analisi;if(a.prova){const n=a.prova.n,me
 let vivoK='';function vivo(){const a=A,p=F.analisi.ora(),k=p.fen;if(k===vivoK)return;vivoK=k;if(W2)W2.svuota();if(SF.svuota)SF.svuota(true);a.lin=null;if(p.fine)return;const metti=r=>{if(r&&A===a&&vivoK===k){a.lin=r;if(ctx==='analisi'){const q=$('linee');if(q)q.replaceChildren(...linee());if(a.tab==='motore'){C.analisi.frecce=[[r.linee[0].pv[0].u,'az']]}disegna()}}};const q={tipo:'analizza',fen:k,ms:4500,mpv:3,vivo:true},solo=()=>{if(!W2)W2=creaMotore();return W2.calcola(q,metti)};if(!sfPronto()||!dueRe(k))return solo().then(metti);const gia=!a.ramo&&!a.libera&&!a.prova&&An.get(a.g.mosse.slice(0,a.i).join(' '))?.r;if(gia)a.lin=gia;SF.calcola(q,metti,solo).then(metti)}
 function linee(){const a=A,p=F.analisi.ora();if(p.fine)return[el('p','vuoto',esito(p)+'.')];if(!a.lin)return[el('p','vuoto',sfPronto()?'Stockfish sta pensando…':'Il motore sta pensando…')];return[...a.lin.linee.map(l=>{const d=el('div','linea'),t=el('p');d.append(el('b',((l.m||l.p)*(p.w?1:-1)>=0?'b':''),breve(l,p.w)),t);l.pv.forEach((x,i)=>t.append(bott(x.s,()=>{for(const y of l.pv.slice(0,i+1))muoviA(y.u)}),' '));return d}),el('p','chi',(sfPronto()?nomeMotore()+', profondità ':'Profondità ')+a.lin.prof+'. Tocca una mossa per seguirla sulla scacchiera.')]}
 function striscia(val,i,tocco,bandiere){const d=el('div','striscia'),c=document.createElement('canvas');d.append(c);d.setAttribute('role','img');d.setAttribute('aria-label','Andamento della partita');c.traccia=()=>{const W=d.clientWidth,H=d.clientHeight,a=S.aspetto;if(!W)return;const o={c,W,H,v:val,stile:a.andamento,ora:scenaDi(a,ctx)==='notte'?'notte':'tramonto',tinta:tintaDi(a,ctx),aperto:!!d.aperta,...(a.andamento==='monti'?{carta:true,bandiere,x0:14,x1:W-20,y0:27,y1:H-13}:{x0:0,x1:W,y0:a.andamento==='acqua'?22:9,y1:H-9}),fondo:H*1.2,liscia:3,piccolo:true,segno:i!=null,posto:i??Math.max(0,val.length-1)*.62};Onde.dipingi(o)};if(tocco)d.onclick=e=>{const q=d.getBoundingClientRect();tocco(Math.round((e.clientX-q.left)/q.width*(val.length-1)))};return d}
-function togliA(a,b){if(!b.dataset.ok){b.dataset.ok=1;b.firstChild.textContent='Sicuro? Tocca ancora';return}ARCH.delete(a.g.id);if(db)db.doc('partite/'+a.g.id).delete().catch(()=>{});try{localStorage.setItem('scacchi-partite',JSON.stringify([...ARCH.values()]))}catch(e){}a.libera=true;chiudiA();tutto();scrollTo(0,0)}
+function togliA(a,b){if(!b.dataset.ok){b.dataset.ok=1;b.firstChild.textContent='Sicuro? Tocca ancora';return}ARCH.delete(a.g.id);if(db)db.doc('partite/'+a.g.id).delete().catch(()=>{});try{localStorage.setItem('scacchi-partite',JSON.stringify([...ARCH.values()]))}catch(e){}a.libera=true;chiudiA();tutto();scorri(0,0)}
 const ING={C:'N',A:'B',T:'R',D:'Q',R:'K'},inglese=s=>s.replace(/^[CATDR]/,x=>ING[x]).replace(/=([CATD])/,(_,x)=>'='+ING[x]);
 function copiaPgn(a,b){b=b||{firstChild:{}};const g=a.g,r=g.ris==='½'?'1/2-1/2':g.ris||'*',t=`[White "${chiE(g,true)}"]\n[Black "${chiE(g,false)}"]\n[Date "${(g.d||'').slice(0,10).replace(/-/g,'.')}"]\n[Result "${r}"]\n${g.eloP?`[WhiteElo "${g.eloP[0]}"]\n[BlackElo "${g.eloP[1]}"]\n`:''}\n${a.pp.slice(1).map((p,i)=>(i%2?'':(i/2+1)+'. ')+inglese(p.san)).join(' ')} ${r}`;navigator.clipboard.writeText(t).then(()=>b.firstChild.textContent='Copiato',()=>b.firstChild.textContent='Non riesco a copiare')}
 function leggiPgn(t){const tag=k=>(new RegExp('\\['+k+'\\s+"([^"]*)"').exec(t)||[])[1],ris=tag('Result');let x=t.replace(/\[[^\]]*\]/g,' ').replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ');while(/\([^()]*\)/.test(x))x=x.replace(/\([^()]*\)/g,' ');
@@ -4535,13 +4538,13 @@ const notaSe=()=>{if(!A.ramo&&!A.prova)notaA()};
 // ---------- le lezioni
 const TUTTE=CORSO.flatMap(c=>c.l.map(l=>({...l,cap:c.c}))),lezione=id=>TUTTE.find(l=>l.id===id),IN=n=>{C.impara.N=n;return n},QI=()=>C.impara;
 // una lezione aperta dalla fine di una partita, quando si esce, riporta a quella partita
-let dallaPartita=false;function esciL(){const p=dallaPartita&&!!A;dallaPartita=false;chiudiI();if(p){ctx='analisi';notaSe()}tutto();scrollTo(0,0)}
-function apri(id){zitto();regiaFerma();zittaVoce();dallaPartita=ctx==='analisi'&&!!A||!!L&&dallaPartita;chiudiI();ctx='impara';L={l:lezione(id)};passo(0);scrollTo(0,0)}
+let dallaPartita=false;function esciL(){const p=dallaPartita&&!!A;dallaPartita=false;chiudiI();if(p){ctx='analisi';notaSe()}tutto();scorri(0,0)}
+function apri(id){zitto();regiaFerma();zittaVoce();dallaPartita=ctx==='analisi'&&!!A||!!L&&dallaPartita;chiudiI();ctx='impara';L={l:lezione(id)};passo(0);scorri(0,0)}
 function chiudiI(){regiaFerma();if(K)clearInterval(K.t);if(Z&&Z.t)clearInterval(Z.t);spegniQ(Gg);L=Z=K=O=Gg=null;sel=-1;Object.assign(QI(),{N:{},frecce:[],segni:[],chat:[]})}
 function passo(k){zitto();zittaVoce();const l=L.l,q=l.p[k],p=M.foto(q.f);let da=-1;if(q.prendi||q.stelle)da=p.b.findIndex(x=>x&&x===x.toUpperCase()&&x!=='P');
   L={l,k,q,p,fen:q.f,j:0,n:0,pz:da,stelle:q.stelle?[...q.stelle]:[],fatto:!(q.s||q.prendi||q.stelle||q.gioca||q.q),fermo:false,ult:null,ind:0,fb:'',tono:'',nera:!!q.nera||!p.w&&!q.q};sel=-1;QI().frecce=(q.a||[]).map(u=>[u,'no']);QI().segni=q.k||[];testoLez();tutto();di(q.x)}
 function testoLez(){const q=L.q,ult=L.k===L.l.p.length-1;IN({x:q.x,fb:L.fb,tono:L.tono,b:[]});if(q.q&&!L.fatto){QI().N.quiz=1;QI().N.b=q.q.map(([t,ok,r])=>[t,()=>{if(ok)completa(r);else{nota(r,'no');tutto()}}])}
-  const tl=TEMAL[L.l.id];const st=STORIE.find(s=>s.poi[2]===L.l.id);if(L.fatto&&ult)QI().N.b=[...(st?[['Ascolta tutta la storia',()=>{dallaPartita=false;apriG(st.id)}]]:[]),...(tl&&PROB.some(x=>x.t.includes(tl))?[['Problemi: '+nomeT(tl),()=>{dallaPartita=false;apriProb('prob',{tema:tl})}]]:[]),['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scrollTo(0,0)}]]}
+  const tl=TEMAL[L.l.id];const st=STORIE.find(s=>s.poi[2]===L.l.id);if(L.fatto&&ult)QI().N.b=[...(st?[['Ascolta tutta la storia',()=>{dallaPartita=false;apriG(st.id)}]]:[]),...(tl&&PROB.some(x=>x.t.includes(tl))?[['Problemi: '+nomeT(tl),()=>{dallaPartita=false;apriProb('prob',{tema:tl})}]]:[]),['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scorri(0,0)}]]}
 const nota=(t,c)=>{L.fb=t;L.tono=c;testoLez();if(c&&t)di(t)};
 function completa(t){L.fatto=true;L.fb=t;L.tono='si';if(L.k===L.l.p.length-1)prog.fatte[L.l.id]=1;testoLez();tutto();di(t)}
 function dopoLez(){if(L.k<L.l.p.length-1)return passo(L.k+1);const n=TUTTE[TUTTE.findIndex(l=>l.id===L.l.id)+1];if(n)apri(n.id);else{chiudiI();tutto()}}
@@ -4576,7 +4579,7 @@ F.impara={pagina:()=>!qui(),chiudi(){dentro='';chiudiI()},entra(){dentro=''},ora
   testa:()=>qui().testa(),piede:()=>qui().piede?qui().piede():stato('Il maestro'),barra:()=>qui().barra(),quadro:()=>null,spunti:()=>qui().spunti(),riserbo:()=>' Se l’esercizio non è ancora risolto non rivelare la soluzione, a meno che la domanda la chieda in modo esplicito: dai un indizio.',fenProva:()=>qui().fen(),fatti:()=>qui().fatti(),
   elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():/^fam:/.test(dentro)&&LB.stato==='si'?pagFamiglia(LB.fam[dentro.slice(4)]):dentro==='problemi'?pagProblemi():dentro==='corsa'?pagCorsa():dentro==='coordinate'?pagCoord():/^chi:/.test(dentro)?pagChi(dentro.slice(4)):pagImparaG(),
   conBarra:()=>!!qui().conBarra&&qui().conBarra(),val:()=>qui().val?qui().val():null};
-let dentro='';const entraIn=d=>{if(d!=='aperture'||!/^fam/.test(dentro))cercato='';dentro=d;tutto();scrollTo(0,0)};
+let dentro='';const entraIn=d=>{if(d!=='aperture'||!/^fam/.test(dentro))cercato='';dentro=d;tutto();scorri(0,0)};
 // negli elenchi e nelle finestre i pezzi sono sempre quelli incisi: fanno parte delle pagine disegnate, non della scacchiera
 const tassello=(x,s)=>{const k=el('span','tassello'+(s?' s':''));k.dataset.pezzi='incisi';if(ICO[x])k.innerHTML=svg(x);else k.append(pezzo(x));return k};
 const rigaI=(ic,t,d,x,f,s)=>{const b=bott(null,f,'riga'),q=el('span');q.append(el('b','',t),el('small','',d));b.append(tassello(ic,s),q);if(x)b.append(el('em',/fatta|a memoria/.test(x)?'fatta':'',x));return b};
@@ -4616,7 +4619,7 @@ function scegliProb(){const z=Z;if(z.tipo==='rifai'){const i=daRif()[0];return i
   const m=z.corsa?500+z.punti*50:z.fascia?0:prog.pr;if(m)c=c.slice().sort((a,b)=>Math.abs(a.r-m)-Math.abs(b.r-m)).slice(0,z.corsa?8:12);return c[Math.random()*c.length|0]}
 const miei=()=>[...ARCH.values()].filter(g=>g.nv>=3&&g.mode!=='0'&&g.note).sort((a,b)=>b.d<a.d?-1:1).flatMap(g=>Object.keys(g.note).map(Number).filter(n=>{const r=prog.ripresi[g.id+':'+n];return STOP.test(g.note[n].v)&&(n%2===0)===(g.me==='w')&&(!r||r>1&&r<=oggi())}).map(n=>({g,n})));
 const recordC=m=>Math.max((prog.corse||{})[m]||0,m===3&&prog.corsa||0);
-async function apriProb(tipo,o={}){zitto();regiaFerma();zittaVoce();if(tipo!=='miei'&&!altriP){const c=ctx;await Promise.race([tuttiP(),aspetta(3500)]);if(ctx!==c)return}chiudiI();ctx='impara';Z={tipo,tema:o.tema||'',fascia:prog.fascia||'',corsa:tipo==='corsa',min:o.min,punti:0,errori:0,serie:0,sbagliati:[]};if(Z.corsa&&Z.min){Z.fine=Date.now()+Z.min*6e4;Z.t=setInterval(()=>{if(!Z||!Z.corsa||Z.chiusa)return;const s=$('conto');if(s)s.textContent=restano();if(Date.now()>Z.fine)fineCorsa()},500)}prossimo();scrollTo(0,0)}
+async function apriProb(tipo,o={}){zitto();regiaFerma();zittaVoce();if(tipo!=='miei'&&!altriP){const c=ctx;await Promise.race([tuttiP(),aspetta(3500)]);if(ctx!==c)return}chiudiI();ctx='impara';Z={tipo,tema:o.tema||'',fascia:prog.fascia||'',corsa:tipo==='corsa',min:o.min,punti:0,errori:0,serie:0,sbagliati:[]};if(Z.corsa&&Z.min){Z.fine=Date.now()+Z.min*6e4;Z.t=setInterval(()=>{if(!Z||!Z.corsa||Z.chiusa)return;const s=$('conto');if(s)s.textContent=restano();if(Date.now()>Z.fine)fineCorsa()},500)}prossimo();scorri(0,0)}
 const restano=()=>{const s=Math.max(0,Math.ceil((Z.fine-Date.now())/1000));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 function prossimo(){const z=Z;Object.assign(z,{ind:0,sb:false,fatto:false,fermo:false,segnato:false,delta:0,j:0});QI().frecce=[];QI().segni=[];QI().chat=[];sel=-1;const vuoto=(tit,x)=>{z.vuoto=true;z.fermo=true;z.p=M.foto(INIZIO);z.q=null;IN({tit,x});tutto()};
   if(z.tipo==='miei'){const m=miei();if(!m.length)return vuoto('Nessun errore da ripassare','Quando riguardi le tue partite, le mosse sbagliate finiscono qui: potrai cercare tu quella giusta.');
@@ -4648,7 +4651,7 @@ async function muoviZ(u){const z=Z,cx=QI();cx.frecce=[];cx.segni=[];
 // la soluzione rigiocata, con due mosse in più per vedere che cosa si è guadagnato
 async function rivediZ(){const z=Z,q=z.q,S_=[...q.s,...(q.t.some(t=>/^m\d/.test(t))?[]:q.z)];z.vedo=(z.vedo||0)+1;const g=z.vedo;z.p=M.foto(q.f);z.ult=q.p;QI().frecce=[];tutto(true);let f=q.f;for(const u of S_){await aspetta(900);if(Z!==z||z.vedo!==g||z.q!==q||ctx!=='impara')return;z.p=M.dopo(f,u);if(!z.p)return;f=z.p.fen;z.ult=u;tutto(true)}}
 function indizioZ(){const z=Z,cx=QI();z.ind++;const u=z.tipo==='miei'?z.m.g.note[z.m.n].b:z.q.s[z.j];if(z.ind<2){cx.segni=[u.slice(0,2)];cx.N.fb=dice(z.j,'indizio')||`Guarda ${ART[z.p.b[ic(u)].toLowerCase()]} in ${u.slice(0,2)}.`;cx.N.tono=''}else{cx.segni=[];cx.frecce=[[u,'si']]}tutto()}
-const esciZ=()=>{chiudiI();tutto();scrollTo(0,0)};
+const esciZ=()=>{chiudiI();tutto();scorri(0,0)};
 const PRO={ora:()=>Z.p,girata:()=>Z.vuoto?false:Z.tipo==='miei'?Z.m&&Z.m.g.me==='b':Z.nera,ultima:()=>Z.vuoto?null:Z.ult,mosse:p=>p.leg,puoi:()=>!Z.fatto&&!Z.fermo&&!Z.chiusa&&!Z.vuoto,muovi:muoviZ,bloccato(t){QI().N.fb=t+'.';QI().N.tono='no';tutto()},
   testa(){const z=Z;if(z.corsa){const s=el('span','',z.min?restano():String(z.punti));if(z.min)s.id='conto';return titolo(z.min?z.min+' minuti':'Senza tempo',`${z.punti} risolti, ${z.errori} errori su 3`,s,esciZ)}
     return z.tipo==='miei'?titolo('I tuoi errori',miei().length+' da ripassare',null,esciZ):z.tipo==='rifai'?titolo('Da rifare',z.vuoto?'':daRif().length+(z.fatto?' ancora':' in tutto'),null,esciZ):titolo(z.tema?TEMI[z.tema][0]:'Problemi',z.q?'Difficoltà circa '+z.q.r:'',String(prog.pr)+(z.segnato&&z.delta?` (${z.delta>0?'+':'−'}${Math.abs(z.delta)})`:''),esciZ)},
@@ -4658,7 +4661,7 @@ const PRO={ora:()=>Z.p,girata:()=>Z.vuoto?false:Z.tipo==='miei'?Z.m&&Z.m.g.me===
 
 // ---- le coordinate: trovare una casa, dirne il nome, vedere i salti del cavallo
 const ESC={trova:['Trova la casa','Ti do il nome di una casa, tu la tocchi. Le lettere sono le colonne, i numeri le righe.',30],nome:['Che casa è?','Si accende una casa: scegli il suo nome fra i quattro in basso.',30],cavallo:['I salti del cavallo','Porta il cavallo sulla stella col minor numero di salti. Se ne usi di più, non vale.',60]},chiaveK=k=>k.tipo==='trova'?(k.nera?'b':'w'):k.tipo;
-function apriCoord(tipo,nera){zitto();regiaFerma();zittaVoce();chiudiI();ctx='impara';const[t,x,s]=ESC[tipo];K={tipo,nera:!!nera,punti:0,sb:0,on:false,c:'',s,stella:''};IN({tit:t,x:x+` Hai ${s===30?'trenta secondi':'un minuto'}.`,b:[['Via',viaCoord,1]]});tutto();scrollTo(0,0)}
+function apriCoord(tipo,nera){zitto();regiaFerma();zittaVoce();chiudiI();ctx='impara';const[t,x,s]=ESC[tipo];K={tipo,nera:!!nera,punti:0,sb:0,on:false,c:'',s,stella:''};IN({tit:t,x:x+` Hai ${s===30?'trenta secondi':'un minuto'}.`,b:[['Via',viaCoord,1]]});tutto();scorri(0,0)}
 function viaCoord(){const k=K;k.on=true;k.punti=k.sb=0;k.fine=Date.now()+k.s*1000;clearInterval(k.t);k.t=setInterval(()=>{if(K!==k)return clearInterval(k.t);const s=$('conto');if(s)s.textContent=Math.max(0,Math.ceil((k.fine-Date.now())/1000));if(Date.now()>k.fine){clearInterval(k.t);k.on=false;k.p=null;k.stella='';sel=-1;QI().segni=[];const q=chiaveK(k),v=prog.coord[q]||0,rec=k.punti>v;if(rec)prog.coord[q]=k.punti;
   IN({tit:k.tipo==='cavallo'?k.punti+(k.punti===1?' stella presa':' stelle prese'):k.punti+(k.punti===1?' casa giusta':' case giuste'),tono:'si',x:rec?'È il tuo record.':'Il tuo record è '+Math.max(v,k.punti)+'.',b:[['Ancora',viaCoord,1],k.tipo==='trova'?['Dal lato '+(k.nera?'bianco':'nero'),()=>apriCoord('trova',!k.nera)]:null].filter(Boolean)});tutto();di(testoN())}},250);nuovaCasa()}
 // quanti salti servono al cavallo per andare da una casa all'altra
@@ -4714,7 +4717,7 @@ const primoNome=z=>{while(z&&!z.r)z=Object.values(z.f).sort((a,b)=>b.n-a.n)[0];r
 // come può continuare: le mosse del catalogo da qui, dalle più ricche di varianti
 function vieO(o){const z=nodoO(o);if(!z)return null;nomeO(o);const qui_=o.nomi&&o.nomi[o.i]||z.r,V=Object.values(z.f).sort((a,b)=>b.n-a.n);if(!V.length)return null;const una=v=>{const r=v.r||primoNome(v),t=!r||!qui_||r.fam!==qui_.fam?r?nomeR(r):'':r.v===qui_.v?'Stessa variante':Mai(qui_.v&&r.v.startsWith(qui_.v+', ')?r.v.slice(qui_.v.length+2):r.v||r.fam.n);return{s:v.s,t,n:v.n,f:()=>{const u=o.pp[o.i].leg.find(m=>nudoS(M.dopo(o.pp[o.i].fen,m.u).san)===nudoS(v.s));if(u)muoviO(u.u)}}};
   const L_=(o.tutte?V:V.slice(0,4)).map(una);if(!o.tutte&&V.length>4)L_.push({s:'…',t:`Altre ${V.length-4}`,n:0,f:()=>{o.tutte=true;notaO();tutto()}});return L_}
-function apriO(s,{prova_,da=0,giro}={}){zitto();regiaFerma();zittaVoce();if(!O)posAp=scrollY;chiudiI();ctx='impara';const o=O={s,i:0,nera:s.c==='b',prova:!!prova_,sb:0,giro:!!giro};lineaO(o,s.m.split(' '));o.i=prova_?0:Math.min(da,o.ms.length);if(LB.stato!=='si')catalogo().then(()=>{if(O===o){o.nomi=null;if(!Reg.on){notaO();tutto()}}});notaO();tutto();scrollTo(0,0);return o}
+function apriO(s,{prova_,da=0,giro}={}){zitto();regiaFerma();zittaVoce();if(!O)posAp=quota();chiudiI();ctx='impara';const o=O={s,i:0,nera:s.c==='b',prova:!!prova_,sb:0,giro:!!giro};lineaO(o,s.m.split(' '));o.i=prova_?0:Math.min(da,o.ms.length);if(LB.stato!=='si')catalogo().then(()=>{if(O===o){o.nomi=null;if(!Reg.on){notaO();tutto()}}});notaO();tutto();scorri(0,0);return o}
 let posAp=0;
 function apriStudio(id,prova_){const o=apriO(STUDIO.find(x=>x.id===id),{prova_});if(prova_){di(testoN());tocNero()}else regiaParti(sceneO(o),0)}
 // una riga del catalogo si apre sulla posizione finale; col play riparte dall'inizio, commentata
@@ -4722,7 +4725,7 @@ const rigaS=r=>({id:'',t:r.fam.n,d:Mai(r.v||mosseT(r.ms)),c:r.ms.length%2?'w':'b
 function apriRiga(r){const o=apriO(rigaS(r),{da:99});di(testoN());return o}
 // la linea principale di una famiglia: quella spiegata, se c'è, altrimenti la strada con più varianti
 function apriFam(F_){if(SPIEGA[F_.n])return apriStudio(SPIEGA[F_.n]);const S_=[...F_.m.ms];let z=LB.rad;for(const s of S_)z=z.f[nudoS(s)];while(S_.length<10){const v=Object.values(z.f).sort((a,b)=>b.n-a.n)[0];if(!v)break;S_.push(v.s);z=v}const o=apriO({...rigaS(F_.m),m:S_.join(' ')});regiaParti(sceneO(o),0)}
-const chiudiO=()=>{const y=posAp;chiudiI();tutto();scrollTo(0,y)};
+const chiudiO=()=>{const y=posAp;chiudiI();tutto();scorri(0,y)};
 const sceneO=o=>({fin:o.ms.length,testo:async k=>k?testoO(o,k):o.s.x?`${o.s.t}. ${o.s.d}. La giochi col ${o.nera?'nero':'bianco'}.`:`${nomeO({...o,i:o.ms.length}).t}. ${o.s.d}.`,mostra(k,x){if(O!==o)return;o.i=k;notaO(x);if(ctx==='impara')tutto(true)},finita(){if(O!==o)return;if(o.s.id)prog.studi[o.s.id]=Math.max(1,prog.studi[o.s.id]||0);notaO();if(ctx==='impara')tutto()}});
 // ---- a memoria, e il ripasso: chi non sbaglia rivede la linea dopo sempre più giorni, chi sbaglia il giorno dopo
 const GIORNI=[1,3,7,16,35,90],oggi=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),chiaveO=o=>o.s.id&&!o.fuori?o.s.id:sansO(o).join(' ')+'|'+(o.nera?'b':'w');
@@ -4802,8 +4805,8 @@ function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.no
 const sceneG=(g,da)=>{let fin=g.sc.findIndex((z,i)=>i>=da&&z.q);if(fin<0)fin=g.sc.length-1;return{fin,testo:async k=>{const z=g.sc[k];return z.x?{x:z.x,prima:z.prima||0,dopo:z.dopo||0}:{x:'',muta:true}},
   mostra(k,x){if(Gg!==g)return;const mossa=mostraG(g,k,x);if(ctx==='impara')tutto(mossa)},finita(){if(Gg===g)g.sc[fin].q?chiediG(g):fineG(g)}}};
 const raccontaG=(g,k)=>{spegniQ(g);if(!k){g.nome=g.sa;g.prese=0}regiaParti(sceneG(g,k),k)};
-let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=scrollY;daG=ctx==='impara'&&/^chi:/.test(dentro)?dentro:''}chiudiI();ctx='impara';casa=true;const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scrollTo(0,0);raccontaG(g,0)}
-function chiudiG(){const y=posG;chiudiI();dentro=daG;casa=true;tutto();scrollTo(0,y)}
+let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=quota();daG=ctx==='impara'&&/^chi:/.test(dentro)?dentro:''}chiudiI();ctx='impara';casa=true;const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scorri(0,0);raccontaG(g,0)}
+function chiudiG(){const y=posG;chiudiI();dentro=daG;casa=true;tutto();scorri(0,y)}
 // ---- la domanda resta scritta finché non si risponde: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
 const spegniQ=g=>{if(g&&g.q){clearTimeout(g.q.t);g.q=null}},vediG=g=>['Fammela vedere',()=>raccontaG(g,g.i+1),1];
 function chiediG(g){const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:g.sc[g.i].x.split(/(?<=[.?!]) /).slice(-2).join(' '),mot:'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}
@@ -4884,7 +4887,7 @@ const disegno=(n,alt)=>{const i=new Image;i.decoding='async';i.src='img/'+n+'.we
 const conV=x=>x==null?'–':Number(x).toFixed(1).replace('.',',');
 // gli errori di chi impara, da segnare con una bandiera
 const sbagliE=a=>a.g.mosse.map((_,i)=>i).filter(i=>a.note[i]&&mio(a,i)&&STOP.test(a.note[i].v)).sort((x,y)=>a.note[y].l-a.note[x].l).slice(0,5).map(i=>i+1).sort((x,y)=>x-y);
-const scheda=k=>{regiaFerma();if(!A)return;A.ramo=A.prova=null;A.tab=k;if(k==='commento')notaSe();if(k==='motore')vivoK='';tutto();scrollTo(0,0)};
+const scheda=k=>{regiaFerma();if(!A)return;A.ramo=A.prova=null;A.tab=k;if(k==='commento')notaSe();if(k==='motore')vivoK='';tutto();scorri(0,0)};
 
 // ---------- la partita
 function testaG(){const p=F.gioca.ora(),io=S.mode==='0'||S.me==='w',b=el('span','bottini');for(const x of[!io,io]){const q=presi(x,p);if(q.childElementCount)b.append(q)}const k=Math.min(1,(Math.min(innerWidth,560)-(S.oro?258:164))/({primi:18.5,incisi:15.5}[S.aspetto.pezzi]||17)/(b.querySelectorAll('.pz').length||1));b.style.setProperty('--stretta',k.toFixed(3));b.style.setProperty('--piccola',Math.max(.76,k).toFixed(3));const d=insegna(S.mode==='0'?'Due giocatori':AVV[S.mode],b.childElementCount?b:null,apriDlg,null,altroGioco),o=orologioC(S.flip?'w':'b');if(o)d.insertBefore(o,d.lastChild);return d}
@@ -4920,7 +4923,7 @@ function pagFine(){const a=A,g=a.g,due=g.mode==='0',ok=intera(a),sx=due||g.me===
     for(const[k,x,y]of Q){const e=el('div','classe'+(STOP.test(k)?' male':'')),un=(n,c)=>{const s=el('span',c+(n?'':' z')),i=el('i');i.style.setProperty('--n',n/mx);s.append(el('b','',n),i);return s};e.append(un(x,'sx'),el('span','',TIPI[k][1]),un(y,'dx'));c.append(e)}f.append(c);
     const st=striscia(valori(a),null,i=>{a.tab='commento';vaiI(i)},sbagliE(a));f.append(st);
     const ko=g.mosse.map((_,i)=>i).filter(i=>mio(a,i)&&MALE.test(a.note[i].v)).sort((x,y)=>a.note[y].l-a.note[x].l).slice(0,4).sort((x,y)=>x-y);if(ko.length){const d=el('div','momenti');for(const i of ko){const b=bott(null,()=>{a.tab='commento';vaiI(i+1)});b.innerHTML='<svg viewBox="0 0 15 18" aria-hidden="true"><path d="M1.500 1v16.500"/><path class="tela_" d="M2 1 14 5.500 2 10z"/></svg>';b.append(el('b','',num(i)+a.pp[i+1].san),el('span','',breveR(a.note[i],due)));d.append(b)}f.append(d)}}
-  const t=el('div','tasti');t.append(bott('Riguardala',()=>{a.tab='commento';regiaParti(sceneA(a),0);scrollTo(0,0)},'pieno'),bott(g.mode==='amico'?'Rivincita':'Rigioca',()=>rigioca(g),'panna'));f.append(t);
+  const t=el('div','tasti');t.append(bott('Riguardala',()=>{a.tab='commento';regiaParti(sceneA(a),0);scorri(0,0)},'pieno'),bott(g.mode==='amico'?'Rivincita':'Rigioca',()=>rigioca(g),'panna'));f.append(t);
   const fn=ok&&daSolo()?finisci(a):null,fin=fn?fn.t:ok&&a.finale,lz=fn?fn.lez.slice(0,2):ok?a.lez:[];if(fin){const d=el('div','detto');d.append(el('h2','','Il maestro dice'),ricco(el('p'),fin));if(lz.length){const z=el('div','az');for(const id of lz)if(lezione(id))z.append(bott('Lezione: '+lezione(id).t,()=>apri(id)));d.append(z)}f.append(d)}
   const giu=el('div','infondo');giu.append(bott('Copia le mosse',e=>copiaPgn(a,e.currentTarget),'testo'));if(!g.bozza)giu.append(bott('Togli dall’archivio',e=>togliA(a,e.currentTarget),'testo'));f.append(giu);return r}
 function rigioca(g){if(g.mode==='amico')return rivincitaDi(g);const m=AVV[g.mode]||g.mode==='0'?g.mode:S.mode;S.tempo=g.oro||[0,0];if(S.mosse.length>1&&!PART().fine){apriDlg();$('md').value=m;testoDlg();return}S.mode=m;chiudiA();nuova(g.me)}
@@ -4970,8 +4973,8 @@ function disegnaAspetto(){if($('aspetto').hidden)return;const a=S.aspetto,tab=[[
   q.replaceChildren(...r);document.documentElement.style.setProperty('--scala',(innerWidth>=860?(innerWidth-428-52)/innerWidth:Math.max(.3,Math.min(.72,(innerHeight-$('aspetto').offsetHeight-34-bordi())/innerHeight))).toFixed(3));if(stessa)c.scrollLeft=prima;const pr=c.querySelector('[aria-pressed=true]');if(pr&&(pr.offsetLeft+pr.offsetWidth>c.scrollLeft+c.clientWidth-10||pr.offsetLeft<c.scrollLeft))c.scrollLeft=pr.offsetLeft-22;disegni(q)}
 let chiusoDa=0,primaDi='';
 // per scegliere serve una scacchiera davanti: quella della partita, o quella che si stava riguardando
-function apriAspetto(){for(const d of document.querySelectorAll('dialog[open]'))d.close();chiede=false;if(F[ctx].pagina()){primaDi=ctx;ctx=daDove&&!F[daDove].pagina()?daDove:'gioca'}$('aspetto').hidden=$('fuori').hidden=false;document.documentElement.classList.add('aspetta');for(const s in PARTI.pezzi[1])Pezzi.prepara(s);tutto();scrollTo(0,0);disegnaAspetto();$('aspok').focus({preventScroll:true})}
-function chiudiAspetto(){if($('aspetto').hidden)return;$('aspetto').hidden=$('fuori').hidden=true;document.documentElement.classList.remove('aspetta');if(primaDi){ctx=primaDi;primaDi=''}tutto();scrollTo(0,0)}
+function apriAspetto(){for(const d of document.querySelectorAll('dialog[open]'))d.close();chiede=false;if(F[ctx].pagina()){primaDi=ctx;ctx=daDove&&!F[daDove].pagina()?daDove:'gioca'}$('aspetto').hidden=$('fuori').hidden=false;document.documentElement.classList.add('aspetta');for(const s in PARTI.pezzi[1])Pezzi.prepara(s);tutto();scorri(0,0);disegnaAspetto();$('aspok').focus({preventScroll:true})}
+function chiudiAspetto(){if($('aspetto').hidden)return;$('aspetto').hidden=$('fuori').hidden=true;document.documentElement.classList.remove('aspetta');if(primaDi){ctx=primaDi;primaDi=''}tutto();scorri(0,0)}
 $('aspok').onclick=$('fuori').onclick=chiudiAspetto;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aspetto').hidden){e.preventDefault();chiudiAspetto()}});
 // ---------- solo nella versione per GitHub: installarla come un'app, aprirla senza rete, tenerla aggiornata
@@ -5095,9 +5098,9 @@ function archiviaR(g){if(g.n>3&&g.ris&&!ARCH.has(idR(g)))salvaPartita(schedaR(g)
 const rivediR=g=>{if(!SF.stato)iniziaSF();apriAnalisi(ARCH.get(idR(g))||schedaR(g),{tab:'riepilogo'})};
 
 // ---------- aprire e lasciare
-function apriR(id){const g=Rete.L.get(id);if(!g)return;regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;avvisoR=guaioT='';copiatoR=false;sel=-1;Object.assign(Rete,{aperta:id,nuova:false,con:null,invito:null,vista:null,gira:false});ctx='rete';salvaR();notiziaR();tutto();scrollTo(0,0);filoR();svegliaR();titoloR();if(g.stato!=='finita'&&Date.now()-g.t0>3000)chiediR(g)}
-function vaiR(x){regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;guaioT='';sel=-1;Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null,...x});ctx='rete';salvaR();tutto();scrollTo(0,0);filoR();svegliaR();titoloR()}
-function lasciaR(){Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null});salvaR();ctx='gioca';sel=-1;tutto();scrollTo(0,0);filoR();svegliaR();titoloR();if(primaVolta())apriBenv('ciao')}
+function apriR(id){const g=Rete.L.get(id);if(!g)return;regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;avvisoR=guaioT='';copiatoR=false;sel=-1;Object.assign(Rete,{aperta:id,nuova:false,con:null,invito:null,vista:null,gira:false});ctx='rete';salvaR();notiziaR();tutto();scorri(0,0);filoR();svegliaR();titoloR();if(g.stato!=='finita'&&Date.now()-g.t0>3000)chiediR(g)}
+function vaiR(x){regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;guaioT='';sel=-1;Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null,...x});ctx='rete';salvaR();tutto();scorri(0,0);filoR();svegliaR();titoloR()}
+function lasciaR(){Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null});salvaR();ctx='gioca';sel=-1;tutto();scorri(0,0);filoR();svegliaR();titoloR();if(primaVolta())apriBenv('ciao')}
 const sfidaR=con=>conProfiloR(()=>{Object.assign(Trova,{q:'',di:'-',L:null,guaio:'',riga:!Io.visibile,avvisi:!Io.avvisi});guaioV='';vaiR({nuova:true,con:con||null})}),conProfiloR=f=>Io.nome?f():apriBenv('profilo',f);
 async function occupa(k,f){if(occupatoR)return;occupatoR=k;guaioT='';tutto();try{await f()}catch(e){guaioT=guaioR(e)}occupatoR='';if(ctx==='rete')tutto()}
 const creaR=()=>occupa('crea',async()=>{await iscriviR();const[base,inc]=sceltaR.t,r=await chiamaR('sfida',{scelta:sceltaR.colore,base,inc,...(Rete.con?{con:Rete.con.id}:{})});if(r.no)throw r;arrivaR(r.p,{io:true});apriR(r.p.id)});
@@ -5364,7 +5367,7 @@ perNome=()=>Io.nome&&!nuovePartite?'Ciao '+primoR(Io.nome)+'. ':'';
 const Benv={passo:'',poi:null,invito:null,guaio:'',voluta:false};primaVolta=()=>!cassetto('benvenuto');
 const PROMESSE=[['wp','Ti trovo un avversario','Dal principiante al campione: quanto è forte lo decidi tu.'],['bn','Ti seguo mentre giochi','Se una mossa ti costa cara ti fermo, e ti spiego perché.'],['wb','Riguardo la partita con te','Mossa per mossa, a voce: che cosa ha funzionato e che cosa no.'],['br','Ti alleno','Lezioni, problemi e aperture, al tuo passo.'],['wk','Ti faccio sfidare gli amici','Mandi un link, e giocate ognuno dal suo telefono.']];
 function apriBenv(p,x){Object.assign(Benv,{passo:p,poi:typeof x==='function'?x:null,invito:p==='invito'?{codice:x,stato:'cerca'}:null,guaio:''});riempiModulo();for(const d of document.querySelectorAll('dialog[open]'))d.close();regiaFerma();zittaVoce();$('benvenuto').hidden=false;$('benvenuto').style.backgroundImage=S.aspetto.sfondo==='grafite'?'url(img/grafite.jpg)':'';$('app').inert=true;disegnaBenv();$('benvenuto').scrollTop=0;if(Benv.invito)leggiR(x).then(i=>{if(Benv.passo==='invito'){Benv.invito=i;disegnaBenv()}})}
-function chiudiBenv(){zittaProva();const b=$('benvenuto');$('app').inert=false;Benv.passo='';if(b.animate&&!calma())b.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'}).onfinish=()=>{if(!Benv.passo)b.hidden=true};else b.hidden=true;tutto();scrollTo(0,0)}
+function chiudiBenv(){zittaProva();const b=$('benvenuto');$('app').inert=false;Benv.passo='';if(b.animate&&!calma())b.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'}).onfinish=()=>{if(!Benv.passo)b.hidden=true};else b.hidden=true;tutto();scorri(0,0)}
 const passoB=p=>{zittaProva();Benv.passo=p;Benv.guaio='';disegnaBenv();$('benvenuto').scrollTop=0};
 // finito: si torna alla scacchiera, e quello che manca continua a scaricarsi sullo sfondo
 function fineBenv(){if(!salvaModulo()){Benv.guaio='Mi serve almeno un nome.';return disegnaBenv()}const poi=Benv.poi,p=Benv.passo;if(p==='profilo'&&!poi)segnaBenv();if(ctx==='gioca'&&!S.mosse.length)GN(saluto());chiudiBenv();if(p==='profilo'&&Modulo.visibile!==!!Io.visibile)fattiTrovare(Modulo.visibile).then(ok=>{if(!ok&&guaioV)notiziaR(guaioV,'Vedi',()=>vaiA('profilo'))});if(poi)poi();else if(p==='profilo'&&ctx==='gioca'&&!S.mosse.length&&usaLib())di(C.gioca.N.x)}
@@ -5413,7 +5416,7 @@ $('md').onchange=testoDlg;$('nw-no').onclick=()=>{const m=$('md').value;$('dlg')
 $('versoaspetto').onclick=apriAspetto;$('versovoce').onclick=apriVoci;$('chiudi').innerHTML=svg('x');$('chiudi').onclick=()=>apriChiedi(false);$('chiedi').querySelector('[type=submit]').innerHTML=svg('invia');
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const b of d.querySelectorAll('.chiudi'))b.onclick=()=>d.close()}
 $('lavoce').addEventListener('close',()=>{zittaProva();salva();if(!F[ctx].pagina())maestro()});
-addEventListener('scroll',velo,{passive:true});addEventListener('resize',()=>{rimisura();if(!F[ctx].pagina())prova(andamento);disegni($('tavolo'));if(!$('aspetto').hidden)disegnaAspetto()});new ResizeObserver(rimisura).observe($('schermo'));document.fonts&&document.fonts.ready.then(rimisura);
+$('app').addEventListener('scroll',velo,{passive:true});addEventListener('resize',()=>{rimisura();if(!F[ctx].pagina())prova(andamento);disegni($('tavolo'));if(!$('aspetto').hidden)disegnaAspetto()});new ResizeObserver(rimisura).observe($('schermo'));document.fonts&&document.fonts.ready.then(rimisura);
 $('altop').onclick=()=>{S.parla=!S.parla;smetti();pulsantiVoce();cambiaVoce(voceOn());if(!S.parla&&Vm)Vm.chiudi();tutto()};
 $('provavoce').onclick=()=>di(SALUTO,{forza:true,regia:true});
 $('timbro').onchange=e=>{S.timbro=e.target.value;voceNota='';zittaVoce();cambiaTimbro();if($('lavoce').open)disegnaVoci();$('provavoce').click()};$('ritmo').onchange=e=>{S.ritmo=+e.target.value;if(T&&T.setRate)T.setRate(S.ritmo).catch(()=>{});$('provavoce').click();salva()};
@@ -5426,6 +5429,11 @@ addEventListener('keydown',()=>{document.documentElement.dataset.tasti=''},true)
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;const f=ctx==='analisi'&&A&&!A.ramo&&!A.prova&&!A.libera;if(f&&e.key==='ArrowRight'){e.preventDefault();vaiI(A.i+1)}else if(f&&e.key==='ArrowLeft'){e.preventDefault();vaiI(A.i-1)}});
 
 // niente zoom, né con le dita né col doppio tocco: la pagina si comporta come un'app (il resto lo fa touch-action, in cima allo stile)
+// su iPhone, chiusa la tastiera, lo schermo dell'app può restare spostato o più corto di prima: lo si rimette a posto. Più corto resta finché qualcosa di grande quanto lo schermo non si spegne e riaccende
+let altoMax=0,largoMax=0;const staScrivendo=()=>{const e=document.activeElement;return!!e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)};
+function riaggancia(){const v=window.visualViewport;if(innerWidth!==largoMax){largoMax=innerWidth;altoMax=0}altoMax=Math.max(altoMax,innerHeight);if(staScrivendo())return;if(window.scrollY||v&&v.offsetTop>0)window.scrollTo(0,0);
+  if(navigator.standalone===true&&innerHeight<altoMax-4){const a=$('app'),y=a.scrollTop;a.style.display='none';void a.offsetHeight;a.style.display='';a.scrollTop=y;rimisura()}}
+riaggancia();for(const e of['focusout','visibilitychange','pageshow'])addEventListener(e,()=>{for(const t of[80,400,900])setTimeout(riaggancia,t)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(riaggancia,120));
 for(const e of['gesturestart','gesturechange'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 
 // ---------- salvare e riprendere

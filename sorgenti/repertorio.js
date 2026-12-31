@@ -28,7 +28,7 @@ const primoNome=z=>{while(z&&!z.r)z=Object.values(z.f).sort((a,b)=>b.n-a.n)[0];r
 // come può continuare: le mosse del catalogo da qui, dalle più ricche di varianti
 function vieO(o){const z=nodoO(o);if(!z)return null;nomeO(o);const qui_=o.nomi&&o.nomi[o.i]||z.r,V=Object.values(z.f).sort((a,b)=>b.n-a.n);if(!V.length)return null;const una=v=>{const r=v.r||primoNome(v),t=!r||!qui_||r.fam!==qui_.fam?r?nomeR(r):'':r.v===qui_.v?'Stessa variante':Mai(qui_.v&&r.v.startsWith(qui_.v+', ')?r.v.slice(qui_.v.length+2):r.v||r.fam.n);return{s:v.s,t,n:v.n,f:()=>{const u=o.pp[o.i].leg.find(m=>nudoS(M.dopo(o.pp[o.i].fen,m.u).san)===nudoS(v.s));if(u)muoviO(u.u)}}};
   const L_=(o.tutte?V:V.slice(0,4)).map(una);if(!o.tutte&&V.length>4)L_.push({s:'…',t:`Altre ${V.length-4}`,n:0,f:()=>{o.tutte=true;notaO();tutto()}});return L_}
-function apriO(s,{prova_,da=0,giro}={}){zitto();regiaFerma();zittaVoce();if(!O)posAp=scrollY;chiudiI();ctx='impara';const o=O={s,i:0,nera:s.c==='b',prova:!!prova_,sb:0,giro:!!giro};lineaO(o,s.m.split(' '));o.i=prova_?0:Math.min(da,o.ms.length);if(LB.stato!=='si')catalogo().then(()=>{if(O===o){o.nomi=null;if(!Reg.on){notaO();tutto()}}});notaO();tutto();scrollTo(0,0);return o}
+function apriO(s,{prova_,da=0,giro}={}){zitto();regiaFerma();zittaVoce();if(!O)posAp=quota();chiudiI();ctx='impara';const o=O={s,i:0,nera:s.c==='b',prova:!!prova_,sb:0,giro:!!giro};lineaO(o,s.m.split(' '));o.i=prova_?0:Math.min(da,o.ms.length);if(LB.stato!=='si')catalogo().then(()=>{if(O===o){o.nomi=null;if(!Reg.on){notaO();tutto()}}});notaO();tutto();scorri(0,0);return o}
 let posAp=0;
 function apriStudio(id,prova_){const o=apriO(STUDIO.find(x=>x.id===id),{prova_});if(prova_){di(testoN());tocNero()}else regiaParti(sceneO(o),0)}
 // una riga del catalogo si apre sulla posizione finale; col play riparte dall'inizio, commentata
@@ -36,7 +36,7 @@ const rigaS=r=>({id:'',t:r.fam.n,d:Mai(r.v||mosseT(r.ms)),c:r.ms.length%2?'w':'b
 function apriRiga(r){const o=apriO(rigaS(r),{da:99});di(testoN());return o}
 // la linea principale di una famiglia: quella spiegata, se c'è, altrimenti la strada con più varianti
 function apriFam(F_){if(SPIEGA[F_.n])return apriStudio(SPIEGA[F_.n]);const S_=[...F_.m.ms];let z=LB.rad;for(const s of S_)z=z.f[nudoS(s)];while(S_.length<10){const v=Object.values(z.f).sort((a,b)=>b.n-a.n)[0];if(!v)break;S_.push(v.s);z=v}const o=apriO({...rigaS(F_.m),m:S_.join(' ')});regiaParti(sceneO(o),0)}
-const chiudiO=()=>{const y=posAp;chiudiI();tutto();scrollTo(0,y)};
+const chiudiO=()=>{const y=posAp;chiudiI();tutto();scorri(0,y)};
 const sceneO=o=>({fin:o.ms.length,testo:async k=>k?testoO(o,k):o.s.x?`${o.s.t}. ${o.s.d}. La giochi col ${o.nera?'nero':'bianco'}.`:`${nomeO({...o,i:o.ms.length}).t}. ${o.s.d}.`,mostra(k,x){if(O!==o)return;o.i=k;notaO(x);if(ctx==='impara')tutto(true)},finita(){if(O!==o)return;if(o.s.id)prog.studi[o.s.id]=Math.max(1,prog.studi[o.s.id]||0);notaO();if(ctx==='impara')tutto()}});
 // ---- a memoria, e il ripasso: chi non sbaglia rivede la linea dopo sempre più giorni, chi sbaglia il giorno dopo
 const GIORNI=[1,3,7,16,35,90],oggi=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),chiaveO=o=>o.s.id&&!o.fuori?o.s.id:sansO(o).join(' ')+'|'+(o.nera?'b':'w');

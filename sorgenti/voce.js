@@ -59,7 +59,7 @@ function pulsantiVoce(){const a=$('altop'),on=voceOn(),c=cePer(),prima=document.
 // il posto dell'altoparlante dev'essere visibile prima di chiedere all'app di disegnarlo
 async function mettiSlot(){if(!T||!T.soundButton)return false;$('suono').classList.remove('vuoto');const r=await T.soundButton(sceltaTel()||usaLib()?null:$('suono'),{tone:tono()}).catch(()=>false);if(r)suono.drawn=true;return r}
 // voce spenta: lo dice, indica l'altoparlante e aspetta; appena è acceso fa quello che doveva fare
-function chiama(f,muta,no){chiamata={f,muta,no:no||'Vai senza voce',c:ctx};mettiSlot();$('suono').classList.add('chiama');tutto();if(scrollY>8)scrollTo({top:0,behavior:'smooth'})}
+function chiama(f,muta,no){chiamata={f,muta,no:no||'Vai senza voce',c:ctx};mettiSlot();$('suono').classList.add('chiama');tutto();if(quota()>8)scorri({top:0,behavior:'smooth'})}
 function smetti(){chiamata=null;$('suono').classList.remove('chiama')}
 function accenna(){if(accennato||!cePer())return;accennato=true;$('suono').classList.add('chiama');setTimeout(()=>{if(!chiamata)$('suono').classList.remove('chiama')},7000)}
 const invito=()=>chiamata.attende?{x:'Un attimo, preparo la voce…'}:{tit:'Accendi la voce',x:'Tocca l’altoparlante qui in alto e comincio a parlare. Si spegne da solo ogni volta che la pagina si riapre.',b:[[chiamata.no,()=>{const m=chiamata.muta;smetti();m()}],...(telVoci.length?[['Usa la voce del '+mioTel(),()=>{const f=chiamata.f;S.timbro='tel:'+telVoci[0].name;S.parla=true;smetti();cambiaTimbro();f()}]]:[]),...(Vm&&Vm.stato!=='senza'?[['Scegli un’altra voce',()=>{smetti();tutto();apriVoci()}]]:[])]};

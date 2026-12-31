@@ -19,9 +19,9 @@ function archiviaR(g){if(g.n>3&&g.ris&&!ARCH.has(idR(g)))salvaPartita(schedaR(g)
 const rivediR=g=>{if(!SF.stato)iniziaSF();apriAnalisi(ARCH.get(idR(g))||schedaR(g),{tab:'riepilogo'})};
 
 // ---------- aprire e lasciare
-function apriR(id){const g=Rete.L.get(id);if(!g)return;regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;avvisoR=guaioT='';copiatoR=false;sel=-1;Object.assign(Rete,{aperta:id,nuova:false,con:null,invito:null,vista:null,gira:false});ctx='rete';salvaR();notiziaR();tutto();scrollTo(0,0);filoR();svegliaR();titoloR();if(g.stato!=='finita'&&Date.now()-g.t0>3000)chiediR(g)}
-function vaiR(x){regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;guaioT='';sel=-1;Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null,...x});ctx='rete';salvaR();tutto();scrollTo(0,0);filoR();svegliaR();titoloR()}
-function lasciaR(){Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null});salvaR();ctx='gioca';sel=-1;tutto();scrollTo(0,0);filoR();svegliaR();titoloR();if(primaVolta())apriBenv('ciao')}
+function apriR(id){const g=Rete.L.get(id);if(!g)return;regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;avvisoR=guaioT='';copiatoR=false;sel=-1;Object.assign(Rete,{aperta:id,nuova:false,con:null,invito:null,vista:null,gira:false});ctx='rete';salvaR();notiziaR();tutto();scorri(0,0);filoR();svegliaR();titoloR();if(g.stato!=='finita'&&Date.now()-g.t0>3000)chiediR(g)}
+function vaiR(x){regiaFerma();zitto();zittaVoce();if(A)chiudiA();chiede=false;guaioT='';sel=-1;Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null,...x});ctx='rete';salvaR();tutto();scorri(0,0);filoR();svegliaR();titoloR()}
+function lasciaR(){Object.assign(Rete,{aperta:'',nuova:false,con:null,invito:null,vista:null});salvaR();ctx='gioca';sel=-1;tutto();scorri(0,0);filoR();svegliaR();titoloR();if(primaVolta())apriBenv('ciao')}
 const sfidaR=con=>conProfiloR(()=>{Object.assign(Trova,{q:'',di:'-',L:null,guaio:'',riga:!Io.visibile,avvisi:!Io.avvisi});guaioV='';vaiR({nuova:true,con:con||null})}),conProfiloR=f=>Io.nome?f():apriBenv('profilo',f);
 async function occupa(k,f){if(occupatoR)return;occupatoR=k;guaioT='';tutto();try{await f()}catch(e){guaioT=guaioR(e)}occupatoR='';if(ctx==='rete')tutto()}
 const creaR=()=>occupa('crea',async()=>{await iscriviR();const[base,inc]=sceltaR.t,r=await chiamaR('sfida',{scelta:sceltaR.colore,base,inc,...(Rete.con?{con:Rete.con.id}:{})});if(r.no)throw r;arrivaR(r.p,{io:true});apriR(r.p.id)});
