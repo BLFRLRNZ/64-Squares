@@ -19,7 +19,7 @@ function tempoR(g,l){const t=giorniR(g)?g.inc*864e5:g['t'+l];if(g.stato!=='gioca
 
 // ---------- l'arbitro: una richiesta, una risposta. Se la rete manca, l'errore lo raccoglie chi ha chiamato
 async function chiamaR(fa,x={},ultima){const c=new AbortController(),t=setTimeout(()=>c.abort(),13000);let r;
-  try{const q=await fetch(`${RETE.casa}/functions/v1/gioco?forceFunctionRegion=${RETE.zona}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:Io.campana||fa==='profilo'?[Io.id,Io.seg]:undefined,fa,...x}),signal:c.signal,keepalive:fa==='qui'||fa==='zaino'&&document.hidden});r=await q.json()}finally{clearTimeout(t)}
+  try{const q=await fetch(`${RETE.casa}/functions/v1/gioco?forceFunctionRegion=${RETE.zona}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:Io.campana||fa==='profilo'?[Io.id,Io.seg]:undefined,fa,...x}),signal:c.signal,keepalive:fa==='qui'||fa==='cerca'&&!!x.via||fa==='zaino'&&document.hidden});r=await q.json()}finally{clearTimeout(t)}
   if(!r||r.no==='guasto'||r.no==='occupata'||r.message)throw Error('arbitro');
   // con un account vuol dire che da un altro telefono si è cambiata la password: qui si deve rientrare. Senza, che il profilo è stato cancellato perché non lo si usava da mesi: si rifà uguale
   if(r.no==='chi'&&Io.nick){fuoriC();return r}
@@ -31,7 +31,7 @@ async function iscriviR(forza,chiesto){if(Io.id&&Io.campana&&!Io.daMandare&&!for
 
 // ---------- una partita come la racconta l'arbitro: vale la più recente, e da quello che è cambiato si capisce che cosa è successo
 function arrivaR(p,o={}){const g=Rete.L.get(p.id),t0=Date.now();
-  if(!g){const n={...p,t0,invio:null};Rete.L.set(p.id,n);salvaR();filoR();if(!o.io)eventoR(p.stato==='finita'?'vecchia':p.stato==='attesa'&&!p.mia?'sfida':'',n);return n}
+  if(!g){const n={...p,t0,invio:null};Rete.L.set(p.id,n);salvaR();filoR();if(!o.io)eventoR(p.stato==='finita'?'vecchia':p.stato==='attesa'&&!p.mia?'sfida':p.trovata&&p.stato==='gioca'&&p.n<2&&(!p.base||Date.now()-p.nata<120000)?'trovato':'',n);return n}
   if(p.v<g.v)return g;const e={stato:g.stato,n:g.n,patta:g.patta,v:g.v,seguito:g.seguito};Object.assign(g,p,{t0,lui:p.lui||g.lui,codice:p.codice||g.codice});if(g.invio&&(g.stato!=='gioca'||g.n!==g.invio.n))g.invio=null;
   const t=e.stato!==g.stato?{gioca:'comincia',finita:'fine',annullata:'annullata'}[g.stato]:g.n>e.n?(g.n%2?'w':'b')!==g.me?'mossa':'altro':g.patta!==e.patta?g.patta===altroL(g.me)?'patta':!g.patta&&e.patta===g.me?'rifiuto':'altro':g.v!==e.v?'altro':'';
   salvaR();filoR();if(t)eventoR(t,g,e,o);return g}
@@ -39,7 +39,7 @@ function arrivaR(p,o={}){const g=Rete.L.get(p.id),t0=Date.now();
 function persaR(g){if(!Rete.L.delete(g.id))return;if(Rete.aperta===g.id)Rete.aperta='';salvaR();filoR();eventoR('persa',g)}
 const chiediR=g=>{g.chiesto=Date.now();return chiamaR('stato',{g:g.id}).then(r=>{if(r.p)arrivaR(r.p);else if(r.no==='partita')persaR(g)}).catch(()=>{})};
 // tutte insieme: quando l'app si apre, quando torna la rete, quando il filo si riattacca
-function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}puntiR(r);const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;Rete.R=r.R||[];Rete.I=r.I||[];if(r.chat!==undefined&&r.chat!==(Io.chat!==false)){Io.chat=r.chat;salvaIo()}if(r.M&&r.M.length)arrivanoM(r.M);contoR(r.conto);for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
+function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}puntiR(r);const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;Rete.R=r.R||[];Rete.I=r.I||[];if(r.chat!==undefined&&r.chat!==(Io.chat!==false)){Io.chat=r.chat;salvaIo()}if(r.M&&r.M.length)arrivanoM(r.M);contoR(r.conto);allineaQ(r);for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
 
 // ---------- la mossa: si vede subito, e intanto viaggia. Se la rete manca si riprova finché non arriva, anche riaprendo l'app
 function muoviR(g,u){g.invio={n:g.n,u,ms:g.da+Date.now()-g.t0,t:Date.now()};salvaR();spedisciR(g)}
@@ -51,7 +51,7 @@ async function spedisciR(g){if(g.spedendo)return;g.spedendo=true;let pausa_=700;
 // Se cade si riattacca da solo, e quello che si è perso si rilegge; finché manca, ogni tanto si chiede all'arbitro (battitoR)
 const Filo={ws:null,pronto:false,saputo:0,n:0,sale:new Map(),qui:new Map(),cuore:0,silenzi:0,tenta:0,t:0};
 const manda_=(topic,event,payload,j)=>{const ref=String(++Filo.n);Filo.ws.send(JSON.stringify({topic,event,payload,ref,join_ref:j||(event==='phx_join'?ref:null)}));return ref};
-function filoR(){const g=apertaR(),vuole=!!Io.campana&&navigator.onLine!==false&&(inCorsoR().length>0||(Rete.A.length>0||Io.visibile||Io.avvisi)&&!document.hidden||!!g&&ctx==='rete'&&g.stato==='finita');clearTimeout(Filo.t);
+function filoR(){const g=apertaR(),vuole=!!Io.campana&&navigator.onLine!==false&&(inCorsoR().length>0||(Rete.A.length>0||Io.visibile||Io.avvisi||Coda.on||Coda.G.length>0)&&!document.hidden||!!g&&ctx==='rete'&&g.stato==='finita');clearTimeout(Filo.t);
   if(!vuole){if(Filo.ws){const w=Filo.ws;Filo.ws=null;staccaR();w.close()}return}if(!Filo.ws)return attaccaR();if(Filo.ws.readyState===1)saleR()}
 function staccaR(){Filo.pronto=false;Filo.saputo=0;clearInterval(Filo.cuore);Filo.sale.clear();Filo.qui.clear()}
 function attaccaR(){let w;try{w=Filo.ws=new WebSocket(`${RETE.casa.replace('https','wss')}/realtime/v1/websocket?apikey=${RETE.chiave}&vsn=1.0.0`)}catch(e){return}

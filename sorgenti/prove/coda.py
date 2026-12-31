@@ -1,0 +1,30 @@
+# Trovare un avversario: la scelta del tempo, l'attesa, l'incontro, le ricerche a giorni, e che cosa si può fare con chi si è trovato.   python3 sorgenti/prove/coda.py
+# L'arbitro è in memoria e non ha il filo degli avvisi: l'incontro lo dice la domanda successiva. Serve @electric-sql/pglite, come per server.mjs
+from comune import *
+porta=arbitro_finto();IO={'nome':'Prova Anna','paese':'IT','foto':'','dal':'2026-12-31T00:00:00Z','livello':800};FOTO=os.environ.get('FOTO')
+foto=lambda g,n:FOTO and g.screenshot(path=f'{FOTO}/{n}.png');mie=lambda x:x.fa('mie');cerca=lambda x,b,i,**k:x.fa('cerca',base=b,inc=i,**k)
+def pagina(g):
+    g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())");g.click('#nav [data-c=gioca]')
+    if g.is_visible('#pagina .torna'):g.click('#pagina .torna')
+    if g.locator('.nome').count()==0:g.click('#testa [aria-label=Altro]');g.click('#menu >> text=Gioca contro il computer')
+    g.click('.nome');g.click('#nw-trova');g.wait_for_timeout(200)
+def scegli(g,tipo,durata=None):
+    g.click(f'#pagina .tipi >> text={tipo}');g.wait_for_timeout(80)
+    if durata:g.locator('#pagina .durate button',has_text=re.compile('^'+re.escape(durata)+'$')).click()
+P=lambda g:T(g,'#pagina');vivo=lambda g:g.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+# dopo ogni partita il mio punteggio cambia: chi deve incontrarmi parte da lì
+mio=lambda g:(lambda E:E[0]['elo'] if E else 800)((g.evaluate("JSON.parse(localStorage.getItem('64squares-punti'))") or {}).get('E'))
+with sync_playwright() as p:
+    c,g=apri(p,{'64squares-io':IO,'scacchi':partita([])},stockfish=False,arbitro=porta,w=440,h=956);print('cercare');g.click('.nome');g.wait_for_timeout(300);foto(g,'nuova');g.click('#nw-trova');g.wait_for_timeout(200);ok('la pagina','Trova un avversario' in P(g) and '800 punti' in P(g) and 'Libera' not in P(g),P(g));scegli(g,'Blitz','5 min');foto(g,'coda-scegli');g.click('#pagina >> text=/^Cerca$/')
+    ok('si aspetta',attendi(g,lambda:'Cerco…' in P(g) and 'fra 720 e 880' in P(g),8),P(g));ok('e lo dice se non c’è nessuno','non cerca nessun altro' in P(g),P(g));foto(g,'coda-attesa');L=Lui(porta,'Prova Luca',livello=820);ok('arriva qualcuno del mio livello',(r:=cerca(L,300,0)).get('p',{}).get('stato')=='gioca',r)
+    ok('e si comincia da soli',attendi(g,lambda:g.locator('#piede .giocatore').count()==1 and 'Prova Luca' in T(g,'#testa'),9),T(g,'#pagina') if g.is_visible('#pagina') else T(g,'#testa'));g.wait_for_timeout(300);foto(g,'coda-trovato');ok('senza chat, con uno sconosciuto',not g.locator('#testa [aria-label^=Scrivi]').count());i=r['p']['id'];io_=g.evaluate("JSON.parse(localStorage.getItem('64squares-io')).id")
+    if r['p']['me']=='w':L.fa('mossa',g=i,n=0,u='e2e4');vivo(g);attendi(g,lambda:'Tocca a te' in T(g,'#piede'),6);tocca2(g,'e7e5')
+    else:tocca2(g,'e2e4');attendi(g,lambda:L.fa('stato',g=i)['p']['n']==1,6);L.fa('mossa',g=i,n=1,u='e7e5')
+    attendi(g,lambda:L.fa('stato',g=i)['p']['n']==2,6);L.fa('abbandona',g=i);vivo(g);ok('alla fine si può cercarne un altro, o chiedere l’amicizia',attendi(g,lambda:'Cercane un altro' in T(g,'#azioni') and 'Aggiungi agli amici' in T(g,'#azioni'),8),T(g,'#maestro'));foto(g,'coda-fine')
+    g.click('#azioni >> text=Aggiungi agli amici');ok('la richiesta parte',attendi(g,lambda:any(x['nome']=='Prova Anna' for x in mie(L)['R']) and 'Richiesta mandata' in T(g,'#azioni'),8),T(g,'#azioni'));g.click('#azioni >> text=Cercane un altro');g.wait_for_timeout(200);ok('si torna a cercare, con lo stesso tempo','Trova un avversario' in P(g) and g.locator('#pagina .durate [aria-checked=true]').inner_text()=='5 min',P(g))
+    print('mentre si fa altro');g.click('#pagina >> text=/^Cerca$/');attendi(g,lambda:'Cerco…' in P(g),8);g.click('#pagina >> text=Intanto gioca col computer');g.wait_for_timeout(200);tocca2(g,'e2e4');g.click('#nav [data-c=analisi]');ok('la ricerca si vede fra le partite in corso','Cerco un avversario' in T(g,'.incorso') and 'Blitz, 5 minuti' in T(g,'.incorso'),P(g)[:200]);foto(g,'coda-incorso');g.click('#nav [data-c=impara]');M_=Lui(porta,'Prova Mia',livello=mio(g));r=cerca(M_,300,0);ok('chi arriva mi porta alla scacchiera',r.get('p') and attendi(g,lambda:g.is_visible('#testa') and 'Prova Mia' in T(g,'#testa'),9),r);M_.fa('abbandona',g=r['p']['id']);vivo(g);g.wait_for_timeout(700)
+    print('un altro tempo');N_=Lui(porta,'Prova Nino',livello=mio(g));cerca(N_,600,0);pagina(g);scegli(g,'Bullet','1 minuto') if g.locator('#pagina .durate button',has_text='1 minuto').count() else scegli(g,'Bullet');g.click('#pagina >> text=/^Cerca$/');ok('propone chi cerca con un altro',attendi(g,lambda:'c’è chi aspetta per una partita da 10 minuti' in P(g),9),P(g));foto(g,'coda-altro');cerca(N_,600,0);g.click('#pagina >> text=Gioca 10 minuti');ok('e si comincia subito',attendi(g,lambda:g.is_visible('#testa') and 'Prova Nino' in T(g,'#testa'),8),P(g) if g.is_visible('#pagina') else '');i=mie(N_)['L'][0]['id'];N_.fa('abbandona',g=i);vivo(g);g.wait_for_timeout(700)
+    print('smettere');pagina(g);scegli(g,'Classica');g.click('#pagina >> text=/^Cerca$/');attendi(g,lambda:'Cerco…' in P(g),8);g.click('#pagina >> text=Smetti di cercare');g.wait_for_timeout(700);r=cerca(M_,3600,0);ok('si smette davvero','Trova un avversario' in P(g) and not r.get('p') and r['altri']==0,[r,P(g)[:80]]);cerca(M_,3600,0,via=True)
+    print('a giorni');scegli(g,'Giornaliera','3 giorni');foto(g,'coda-giorni');g.click('#pagina >> text=/^Cerca$/');ok('la ricerca resta aperta',attendi(g,lambda:'Sto cercando' in P(g) and '3 giorni per ogni mossa' in P(g),8),P(g));foto(g,'coda-giorni2');g.goto('about:blank');r=cerca(M_,0,3);ok('mentre l’app è chiusa arriva qualcuno',r.get('p') and r['p']['inc']==3,r);g.goto(CASA);ok('riaprendo la partita c’è',attendi(g,lambda:'Prova Mia' in T(g,'#notizia'),9),T(g,'#notizia'));g.click('#nav [data-c=analisi]');g.wait_for_timeout(300);ok('e non cerco più','Cerco un avversario' not in T(g,'.incorso') and 'Prova Mia' in T(g,'.incorso'),T(g,'.incorso'))
+    ok('nessun errore',not [x for x in g.err if 'vibrate' not in x and 'localStorage' not in x],g.err)
+fine()

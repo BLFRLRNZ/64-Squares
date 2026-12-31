@@ -56,7 +56,7 @@ RETE={'64squares-io':{'nome':'Anna Rossi','paese':'IT','foto':'','dal':'2027-01-
  '64squares-partite':[lontano(1),lontano(2,stato='attesa',me='',codice='K7F3QP',lui=None,mosse='',n=0),lontano(3,stato='attesa',me='',mia=False,diretta=True,scelta='b',lui={'id':'a2','nome':'Carla','paese':'','foto':0},mosse='',n=0),lontano(4,stato='finita',ris='1-0',motivo='matto',base=0,mosse='e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7',n=7,finita=ORA)],'scacchi-vizi':{'a':{'messa':2},'b':{'messa':1},'c':{'forchetta':1}}}
 def distanza(g,vedi):
     ferma=lambda ms=420:g.wait_for_timeout(ms);giu=lambda y:(g.evaluate(f'app.scrollTo(0,{y})'),ferma(250));N=lambda c:(g.click(f'#nav [data-c={c}]'),ferma())
-    g.click('#aspok');ferma(500);N('profilo');vedi('profilo');giu(9999);vedi('profilo, in fondo');giu(0);g.locator('.modulo .pieno',has_text='Sfida').first.click();ferma();vedi('sfida un amico');giu(9999);vedi('sfida un amico, in fondo');giu(0);N('analisi');vedi('partite in corso')
+    g.click('#aspok');ferma(500);N('profilo');vedi('profilo');giu(9999);vedi('profilo, in fondo');giu(0);g.locator('.modulo .panna',has_text='Sfida').first.click();ferma();vedi('sfida un amico');giu(9999);vedi('sfida un amico, in fondo');giu(0);N('analisi');vedi('partite in corso')
     for i,s in enumerate(('la partita a distanza','aspetto un amico','un amico mi sfida')):
         N('analisi');g.locator('.incorso .partita').nth(i).click();ferma();vedi(s)
         if not i:
