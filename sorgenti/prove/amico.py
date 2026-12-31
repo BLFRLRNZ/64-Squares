@@ -9,8 +9,12 @@ def giocano(x,y,mosse):
         g=[x,y][i%2]
         if not attendi(g,lambda:re.search('Tocca a te|Scacco!',di(g,'#piede')),15):return ok('arriva la mossa prima di '+u,False,di(g))
         muovi(g,u);g.wait_for_timeout(120)
+# prima si chiude l'app: se resta aperta, trovando il profilo cancellato lo rifà
 def cancella(g):
-    return g.evaluate("""async s=>{const io=JSON.parse(localStorage.getItem('64squares-io')||'{}');if(!io.id)return'chi';const f=fa=>fetch(s+'/functions/v1/gioco',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:[io.id,io.seg],fa})}).then(r=>r.json());await f('cancella');return(await f('mie')).no}""",SERVER)
+    io=json.loads(g.evaluate("localStorage.getItem('64squares-io')")or'{}');g.goto('about:blank')
+    if not io.get('id'):return'chi'
+    fa=lambda x:g.context.request.post(SERVER+'/functions/v1/gioco',headers={'Content-Type':'text/plain'},data=json.dumps({'io':[io['id'],io['seg']],'fa':x})).json()
+    fa('cancella');return fa('mie').get('no')
 in_viaggio=lambda g:g.evaluate("""async s=>{const io=JSON.parse(localStorage.getItem('64squares-io'));return(await(await fetch(s+'/functions/v1/gioco',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:[io.id,io.seg],fa:'mie'})})).json()).M.length}""",SERVER)
 # gli errori che vengono solo dall'aver staccato la rete apposta non contano
 guai=lambda g:[e for e in g.err if not re.search('WebSocket|ERR_INTERNET|ERR_NETWORK',e)]
