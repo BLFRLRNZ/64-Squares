@@ -26,10 +26,13 @@ def fine():
 # il motore di Safari per Linux ogni tanto cade quando la rete va via di colpo (è la sua libreria di rete, che sull'iPhone non c'è): si riprova
 CADUTA=re.compile('internal error|Blob loading failed')
 # un telefono; «dati» sono le cose salvate la volta prima: {'scacchi':{...},'scacchi-partite':[...]}
-def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500):
+def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500,benvenuto=False,rete=False):
     c=getattr(p,MOT).launch_persistent_context(profilo or tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=scala,locale='it-IT',has_touch=True,is_mobile=True);c.set_default_timeout(9000);g=c.new_page();g.err=[]
-    g.on('pageerror',lambda e:g.err.append(str(e)));g.on('console',lambda m:m.type=='error' and not H.giu and not(MOT=='webkit' and CADUTA.search(m.text)) and(stockfish or '/sf/' not in str((m.location or {}).get('url'))) and g.err.append(m.text+' '+str((m.location or {}).get('url'))[-50:]))
+    g.on('pageerror',lambda e:g.err.append(str(e)));g.on('console',lambda m:m.type=='error' and not H.giu and not(MOT=='webkit' and CADUTA.search(m.text)) and(stockfish or '/sf/' not in str((m.location or {}).get('url'))) and(rete or 'supabase.co' not in str((m.location or {}).get('url'))) and g.err.append(m.text+' '+str((m.location or {}).get('url'))[-50:]))
     if not stockfish:c.route('**/sf/**',lambda r:r.abort())
+    # di solito il server delle partite a distanza non si tocca: lo prova amico.py
+    if not rete:c.route(re.compile(r'supabase\.co/'),lambda r:r.abort());c.add_init_script('window.WebSocket=class{constructor(){setTimeout(()=>this.onclose&&this.onclose(),50)}close(){}send(){}}')
+    if not benvenuto:c.add_init_script("localStorage.setItem('64squares-benvenuto',1)")
     if avvio:c.add_init_script(avvio)
     if dati:c.add_init_script("if(!localStorage.getItem('scacchi')){const d=%s;for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))}"%json.dumps(dati))
     g.goto(CASA);g.wait_for_timeout(aspetta);return c,g

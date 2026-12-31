@@ -15,13 +15,13 @@ FERMO="let s_=7;Math.random=()=>(s_=(s_*16807)%2147483647)/2147483647;const D_=D
 # ---- 1. i fogli di stile
 def fogli():
     leggi=lambda f:re.sub(r'/\*.*?\*/','',open(f'{RADICE}/sorgenti/{f}',encoding='utf-8').read(),flags=re.S);col=leggi('colori.css')
-    for f in('stile.css','grafite.css'):x=re.findall(r'\[data-(?:sfondo|scena|tinta|tavola)\b[^\]]*\]|\[data-s=[^\]]*\]',leggi(f));ok(f+' non nomina nessun tema',not x,x[:4])
+    for f in('stile.css','grafite.css','amico.css'):x=re.findall(r'\[data-(?:sfondo|scena|tinta|tavola)\b[^\]]*\]|\[data-s=[^\]]*\]',leggi(f));ok(f+' non nomina nessun tema',not x,x[:4])
     S={}
     for sel,corpo in re.findall(r'([^{}]*\[data-scena=[^{}]*)\{([^{}]*)\}',col.split('@media')[0]):
         for s in re.findall(r'\[data-scena=(\w+)\]',sel):S.setdefault(s,{}).update(re.findall(r'(--[\w-]+):([^;}]*)',corpo))
     nomi=set(S['grafite'])
     for s,(_,_) in TEMI.items():ok('tutti i colori di '+s,nomi<=set(S.get(s,{})),nomi-set(S.get(s,{})))
-    usati=set(re.findall(r'var\((--[\w-]+)',leggi('stile.css')+leggi('grafite.css')))&nomi;ok('nessun colore di troppo',not nomi-usati-{'--vc','--vs','--cvc','--cvs'},nomi-usati)
+    usati=set(re.findall(r'var\((--[\w-]+)',leggi('stile.css')+leggi('grafite.css')+leggi('amico.css')))&nomi;ok('nessun colore di troppo',not nomi-usati-{'--vc','--vs','--cvc','--cvs'},nomi-usati)
 # ---- 2. dove sta ogni cosa
 DOVE="""()=>{const r=[],FUORI='.bd,.presi,.mini,.mbd,#scena,#onda,#aspscelte,script,style,option,optgroup,svg *,#luci,.q,.pz,#impmini,.casa,#ariga';
  for(const e of document.querySelectorAll('body *')){if(e.closest(FUORI)&&!e.matches('.bd'))continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;const c=getComputedStyle(e);if(c.visibility==='hidden')continue;
@@ -49,6 +49,21 @@ def leggibile(g):
         n+=1;A,B=luce(np.array(m[:3])*al+b*(1-al)),luce(b);v=float(np.percentile((np.maximum(A,B)+.05)/(np.minimum(A,B)+.05),8));serve=3 if r['s']>=24 or r['s']>=18.5 and r['g']>=600 else 4.5
         if v<serve:brutti.append(f"«{r['t']}» {v:.1f} invece di {serve}")
     return n,brutti
+# un profilo, due amici e tre partite a distanza ferme: una col tempo che corre, una sfida mia in attesa, una di un altro
+ORA=1800007200000
+def lontano(id,**k):return {'id':f'{id}0000000-0000-4000-8000-000000000000','v':3,'stato':'gioca','me':'w','mia':True,'codice':'','salone':'x','scelta':'w','diretta':False,'lui':{'id':'a1','nome':'Bruno Verdi','paese':'CH','foto':0},'mosse':'e2e4 d7d5 e4d5 d8d5 b1c3 d5a5','n':6,'base':600,'inc':5,'tw':512000,'tb':433000,'da':0,'patta':'','ris':'','motivo':'','seguito':'','nata':ORA,'finita':None,'t0':ORA,'invio':None,**k}
+RETE={'64squares-io':{'nome':'Anna Rossi','paese':'IT','foto':'','dal':'2027-01-01T00:00:00Z','id':'b1','seg':'x','campana':'io-x'},'64squares-amici':[{'id':'a1','nome':'Bruno Verdi','paese':'CH','foto':0,'vinte':3,'perse':1,'patte':2,'ultima':ORA},{'id':'a2','nome':'Carla','paese':'','foto':0,'vinte':0,'perse':0,'patte':0,'ultima':ORA}],
+ '64squares-partite':[lontano(1),lontano(2,stato='attesa',me='',codice='K7F3QP',lui=None,mosse='',n=0),lontano(3,stato='attesa',me='',mia=False,diretta=True,scelta='b',lui={'id':'a2','nome':'Carla','paese':'','foto':0},mosse='',n=0),lontano(4,stato='finita',ris='1-0',motivo='matto',base=0,mosse='e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7',n=7,finita=ORA)],'scacchi-vizi':{'a':{'messa':2},'b':{'messa':1},'c':{'forchetta':1}}}
+def distanza(g,vedi):
+    ferma=lambda ms=420:g.wait_for_timeout(ms);giu=lambda y:(g.evaluate(f'scrollTo(0,{y})'),ferma(250));N=lambda c:(g.click(f'#nav [data-c={c}]'),ferma())
+    g.click('#aspok');ferma(500);N('profilo');vedi('profilo');giu(9999);vedi('profilo, in fondo');giu(0);g.locator('.modulo .pieno',has_text='Sfida').first.click();ferma();vedi('sfida un amico');giu(9999);vedi('sfida un amico, in fondo');giu(0);N('analisi');vedi('partite in corso')
+    for i,s in enumerate(('la partita a distanza','aspetto un amico','un amico mi sfida')):
+        N('analisi');g.locator('.incorso .partita').nth(i).click();ferma();vedi(s)
+        if not i:
+            g.click('#barra >> text=Patta');ferma();vedi('una conferma');g.click('#conferma .testo');ferma(200);g.locator('.mosse button').nth(2).click();ferma();vedi('una mossa di prima')
+    g.evaluate("localStorage.setItem('64squares-aperta',JSON.stringify('40000000-0000-4000-8000-000000000000'))");g.reload();ferma(1200);vedi('la partita a distanza finita')
+def primavolta(g,vedi):
+    vedi('benvenuto');g.click('#benvenuto .pieno');g.wait_for_timeout(400);g.click('#benvenuto .sceglie >> nth=1');g.wait_for_timeout(400);vedi('scegli la voce');g.click('#benvenuto .piede_ .testo');g.wait_for_timeout(400);g.fill('#nomeio','Anna');vedi('chi sei')
 # ---- le schermate, una dopo l'altra
 def giro(g,vedi):
     ferma=lambda ms=420:g.wait_for_timeout(ms);giu=lambda y:(g.evaluate(f'scrollTo(0,{y})'),ferma(250));N=lambda c:(g.click(f'#nav [data-c={c}]'),ferma())
@@ -73,7 +88,7 @@ if __name__=='__main__':
             if solo and nome.split()[-1] not in solo:continue
             print(nome,f'{w}×{h}',MOT);base={}
             for t in(['grafite'] if 'grafite' not in quali else [])+quali:
-                c,g=apri(p,{'scacchi':partita(aspetto=aspetto(t)),'scacchi-partite':ARCH},w=w,h=h,stockfish=False,avvio=FERMO,scala=1);spostate=[];illeggibili=[];n=0
+                c,g=apri(p,{'scacchi':partita(aspetto=aspetto(t)),'scacchi-partite':ARCH,**RETE},w=w,h=h,stockfish=False,avvio=FERMO,scala=1);spostate=[];illeggibili=[];n=0
                 def vedi(s,fermo=True):
                     global n
                     if fermo:
@@ -83,7 +98,7 @@ if __name__=='__main__':
                             d=scarto(base[s],x)
                             if d:spostate.append(s+': '+d)
                     k,b=leggibile(g);n+=k;illeggibili.extend(s+': '+x for x in b)
-                giro(g,vedi);
+                giro(g,vedi);distanza(g,vedi);c.close();c,g_=apri(p,{'scacchi':partita(aspetto=aspetto(t))},w=w,h=h,stockfish=False,avvio=FERMO,scala=1,benvenuto=True);g_.err+=g.err;g=g_;primavolta(g,vedi)
                 if t!='grafite':ok(f'{t}: niente si sposta',not spostate,' ; '.join(spostate[:3]))
                 ok(f'{t}: si legge tutto ({n} fra scritte e icone)',not illeggibili,' ; '.join(illeggibili[:6]));ok(f'{t}: nessun errore',not g.err,g.err);c.close()
         if solo and 'scacchiere' not in solo:c=0;fine()

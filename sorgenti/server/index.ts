@@ -1,7 +1,7 @@
 // 64 Squares: l'arbitro delle partite a distanza. Gira su Supabase come funzione «gioco», con verify_jwt spento: chi chiama lo riconosce lei.
 // Ogni richiesta è un POST con un testo JSON: { io: [numero, segreto], fa: 'mossa', … }. Risponde { p: partita }, { L: partite } oppure { no: motivo }.
 // Le regole sono quelle dell'app (motore.js), prese da GitHub a un commit preciso. Le tabelle e le funzioni del database stanno in schema.sql.
-import { INIZIO, Motore } from 'https://raw.githubusercontent.com/BLFRLRNZ/64-Squares/__COMMIT__/sorgenti/server/motore.js'
+import { INIZIO, Motore } from 'https://raw.githubusercontent.com/BLFRLRNZ/64-Squares/f08568c86e4ecc7e7f41ad442064af7d3ad70e58/sorgenti/server/motore.js'
 
 const CASA = Deno.env.get('SUPABASE_URL')!
 const CHIAVE: string = (() => { try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!).default || '' } catch { return '' } })() || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -27,12 +27,12 @@ const altro = (l: string) => (l === 'w' ? 'b' : 'w'), tocca = (p: P) => (p.n % 2
 const lato = (p: P, io: string) => (p.bianco === io ? 'w' : p.nero === io ? 'b' : '')
 const vinta = (l: string) => (l === 'w' ? '1-0' : '0-1')
 
-// la partita vista da uno dei due: dell'altro si dicono solo nome, paese e se c'è una foto
+// la partita vista da uno dei due: dell'altro si dicono solo il numero, il nome, il paese e se c'è una foto
 function vista(p: P, io: string) {
   const me = lato(p, io), lui = me ? (me === 'w' ? p.N : p.B) : p.creatore === io ? p.I : p.C
   return {
-    id: p.id, v: p.v, stato: p.stato, me, mia: p.creatore === io, codice: p.creatore === io && p.stato === 'attesa' ? p.codice || '' : '', salone: p.salone, scelta: p.scelta, rivincita: !!p.invitato,
-    lui: lui ? { nome: lui.nome, paese: lui.paese, foto: lui.foto_n } : null, mosse: p.mosse, n: p.n, base: p.base, inc: p.inc, tw: p.tw, tb: p.tb, da: p.da, patta: p.patta, ris: p.ris, motivo: p.motivo,
+    id: p.id, v: p.v, stato: p.stato, me, mia: p.creatore === io, codice: p.creatore === io && p.stato === 'attesa' ? p.codice || '' : '', salone: p.salone, scelta: p.scelta, diretta: !!p.invitato,
+    lui: lui ? { id: lui.id, nome: lui.nome, paese: lui.paese, foto: lui.foto_n } : null, mosse: p.mosse, n: p.n, base: p.base, inc: p.inc, tw: p.tw, tb: p.tb, da: p.da, patta: p.patta, ris: p.ris, motivo: p.motivo,
     seguito: p.seguito || '', nata: p.nata, finita: p.finita,
   }
 }
@@ -78,10 +78,13 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     return r.no ? r : { nome: r.nome, paese: r.paese, foto_n: r.foto_n, campana: r.campana }
   },
   async sfida(io, seg, x) {
-    const scelta = /^[wbr]$/.test(x.scelta) ? x.scelta : 'r', base = Math.max(0, Math.min(10800, x.base | 0)), inc = base ? Math.max(0, Math.min(180, x.inc | 0)) : 0
+    const con = UUID.test(x.con) ? x.con : null, scelta = /^[wbr]$/.test(x.scelta) ? x.scelta : 'r', base = Math.max(0, Math.min(10800, x.base | 0)), inc = base ? Math.max(0, Math.min(180, x.inc | 0)) : 0
     for (let k = 0; k < 5; k++) {
-      const r = await db('sfida', { io, seg, codice_: nuovoCodice(), salone_: 'sala-' + esa(caso(20)), scelta_: scelta, base_: base, inc_: inc })
-      if (r.no !== 'codice') return r.no ? r : { p: vista(r, io) }
+      const r = await db('sfida', { io, seg, codice_: nuovoCodice(), salone_: 'sala-' + esa(caso(20)), scelta_: scelta, base_: base, inc_: inc, con_: con })
+      if (r.no === 'codice') continue
+      if (r.no) return r
+      annuncia(r, io)
+      return { p: vista(r, io) }
     }
     return { no: 'occupata' }
   },
@@ -131,9 +134,10 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   },
   async mie(io, seg) {
     const r = await db('mie', { io, seg })
-    return r.no ? r : { L: r.L.map((p: P) => vista(p, io)), campana: r.campana }
+    return r.no ? r : { L: r.L.map((p: P) => vista(p, io)), A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana }
   },
-  volto: (io, seg, x) => db('volto', { io, seg, g: x.g }),
+  volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
+  dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),
   async cancella(io, seg) {
     const r = await db('cancella', { io, seg })
     if (r.no) return r
@@ -143,7 +147,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   // la chiama il database da solo, qualche volta al giorno
   async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}) } },
 }
-const LIBERE = new Set(['leggi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita', 'volto'])
+const LIBERE = new Set(['leggi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica'])
 
 Deno.serve(async (req) => {
   const o = req.headers.get('origin') || '', buona = o === 'https://blfrlrnz.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)
@@ -160,7 +164,7 @@ Deno.serve(async (req) => {
     const f = x && typeof x.fa === 'string' && Object.hasOwn(AZIONI, x.fa) ? AZIONI[x.fa] : null
     if (!f) return dice({ no: 'richiesta' }, 400)
     const [io, segreto] = Array.isArray(x.io) ? x.io : [], noto = typeof io === 'string' && UUID.test(io) && typeof segreto === 'string' && /^[0-9a-f]{64}$/.test(segreto)
-    if (!noto && !LIBERE.has(x.fa) || CON_G.has(x.fa) && !UUID.test(x.g)) return dice({ no: 'richiesta' }, 400)
+    if (!noto && !LIBERE.has(x.fa) || CON_G.has(x.fa) && !UUID.test(x.g) || CON_AMICO.has(x.fa) && !UUID.test(x.con)) return dice({ no: 'richiesta' }, 400)
     // chi chiama senza essere conosciuto si conta per indirizzo, ma dell'indirizzo resta solo un'impronta che cambia ogni giorno
     const chi = async () => (await impronta(CHIAVE + new Date().toISOString().slice(0, 10) + (req.headers.get('x-forwarded-for') || '').split(',')[0].trim())).slice(0, 24)
     return dice(await f(noto ? io : '', noto ? await impronta(segreto) : '', x, chi))

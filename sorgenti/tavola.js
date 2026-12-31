@@ -121,13 +121,13 @@ let trabocca=false;const attaccati=(e,fondo)=>e.classList.toggle('velata',fondo-
   d.classList.toggle('scorre',d.scrollHeight-innerHeight-scrollY>10&&(D.modo==='pagina'||D.tab==='altro'||scrollY>6||trabocca));
   if(!s.hidden){const f=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);attaccati($('barra'),f);attaccati($('dialogo'),f)}
   if(n)attaccati(t,n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).marginTop))};
-function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';if(cambia!==D.modo)chiede=false;
-  for(const b of $('nav').children)b.dataset.c===ctx?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(D.scena!==scenaDi(S.aspetto,ctx)||D.tinta!==tintaDi(S.aspetto,ctx))vesti();
+function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;if(cambia!==D.modo)chiede=false;
+  const posto=ctx==='rete'?'gioca':ctx;for(const b of $('nav').children)b.dataset.c===posto?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(D.scena!==scenaDi(S.aspetto,ctx)||D.tinta!==tintaDi(S.aspetto,ctx))vesti();
   $('schermo').hidden=pag;$('pagina').hidden=!pag||ctx==='imposta';$('imposta').hidden=ctx!=='imposta';if(pag){if(Luci.k){Luci.k='';luciSpegni()}if(ctx==='imposta')disegnaImposta();$('quadro').replaceChildren();$('andamento').hidden=true;$('pagina').replaceChildren(...f.elenco().filter(Boolean));disegni($('pagina'))}
   else{disegna(anima);$('testa').replaceChildren(...[f.testa()].flat().filter(Boolean));$('piede').replaceChildren(...[f.piede()].flat().filter(Boolean));$('barra').hidden=chiede&&parlo()&&D.modo!=='replay';barra(f.barra());
     const q=[f.quadro()].flat().filter(Boolean);$('quadro').className=q.length?'foglio':'';$('quadro').replaceChildren(...q);disegni($('quadro'));$('maestro').hidden=!!(f.muto&&f.muto());maestro();prova(andamento)}
   misura();velo();salva()}
-function vaiA(c){if(c===ctx){if(c!=='gioca'){F[c].chiudi();tutto();scrollTo(0,0)}return}zitto();regiaFerma();zittaVoce();sel=-1;ctx=c;F[c].entra&&F[c].entra();tutto();scrollTo(0,0)}
+function vaiA(c){c=devia(c);if(c===ctx){if(c!=='gioca'){F[c].chiudi();tutto();scrollTo(0,0)}return}zitto();regiaFerma();zittaVoce();sel=-1;ctx=c;F[c].entra&&F[c].entra();tutto();scrollTo(0,0)}
 function tocca(i){const f=F[ctx];if(f.tocco)if(f.tocco(i))return;if(!f.puoi())return;const p=f.ora(),q=f.mosse(p),ms=q.filter(m=>m.f===sel&&m.t===i);
   if(ms.length>1)return promuovi(ms);if(ms.length){sel=-1;X().segni=[];return f.muovi(ms[0].u)}
   const x=p.b[i],mio=x&&(x===x.toUpperCase())===p.w;X().segni=[];sel=mio&&sel!==i?i:-1;

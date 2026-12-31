@@ -1,6 +1,6 @@
 
 // ---------- navigazione e impostazioni
-for(const[c,t,i,f]of[['gioca','Gioca','gioca',()=>vaiA('gioca')],['analisi','Partite','partite',()=>vaiA('analisi')],['impara','Impara','impara',()=>vaiA('impara')],['imposta','Impostazioni','imposta',()=>{if(ctx!=='imposta')daDove='';vaiA('imposta')}]]){const b=bott(t,f,'',i);b.dataset.c=c;$('nav').append(b)}
+for(const[c,t,i,f]of[['gioca','Gioca','gioca',()=>vaiA('gioca')],['analisi','Partite','partite',()=>vaiA('analisi')],['impara','Impara','impara',()=>vaiA('impara')],...(FUORI?[['profilo','Profilo','io',()=>vaiA('profilo')]]:[]),['imposta','Impostazioni','imposta',()=>{if(ctx!=='imposta')daDove='';vaiA('imposta')}]]){const b=bott(t,f,'',i);b.dataset.c=c;$('nav').append(b)}
 // tutte le scelte stanno in una pagina sola: dalla barra in fondo, o dal menu di una partita riguardata, e allora «indietro» riporta lì
 F.imposta={pagina:()=>true,elenco:()=>[],chiudi(){},spunti:()=>[]};
 let daDove='';function apriImp(){daDove=ctx==='imposta'?'':ctx;vaiA('imposta')}
@@ -22,7 +22,7 @@ $('provavoce').onclick=()=>di(SALUTO,{forza:true,regia:true});
 $('timbro').onchange=e=>{S.timbro=e.target.value;voceNota='';zittaVoce();cambiaTimbro();if($('lavoce').open)disegnaVoci();$('provavoce').click()};$('ritmo').onchange=e=>{S.ritmo=+e.target.value;if(T&&T.setRate)T.setRate(S.ritmo).catch(()=>{});$('provavoce').click();salva()};
 for(const c of'wb')$('nw-'+c).onclick=()=>{S.mode=$('md').value;$('dlg').close();if(A)chiudiA();nuova(c)};$('pg-w').onclick=()=>importa('w');$('pg-b').onclick=()=>importa('b');
 $('coach').onchange=e=>{S.coach=e.target.value;if(pausa&&!segue()){pausa=false;C.gioca.frecce=[];avanti(true)}else if(!S.mosse.length)GN(saluto());tutto()};
-if(!FUORI)$('voce').onchange=e=>{S.voce=e.target.value;zitto();for(const c in C)C[c].N.chi='';if(A){A.guasto=false;if(A.g.mosse.length)commentaTutta(A)}tutto()};const fermaSF=()=>{ricordaNo(true);if(SF.via)SF.via.abort();if(SF.stato==='chiede'){SF.stato='fermo';avvisaSF()}};$('sfrifai').onclick=()=>{if(SF.stato==='scarico')return fermaSF();provaSF(0);ricordaNo(false);if(SF.W){SF.W.terminate();SF.W=null}SF.stato='';avviaSF('completo')};$('sfno').onclick=fermaSF;$('sfsi').onclick=()=>{ricordaNo(false);sfDetto=0;SF.stato='';avviaSF('completo')};
+if(!FUORI)$('voce').onchange=e=>{S.voce=e.target.value;zitto();for(const c in C)C[c].N.chi='';if(A){A.guasto=false;if(A.g.mosse.length)commentaTutta(A)}tutto()};const fermaSF=()=>{ricordaNo(true);if(SF.via)SF.via.abort();if(SF.stato==='chiede'){SF.stato='fermo';avvisaSF()}};$('sfrifai').onclick=()=>{if(SF.stato==='scarico')return fermaSF();provaSF(0);ricordaNo(false);if(SF.W){SF.W.terminate();SF.W=null}SF.stato='';avviaSF('completo')};$('sfno').onclick=()=>/scarico|chiede/.test(SF.stato)?fermaSF():Vm&&Vm.fermaScarico();$('sfsi').onclick=()=>{ricordaNo(false);sfDetto={};SF.stato='';avviaSF('completo')};
 $('barval').onchange=e=>{S.barra=e.target.checked;tutto()};
 $('chiedi').onsubmit=e=>{e.preventDefault();const t=$('domanda').value;$('domanda').value='';$('domanda').blur();if(!t.trim())return;chiede=false;tutto();chiedi(t)};
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;const f=ctx==='analisi'&&A&&!A.ramo&&!A.prova&&!A.libera;if(f&&e.key==='ArrowRight'){e.preventDefault();vaiI(A.i+1)}else if(f&&e.key==='ArrowLeft'){e.preventDefault();vaiI(A.i-1)}});
@@ -31,7 +31,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
 for(const e of['gesturestart','gesturechange'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 
 // ---------- salvare e riprendere
-const snap=()=>({v:3,S,ctx:ctx==='imposta'?daDove||'gioca':ctx,prog,a:A&&!A.libera?[A.g.id,A.i]:null,l:L?[L.l.id,L.k]:null});
+const snap=()=>({v:3,S,ctx:ctx==='imposta'?daDove||'gioca':ctx==='rete'?'gioca':ctx,prog,a:A&&!A.libera?[A.g.id,A.i]:null,l:L?[L.l.id,L.k]:null});
 let scrive=false,poi=null,sordo=0,inviato='',inviatoP='';const scritti=new Set();
 function scriviDoc(j){if(scrive){poi=j;return}scrive=true;const d=JSON.parse(j);scritti.add(d.mosse.join(' '));db.doc('partita/corrente').set(d).catch(()=>{}).then(()=>{scrive=false;if(poi){const x=poi;poi=null;scriviDoc(x)}})}
 function salva(){try{localStorage.setItem('scacchi',JSON.stringify(snap()))}catch(e){}if(!db||!pronto)return;const p=PART();
@@ -49,7 +49,7 @@ const ricca=g=>Object.keys(g.comm||{}).length*100+Object.keys(g.note||{}).length
 function leggiArch(L){for(const g of L)if(g&&g.id&&Array.isArray(g.mosse)){const h=ARCH.get(g.id);if(!h||ricca(g)>ricca(h)&&!(A&&A.g===h))ARCH.set(g.id,JSON.parse(JSON.stringify(g)))}}
 function start(d){let x=d&&(d.S||d.moves)?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('scacchi'))}catch(e){}try{leggiArch(JSON.parse(localStorage.getItem('scacchi-partite'))||[])}catch(e){}
   if(x){if(x.prog)prog=unisci(prog,x.v===3?x.prog:{fatte:x.prog});if(x.S||x.moves)carica(x.S||x)}S.aspetto=buono(S.aspetto);vesti();GN(S.mosse.length?{}:saluto());
-  if(x&&x.ctx==='impara'&&x.l&&lezione(x.l[0])){ctx='impara';L={l:lezione(x.l[0])};passo(Math.min(x.l[1],L.l.p.length-1))}else if(x&&x.ctx==='analisi'&&x.a&&ARCH.has(x.a[0])){apriAnalisi(ARCH.get(x.a[0]));vaiI(x.a[1])}else if(x&&F[x.ctx])ctx=x.ctx;pulsantiVoce();tutto();collega();iniziaSF();preparaLib()}
+  if(x&&x.ctx==='impara'&&x.l&&lezione(x.l[0])){ctx='impara';L={l:lezione(x.l[0])};passo(Math.min(x.l[1],L.l.p.length-1))}else if(x&&x.ctx==='analisi'&&x.a&&ARCH.has(x.a[0])){apriAnalisi(ARCH.get(x.a[0]));vaiI(x.a[1])}else if(x&&F[x.ctx])ctx=x.ctx;ctx=devia(ctx);pulsantiVoce();tutto();collega();if(!primaVolta())iniziaSF();preparaLib();if(FUORI)avviaR()}
 function collega(){const usa=n=>!FUORI&&window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   const via=()=>{if(pronto)return;pronto=true;if(!S.mosse.length)GN(saluto());else if(/^(Gioca pure|Buona partita)/.test(C.gioca.N.x||''))GN({});avanti(true);tutto()};let sm=null,arrivato=false;setTimeout(via,8000);
   usa('sample').then(async s=>{sample=s;arrivato=true;if(!s&&MOD[S.mode]&&!S.mosse.length)S.mode='2';if(s)attrezzi=!!(await s.limits().catch(()=>null))?.tools;if(sm)sm();else if(pronto){if(rotto&&s){S.say='';avanti(true)}if(A&&A.g.mosse.length)commentaTutta(A);tutto()}});

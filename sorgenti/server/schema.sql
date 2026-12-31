@@ -1,7 +1,7 @@
 -- 64 Squares: le partite a distanza. Si applica una volta sola al progetto Supabase «64-squares».
 -- Nessuno legge o scrive queste tabelle da fuori: le usa solo la funzione «gioco» (index.ts), che riconosce chi chiama e controlla ogni mossa.
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 -- chi gioca: niente email e niente password. Il telefono tiene un numero e un segreto fatti a caso; qui c'è solo l'impronta del segreto
 create table public.giocatori (
@@ -22,7 +22,7 @@ create table public.partite (
   salone text not null,                                -- il canale dove i due vedono se l'altro è collegato
   stato text not null default 'attesa' check (stato in ('attesa','gioca','finita','annullata')),
   creatore uuid references public.giocatori(id) on delete set null,
-  invitato uuid references public.giocatori(id) on delete set null,  -- solo per le rivincite: chi è atteso
+  invitato uuid references public.giocatori(id) on delete set null,  -- per le rivincite e le sfide a un amico: chi è atteso
   bianco uuid references public.giocatori(id) on delete set null,
   nero uuid references public.giocatori(id) on delete set null,
   scelta text not null default 'r' check (scelta in ('w','b','r')),  -- il colore voluto da chi sfida
@@ -47,13 +47,26 @@ create index partite_bianco on public.partite (bianco);
 create index partite_nero on public.partite (nero);
 create index partite_seguito on public.partite (seguito);
 
+-- chi ha giocato con chi, e com'è andata: così un amico si sfida di nuovo senza link, e il conto resta anche quando le partite si cancellano
+create table public.amici (
+  chi uuid not null references public.giocatori(id) on delete cascade,
+  con uuid not null references public.giocatori(id) on delete cascade,
+  vinte int not null default 0,
+  perse int not null default 0,
+  patte int not null default 0,
+  ultima timestamptz not null default now(),
+  primary key (chi, con)
+);
+create index amici_con on public.amici (con);
+
 -- quante volte qualcuno ha fatto una cosa in un certo tempo: serve a fermare chi esagera
 create table public.freni (chiave text not null, finestra bigint not null, n int not null default 0, nato timestamptz not null default now(), primary key (chiave, finestra));
 
 alter table public.giocatori enable row level security;
 alter table public.partite enable row level security;
+alter table public.amici enable row level security;
 alter table public.freni enable row level security;
-revoke all on public.giocatori, public.partite, public.freni from public, anon, authenticated;
+revoke all on public.giocatori, public.partite, public.amici, public.freni from public, anon, authenticated;
 
 create function public.frena(k text, ogni int, massimo int) returns boolean language sql volatile set search_path = '' as $$
   insert into public.freni as f (chiave, finestra, n) values (k, floor(extract(epoch from now()) / ogni)::bigint, 1)
@@ -97,14 +110,19 @@ begin
   return public.persona(g.id);
 end $$;
 
--- una sfida nuova. Se ce ne sono troppe in attesa, le più vecchie si ritirano da sole
-create function public.sfida(io uuid, seg text, codice_ text, salone_ text, scelta_ text, base_ int, inc_ int) returns jsonb language plpgsql volatile set search_path = '' as $$
+-- una sfida nuova, aperta a chi ha il link oppure anche diretta a un amico. Se ce ne sono troppe in attesa, le più vecchie si ritirano da sole
+create function public.sfida(io uuid, seg text, codice_ text, salone_ text, scelta_ text, base_ int, inc_ int, con_ uuid) returns jsonb language plpgsql volatile set search_path = '' as $$
 declare p public.partite;
 begin
   if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
   if public.frena('sfida:' || io, 86400, 80) then return '{"no":"troppo"}'; end if;
-  delete from public.partite where id in (select id from public.partite where creatore = io and stato = 'attesa' and invitato is null order by nata desc offset 4);
-  insert into public.partite (codice, salone, creatore, scelta, base, inc, tw, tb) values (codice_, salone_, io, scelta_, base_, inc_, base_ * 1000, base_ * 1000)
+  if con_ is null then
+    delete from public.partite where id in (select id from public.partite where creatore = io and stato = 'attesa' and invitato is null order by nata desc offset 4);
+  else
+    if not exists (select 1 from public.amici where chi = io and con = con_) then return '{"no":"sparito"}'; end if;
+    delete from public.partite where creatore = io and invitato = con_ and stato = 'attesa';
+  end if;
+  insert into public.partite (codice, salone, creatore, invitato, scelta, base, inc, tw, tb) values (codice_, salone_, io, con_, scelta_, base_, inc_, base_ * 1000, base_ * 1000)
   on conflict (codice) do nothing returning * into p;
   if not found then return '{"no":"codice"}'; end if;
   return public.scheda(p);
@@ -128,6 +146,7 @@ begin
   if p.stato <> 'attesa' or p.creatore is null then return '{"no":"presa"}'; end if;
   b := case p.scelta when 'w' then true when 'b' then false else random() < .5 end;
   update public.partite set bianco = case when b then p.creatore else io end, nero = case when b then io else p.creatore end, stato = 'gioca', dal = now(), v = v + 1 where id = p.id returning * into p;
+  insert into public.amici (chi, con) values (p.bianco, p.nero), (p.nero, p.bianco) on conflict (chi, con) do update set ultima = now();
   return public.scheda(p);
 end $$;
 
@@ -150,6 +169,10 @@ begin
     ris = coalesce(x->>'ris', ris), motivo = coalesce(x->>'motivo', motivo), finita = case when x->>'stato' = 'finita' then now() else finita end
   where id = g and v = da returning * into p;
   if not found then return null; end if;
+  if x->>'stato' = 'finita' then
+    update public.amici set ultima = now(), patte = patte + (p.ris = '½')::int, vinte = vinte + (p.ris = case when chi = p.bianco then '1-0' else '0-1' end)::int, perse = perse + (p.ris = case when chi = p.bianco then '0-1' else '1-0' end)::int
+    where chi = p.bianco and con = p.nero or chi = p.nero and con = p.bianco;
+  end if;
   return public.scheda(p);
 end $$;
 
@@ -169,21 +192,30 @@ begin
   return public.scheda(q);
 end $$;
 
--- le partite aperte, e quelle finite da poco
+-- le partite aperte e quelle finite da poco, e gli amici con il conto
 create function public.mie(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
 begin
   if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
   return jsonb_build_object('L', coalesce((select jsonb_agg(public.scheda(p) order by p.dal desc) from (select * from public.partite where io in (bianco, nero, creatore, invitato)
-    and (stato in ('attesa','gioca') or stato = 'finita' and finita > now() - interval '10 days') order by dal desc limit 40) p), '[]'), 'campana', (select campana from public.giocatori where id = io));
+    and (stato in ('attesa','gioca') or stato = 'finita' and finita > now() - interval '10 days') order by dal desc limit 40) p), '[]'),
+    'A', coalesce((select jsonb_agg(public.persona(a.con) - 'campana' || jsonb_build_object('vinte', a.vinte, 'perse', a.perse, 'patte', a.patte, 'ultima', floor(extract(epoch from a.ultima) * 1000)::bigint) order by a.ultima desc)
+      from (select * from public.amici where chi = io order by ultima desc limit 60) a), '[]'), 'campana', (select campana from public.giocatori where id = io));
 end $$;
 
--- la foto dell'avversario
-create function public.volto(io uuid, seg text, g uuid) returns jsonb language plpgsql volatile set search_path = '' as $$
-declare lui uuid;
+-- la foto di un amico
+create function public.volto(io uuid, seg text, con_ uuid) returns jsonb language plpgsql volatile set search_path = '' as $$
 begin
   if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
-  select case when io in (bianco, nero) then case when bianco = io then nero else bianco end when invitato = io then creatore else invitato end into lui from public.partite where id = g and io in (bianco, nero, creatore, invitato);
-  return coalesce((select jsonb_build_object('foto', foto, 'foto_n', foto_n) from public.giocatori where id = lui), '{"no":"partita"}');
+  return coalesce((select jsonb_build_object('foto', g.foto, 'foto_n', g.foto_n) from public.giocatori g join public.amici a on a.con = g.id where a.chi = io and g.id = con_), '{"no":"sparito"}');
+end $$;
+
+-- toglie un amico: da quel momento nessuno dei due può più sfidare l'altro senza un link
+create function public.dimentica(io uuid, seg text, con_ uuid) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  delete from public.partite where stato = 'attesa' and (creatore = io and invitato = con_ or creatore = con_ and invitato = io);
+  delete from public.amici where chi = io and con = con_ or chi = con_ and con = io;
+  return '{"fatto":true}';
 end $$;
 
 -- cancella tutto quello che c'è di una persona. Le partite aperte le vince l'altro: tornano indietro per avvisarlo
@@ -195,6 +227,7 @@ begin
   with q as (update public.partite set stato = 'finita', ris = case when bianco = io then '0-1' else '1-0' end, motivo = 'abbandono', finita = now(), v = v + 1 where stato = 'gioca' and io in (bianco, nero) returning *)
   select coalesce(jsonb_agg(public.scheda(q)), '[]') into r from q;
   delete from public.giocatori where id = io;
+  delete from public.partite where bianco is null and nero is null and creatore is null;
   return jsonb_build_object('L', r);
 end $$;
 
@@ -212,8 +245,11 @@ begin
 end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','volto','cancella','pulizia') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','volto','dimentica','cancella','pulizia') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;
 end $$;
+
+-- tre volte al giorno il database chiede all'arbitro di buttare le cose vecchie
+select cron.schedule('pulizia', '17 3,11,19 * * *', $$select net.http_post(url := 'https://sxuprfbdtvbcxigyeivj.supabase.co/functions/v1/gioco', body := '{"fa":"pulizia"}'::jsonb)$$);

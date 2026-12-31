@@ -6,7 +6,11 @@ motore=lambda g:g.evaluate("document.querySelector('#sfstato').textContent")
 CERCA="""()=>{const r=[],w=document.createTreeWalker(document.body,5);while(w.nextNode()){const n=w.currentNode,s=n.nodeType===3?(/SCRIPT|STYLE/.test(n.parentNode.tagName)?'':n.data):[...n.attributes].map(a=>a.value).join(' ');if(/claude|sonnet|opus|haiku/i.test(s))r.push(s.trim().slice(0,80))}return r}"""
 def pulita(g,dove):x=g.evaluate(CERCA);ok('niente Claude: '+dove,not x,x)
 with sync_playwright() as p:
-    print('una partita nuova,',MOT);d=tempfile.mkdtemp();c,g=apri(p,profilo=d)
+    print('la prima volta,',MOT);d=tempfile.mkdtemp();c,g=apri(p,profilo=d,benvenuto=True)
+    ok('dà il benvenuto','Ti do il' in T(g,'#benvenuto h1'),T(g,'#benvenuto'));pulita(g,'benvenuto');g.click('#benvenuto .pieno');g.wait_for_timeout(300);ok('fa scegliere fra quattro voci',g.locator('#benvenuto .vocer').count()==4);ok('e aspetta che si scelga',g.is_disabled('#benvenuto .pieno'));g.click('#benvenuto .sceglie >> nth=1');g.wait_for_timeout(300);pulita(g,'la voce del benvenuto');g.click('#benvenuto .pieno')
+    ok('le voci si scaricano sullo sfondo',attendi(g,lambda:'MB su' in T(g,'#scaricoB'),8),T(g,'#benvenuto'));ok('serve un nome',g.is_disabled('#benvenuto .pieno'));g.fill('#nomeio','  Lucia   Neri ');g.select_option('#paeseio','PT');pulita(g,'il profilo del benvenuto');g.click('#benvenuto .pieno');g.wait_for_timeout(500);ok('e poi si gioca',g.is_hidden('#benvenuto') and 'Ciao Lucia' in T(g,'#mtesto'),T(g,'#mtesto'))
+    g.click('#nav [data-c=profilo]');g.wait_for_timeout(300);ok('la pagina del profilo','Lucia Neri' in T(g,'#pagina') and 'Portogallo' in T(g,'#pagina'),T(g,'#pagina'));pulita(g,'profilo');g.click('#nav [data-c=gioca]')
+    print('una partita nuova')
     ok('Stockfish completo parte',attendi(g,lambda:'19 completo è pronto' in motore(g),90),motore(g));pulita(g,'gioca')
     g.click('#bd [aria-label^=e2]');g.click('#bd [aria-label^=e4]');ok('il computer risponde',attendi(g,lambda:len(re.findall(r'\S+',T(g,'.mosse')))>1,15),T(g,'.mosse'))
     g.click('#barra >> text=Un indizio');ok('dà un indizio',attendi(g,lambda:'Guarda bene' in T(g,'#mtesto') or len(T(g,'#mtesto'))>30,15),T(g,'#mtesto'));g.click('.nome');g.wait_for_timeout(300);pulita(g,'nuova partita');g.keyboard.press('Escape')
