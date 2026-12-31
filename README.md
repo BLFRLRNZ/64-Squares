@@ -13,7 +13,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 - **Giocare** contro il computer, da Principiante a Stockfish 19 al massimo della forza, oppure in due sullo stesso schermo. Se una mossa costa cara il maestro ti ferma prima che l'avversario risponda. Quando serve dà un indizio o dice che cosa minaccia l'altro.
 - **Giocare a tempo**, contro il computer, in due o con gli amici: Bullet, Blitz, Rapida e Classica, da 1 minuto a 3 ore a testa, con o senza secondi in più a ogni mossa. Con gli amici anche a giorni, da 1 a 14 per ogni mossa.
 - **Un punteggio Elo**, uno per ogni tipo di partita e col metodo Glicko, come su chess.com. Cambia solo con le partite contro persone vere.
-- **Sfidare un amico a distanza.** Si cerca per nome, o si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. Durante la partita il maestro tace; alla fine la riguarda con te.
+- **Sfidare un amico a distanza.** Si cerca per nome, o si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. A chi si trova per nome si può anche chiedere l'amicizia. Durante la partita il maestro tace, si possono rivedere le mosse già fatte e, se si vuole, confermare ogni mossa prima che parta; alla fine la riguarda con te.
 - **Scriversi e ricevere notifiche.** Con gli amici con cui si è giocato c'è una chat, e una notifica avvisa quando qualcuno sfida, scrive o muove, anche con l'app chiusa.
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
 - **Portarsi tutto su un altro telefono.** Chi vuole mette un nickname e una password, e ritrova profilo, amici, Elo, partite e lezioni. Si può restare dentro su più telefoni insieme.
@@ -24,7 +24,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 
 ## Che cosa resta sul telefono, e che cosa no
 
-Senza un account il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto, il paese e il punteggio Elo di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese, il suo Elo e se è online, e lo può sfidare. La foto resta per chi ci gioca, e uno sconosciuto si può bloccare. Le chat stanno solo sui telefoni: il server fa da postino, tiene un messaggio finché non è consegnato (al massimo due settimane) e poi lo cancella. Chi accende le notifiche lascia al server l'indirizzo a cui mandarle, e il loro testo viaggia cifrato fino al telefono. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
+Senza un account il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto, il paese e il punteggio Elo di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese, il suo Elo e se è online, e lo può sfidare. La foto resta per gli amici, cioè chi ci gioca o ha accettato la sua richiesta di amicizia, e uno sconosciuto si può bloccare. Una richiesta senza risposta si cancella dopo un mese. Le chat stanno solo sui telefoni: il server fa da postino, tiene un messaggio finché non è consegnato (al massimo due settimane) e poi lo cancella. Chi accende le notifiche lascia al server l'indirizzo a cui mandarle, e il loro testo viaggia cifrato fino al telefono. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
 
 Chi crea un account lascia sul server anche i progressi e le ultime partite, per ritrovarli su un altro telefono. La password non parte mai dal telefono: ne esce una chiave ricavata da lei, e il server ne conserva solo un'impronta. Per questo nessuno la può leggere, e nemmeno recuperare: si cambia da un telefono dove si è già dentro. Le chat non seguono l'account.
 
@@ -58,7 +58,7 @@ python3 sorgenti/monta.py
 python3 sorgenti/prove/giro.py
 ```
 
-Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, `prove/account.py`, lo stesso account su più telefoni, e `prove/server.mjs`, che controlla l'arbitro. Per i conti ci sono `prove/conta.py` (il telefono) e `prove/conti.mjs` (il server).
+Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, `prove/amicizia.py`, le richieste di amicizia, `prove/mosse.py`, la conferma e le mosse già fatte, `prove/account.py`, lo stesso account su più telefoni, e `prove/server.mjs`, che controlla l'arbitro. Per i conti ci sono `prove/conta.py` (il telefono) e `prove/conti.mjs` (il server).
 
 ## Parti di altri
 

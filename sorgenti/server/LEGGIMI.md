@@ -16,6 +16,8 @@ Per cambiare il database si aggiunge una migrazione e si riporta qui la modifica
 
 La chat sta sui telefoni. Nella tabella `messaggi` ci sono solo quelli in viaggio: quando il telefono di chi riceve li ha salvati (l'app aperta, o `sw.js` se arrivano con la notifica) chiama `ricevuti`, e si cancellano. Una notifica parte solo se nei cinque secondi dopo il fatto il telefono non ha risposto di avere l'app aperta (`qui`).
 
+Le richieste di amicizia stanno in `richieste` finché l'altro non risponde. Se accetta diventano due righe in `amici`; se dice di no restano segnate con `no`, così chi le ha mandate non può insistere e non sa di essere stato rifiutato. Dopo un mese si cancellano.
+
 L'account (`sorgenti/account.js`) è un nickname e una password messi sopra a un profilo che c'è già. Il telefono ricava dalla password una chiave (PBKDF2, 600.000 giri, col nickname come sale) e manda solo quella; qui se ne conserva l'impronta, nella tabella `account`. Non c'è modo di recuperarla. Chi entra porta un segreto nuovo, e la sua impronta va in `telefoni` (al massimo otto): `riconosci` accetta quello e quello del primo telefono, che sta in `giocatori`. Cambiare la password toglie tutti gli altri telefoni. I tentativi sbagliati li ferma `frena`, per nickname e per indirizzo.
 
 Nella tabella `zaini` c'è quello che segue l'account: lezioni, problemi, conti e ultime partite, in un testo compresso che il server non apre. Ha un numero di versione: chi scrive partendo da una vecchia riceve quella nuova, le unisce e riprova. In `ieri` resta com'era l'ultima volta del giorno prima, per rimediare a un errore.

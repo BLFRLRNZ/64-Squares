@@ -74,6 +74,15 @@ create table public.blocchi (
   primary key (chi, con)
 );
 create index blocchi_con on public.blocchi (con);
+-- le richieste di amicizia: chi chiede (da) e a chi (a). Se l'altro dice di no la richiesta resta, ma lui non la vede più e chi l'ha mandata non può insistere: dopo un mese sparisce
+create table public.richieste (
+  da uuid not null references public.giocatori(id) on delete cascade,
+  a uuid not null references public.giocatori(id) on delete cascade,
+  no boolean not null default false,
+  quando timestamptz not null default now(),
+  primary key (da, a)
+);
+create index richieste_a on public.richieste (a);
 
 -- la chat sta sui telefoni: qui ci sono solo i messaggi in viaggio. Appena il telefono di chi li riceve dice che li ha, si cancellano
 create table public.messaggi (
@@ -130,13 +139,14 @@ alter table public.partite enable row level security;
 alter table public.amici enable row level security;
 alter table public.freni enable row level security;
 alter table public.blocchi enable row level security;
+alter table public.richieste enable row level security;
 alter table public.messaggi enable row level security;
 alter table public.avvisi enable row level security;
 alter table public.chiavi enable row level security;
 alter table public.account enable row level security;
 alter table public.telefoni enable row level security;
 alter table public.zaini enable row level security;
-revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.messaggi, public.avvisi, public.chiavi, public.account, public.telefoni, public.zaini from public, anon, authenticated;
+revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.richieste, public.messaggi, public.avvisi, public.chiavi, public.account, public.telefoni, public.zaini from public, anon, authenticated;
 
 create function public.frena(k text, ogni int, massimo int) returns boolean language sql volatile set search_path = '' as $$
   insert into public.freni as f (chiave, finestra, n) values (k, floor(extract(epoch from now()) / ogni)::bigint, 1)
@@ -229,6 +239,7 @@ begin
   update public.partite set bianco = case when b then p.creatore else io end, nero = case when b then io else p.creatore end, stato = 'gioca', dal = now(), v = v + 1 where id = p.id returning * into p;
   insert into public.amici (chi, con) values (p.bianco, p.nero), (p.nero, p.bianco) on conflict (chi, con) do update set ultima = now();
   delete from public.blocchi where chi = p.bianco and con = p.nero or chi = p.nero and con = p.bianco;
+  delete from public.richieste where da = p.bianco and a = p.nero or da = p.nero and a = p.bianco;
   return public.scheda(p);
 end $$;
 
@@ -287,6 +298,9 @@ begin
       from (select * from public.amici where chi = io order by ultima desc limit 60) a), '[]'), 'campana', (select campana from public.giocatori where id = io), 'visibile', (select visibile from public.giocatori where id = io), 'chat', (select chat from public.giocatori where id = io),
     -- i messaggi da consegnare: restano finché il telefono non risponde di averli
     'M', coalesce((select jsonb_agg(public.messaggio(m) order by m.id) from (select * from public.messaggi where a = io order by id limit 200) m), '[]'),
+    -- chi mi ha chiesto l'amicizia, e a chi l'ho chiesta io
+    'R', coalesce((select jsonb_agg(public.persona(r.da) - 'campana' order by r.quando desc) from (select * from public.richieste where a = io and not no order by quando desc limit 30) r), '[]'),
+    'I', coalesce((select jsonb_agg(r.a) from public.richieste r where r.da = io), '[]'),
     -- l'account, se c'è: a che punto è lo zaino, e il profilo com'è adesso, che può averlo cambiato un altro telefono
     'conto', (select jsonb_build_object('nick', a.nick, 'v', coalesce(z.v, 0), 'nome', g.nome, 'paese', g.paese, 'foto_n', case when g.foto is null then 0 else g.foto_n end) from public.account a join public.giocatori g on g.id = a.chi left join public.zaini z on z.chi = a.chi where a.chi = io));
 end $$;
@@ -326,8 +340,30 @@ begin
   delete from public.partite where stato = 'attesa' and (creatore = io and invitato = con_ or creatore = con_ and invitato = io);
   delete from public.amici where chi = io and con = con_ or chi = con_ and con = io;
   delete from public.messaggi where da = io and a = con_ or da = con_ and a = io;
+  delete from public.richieste where da = io and a = con_ or da = con_ and a = io;
   insert into public.blocchi (chi, con) select io, id from public.giocatori where id = con_ and id <> io on conflict do nothing;
   return '{"fatto":true}';
+end $$;
+
+-- chiedere l'amicizia a chi si fa trovare (si vuoto), oppure rispondere a chi l'ha chiesta. Se si sono cercati tutti e due sono amici subito. ritira toglie la propria richiesta
+-- Torna con le due persone quando c'è qualcuno da avvisare
+create function public.amicizia(io uuid, seg text, con_ uuid, si boolean, ritira boolean) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if ritira then delete from public.richieste where da = io and a = con_ and not no; return '{"fatto":true}'; end if;
+  if si is false then update public.richieste set no = true, quando = now() where da = con_ and a = io; return '{"fatto":true}'; end if;
+  if exists (select 1 from public.amici where chi = io and con = con_) then return '{"amici":true}'; end if;
+  if exists (select 1 from public.richieste where da = con_ and a = io and (si is null or not no)) then
+    delete from public.richieste where da = io and a = con_ or da = con_ and a = io;
+    insert into public.amici (chi, con) values (io, con_), (con_, io) on conflict do nothing;
+    return jsonb_build_object('amici', true, 'da', public.persona(io), 'a', public.persona(con_));
+  end if;
+  if si or con_ = io or not exists (select 1 from public.giocatori where id = con_ and visibile) or exists (select 1 from public.blocchi where chi = con_ and con = io) then return '{"no":"sparito"}'; end if;
+  if public.frena('amicizia:' || io, 86400, 30) then return '{"no":"troppo"}'; end if;
+  delete from public.blocchi where chi = io and con = con_;
+  insert into public.richieste (da, a) values (io, con_) on conflict do nothing;
+  if not found then return '{"chiesta":true}'; end if;
+  return jsonb_build_object('chiesta', true, 'da', public.persona(io), 'a', public.persona(con_));
 end $$;
 
 -- ---- la chat. Un messaggio a un amico parte da qui: torna con le due persone, per avvisare chi lo riceve
@@ -453,6 +489,7 @@ declare a int; b int; c int;
 begin
   delete from public.freni where nato < now() - interval '2 days';
   delete from public.messaggi where quando < now() - interval '14 days';
+  delete from public.richieste where quando < now() - interval '30 days';
   delete from public.partite where stato in ('attesa','annullata') and dal < now() - interval '14 days' or stato = 'gioca' and dal < now() - interval '45 days' or stato = 'finita' and finita < now() - interval '30 days';
   get diagnostics a = row_count;
   delete from public.giocatori g where visto < now() - case when exists (select 1 from public.account a where a.chi = g.id) then interval '2 years' else interval '180 days' end and not exists (select 1 from public.partite where g.id in (bianco, nero, creatore, invitato));
@@ -622,7 +659,7 @@ begin
 end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

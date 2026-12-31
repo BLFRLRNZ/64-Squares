@@ -5,8 +5,8 @@ const RETE={casa:'https://sxuprfbdtvbcxigyeivj.supabase.co',chiave:'sb_publishab
 const cassetto=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('64squares-'+k));v===null?localStorage.removeItem('64squares-'+k):localStorage.setItem('64squares-'+k,JSON.stringify(v))}catch(e){}return null};
 // il profilo sta su questo telefono. Il numero e il segreto servono a farsi riconoscere dall'arbitro, e nascono con la prima partita a distanza
 const Io=Object.assign({nome:'',paese:'',foto:'',dal:''},cassetto('io')),salvaIo=()=>cassetto('io',Io);
-// L le partite aperte e quelle finite da poco, A gli amici con il conto, aperta quella che si vede in Gioca
-const Rete={L:new Map((cassetto('partite')||[]).map(g=>[g.id,g])),A:cassetto('amici')||[],volti:cassetto('volti')||{},aperta:cassetto('aperta')||'',nuova:false,con:null,invito:null,vista:null,gira:false,allineo:null,quando:0};
+// L le partite aperte e quelle finite da poco, A gli amici con il conto, R chi mi chiede l'amicizia, I a chi l'ho chiesta io, aperta quella che si vede in Gioca
+const Rete={R:[],I:[],L:new Map((cassetto('partite')||[]).map(g=>[g.id,g])),A:cassetto('amici')||[],volti:cassetto('volti')||{},aperta:cassetto('aperta')||'',nuova:false,con:null,invito:null,vista:null,gira:false,allineo:null,quando:0};
 const salvaR=()=>{cassetto('partite',[...Rete.L.values()].filter(g=>g.stato!=='annullata').sort((a,b)=>b.t0-a.t0).slice(0,40).map(g=>({...g,spedendo:undefined,chiesto:undefined})));cassetto('amici',Rete.A);cassetto('aperta',Rete.aperta||null)};
 const esaR=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
 const apertaR=()=>Rete.L.get(Rete.aperta)||null,inCorsoR=()=>[...Rete.L.values()].filter(g=>g.stato==='attesa'||g.stato==='gioca');
@@ -39,7 +39,7 @@ function arrivaR(p,o={}){const g=Rete.L.get(p.id),t0=Date.now();
 function persaR(g){if(!Rete.L.delete(g.id))return;if(Rete.aperta===g.id)Rete.aperta='';salvaR();filoR();eventoR('persa',g)}
 const chiediR=g=>{g.chiesto=Date.now();return chiamaR('stato',{g:g.id}).then(r=>{if(r.p)arrivaR(r.p);else if(r.no==='partita')persaR(g)}).catch(()=>{})};
 // tutte insieme: quando l'app si apre, quando torna la rete, quando il filo si riattacca
-function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}puntiR(r);const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;if(r.chat!==undefined&&r.chat!==(Io.chat!==false)){Io.chat=r.chat;salvaIo()}if(r.M&&r.M.length)arrivanoM(r.M);contoR(r.conto);for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
+function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}puntiR(r);const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;Rete.R=r.R||[];Rete.I=r.I||[];if(r.chat!==undefined&&r.chat!==(Io.chat!==false)){Io.chat=r.chat;salvaIo()}if(r.M&&r.M.length)arrivanoM(r.M);contoR(r.conto);for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
 
 // ---------- la mossa: si vede subito, e intanto viaggia. Se la rete manca si riprova finché non arriva, anche riaprendo l'app
 function muoviR(g,u){g.invio={n:g.n,u,ms:g.da+Date.now()-g.t0,t:Date.now()};salvaR();spedisciR(g)}
@@ -62,6 +62,7 @@ function attaccaR(){let w;try{w=Filo.ws=new WebSocket(`${RETE.casa.replace('http
     if(m.event==='phx_reply'&&m.ref===s.j){if(x.status!=='ok')return w.close();if(s.presenza)manda_(m.topic,'presence',{type:'presence',event:'track',payload:{}},s.j);else{Filo.pronto=true;Filo.tenta=0;if(Date.now()-Rete.quando>4000)allineaR()}}
     else if(m.event==='phx_error'||m.event==='phx_close'&&m.ref===s.j)w.close();
     else if(m.event==='broadcast'&&!s.presenza&&x.event==='partita'&&x.payload&&x.payload.p){arrivaR(x.payload.p,x.payload.io?{io:true}:{});if(x.payload.io)ridisegnaR()} // io: l'ho fatto da un altro telefono
+    else if(m.event==='broadcast'&&!s.presenza&&x.event==='amicizia'&&x.payload&&x.payload.da)arrivaA(x.payload.da,x.payload.amici)
     else if(m.event==='broadcast'&&!s.presenza&&x.event==='messaggio'&&x.payload&&x.payload.m){arrivanoM([x.payload.m],x.payload.da)}
     else if(m.event==='presence_state'){Filo.qui=new Map(Object.entries(x).map(([k,v])=>[k,new Set(v.metas.map(y=>y.phx_ref))]));Filo.saputo=Date.now();quiR();setTimeout(()=>quiR(),2600)}
     else if(m.event==='presence_diff'){for(const k in x.leaves||{}){const q=Filo.qui.get(k);if(q){for(const y of x.leaves[k].metas)q.delete(y.phx_ref);if(!q.size)Filo.qui.delete(k)}}for(const k in x.joins||{}){const q=Filo.qui.get(k)||new Set;for(const y of x.joins[k].metas)q.add(y.phx_ref);Filo.qui.set(k,q)}quiR()}}}

@@ -8,7 +8,7 @@ const guaioR=e=>({troppo:'Troppe richieste in poco tempo: riprova più tardi.',s
 // quanto manca: nelle partite a giorni si contano i giorni, poi le ore, e solo alla fine i minuti
 const mancaR=(g,t)=>!giorniR(g)||t<36e5?tempoT(t):t<1296e5?Math.ceil(t/36e5)+(t<=36e5?' ora':' ore'):Math.round(t/864e5)+' giorni',pocoR=(g,t)=>t<(giorniR(g)?216e5:20000);
 const scadeR=g=>{const d=new Date(Date.now()+tempoR(g,toccaR(g)));return d.toLocaleDateString('it',{weekday:'long',day:'numeric',month:'long'})+' alle '+d.toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'})};
-const schermoR=()=>{const g=apertaR();return Rete.invito?'invito':Rete.nuova||!g?'sfida':g.stato==='attesa'?g.mia?'attesa':'invito':'partita'};
+const schermoR=()=>{const g=apertaR();return Rete.invito?'invito':Rete.nuova==='amico'?'amico':Rete.nuova||!g?'sfida':g.stato==='attesa'?g.mia?'attesa':'invito':'partita'};
 devia=c=>c==='gioca'&&(Rete.nuova||Rete.invito||apertaR())?'rete':c;
 // da qui in poi una partita a distanza ha un esito e può andare in archivio, dove il maestro la riguarda dalla parte di chi gioca
 const vintaR=g=>g.ris==='½'?'½':(g.ris==='1-0')===(g.me==='w')?'1':'0';
@@ -70,7 +70,7 @@ function notaR(g){const N={nulla:true},n=luiR(g);if(Rete.vista!=null)return N;
   else if(giorniR(g)&&g.n>1&&miaR(g))N.x=`Hai tempo fino a ${scadeR(g)}.`;
   else if(!miaR(g)&&!g.base&&assenteR(g))N.x=`${n} adesso non è qui. La partita resta dov’è: puoi chiudere l’app e tornare quando vuoi.`;
   if(g.stato==='finita')N.x=[fraseE(g),N.x].filter(Boolean).join(' ');if(guaioT){N.x=guaioT}return N}
-F.rete={pagina:()=>schermoR()!=='partita',elenco:()=>({sfida:pagSfidaR,attesa:()=>pagAttesaR(apertaR()),invito:pagInvitoR})[schermoR()](),chiudi(){if(schermoR()!=='partita')lasciaR()},
+F.rete={pagina:()=>schermoR()!=='partita',elenco:()=>({amico:pagAmicoR,sfida:pagSfidaR,attesa:()=>pagAttesaR(apertaR()),invito:pagInvitoR})[schermoR()](),chiudi(){if(schermoR()!=='partita')lasciaR()},
   ora(){const g=apertaR(),P_=g?posR(g):M.partita(INIZIO,[]);return P_[Math.min(Rete.vista??P_.length-1,P_.length-1)]},girata(){const g=apertaR();return Rete.gira!==(!!g&&g.me==='b')},ultima:()=>F.rete.ora().u,mosse:p=>p.leg,
   puoi(){const g=apertaR();return!!g&&miaR(g)&&!g.invio&&Rete.vista==null},conferma(){const g=apertaR();return S.conferma==='si'||S.conferma==='amici'||S.conferma==='giorni'&&!!g&&giorniR(g)},
   scorri(d){guardaR((Rete.vista??posR(apertaR()).length-1)+d)},tocco:()=>Rete.vista!=null&&(guardaR(posR(apertaR()).length-1),true),fila(){const P_=posR(apertaR());return P_.length<2?null:filaMosse(P_,{},Rete.vista??P_.length-1,guardaR)},muovi(u){const g=apertaR();avvisoR=guaioT='';muoviR(g,u);tutto(true);titoloR()},bloccato(t){avvisoR=t;tutto();clearTimeout(F.rete.t);F.rete.t=setTimeout(()=>{avvisoR='';vedi('rete')},3500)},
@@ -107,8 +107,8 @@ function eventoR(t,g,e={},o={}){const qui=ctx==='rete'&&Rete.aperta===g.id&&!Cha
 quiR=()=>{if(ctx==='rete'&&!F.rete.pagina())tutto();svegliaR()};
 // un punto sul tasto Partite quando altrove qualcuno aspetta me
 const titoloR=()=>{const b=$('nav').querySelector('[data-c=analisi]');document.title=(inCorsoR().some(miaR)?'Tocca a te · ':'')+'64 Squares';if(b)b.classList.toggle('segnala',inCorsoR().some(g=>(miaR(g)||g.stato==='attesa'&&!g.mia)&&!(ctx==='rete'&&Rete.aperta===g.id)));
-  // e uno su Profilo se c'è un messaggio da leggere. Il numero sull'icona dell'app li conta tutti
-  const n=nuoviTutti(),k=$('nav').querySelector('[data-c=profilo]');if(k)k.classList.toggle('segnala',n>0);try{const q=n+inCorsoR().filter(g=>miaR(g)||g.stato==='attesa'&&!g.mia).length;if(navigator.setAppBadge)(q?navigator.setAppBadge(q):navigator.clearAppBadge()).catch(()=>{})}catch(e){}};
+  // e uno su Profilo se c'è un messaggio da leggere, o qualcuno che chiede l'amicizia. Il numero sull'icona dell'app li conta tutti
+  const n=nuoviTutti()+Rete.R.length,k=$('nav').querySelector('[data-c=profilo]');if(k)k.classList.toggle('segnala',n>0);try{const q=n+inCorsoR().filter(g=>miaR(g)||g.stato==='attesa'&&!g.mia).length;if(navigator.setAppBadge)(q?navigator.setAppBadge(q):navigator.clearAppBadge()).catch(()=>{})}catch(e){}};
 let notiziaT=0;function notiziaR(t,l,f){const b=$('notizia'),k=b.querySelector('button');clearTimeout(notiziaT);b.hidden=!t;if(!t)return;b.querySelector('p').textContent=tip(t);k.hidden=!l;k.textContent=l||'';k.onclick=()=>{b.hidden=true;for(const d of document.querySelectorAll('dialog[open]'))d.close();chiudiAspetto();f()};notiziaT=setTimeout(()=>{b.hidden=true},l?9000:5000);if(l)tocR()}
 // sta sopra la testata: con un tocco sulla scritta, o spingendolo in su, se ne va
 {const b=$('notizia');let y0=0;b.onpointerdown=e=>{y0=e.clientY};b.onpointermove=e=>{if(y0&&e.clientY<y0-14){y0=0;b.hidden=true}};b.onpointercancel=()=>{y0=0};b.onclick=e=>{y0=0;if(!e.target.closest('button'))b.hidden=true}}
@@ -127,5 +127,5 @@ $('nw-amico').onclick=()=>{$('dlg').close();sfidaR()};
 
 // ---------- all'avvio: se c'è un invito nel link si va lì, se è la prima volta c'è il benvenuto, e intanto si rileggono le partite aperte
 function avviaR(){notiziaR();facciaNav();titoloR();const x=codiceR(/#sfida-/i.test(location.hash)?location.hash:'');if(location.hash&&/#sfida/i.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
-  if(x)Io.nome?invitoR(x):apriBenv('invito',x);else if(primaVolta()&&!inCorsoR().length)apriBenv('ciao');for(const g of Rete.L.values())if(g.stato==='finita')archiviaR(g);if(Io.campana)allineaR().then(titoloR);presenteR();controllaA();filoR();svegliaR();if(/^#(partita|chat)-/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);vaiLink(h)}}
-addEventListener('hashchange',()=>{if(/^#(partita|chat)-/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);return vaiLink(h)}const x=codiceR(/#sfida-/i.test(location.hash)?location.hash:'');if(!x)return;history.replaceState(null,'',location.pathname+location.search);Io.nome?invitoR(x):apriBenv('invito',x)});
+  if(x)Io.nome?invitoR(x):apriBenv('invito',x);else if(primaVolta()&&!inCorsoR().length)apriBenv('ciao');for(const g of Rete.L.values())if(g.stato==='finita')archiviaR(g);if(Io.campana)allineaR().then(titoloR);presenteR();controllaA();filoR();svegliaR();if(/^#((partita|chat)-|amici$)/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);vaiLink(h)}}
+addEventListener('hashchange',()=>{if(/^#((partita|chat)-|amici$)/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);return vaiLink(h)}const x=codiceR(/#sfida-/i.test(location.hash)?location.hash:'');if(!x)return;history.replaceState(null,'',location.pathname+location.search);Io.nome?invitoR(x):apriBenv('invito',x)});

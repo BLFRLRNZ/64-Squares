@@ -193,12 +193,22 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   async mie(io, seg) {
     const [r, e] = await Promise.all([db('mie', { io, seg }), db('punti', { io, seg })])
     if (r.no) return r
+    const eR = r.R?.length ? await db('elo_di', { x: r.R.map((p: P) => p.id) }) : {}
     // le partite finite per il tempo mentre nessuno guardava si chiudono adesso
     const L = await Promise.all(r.L.map(async (p: P) => scaduta(p, 700) ? (await cambia(io, seg, p.id, solo)).p || vista(p, io) : vista(p, io)))
-    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, muto: a.chat === false, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, chat: r.chat !== false, M: r.M || [], E: e.E || [], livello: e.livello ?? null, conto: r.conto || null }
+    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, muto: a.chat === false, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, chat: r.chat !== false, M: r.M || [], E: e.E || [], livello: e.livello ?? null, conto: r.conto || null,
+      R: (r.R || []).map((p: P) => ({ id: p.id, nome: p.nome, paese: p.paese, elo: eR[p.id] ?? null })), I: r.I || [] }
   },
   volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
   dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),
+  // ---- le amicizie: si chiede a chi si fa trovare; si risponde con si vero o falso; con via si ritira la propria richiesta
+  async amicizia(io, seg, x) {
+    const r = await db('amicizia', { io, seg, con_: x.con, si: typeof x.si === 'boolean' ? x.si : null, ritira: !!x.via })
+    if (r.no || !r.a) return r
+    suona([{ topic: r.a.campana, event: 'amicizia', payload: { amici: !!r.amici, da: { id: r.da.id, nome: r.da.nome, paese: r.da.paese, foto: r.amici ? r.da.foto_n : 0 } }, private: false }])
+    if (r.a.avvisi) chiamalo(r.a, { ...(r.amici ? { t: 'Tu e ' + r.da.nome + ' siete amici', x: 'Ora potete sfidarvi e scrivervi.' } : { t: r.da.nome + ' ti chiede l’amicizia', x: 'Tocca per rispondere.' }), tag: 'a-' + io, u: '#amici' }, 1209600)
+    return r.amici ? { amici: true } : { chiesta: true }
+  },
   // ---- l'account: nickname e password, per ritrovarsi su un altro telefono. La password non arriva mai qui: il telefono manda una chiave ricavata da lei, e al database va solo l'impronta
   async account(io, seg, x) {
     if (typeof x.nick !== 'string' || !NICK.test(x.nick)) return { no: 'nick' }
@@ -223,7 +233,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     for (const p of r.L) annuncia(p, io, { stato: 'gioca' })
     return { fatto: true }
   },
-  // ---- la chat: fra amici, cioè fra chi ha già giocato insieme. Il server fa solo da postino: tiene il messaggio finché il telefono dell'altro non dice di averlo, poi lo butta
+  // ---- la chat: fra amici, cioè fra chi ha già giocato insieme o si è chiesto l'amicizia. Il server fa solo da postino: tiene il messaggio finché il telefono dell'altro non dice di averlo, poi lo butta
   async scrivi(io, seg, x) {
     const testo = [...String(x.testo ?? '').normalize('NFC').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (c) => c === '\n' ? c : '').replace(/\n{3,}/g, '\n\n').trim()].slice(0, 500).join('').trim()
     if (!testo) return { no: 'vuoto' }
@@ -245,7 +255,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   // la chiama il database da solo, qualche volta al giorno
   async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}) } },
 }
-const LIBERE = new Set(['leggi', 'trova', 'accedi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'scrivi'])
+const LIBERE = new Set(['leggi', 'trova', 'accedi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'amicizia', 'scrivi'])
 
 Deno.serve(async (req) => {
   const o = req.headers.get('origin') || '', buona = o === 'https://blfrlrnz.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)
