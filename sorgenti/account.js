@@ -35,6 +35,8 @@ let occupatoZ=false;async function portaZ(v){if(!Io.nick||!Io.campana||occupatoZ
     const f=firmaZ();if(f===Zaino.f){fatto=true;break}const r=await chiamaR('zaino',{v:Zaino.v,d:await chiudiZ(riempiZ())});if(r.no==='vecchio'){await prendiZ(r);v=r.v;continue}if(r.no)throw r;Object.assign(Zaino,{v:r.v,f,quando:Date.now()});salvaZ();v=r.v;fatto=true}}catch(e){}
   occupatoZ=false;return fatto}
 setInterval(()=>{if(!document.hidden&&Date.now()-Zaino.quando>150000)portaZ()},30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)portaZ();else if(Io.nick&&Date.now()-Rete.quando>20000)allineaR()});
+// aprendo Partite o Profilo ci si rimette in pari: con un altro telefono dello stesso account può essere successo qualcosa
+{const prima=devia;devia=c=>{if(Io.nick&&/analisi|profilo/.test(c)&&Date.now()-Rete.quando>10000)allineaR();return prima(c)}}
 // una partita cancellata non deve tornare da un altro telefono, e una a distanza si conta una volta sola, da qualunque telefono la si guardi
 segnaTolta=id=>{Zaino.via=[...Zaino.via.filter(x=>x!==id),id].slice(-80);salvaZ()};
 {const prima=segnaConto;segnaConto=g=>{if(Zaino.via.includes(g.id))Zaino.via=Zaino.via.filter(x=>x!==g.id);if(!g.rete)prima(g);else if(vale(g)&&!giaZ(g)){const R=reteZ();R.m[g.id]=[quandoZ(g),risultato(g)];piegaR(R)}salvaZ()}}
