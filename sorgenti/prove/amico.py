@@ -1,5 +1,5 @@
 # Due telefoni che giocano fra loro, passando dal server vero.   python3 sorgenti/prove/amico.py
-# Serve la rete. I due giocatori di prova si cancellano alla fine. Le regole dell'arbitro, una per una, le prova server.mjs.
+# CASA=https://blfrlrnz.github.io/64-Squares/ prova quella pubblicata invece di questa. Serve la rete. I due giocatori di prova si cancellano alla fine. Le regole dell'arbitro, una per una, le prova server.mjs.
 from comune import *
 SERVER=re.search(r"https://\w+\.supabase\.co",open(RADICE+'/sorgenti/rete.js',encoding='utf-8').read()).group(0)
 di=lambda g,s='#maestro':T(g,s);due=lambda g:g.locator('#testa .giocatore').count()>0

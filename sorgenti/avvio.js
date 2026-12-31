@@ -26,6 +26,7 @@ $('coach').onchange=e=>{S.coach=e.target.value;if(pausa&&!segue()){pausa=false;C
 if(!FUORI)$('voce').onchange=e=>{S.voce=e.target.value;zitto();for(const c in C)C[c].N.chi='';if(A){A.guasto=false;if(A.g.mosse.length)commentaTutta(A)}tutto()};const fermaSF=()=>{ricordaNo(true);if(SF.via)SF.via.abort();if(SF.stato==='chiede'){SF.stato='fermo';avvisaSF()}};$('sfrifai').onclick=()=>{if(SF.stato==='scarico')return fermaSF();provaSF(0);ricordaNo(false);if(SF.W){SF.W.terminate();SF.W=null}SF.stato='';avviaSF('completo')};$('sfno').onclick=()=>/scarico|chiede/.test(SF.stato)?fermaSF():Vm&&Vm.fermaScarico();$('sfsi').onclick=()=>{ricordaNo(false);sfDetto={};SF.stato='';avviaSF('completo')};
 $('barval').onchange=e=>{S.barra=e.target.checked;tutto()};
 $('chiedi').onsubmit=e=>{e.preventDefault();const t=$('domanda').value;$('domanda').value='';$('domanda').blur();if(!t.trim())return;chiede=false;tutto();chiedi(t)};
+addEventListener('keydown',()=>{document.documentElement.dataset.tasti=''},true);addEventListener('pointerdown',()=>{delete document.documentElement.dataset.tasti},true);
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;const f=ctx==='analisi'&&A&&!A.ramo&&!A.prova&&!A.libera;if(f&&e.key==='ArrowRight'){e.preventDefault();vaiI(A.i+1)}else if(f&&e.key==='ArrowLeft'){e.preventDefault();vaiI(A.i-1)}});
 
 // niente zoom, né con le dita né col doppio tocco: la pagina si comporta come un'app (il resto lo fa touch-action, in cima allo stile)

@@ -18,7 +18,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 class Server(http.server.ThreadingHTTPServer):
     daemon_threads=True
     def handle_error(s,*a):pass
-sv=Server(('127.0.0.1',0),H);threading.Thread(target=sv.serve_forever,daemon=True).start();CASA=f'http://localhost:{sv.server_port}/64-Squares/';male=[]
+sv=Server(('127.0.0.1',0),H);threading.Thread(target=sv.serve_forever,daemon=True).start();CASA=os.environ.get('CASA') or f'http://localhost:{sv.server_port}/64-Squares/';male=[]
 def ok(nome,si,che=''):
     print('  ok ' if si else '  NO ',nome,'' if si else '→ '+str(che)[:300]);si or male.append(nome)
 def fine():
