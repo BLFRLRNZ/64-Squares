@@ -47,7 +47,8 @@ create table public.partite (
   seguito uuid references public.partite(id) on delete set null,     -- la rivincita
   nata timestamptz not null default now(),
   finita timestamptz,
-  ec int, ew int, eb int, dw int, db int               -- i punteggi Elo: di chi sfida, dei due quando comincia, e alla fine quelli nuovi e di quanto sono cambiati
+  ec int, ew int, eb int, dw int, db int,              -- i punteggi Elo: di chi sfida, dei due quando comincia, e alla fine quelli nuovi e di quanto sono cambiati
+  trovata boolean not null default false               -- nata dalla ricerca di un avversario: i due non si conoscono, quindi giocare non li fa diventare amici
 );
 create index partite_creatore on public.partite (creatore);
 create index partite_invitato on public.partite (invitato);
@@ -83,6 +84,20 @@ create table public.richieste (
   primary key (da, a)
 );
 create index richieste_a on public.richieste (a);
+
+-- chi cerca un avversario, e con quale tempo. Con l'orologio la ricerca vale finché il telefono la ripete (viva); a giorni resta anche ad app chiusa. Quando qualcuno lo trova, partita dice quale
+create table public.attese (
+  chi uuid not null references public.giocatori(id) on delete cascade,
+  base int not null,
+  inc int not null,
+  elo int not null,
+  nata timestamptz not null default now(),
+  viva timestamptz not null default now(),
+  partita uuid references public.partite(id) on delete cascade,
+  primary key (chi, base, inc)
+);
+create index attese_tempo on public.attese (base, inc) where partita is null;
+create index attese_partita on public.attese (partita);
 
 -- la chat sta sui telefoni: qui ci sono solo i messaggi in viaggio. Appena il telefono di chi li riceve dice che li ha, si cancellano
 create table public.messaggi (
@@ -140,13 +155,14 @@ alter table public.amici enable row level security;
 alter table public.freni enable row level security;
 alter table public.blocchi enable row level security;
 alter table public.richieste enable row level security;
+alter table public.attese enable row level security;
 alter table public.messaggi enable row level security;
 alter table public.avvisi enable row level security;
 alter table public.chiavi enable row level security;
 alter table public.account enable row level security;
 alter table public.telefoni enable row level security;
 alter table public.zaini enable row level security;
-revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.richieste, public.messaggi, public.avvisi, public.chiavi, public.account, public.telefoni, public.zaini from public, anon, authenticated;
+revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.richieste, public.attese, public.messaggi, public.avvisi, public.chiavi, public.account, public.telefoni, public.zaini from public, anon, authenticated;
 
 create function public.frena(k text, ogni int, massimo int) returns boolean language sql volatile set search_path = '' as $$
   insert into public.freni as f (chiave, finestra, n) values (k, floor(extract(epoch from now()) / ogni)::bigint, 1)
@@ -237,7 +253,8 @@ begin
   if p.stato <> 'attesa' or p.creatore is null then return '{"no":"presa"}'; end if;
   b := case p.scelta when 'w' then true when 'b' then false else random() < .5 end;
   update public.partite set bianco = case when b then p.creatore else io end, nero = case when b then io else p.creatore end, stato = 'gioca', dal = now(), v = v + 1 where id = p.id returning * into p;
-  insert into public.amici (chi, con) values (p.bianco, p.nero), (p.nero, p.bianco) on conflict (chi, con) do update set ultima = now();
+  -- chi si è trovato con la ricerca non diventa amico nemmeno con la rivincita: per quello c'è la richiesta
+  if not p.trovata then insert into public.amici (chi, con) values (p.bianco, p.nero), (p.nero, p.bianco) on conflict (chi, con) do update set ultima = now(); end if;
   delete from public.blocchi where chi = p.bianco and con = p.nero or chi = p.nero and con = p.bianco;
   delete from public.richieste where da = p.bianco and a = p.nero or da = p.nero and a = p.bianco;
   return public.scheda(p);
@@ -280,7 +297,7 @@ begin
   if lui is null then return '{"no":"sparito"}'; end if;
   if p.seguito is not null then select * into q from public.partite where id = p.seguito and stato <> 'annullata'; if found then return public.scheda(q); end if; end if;
   if public.frena('sfida:' || io, 86400, 80) then return '{"no":"troppo"}'; end if;
-  insert into public.partite (salone, creatore, invitato, scelta, base, inc, tw, tb) values (salone_, io, lui, case when p.bianco = io then 'b' else 'w' end, p.base, p.inc, p.base * 1000, p.base * 1000) returning * into q;
+  insert into public.partite (salone, creatore, invitato, scelta, base, inc, tw, tb, trovata) values (salone_, io, lui, case when p.bianco = io then 'b' else 'w' end, p.base, p.inc, p.base * 1000, p.base * 1000, p.trovata) returning * into q;
   update public.partite set seguito = q.id, v = v + 1 where id = p.id;
   return public.scheda(q);
 end $$;
@@ -292,6 +309,7 @@ $$;
 create function public.mie(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
 begin
   if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  delete from public.attese where chi = io and partita is not null;
   return jsonb_build_object('L', coalesce((select jsonb_agg(public.scheda(p) order by p.dal desc) from (select * from public.partite where io in (bianco, nero, creatore, invitato)
     and (stato in ('attesa','gioca') or stato = 'finita' and finita > now() - interval '10 days') order by dal desc limit 40) p), '[]'),
     'A', coalesce((select jsonb_agg(public.persona(a.con) - 'campana' || jsonb_build_object('linea', (select public.in_linea(g) from public.giocatori g where g.id = a.con), 'vinte', a.vinte, 'perse', a.perse, 'patte', a.patte, 'ultima', floor(extract(epoch from a.ultima) * 1000)::bigint) order by a.ultima desc)
@@ -301,6 +319,8 @@ begin
     -- chi mi ha chiesto l'amicizia, e a chi l'ho chiesta io
     'R', coalesce((select jsonb_agg(public.persona(r.da) - 'campana' order by r.quando desc) from (select * from public.richieste where a = io and not no order by quando desc limit 30) r), '[]'),
     'I', coalesce((select jsonb_agg(r.a) from public.richieste r where r.da = io), '[]'),
+    -- con che tempo sto cercando un avversario a giorni
+    'Q', coalesce((select jsonb_agg(jsonb_build_object('inc', x.inc, 'nata', floor(extract(epoch from x.nata) * 1000)::bigint) order by x.nata) from public.attese x where x.chi = io and x.base = 0), '[]'),
     -- l'account, se c'è: a che punto è lo zaino, e il profilo com'è adesso, che può averlo cambiato un altro telefono
     'conto', (select jsonb_build_object('nick', a.nick, 'v', coalesce(z.v, 0), 'nome', g.nome, 'paese', g.paese, 'foto_n', case when g.foto is null then 0 else g.foto_n end) from public.account a join public.giocatori g on g.id = a.chi left join public.zaini z on z.chi = a.chi where a.chi = io));
 end $$;
@@ -358,12 +378,66 @@ begin
     insert into public.amici (chi, con) values (io, con_), (con_, io) on conflict do nothing;
     return jsonb_build_object('amici', true, 'da', public.persona(io), 'a', public.persona(con_));
   end if;
-  if si or con_ = io or not exists (select 1 from public.giocatori where id = con_ and visibile) or exists (select 1 from public.blocchi where chi = con_ and con = io) then return '{"no":"sparito"}'; end if;
+  -- a chi si fa trovare, o a chi ci si è trovati davanti in una partita
+  if si or con_ = io or not exists (select 1 from public.giocatori where id = con_ and visibile) and not exists (select 1 from public.partite p where p.stato in ('gioca', 'finita') and (p.bianco = io and p.nero = con_ or p.bianco = con_ and p.nero = io)) or exists (select 1 from public.blocchi where chi = con_ and con = io) then return '{"no":"sparito"}'; end if;
   if public.frena('amicizia:' || io, 86400, 30) then return '{"no":"troppo"}'; end if;
   delete from public.blocchi where chi = io and con = con_;
   insert into public.richieste (da, a) values (io, con_) on conflict do nothing;
   if not found then return '{"chiesta":true}'; end if;
   return jsonb_build_object('chiesta', true, 'da', public.persona(io), 'a', public.persona(con_));
+end $$;
+
+-- ---- trovare un avversario. Quanto può essere lontano il suo punteggio: poco all'inizio, sempre di più aspettando. A giorni si parte già larghi, e ci si allarga con le ore
+create function public.raggio(base_ int, secondi double precision) returns double precision language sql immutable set search_path = '' as $$
+  select least(2000, case when base_ = 0 then 300 + secondi / 36 else 80 + secondi * 5 end);
+$$;
+-- se c'è qualcuno che aspetta con lo stesso tempo e un punteggio vicino si comincia subito, altrimenti si resta in fila. Con l'orologio il telefono lo richiama ogni pochi secondi
+create function public.cerca(io uuid, seg text, base_ int, inc_ int, salone_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare m public.attese; a public.attese; p public.partite; b boolean := random() < .5; e int; r double precision; t text := public.tipo(base_, inc_); vero boolean;
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if public.frena('cerca:' || io, 3600, 1500) then return '{"no":"troppo"}'; end if;
+  -- uno alla volta per ogni tempo: così due che si cercano nello stesso momento cominciano una partita sola
+  perform pg_advisory_xact_lock(hashtextextended('cerca:' || base_ || ':' || inc_, 65));
+  -- mentre aspettavo qualcuno ha trovato me, e l'avviso si è perso
+  delete from public.attese x where x.chi = io and x.base = base_ and x.inc = inc_ and x.partita is not null returning * into m;
+  if found then select * into p from public.partite where id = m.partita and stato = 'gioca'; if found then return jsonb_build_object('p', public.scheda(p)); end if; end if;
+  select round(f.elo), g.nome not like 'Prova %' into e, vero from public.forza(io, t) f, public.giocatori g where g.id = io;
+  insert into public.attese as x (chi, base, inc, elo) values (io, base_, inc_, e)
+  on conflict (chi, base, inc) do update set elo = excluded.elo, viva = now(), nata = case when base_ > 0 and x.viva < now() - interval '1 minute' then now() else x.nata end returning * into m;
+  if vero and m.nata = now() then perform public.conteggia('cerca', t); end if;
+  r := public.raggio(base_, extract(epoch from now() - m.nata));
+  -- il più vicino, contando quanto hanno aspettato tutti e due. Mai chi si è bloccato, né chi ha già con me una partita a giorni aperta
+  select x.* into a from public.attese x where x.base = base_ and x.inc = inc_ and x.chi <> io and x.partita is null and (base_ = 0 or x.viva > now() - interval '18 seconds')
+    and abs(x.elo - e) <= (r + public.raggio(base_, extract(epoch from now() - x.nata))) / 2
+    and not exists (select 1 from public.blocchi k where k.chi = x.chi and k.con = io or k.chi = io and k.con = x.chi)
+    -- i giocatori di prova si incontrano solo fra loro
+    and exists (select 1 from public.giocatori g where g.id = x.chi and (g.nome not like 'Prova %') = vero)
+    and not (base_ = 0 and exists (select 1 from public.partite q where q.stato = 'gioca' and q.base = 0 and (q.bianco = io and q.nero = x.chi or q.bianco = x.chi and q.nero = io)))
+  order by abs(x.elo - e), x.nata limit 1;
+  if not found then return jsonb_build_object('elo', e, 'raggio', round(r), 'secondi', floor(extract(epoch from now() - m.nata)),
+    'altri', (select count(*) from public.attese x where x.base = base_ and x.inc = inc_ and x.chi <> io and x.partita is null and (base_ = 0 or x.viva > now() - interval '18 seconds')),
+    -- chi aspetta con un altro tempo: se qui non c'è nessuno si può giocare a quello
+    'T', coalesce((select jsonb_agg(jsonb_build_object('base', y.base, 'inc', y.inc, 'elo', y.elo)) from (select * from (select distinct on (x.base, x.inc) x.base, x.inc, x.elo, x.nata from public.attese x
+      where (x.base, x.inc) <> (base_, inc_) and x.chi <> io and x.partita is null and (x.base = 0 or x.viva > now() - interval '18 seconds') and not exists (select 1 from public.blocchi k where k.chi = x.chi and k.con = io or k.chi = io and k.con = x.chi) and exists (select 1 from public.giocatori g where g.id = x.chi and (g.nome not like 'Prova %') = vero)
+      and not exists (select 1 from public.attese z where z.chi = io and z.base = x.base and z.inc = x.inc) order by x.base, x.inc, abs(x.elo - e)) w order by w.base = 0, abs(w.elo - e) limit 2) y), '[]'));
+  end if;
+  insert into public.partite (salone, creatore, invitato, scelta, base, inc, tw, tb, trovata) values (salone_, a.chi, io, case when b then 'w' else 'b' end, base_, inc_, base_ * 1000, base_ * 1000, true) returning * into p;
+  update public.partite set bianco = case when b then a.chi else io end, nero = case when b then io else a.chi end, stato = 'gioca', dal = now(), v = v + 1 where id = p.id returning * into p;
+  delete from public.attese where chi = io and base = base_ and inc = inc_;
+  update public.attese set partita = p.id where chi = a.chi and base = base_ and inc = inc_;
+  if vero then perform public.conteggia('trovata', t); end if;
+  return jsonb_build_object('p', public.scheda(p), 'nuova', true);
+end $$;
+-- smettere di cercare. Se intanto qualcuno mi aveva trovato, torna la partita
+create function public.smetti(io uuid, seg text, base_ int, inc_ int) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare m public.attese; p public.partite;
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('cerca:' || base_ || ':' || inc_, 65));
+  delete from public.attese where chi = io and base = base_ and inc = inc_ returning * into m;
+  select * into p from public.partite where id = m.partita and stato = 'gioca';
+  return case when p.id is null then '{"fatto":true}'::jsonb else jsonb_build_object('p', public.scheda(p)) end;
 end $$;
 
 -- ---- la chat. Un messaggio a un amico parte da qui: torna con le due persone, per avvisare chi lo riceve
@@ -490,6 +564,7 @@ begin
   delete from public.freni where nato < now() - interval '2 days';
   delete from public.messaggi where quando < now() - interval '14 days';
   delete from public.richieste where quando < now() - interval '30 days';
+  delete from public.attese where nata < now() - interval '7 days' or (base > 0 or partita is not null) and viva < now() - interval '1 hour';
   delete from public.partite where stato in ('attesa','annullata') and dal < now() - interval '14 days' or stato = 'gioca' and dal < now() - interval '45 days' or stato = 'finita' and finita < now() - interval '30 days';
   get diagnostics a = row_count;
   delete from public.giocatori g where visto < now() - case when exists (select 1 from public.account a where a.chi = g.id) then interval '2 years' else interval '180 days' end and not exists (select 1 from public.partite where g.id in (bianco, nero, creatore, invitato));
@@ -612,7 +687,8 @@ begin
     -- le partite di prova (prove/amico.py, giocatori che si chiamano «Prova …») non contano
     if exists (select 1 from public.giocatori where id in (new.creatore, new.bianco, new.nero) and nome like 'Prova %') then return null; end if;
     t := public.tipo(new.base, new.inc);
-    if tg_op = 'INSERT' then perform public.conteggia('sfida', t);
+    -- quelle nate dalla ricerca le conta la funzione cerca
+    if tg_op = 'INSERT' then if not new.trovata then perform public.conteggia('sfida', t); end if;
     elsif new.stato = 'gioca' and old.stato = 'attesa' then perform public.conteggia('online-via', t);
     elsif new.stato = 'finita' and old.stato = 'gioca' then perform public.conteggia('online', t); perform public.conteggia('online-fine', nullif(new.motivo, ''));
     end if;
@@ -659,7 +735,7 @@ begin
 end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','raggio','cerca','smetti','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

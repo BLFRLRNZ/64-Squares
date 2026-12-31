@@ -35,7 +35,7 @@ async function muoviG(u){const g=Gg,z=g.sc[g.i].q;clearTimeout(g.q.t);zittaVoce(
   // mentre si gioca l'apertura, al secondo sbaglio la mossa si accende
   if(z.gi&&g.q.n>1){t='È questa: guarda le case accese.';QI().frecce=[[z.ok[0],'si']]}IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
 // ---- la fine: chi era, che cosa rubargli, e da dove continuare
-function fineG(g){const s=g.s,Q=g.sc.filter(z=>z.q).length,n=g.prese,voto=n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{};g.fine=g.nome=true;g.P=g.ul;g.u=g.ul.u;(prog.casa=prog.casa||{})[s.id]=1;QI().frecce=[];uso(s.ap?'apertura-fine':'storia-fine',s.id);
+function fineG(g){const s=g.s,Q=g.sc.filter(z=>z.q).length,n=g.prese,voto=n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{};g.fine=g.nome=true;g.P=g.ul;g.u=g.ul.u;if(s.ap)prog.studi[s.id]=1;else(prog.casa=prog.casa||{})[s.id]=1;QI().frecce=[];uso(s.ap?'apertura-fine':'storia-fine',s.id);
   // un'apertura finisce con una partita vera, che comincia da lì
   if(s.ap){const altra=ORIGINI.find(daS);IN({tit:s.t,...voto,x:`${s.chi} Da ricordare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[['Giocala adesso',()=>apriDlg({ms:s.gi.m.match(/.{4}/g),t:s.t}),1],...(altra?[[`Ascolta ${ilN(altra)}`,()=>apriG(altra.id)]]:[]),['Rivedila mossa per mossa',()=>apriStudio(s.ap)]]});return tutto()}
   const altra=dopoG(s.g),[t,che,id]=s.poi;IN({tit:chiG(s),...voto,x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),['Il suo dossier',()=>apriChi(s.g,'dossier')],[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
@@ -47,7 +47,7 @@ const GIG={ora:()=>Gg.P,girata:()=>(Gg.sc[Gg.i].l||Gg.s.c)==='b',ultima:()=>Gg.u
   barra(){const g=Gg;return[['Scena precedente','su',()=>saltaG(-1),!g.fine&&primaG(g,-1)<0,'tondo'],tastoPlay(()=>raccontaG(g,g.q?g.i+1:g.fine?0:g.i)),['Scena successiva','giu',()=>saltaG(1),g.fine||primaG(g,1)<0,'tondo'],[String(Reg.vel).replace('.',',')+'×',0,velocita,0,'sc vel_']]},
   spunti:()=>[],fen:()=>Gg.P.fen,fatti:async()=>`Chi impara ascolta ${Gg.s.ap?'come è nata un’apertura':'il racconto di una partita celebre'}, «${Gg.s.t}».\n`+await quadroPos(Gg.P,null)};
 // ---- chi è già stato scoperto, e che cosa ascoltare dopo
-const chiG=s=>GENTE.find(p=>p.id===s.g).n,F65=()=>prog.casa||{},sueG=g=>STORIE.filter(s=>s.g===g),primeG=()=>STORIE.filter(s=>sueG(s.g)[0]===s),noto=g=>sueG(g).length>0&&!!F65()[sueG(g)[0].id],daS=s=>!F65()[s.id];
+const chiG=s=>GENTE.find(p=>p.id===s.g).n,F65=()=>prog.casa||{},sueG=g=>STORIE.filter(s=>s.g===g),primeG=()=>STORIE.filter(s=>sueG(s.g)[0]===s),noto=g=>sueG(g).length>0&&!!F65()[sueG(g)[0].id],daS=s=>!(s.ap?prog.studi:F65())[s.id];
 const dopoG=g=>(g&&noto(g)&&sueG(g).find(daS))||primeG().find(daS)||STORIE.find(daS);
 function rigaG(s,nomi){const p=GENTE.find(x=>x.id===s.g),chi=nomi&&noto(s.g),n=sueG(s.g).length,b=bott(null,()=>chi?apriChi(s.g):apriG(s.id),'partita'),k=el('span','quadretto carta'),d=el('span','dati'),z=el('small');k.append(figura(s.fig));
   z.append(el('b','',chi?(n>1?n+' partite e il dossier':'La partita e il dossier'):daS(s)?minutiG(durataG(montaG(s).sc)):s.dove));d.append(el('span','tp',chi?p.n:s.t),el('span','contro',chi?`${s.t}, ${s.dove}`:daS(s)?s.d:Mai(s.avv)),z);b.append(k,d);return b}

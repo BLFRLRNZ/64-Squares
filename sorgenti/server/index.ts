@@ -39,8 +39,9 @@ const vinta = (l: string) => (l === 'w' ? '1-0' : '0-1')
 function vista(p: P, io: string) {
   const me = lato(p, io), lui = me ? (me === 'w' ? p.N : p.B) : p.creatore === io ? p.I : p.C
   return {
-    id: p.id, v: p.v, stato: p.stato, me, mia: p.creatore === io, codice: p.creatore === io && p.stato === 'attesa' ? p.codice || '' : '', salone: p.salone, scelta: p.scelta, diretta: !!p.invitato,
-    lui: lui ? { id: lui.id, nome: lui.nome, paese: lui.paese, foto: lui.foto_n, elo: (me ? p['e' + altro(me)] : p.creatore === io ? null : p.ec) ?? null, de: (me && p['d' + altro(me)]) ?? null } : null,
+    id: p.id, v: p.v, stato: p.stato, me, mia: p.creatore === io, codice: p.creatore === io && p.stato === 'attesa' ? p.codice || '' : '', salone: p.salone, scelta: p.scelta, diretta: !!p.invitato, trovata: !!p.trovata,
+    // la foto è per gli amici: chi si è trovato con la ricerca non la vede
+    lui: lui ? { id: lui.id, nome: lui.nome, paese: lui.paese, foto: p.trovata ? 0 : lui.foto_n, elo: (me ? p['e' + altro(me)] : p.creatore === io ? null : p.ec) ?? null, de: (me && p['d' + altro(me)]) ?? null } : null,
     // il mio punteggio Elo in questo tipo di partita e, alla fine, di quanto è cambiato: li calcola il database
     elo: (me ? p['e' + me] : p.creatore === io ? p.ec : null) ?? null, de: (me && p['d' + me]) ?? null, mosse: p.mosse, n: p.n, base: p.base, inc: p.inc, tw: p.tw, tb: p.tb, da: p.da, patta: p.patta, ris: p.ris, motivo: p.motivo,
     seguito: p.seguito || '', nata: p.nata, finita: p.finita,
@@ -73,7 +74,7 @@ function notizia(p: P, chi: string, prima: P) {
   const me = lato(p, chi), lui = me ? (me === 'w' ? p.N : p.B) : p.C, n = primo(lui)
   if (p.stato === 'attesa') return p.invitato === chi && !prima ? { t: (lui?.nome || 'Un amico') + ' ti sfida a scacchi', x: comeSiGioca(p) + '. Tocca per rispondere.' } : null
   if (p.stato === 'gioca') {
-    if (!prima) return { t: n + ' ha accettato la sfida', x: me === 'w' ? 'Hai il bianco: cominci tu.' : `Hai il nero: comincia ${n}.` }
+    if (!prima) return { t: p.trovata ? 'Ho trovato un avversario: ' + n : n + ' ha accettato la sfida', x: me === 'w' ? 'Hai il bianco: cominci tu.' : `Hai il nero: comincia ${n}.` }
     if (p.patta === altro(me) && prima.patta !== p.patta) return { t: n + ' propone la patta', x: 'Tocca per rispondere.' }
     if (p.n > prima.n && tocca(p) === me) return { t: 'Tocca a te', x: `${n} ha giocato ${M.partita(INIZIO, mosse(p)).at(-1).san}.` + (p.base ? ` Ti restano ${orologio(p['t' + me])}.` : p.inc ? ` Hai ${giorni(p.inc)}.` : '') }
     return null
@@ -162,6 +163,15 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     if (r.stato === 'gioca' && r.n === 0) annuncia(r, io, null)
     return { p: vista(r, io) }
   },
+  // ---- trovare un avversario del proprio livello: stesso tempo, punteggio vicino. Con l'orologio il telefono lo richiama finché aspetta, a giorni basta una volta. con via si smette
+  async cerca(io, seg, x) {
+    const base = Math.max(0, Math.min(10800, x.base | 0)), inc = Math.max(0, Math.min(base ? 180 : 14, x.inc | 0))
+    if (!base && !inc) return { no: 'richiesta' }
+    const r = await db(x.via ? 'smetti' : 'cerca', { io, seg, base_: base, inc_: inc, ...(x.via ? {} : { salone_: 'sala-' + esa(caso(20)) }) })
+    if (!r.p) return r
+    if (r.nuova) annuncia(r.p, io, null)
+    return { p: vista(r.p, io) }
+  },
   stato: (io, seg, x) => cambia(io, seg, x.g, solo),
   mossa: (io, seg, x) => cambia(io, seg, x.g, (p, l) => {
     if (p.stato !== 'gioca') return { no: 'finita' }
@@ -197,7 +207,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     // le partite finite per il tempo mentre nessuno guardava si chiudono adesso
     const L = await Promise.all(r.L.map(async (p: P) => scaduta(p, 700) ? (await cambia(io, seg, p.id, solo)).p || vista(p, io) : vista(p, io)))
     return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, muto: a.chat === false, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, chat: r.chat !== false, M: r.M || [], E: e.E || [], livello: e.livello ?? null, conto: r.conto || null,
-      R: (r.R || []).map((p: P) => ({ id: p.id, nome: p.nome, paese: p.paese, elo: eR[p.id] ?? null })), I: r.I || [] }
+      R: (r.R || []).map((p: P) => ({ id: p.id, nome: p.nome, paese: p.paese, elo: eR[p.id] ?? null })), I: r.I || [], Q: r.Q || [] }
   },
   volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
   dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),

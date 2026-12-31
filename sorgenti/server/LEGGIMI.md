@@ -18,13 +18,15 @@ La chat sta sui telefoni. Nella tabella `messaggi` ci sono solo quelli in viaggi
 
 Le richieste di amicizia stanno in `richieste` finché l'altro non risponde. Se accetta diventano due righe in `amici`; se dice di no restano segnate con `no`, così chi le ha mandate non può insistere e non sa di essere stato rifiutato. Dopo un mese si cancellano.
 
+Chi cerca un avversario sta in `attese`, una riga per ogni tempo a cui vuole giocare. `cerca` guarda se c'è qualcuno col punteggio vicino: se c'è comincia la partita (con `trovata`), se no lascia in fila chi ha chiesto. La distanza ammessa la dice `raggio`: con l'orologio 80 punti più 5 ogni secondo, a giorni 300 più 100 ogni ora, facendo la media fra i due. Un blocco per ogni tempo (`pg_advisory_xact_lock`) fa sì che due che si cercano nello stesso momento comincino una partita sola. Chi viene trovato mentre aspetta lo sa dal canale degli avvisi e, se si perde, dalla domanda dopo. Le righe con l'orologio che nessuno ripete da 18 secondi non contano, quelle a giorni durano una settimana.
+
 L'account (`sorgenti/account.js`) è un nickname e una password messi sopra a un profilo che c'è già. Il telefono ricava dalla password una chiave (PBKDF2, 600.000 giri, col nickname come sale) e manda solo quella; qui se ne conserva l'impronta, nella tabella `account`. Non c'è modo di recuperarla. Chi entra porta un segreto nuovo, e la sua impronta va in `telefoni` (al massimo otto): `riconosci` accetta quello e quello del primo telefono, che sta in `giocatori`. Cambiare la password toglie tutti gli altri telefoni. I tentativi sbagliati li ferma `frena`, per nickname e per indirizzo.
 
 Nella tabella `zaini` c'è quello che segue l'account: lezioni, problemi, conti e ultime partite, in un testo compresso che il server non apre. Ha un numero di versione: chi scrive partendo da una vecchia riceve quella nuova, le unisce e riprova. In `ieri` resta com'era l'ultima volta del giorno prima, per rimediare a un errore.
 
 Il punteggio Elo lo tiene il database da solo (la funzione `conta`, che scatta quando una partita comincia o finisce): uno per ogni tipo di partita, col metodo Glicko, come su chess.com. Non serve chiamarlo dall'arbitro, che si limita a farlo vedere.
 
-Quello che resta sul server: nome, foto e paese di chi gioca a distanza o si fa trovare, i suoi punteggi Elo e il livello da cui è partito, quando ha avuto l'app aperta l'ultima volta, chi ha bloccato, l'indirizzo delle sue notifiche, e le mosse delle sue partite. Per chi ha un account, anche il nickname, l'impronta della chiave e lo zaino. Le partite finite si cancellano dopo un mese, i profili dopo sei mesi che nessuno li usa (due anni se hanno un account), e chiunque può cancellare il suo dall'app.
+Quello che resta sul server: nome, foto e paese di chi gioca a distanza o si fa trovare, i suoi punteggi Elo e il livello da cui è partito, quando ha avuto l'app aperta l'ultima volta, chi ha bloccato, con che tempo sta cercando un avversario, l'indirizzo delle sue notifiche, e le mosse delle sue partite. Per chi ha un account, anche il nickname, l'impronta della chiave e lo zaino. Le partite finite si cancellano dopo un mese, i profili dopo sei mesi che nessuno li usa (due anni se hanno un account), e chiunque può cancellare il suo dall'app.
 
 ## Le statistiche
 

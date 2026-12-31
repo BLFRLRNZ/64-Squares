@@ -61,7 +61,7 @@ def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',as
     if not rete:c.route(re.compile(r'supabase\.co/'),lambda r:r.abort());c.add_init_script('window.WebSocket=class{constructor(){setTimeout(()=>this.onclose&&this.onclose(),50)}close(){}send(){}}')
     # o si passa da quello in memoria, che fa partire arbitro_finto()
     if arbitro:c.route(re.compile(r'functions/v1/gioco'),lambda r:inoltra(r,arbitro))
-    if not benvenuto:c.add_init_script("localStorage.setItem('64squares-benvenuto',1)")
+    if not benvenuto:c.add_init_script("localStorage.setItem('64squares-benvenuto',1);localStorage.setItem('64squares-casa65',1)")
     if avvio:c.add_init_script(avvio)
     if dati:c.add_init_script("if(!localStorage.getItem('scacchi')){const d=%s;for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))}"%json.dumps(dati))
     g.goto(CASA);g.wait_for_timeout(aspetta);return c,g
