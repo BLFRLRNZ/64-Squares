@@ -36,7 +36,7 @@ def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',as
     if avvio:c.add_init_script(avvio)
     if dati:c.add_init_script("if(!localStorage.getItem('scacchi')){const d=%s;for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))}"%json.dumps(dati))
     g.goto(CASA);g.wait_for_timeout(aspetta);return c,g
-partita=lambda mosse=[],**altro:{'v':3,'ctx':'gioca','prog':{},'S':{'nv':3,'id':'prova','mosse':mosse,'mode':'2','me':'w','coach':'errori','voce':'motore','note':{},'stile':2,**altro}}
+partita=lambda mosse=[],**altro:{'v':3,'ctx':'gioca','prog':{},'S':{'nv':3,'id':'prova','mosse':mosse,'mode':'2','me':'w','coach':'errori','voce':'motore','note':{},'stile':3,**altro}}
 def ricarica(g):
     for volta in range(4):
         try:return g.reload()

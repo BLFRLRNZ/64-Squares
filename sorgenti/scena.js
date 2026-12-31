@@ -1,6 +1,6 @@
 // ---------- l'aspetto. L'interfaccia è una sola: un tema cambia lo sfondo, i colori, la scacchiera e i pezzi, e non sposta niente.
 // Tutto quello che dipende dal tema sta in colori.css; caratteri e andamento sono scelte a parte, e un tema non le tocca
-const STILE={grafite:['Grafite',{sfondo:'grafite',tavola:'carta',pezzi:'incisi'}],intarsio:['Intarsio',{sfondo:'luce',tavola:'legno',pezzi:'bosso'}],orizzonte:['Orizzonte',{sfondo:'mare',tavola:'vetro',pezzi:'porcellana'}],manifesto:['Manifesto',{sfondo:'colore',tavola:'colore',pezzi:'sagome'}]};
+const STILE={grafite:['Grafite',{sfondo:'grafite',tavola:'vetro',pezzi:'incisi'}],intarsio:['Intarsio',{sfondo:'luce',tavola:'legno',pezzi:'bosso'}],orizzonte:['Orizzonte',{sfondo:'mare',tavola:'vetro',pezzi:'porcellana'}],manifesto:['Manifesto',{sfondo:'colore',tavola:'colore',pezzi:'sagome'}]};
 const PARTI={sfondo:['Sfondo',{grafite:'Grafite',luce:'Finestra',mare:'Mare',colore:'Colore'}],tavola:['Scacchiera',{carta:'Carta',legno:'Legno',vetro:'Vetro',colore:'Piatta'}],pezzi:['Pezzi',{incisi:'Incisi',primi:'Originali',bosso:'Legno',porcellana:'Porcellana',sagome:'Sagome'}],caratteri:['Caratteri',{stampa:'Da libro',classici:'Classici',morbidi:'Morbidi',forti:'Forti'}],andamento:['Andamento',{monti:'Montagne',tarsia:'Intarsio',acqua:'Mare',colore:'Due colori'}]};
 // le varianti di uno sfondo, e sotto quale nome si salvano
 const VARIE={luce:{giorno:'Giorno',sera:'Sera'},mare:{auto:'Cambia da sola',mattina:'Mattina',tramonto:'Tramonto',notte:'Notte'},tinta:{auto:'Cambia da sola',rosso:'Rosso',blu:'Blu',verde:'Verde'}},VARIA={luce:'luce',mare:'mare',colore:'tinta'};
@@ -9,6 +9,8 @@ const tintaDi=(a,c)=>a.tinta==='auto'?TINTE[c]||TINTE.gioca:a.tinta,scenaDi=(a,c
 const buono=a=>{const r={...BASE_ASPETTO};for(const k in r)if(a&&typeof a[k]==='string'&&(PARTI[k]?PARTI[k][1][a[k]]:VARIE[k][a[k]]))r[k]=a[k];return r},puro=a=>Object.keys(STILE).find(k=>Object.entries(STILE[k][1]).every(([p,v])=>a[p]===v));
 // fino alla 1.2 un tema portava con sé caratteri e andamento: la prima volta tornano quelli dell'interfaccia, poi restano come li si sceglie
 const comune=a=>a&&{...buono(a),caratteri:BASE_ASPETTO.caratteri,andamento:BASE_ASPETTO.andamento};
+// fino alla 2.3 la scacchiera di partenza era quella di carta: chi l'aveva così com'era passa a quella di vetro, una volta sola
+const alVetro=a=>a.sfondo==='grafite'&&a.tavola==='carta'&&a.pezzi==='incisi'?{...a,tavola:'vetro'}:a;
 S.aspetto=buono(null); // finché non si leggono i dati salvati vale lo stile di partenza
 // l'inchiostro è chiaro? Sotto la scacchiera, e in cima alla pagina: di mattina il cielo è chiaro e il mare scuro. Accanto alla scacchiera,
 // su uno schermo largo, di mattina c'è solo cielo
