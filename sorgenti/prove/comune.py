@@ -39,6 +39,19 @@ def inoltra(r,porta,ip='1.1.1.1'):
     except Exception as e:
         try:r.abort()
         except Exception:pass
+# un altro giocatore senza telefono: parla direttamente con l'arbitro in memoria
+class Lui:
+    def __init__(s,porta,nome='Prova Marco',**x):
+        import uuid,secrets
+        s.porta=porta;s.io=[str(uuid.uuid4()),secrets.token_hex(32)];s.r=s.fa('profilo',nome=nome,paese='CH',**x)
+    def fa(s,fa,**x):
+        import urllib.request,urllib.error
+        q=urllib.request.Request(f'http://127.0.0.1:{s.porta}/functions/v1/gioco',data=json.dumps({'io':s.io,'fa':fa,**x}).encode(),headers={'origin':'http://localhost:1','x-forwarded-for':'2.2.2.2'})
+        try:return json.loads(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(q,timeout=20).read())
+        except urllib.error.HTTPError as e:return json.loads(e.read())
+# la casa c della scacchiera, e una mossa fatta con due tocchi
+casa=lambda g,c:g.locator(f'#bd .q[aria-label^="{c}"]').first
+def tocca2(g,u):casa(g,u[:2]).click();casa(g,u[2:4]).click()
 # un telefono; «dati» sono le cose salvate la volta prima: {'scacchi':{...},'scacchi-partite':[...]}
 def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500,benvenuto=False,rete=False,arbitro=0):
     c=getattr(p,MOT).launch_persistent_context(profilo or tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=scala,locale='it-IT',has_touch=True,is_mobile=True,**({'proxy':{'server':os.environ['HTTPS_PROXY'],'bypass':'localhost,127.0.0.1'}} if rete and os.environ.get('HTTPS_PROXY') else {}));c.set_default_timeout(9000);g=c.new_page();g.err=[]

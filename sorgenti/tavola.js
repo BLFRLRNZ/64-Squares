@@ -4,15 +4,20 @@ const celle=[];for(let v=0;v<64;v++){const e=el('button','q');e.type='button';e.
 const pezzo=x=>{const w=x===x.toUpperCase(),k=x.toLowerCase(),s=el('i','pz '+(w?'w':'b')+k);s.dataset.g=G[k]+V;s.setAttribute('aria-hidden','true');return s};
 // la stellina si accende come un'insegna: un tremolio, poi luce ferma
 let neonK='';const accendiNeon=(e,dopo)=>e.animate&&e.animate([{opacity:0,filter:'brightness(.6)'},{opacity:1,filter:'brightness(1.8)',offset:.24},{opacity:.4,filter:'brightness(.7)',offset:.42},{opacity:1,filter:'brightness(1.5)',offset:.64},{opacity:1,filter:'none'}],{duration:520,delay:dopo,easing:'linear',fill:'backwards'});
-function disegna(anima){const f=F[ctx],p=f.ora(),g=f.girata(),tg=sel<0?[]:f.mosse(p).filter(m=>m.f===sel),u=f.ultima(),da=u?ic(u):-1,a=u?ic(u.slice(2)):-1,st=f.stelle?f.stelle():[],{segni,frecce}=X();
+// la mossa da confermare: sulla scacchiera si vede già, ma parte solo col tasto. Se intanto la posizione cambia, o si guarda altro, non c'è più
+let sospesa=null,giaVista='';
+function proponi(u){const f=F[ctx],p=f.ora();if(!f.conferma||!f.conferma())return f.muovi(u);sospesa={c:ctx,da:p.fen,u,p:M.partita(p.fen,[u])[1]};tutto(true)}
+function confermaS(){const q=sospesa;sospesa=null;if(!q)return;giaVista=q.u;F[ctx].muovi(q.u);giaVista=''}
+const annullaS=()=>{sospesa=null;tutto()},scadutaS=()=>{const f=F[ctx];if(sospesa&&(sospesa.c!==ctx||f.pagina()||!f.puoi()||f.ora().fen!==sospesa.da))sospesa=null},domandaS=()=>'Confermi '+sospesa.p.san+'?';
+function disegna(anima){const f=F[ctx],p=sospesa?sospesa.p:f.ora(),g=f.girata(),tg=sel<0?[]:f.mosse(p).filter(m=>m.f===sel),u=sospesa?sospesa.u:f.ultima(),da=u?ic(u):-1,a=u?ic(u.slice(2)):-1,st=f.stelle?f.stelle():[],{segni,frecce}=sospesa?{segni:[],frecce:[]}:X();
   celle.forEach((e,v)=>{const i=g?63-v:v,x=p.b[i],m=tg.find(m=>m.t===i),s=st.includes(nc(i));
     e.className='q '+(((i>>3)+(i&7))%2?'d':'l')+(i===da||i===a?' last':'')+(segni.includes(nc(i))?' segno':'')+(p.sc&&p.re===i?' chk':'')+(sel===i?' sel':'')+(m?' tg'+(m.c?' cap':''):'');
     const k=x+s+g+v;if(e.dataset.k!==k){e.dataset.k=k;e.replaceChildren();if(x)e.append(pezzo(x));else if(s)e.append(el('span','stella','★'+V));
       if(v%8===0)e.append(el('span','co r',8-(i>>3)));if(v>55)e.append(el('span','co f','abcdefgh'[i&7]));e.setAttribute('aria-label',nc(i)+(x?', '+ART[x.toLowerCase()].replace(/^(il |la |l')/,'')+(x===x.toUpperCase()?' bianco':' nero'):''))}});
-  if(anima&&u&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const va=g?63-a:a,vd=g?63-da:da,s=celle[va].querySelector('.pz'),w=celle[0].getBoundingClientRect().width;
+  if(anima&&u&&u!==giaVista&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const va=g?63-a:a,vd=g?63-da:da,s=celle[va].querySelector('.pz'),w=celle[0].getBoundingClientRect().width;
     if(s&&s.animate){celle[va].style.zIndex=2;s.animate([{transform:`translate(${((vd&7)-(va&7))*w}px,${((vd>>3)-(va>>3))*w}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,.1,.2,1)'}).onfinish=()=>celle[va].style.zIndex=''}}
   luciSegui(frecce,p,g);
-  const b=f.bollo&&f.bollo(),B=$('bollo'),kb=b?p.fen+b.v:'';$('bd').classList.toggle('sbaglio',!!b&&MALE.test(b.v));B.hidden=!b;if(b){const i=ic(b.c),v=g?63-i:i;B.textContent=TIPI[b.v][0];B.style.setProperty('--cc',TIPI[b.v][2]);B.dataset.v=/geniale|ottima/.test(b.v)?'bella':VERSO(b.v);B.dataset.t=b.v;B.style.left=Math.min(96,((v&7)+1)*12.5)+'%';B.style.top=Math.max(3.4,(v>>3)*12.5)+'%'}
+  const b=!sospesa&&f.bollo&&f.bollo(),B=$('bollo'),kb=b?p.fen+b.v:'';$('bd').classList.toggle('sbaglio',!!b&&MALE.test(b.v));B.hidden=!b;if(b){const i=ic(b.c),v=g?63-i:i;B.textContent=TIPI[b.v][0];B.style.setProperty('--cc',TIPI[b.v][2]);B.dataset.v=/geniale|ottima/.test(b.v)?'bella':VERSO(b.v);B.dataset.t=b.v;B.style.left=Math.min(96,((v&7)+1)*12.5)+'%';B.style.top=Math.max(3.4,(v>>3)*12.5)+'%'}
   if(kb!==neonK){neonK=kb;if(b&&b.v==='migliore'&&!calma())accendiNeon(B,anima?190:0)}
   const e=f.val&&f.val(),q=$('valuta'),viva=!!(f.conBarra&&f.conBarra());q.classList.toggle('viva',viva);if(viva&&e)q.firstChild.style.width=50+e.p*50+'%'}
 // ---------- le luci: al posto delle frecce le case si accendono una dopo l'altra, dal pezzo fino a quella d'arrivo, che resta accesa
@@ -92,7 +97,7 @@ function titolo(t,sub,dx,f){const d=el('div','titolo'),b=bott(null,f,'','su'),h=
 function insegna(t,sub,f,via,menu_,al){const d=el('div','insegna'+(via?' dentro':''));if(via){const b=bott(null,via,'','su');b.setAttribute('aria-label','Indietro');d.append(b)}
   const c=f?bott(null,f,'nome'):el('div','nome'),b=el('b',al||'',t);c.append(b);if(f)b.insertAdjacentHTML('beforeend','<svg class="giu" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>');if(sub)c.append(typeof sub==='string'?el('small','',sub):sub);d.append(c);
   if(menu_){const m=bott(null,menu_,'','altro');m.setAttribute('aria-label','Altro');d.append(m)}return d}
-function barra(B){const z=B.some(b=>/gira/.test(b[4]||''));$('barra').classList.toggle('trasporto',z);$('barra').classList.toggle('fitta',B.reduce((n,b)=>n+(/solo|gira|tondo/.test(b[4]||'')?4:String(b[0]).length),0)>21);$('barra').replaceChildren(...B.map(([t,i,f,dis,c])=>{const muto=/solo|gira|tondo/.test(c||''),b=bott(muto?null:t,f,c,i);if(muto||/vel/.test(c||''))b.setAttribute('aria-label',/vel/.test(c)?'Velocità '+t:t);b.disabled=!!dis;return b}))}
+function barra(B){const z=B.some(b=>/gira/.test(b[4]||'')),n=B.reduce((n,b)=>n+(/solo|gira|tondo/.test(b[4]||'')?4:String(b[0]).length),0);$('barra').classList.toggle('trasporto',z);$('barra').classList.toggle('fitta',n>21);$('barra').classList.toggle('stipata',!z&&n>24);$('barra').replaceChildren(...B.map(([t,i,f,dis,c])=>{const muto=/solo|gira|tondo/.test(c||''),b=bott(muto?null:t,f,c,i);if(muto||/vel/.test(c||''))b.setAttribute('aria-label',/vel/.test(c)?'Velocità '+t:t);b.disabled=!!dis;return b}))}
 function menu(v){$('voci').replaceChildren(...v.filter(Boolean).map(([t,i,f,dis])=>{const b=bott(t,()=>{$('menu').close();f()},'',i);b.disabled=!!dis;return b}));$('menu').showModal()}
 const inVista=()=>{if(quota()>16)scorri({top:0,behavior:'smooth'})};
 function ricco(e,t){e.replaceChildren();let da=0;for(const[i,x]of tip(t).split(CASE).entries()){const qui=da;da+=x.length;
@@ -118,24 +123,26 @@ function maestro(){if(!replay()&&!F[ctx].pagina())$('piede').replaceChildren(...
 function apriChiedi(si){chiede=si;tutto();if(si)$('domanda').focus({preventScroll:true})}
 // le mosse in fila, come nei libri
 function filaMosse(pp,note,cor,f){const d=el('div','mosse');let ora=null;pp.slice(1).forEach((p,i)=>{const b=bott(null,()=>f(i+1)),n=note[i];b.textContent=p.san;if(n&&FORTE.test(n.v)){const s=el('i','',TIPI[n.v][0]);s.style.setProperty('--cv',`var(--${VERSO(n.v)})`);b.append(s)}if(cor===i+1){b.setAttribute('aria-current','true');ora=b}if(i%2)d.append(b,' ');else{const w=el('span','coppia');w.append(el('span','num',(i/2+1)+'.'),b);d.append(w,' ')}});
-  if(ora)requestAnimationFrame(()=>{d.scrollTop=ora.offsetTop-110});return d}
+  if(ora)requestAnimationFrame(()=>{d.scrollTop=ora.offsetTop-Math.min(110,(d.clientHeight-ora.offsetHeight)/2)});return d}
 // il velo dietro ai tasti serve solo mentre la pagina ci passa sotto: quando i tasti sono fermi al loro posto non deve coprire le scritte vicine
 let trabocca=false;const attaccati=(e,fondo)=>e.classList.toggle('velata',fondo-e.getBoundingClientRect().bottom>1.5),velo=()=>{const d=document.documentElement,D=d.dataset,s=$('schermo'),t=document.querySelector('.fine .tasti'),n=t&&t.nextElementSibling;
   d.classList.toggle('scorre',$('app').scrollHeight-$('app').clientHeight-quota()>10&&(D.modo==='pagina'||D.tab==='altro'||quota()>6||trabocca));
   if(!s.hidden){const f=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom);attaccati($('barra'),f);attaccati($('dialogo'),f)}
   if(n)attaccati(t,n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).marginTop))};
-function tutto(anima){const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;d.classList.toggle('racconto',ctx==='impara'&&!!Gg);if(cambia!==D.modo)chiede=false;
+function tutto(anima){scadutaS();const f=F[ctx],pag=!!f.pagina(),d=document.documentElement,D=d.dataset,cambia=D.modo;D.modo=pag?'pagina':ctx==='gioca'||ctx==='rete'?'gioca':ctx==='analisi'&&!A.libera?'replay':'esercizio';D.tab=pag?ctx==='analisi'&&A?'fine':'':ctx==='analisi'&&!A.libera&&A.tab!=='commento'&&!A.ramo&&!A.prova?'altro':'';D.qui=ctx;d.classList.toggle('racconto',ctx==='impara'&&!!Gg);if(cambia!==D.modo)chiede=false;
   const posto=ctx==='rete'?'gioca':ctx;for(const b of $('nav').children)b.dataset.c===posto?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(D.scena!==scenaDi(S.aspetto,ctx)||D.tinta!==tintaDi(S.aspetto,ctx))vesti();
-  $('schermo').hidden=pag;$('pagina').hidden=!pag||ctx==='imposta';$('imposta').hidden=ctx!=='imposta';if(pag){if(Luci.k){Luci.k='';luciSpegni()}if(ctx==='imposta')disegnaImposta();$('quadro').replaceChildren();$('andamento').hidden=true;$('pagina').replaceChildren(...f.elenco().filter(Boolean));disegni($('pagina'))}
-  else{disegna(anima);$('testa').replaceChildren(...[f.testa()].flat().filter(Boolean));$('piede').replaceChildren(...[f.piede()].flat().filter(Boolean));$('barra').hidden=chiede&&parlo()&&D.modo!=='replay';barra(f.barra());
+  $('schermo').hidden=pag;$('pagina').hidden=!pag||ctx==='imposta';$('imposta').hidden=ctx!=='imposta';if(pag){if(Luci.k){Luci.k='';luciSpegni()}if(ctx==='imposta')disegnaImposta();$('quadro').replaceChildren();$('andamento').hidden=true;$('fila').replaceChildren();$('pagina').replaceChildren(...f.elenco().filter(Boolean));disegni($('pagina'))}
+  else{disegna(anima);$('testa').replaceChildren(...[f.testa()].flat().filter(Boolean));$('piede').replaceChildren(...[f.piede()].flat().filter(Boolean));$('barra').hidden=chiede&&parlo()&&D.modo!=='replay';barra(sospesa?[['Conferma',0,confermaS,0,'pr'],['Annulla',0,annullaS,0,'sc']]:f.barra());$('fila').replaceChildren(...[f.fila&&f.fila()].filter(Boolean));
     const q=[f.quadro()].flat().filter(Boolean);$('quadro').className=q.length?'foglio':'';$('quadro').replaceChildren(...q);disegni($('quadro'));$('maestro').hidden=!!(f.muto&&f.muto());maestro();prova(andamento)}
   misura();velo();salva()}
 function vaiA(c){c=devia(c);if(c===ctx){if(c!=='gioca'){F[c].chiudi();tutto();scorri(0,0)}return}zitto();regiaFerma();zittaVoce();sel=-1;ctx=c;F[c].entra&&F[c].entra();tutto();scorri(0,0)}
 function tocca(i){const f=F[ctx];if(f.tocco)if(f.tocco(i))return;if(!f.puoi())return;const p=f.ora(),q=f.mosse(p),ms=q.filter(m=>m.f===sel&&m.t===i);
-  if(ms.length>1)return promuovi(ms);if(ms.length){sel=-1;X().segni=[];return f.muovi(ms[0].u)}
+  // con una mossa da confermare un tocco sulla scacchiera ci ripensa: il pezzo torna al suo posto, e resta scelto se è lui che si è toccato
+  if(sospesa){const u=sospesa.u,da=i===ic(u.slice(2,4))?ic(u):i;sospesa=null;sel=q.some(m=>m.f===da)?da:-1;return tutto()}
+  if(ms.length>1)return promuovi(ms);if(ms.length){sel=-1;X().segni=[];return proponi(ms[0].u)}
   const x=p.b[i],mio=x&&(x===x.toUpperCase())===p.w;X().segni=[];sel=mio&&sel!==i?i:-1;
   if(sel>=0&&!q.some(m=>m.f===i)){sel=-1;return f.bloccato(p.sc?'Sei sotto scacco: '+ART[x.toLowerCase()]+' non può aiutare':M.fatti(p.fen).inch.some(q=>q.c===nc(i))?'Questo pezzo è inchiodato: scoprirebbe il re':'Questo pezzo è bloccato, non ha mosse')}disegna()}
-function promuovi(ms){$('prs').replaceChildren(...ms.map(m=>{const b=el('button');b.type='button';b.append(pezzo(F[ctx].ora().w?m.pr.toUpperCase():m.pr));b.setAttribute('aria-label',ART[m.pr]);b.onclick=()=>{$('prm').close();sel=-1;F[ctx].muovi(m.u)};return b}));$('prm').showModal()}
+function promuovi(ms){$('prs').replaceChildren(...ms.map(m=>{const b=el('button');b.type='button';b.append(pezzo(F[ctx].ora().w?m.pr.toUpperCase():m.pr));b.setAttribute('aria-label',ART[m.pr]);b.onclick=()=>{$('prm').close();sel=-1;proponi(m.u)};return b}));$('prm').showModal()}
 
 // ---------- le parole del maestro
 const REGOLE=`Sei un maestro di scacchi che insegna a chi sta imparando. Parli italiano, dai del tu, sei calmo, paziente, concreto e sincero: se una mossa è sbagliata lo dici, senza complimenti a vuoto.

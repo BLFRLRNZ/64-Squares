@@ -6,7 +6,7 @@
 <section id="schermo">
 <div id="testa"></div>
 <div class="cornice"><div class="tela"><div id="bd" class="bd"><div id="luci" aria-hidden="true"></div></div><div id="bollo" hidden></div></div><div id="valuta" aria-hidden="true"><i></i></div></div>
-<div id="maestro"><div id="piede"></div><div id="mtesto" aria-live="polite"></div><div id="azioni"></div></div>
+<div id="maestro"><div id="piede"></div><div id="mtesto" aria-live="polite"></div><div id="azioni"></div><div id="fila"></div></div>
 <div id="andamento" role="slider" tabindex="0" aria-label="Andamento della partita" aria-valuemin="0" hidden></div>
 <div id="dialogo" hidden><div id="spunti"></div><form id="chiedi"><button id="chiudi" type="button" aria-label="Chiudi"></button><input id="domanda" type="text" maxlength="300" autocomplete="off" placeholder="Chiedi al maestro" aria-label="Chiedi al maestro"><button type="submit" aria-label="Invia"></button></form></div>
 <div id="barra"></div>
@@ -22,7 +22,8 @@
 <label class="opz" for="coach"><span><b>Durante la partita</b><small></small></span><select id="coach"><option value="errori">Mi ferma quando sbaglio</option><option value="sempre">Commenta ogni mossa</option><option value="chiedo">Parla solo se chiedo</option><option value="no">Resta in silenzio</option></select></label>
 <!--dentro--><label class="opz" for="voce"><span><b>Chi scrive le spiegazioni</b><small></small></span><select id="voce"><option value="claude-fable-5-2">Claude Fable 5.2</option><option value="claude-opus-5-6">Claude Opus 5.6</option><option value="claude-sonnet-5-6">Claude Sonnet 5.6</option><option value="claude-haiku-5-5">Claude Haiku 5.5</option><option value="motore">Il maestro, senza Claude</option></select></label>
 <p class="nota">Le spiegazioni e le mosse di Claude usano il tuo limite di utilizzo. Il maestro senza Claude è gratis.</p><!--/--></div>
-<div class="sez"><h2>La scacchiera</h2><label class="opz" for="barval"><span><b>Chi sta meglio</b><small>Una barra sul bordo, mentre giochi</small></span><input id="barval" type="checkbox" role="switch"></label></div>
+<div class="sez"><h2>La scacchiera</h2><label class="opz" for="barval"><span><b>Chi sta meglio</b><small>Una barra sul bordo, mentre giochi</small></span><input id="barval" type="checkbox" role="switch"></label>
+<label class="opz" for="conferma_"><span><b>Conferma la mossa</b><small></small></span><select id="conferma_"><option value="no">Mai</option><!--fuori--><option value="giorni">Nelle partite a giorni</option><option value="amici">In tutte le partite con gli amici</option><!--/--><option value="si">Sempre</option></select></label></div>
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <!--fuori--><div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>

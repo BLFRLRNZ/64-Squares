@@ -4,8 +4,8 @@ for(const[c,t,i,f]of[['gioca','Gioca','gioca',()=>vaiA('gioca')],['analisi','Par
 // tutte le scelte stanno in una pagina sola: dalla barra in fondo, o dal menu di una partita riguardata, e allora «indietro» riporta lì
 F.imposta={pagina:()=>true,elenco:()=>[],chiudi(){},spunti:()=>[]};
 let daDove='';function apriImp(){daDove=ctx==='imposta'?'':ctx;vaiA('imposta')}
-function disegnaImposta(){const a=S.aspetto,k=puro(a),val=i=>{const s=$(i);s.value=S[i];s.parentNode.querySelector('small').textContent=s.selectedOptions[0]?s.selectedOptions[0].textContent:''};$('impsu').hidden=!daDove;$('impsu').parentNode.classList.toggle('dentro',!!daDove);
-  $('ariga').textContent=k?STILE[k][0]:'Il tuo mix';$('impmini').replaceChildren(mini(scenaDi(a,'gioca'),minitav(a,'gioca')));val('coach');if(!FUORI)val('voce');$('barval').checked=S.barra;rigaVoce();if(FUORI)disegnaFuori()}
+function disegnaImposta(){const a=S.aspetto,k=puro(a),val=(i,v=S[i])=>{const s=$(i);s.value=v;s.parentNode.querySelector('small').textContent=s.selectedOptions[0]?s.selectedOptions[0].textContent:''};$('impsu').hidden=!daDove;$('impsu').parentNode.classList.toggle('dentro',!!daDove);
+  $('ariga').textContent=k?STILE[k][0]:'Il tuo mix';$('impmini').replaceChildren(mini(scenaDi(a,'gioca'),minitav(a,'gioca')));val('coach');val('conferma_',FUORI||S.conferma==='si'?S.conferma:'no');if(!FUORI)val('voce');$('barval').checked=S.barra;rigaVoce();if(FUORI)disegnaFuori()}
 $('impsu').innerHTML=svg('su');$('impsu').onclick=()=>{const c=daDove;daDove='';vaiA(c||'gioca')};for(const o of document.querySelectorAll('button.opz'))o.insertAdjacentHTML('beforeend',svg('giu'));for(const o of document.querySelectorAll('.opz select'))o.insertAdjacentHTML('beforebegin',svg('scegli'));
 // la nuova partita: chi scegli qui conta da quando cominci; la partita in corso cambia avversario solo se lo chiedi
 const inGioco=()=>S.mosse.length>0&&!PART().fine;
@@ -24,10 +24,10 @@ $('timbro').onchange=e=>{S.timbro=e.target.value;voceNota='';zittaVoce();cambiaT
 for(const c of'wb')$('nw-'+c).onclick=()=>{S.mode=$('md').value;$('dlg').close();if(A)chiudiA();const d=daAp;if(d)chiudiI();nuova(c,d&&d.ms)};$('pg-w').onclick=()=>importa('w');$('pg-b').onclick=()=>importa('b');
 $('coach').onchange=e=>{S.coach=e.target.value;if(pausa&&!segue()){pausa=false;C.gioca.frecce=[];avanti(true)}else if(!S.mosse.length)GN(saluto());tutto()};
 if(!FUORI)$('voce').onchange=e=>{S.voce=e.target.value;zitto();for(const c in C)C[c].N.chi='';if(A){A.guasto=false;if(A.g.mosse.length)commentaTutta(A)}tutto()};const fermaSF=()=>{ricordaNo(true);if(SF.via)SF.via.abort();if(SF.stato==='chiede'){SF.stato='fermo';avvisaSF()}};$('sfrifai').onclick=()=>{if(SF.stato==='scarico')return fermaSF();provaSF(0);ricordaNo(false);if(SF.W){SF.W.terminate();SF.W=null}SF.stato='';avviaSF('completo')};$('sfno').onclick=()=>/scarico|chiede/.test(SF.stato)?fermaSF():Vm&&Vm.fermaScarico();$('sfsi').onclick=()=>{ricordaNo(false);sfDetto={};SF.stato='';avviaSF('completo')};
-$('barval').onchange=e=>{S.barra=e.target.checked;tutto()};
+$('barval').onchange=e=>{S.barra=e.target.checked;tutto()};$('conferma_').onchange=e=>{S.conferma=e.target.value;tutto()};
 $('chiedi').onsubmit=e=>{e.preventDefault();const t=$('domanda').value;$('domanda').value='';$('domanda').blur();if(!t.trim())return;chiede=false;tutto();chiedi(t)};
 addEventListener('keydown',()=>{document.documentElement.dataset.tasti=''},true);addEventListener('pointerdown',()=>{delete document.documentElement.dataset.tasti},true);
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;const f=ctx==='analisi'&&A&&!A.ramo&&!A.prova&&!A.libera;if(f&&e.key==='ArrowRight'){e.preventDefault();vaiI(A.i+1)}else if(f&&e.key==='ArrowLeft'){e.preventDefault();vaiI(A.i-1)}});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;if(sospesa&&/^(Enter|Escape)$/.test(e.key)){e.preventDefault();return e.key==='Enter'?confermaS():annullaS()}const f=ctx==='analisi'&&A&&!A.ramo&&!A.prova&&!A.libera,d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,g=F[ctx];if(d&&(f||g.scorri&&!g.pagina())){e.preventDefault();f?vaiI(A.i+d):g.scorri(d)}});
 
 // niente zoom, né con le dita né col doppio tocco: la pagina si comporta come un'app (il resto lo fa touch-action, in cima allo stile)
 // su iPhone, chiusa la tastiera, lo schermo dell'app può restare spostato o più corto di prima: lo si rimette a posto. Più corto resta finché qualcosa di grande quanto lo schermo non si spegne e riaccende
