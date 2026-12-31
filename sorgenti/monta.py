@@ -13,7 +13,7 @@ NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
 cerca="Gioco degli scacchi in italiano con un maestro che parla. Si gioca contro Claude, contro il computer o in due; le partite finite ripartono da sole dalla prima mossa e vengono commentate mossa per mossa. C'è l'analisi con Stockfish 19, con precisione, tipi di mossa e aperture, e un corso con lezioni, problemi, corsa a tempo e coordinate. Ogni partita finita ha un titolo e un disegno preso dal suo momento più importante. Lo stile è Grafite, con pezzi incisi a tratto su carta; dall'aspetto si possono mischiare sfondo, scacchiera, pezzi, caratteri e andamento di altri tre stili, Intarsio, Orizzonte e Manifesto."
 dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.'
-js=''.join(r(f) for f in ['motore.js','lezioni.js','aperture.js','studio.js','studio2.js','problemi.js'])
+js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js'])
 parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','gioca.js','analisi.js','impara.js','repertorio.js','grafite.js','aspetto.js','avvio.js']
 solofuori=['fuori.js','rete.js','amico.js','profilo.js','benvenuto.js']
 app=lambda fuori:''.join(r(f) for f in(parti[:-1]+solofuori+parti[-1:] if fuori else parti))

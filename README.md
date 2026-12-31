@@ -14,7 +14,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 - **Sfidare un amico a distanza.** Si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. Durante la partita il maestro tace; alla fine la riguarda con te.
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
 - **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno e la sua precisione. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
-- **Imparare**, con 40 lezioni, 299 problemi, tutte le aperture (3.865, di cui 43 spiegate mossa per mossa), i propri errori da rifare, la corsa a tempo e le coordinate.
+- **Imparare**, con 80 lezioni, 299 problemi, tutte le aperture (3.865, di cui 43 spiegate mossa per mossa), i propri errori da rifare, la corsa a tempo e le coordinate.
 - **Cambiare aspetto**: quattro stili, e ogni parte si può prendere da uno diverso.
 
 ## Che cosa resta sul telefono, e che cosa no
