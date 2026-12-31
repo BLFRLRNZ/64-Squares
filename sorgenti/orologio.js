@@ -4,7 +4,7 @@
 const CADENZE=[['Libera',[[0,0]],0],['Bullet',[[60,0],[60,1],[120,1]],0],['Blitz',[[180,0],[180,2],[300,0],[300,3]],2],['Rapida',[[600,0],[600,5],[900,0],[900,10],[1200,0],[1800,0]],0],['Classica',[[2700,0],[3600,0],[5400,30],[7200,0],[10800,0]],1]];
 // solo con gli amici, a distanza: [0, giorni] vuol dire quanti giorni ci sono per ogni mossa
 const AGIORNI=['Giornaliera',[1,2,3,5,7,14].map(n=>[0,n]),2];
-const stessaC=(a,b)=>a[0]===b[0]&&a[1]===b[1],durataC=([b,i])=>!b?i?i+(i===1?' giorno':' giorni'):'Senza orologio':i?b/60+' + '+i:b%3600?b/60+(b===60?' minuto':' minuti'):b/3600+(b===3600?' ora':' ore'),tipoC=c=>{const t=CADENZE.find(x=>x[1].some(y=>stessaC(y,c)));if(t)return t[0];const s=c[0]+40*c[1];return s<180?'Bullet':s<600?'Blitz':s<=3600?'Rapida':'Classica'};
+const stessaC=(a,b)=>a[0]===b[0]&&a[1]===b[1],durataC=([b,i])=>!b?i?i+(i===1?' giorno':' giorni'):'Senza orologio':i?b/60+' + '+i:b%3600?b/60+(b===60?' minuto':' minuti'):b/3600+(b===3600?' ora':' ore'),tipoC=c=>{const t=CADENZE.find(x=>x[1].some(y=>stessaC(y,c)));if(t)return t[0];const s=c[0]+40*c[1];return s<180?'Bullet':s<600?'Blitz':s<2700?'Rapida':'Classica'};
 const tempoT=ms=>{const s=ms/1000;if(s<10)return'0:0'+(Math.floor(s*10)/10).toFixed(1).replace('.',',');const q=Math.ceil(s),h=q/3600|0,m=q%3600/60|0,z=n=>String(n).padStart(2,'0');return(h?h+':'+z(m):m)+':'+z(q%60)};
 // la scelta: sopra il tipo di partita, sotto le sue durate
 function sceltaC(su,f,...altre){const C_=[...CADENZE,...altre],d=el('div','cadenze'),g=Math.max(0,C_.findIndex(c=>c[1].some(x=>stessaC(x,su)))),riga=(c,L)=>{const r=el('div',c);r.setAttribute('role','radiogroup');for(const[t,si,v]of L){const b=bott(t,()=>f(v));b.setAttribute('role','radio');b.setAttribute('aria-checked',si);r.append(b)}return r};

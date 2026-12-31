@@ -12,7 +12,9 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 
 - **Giocare** contro il computer, da Principiante a Stockfish 19 al massimo della forza, oppure in due sullo stesso schermo. Se una mossa costa cara il maestro ti ferma prima che l'avversario risponda. Quando serve dà un indizio o dice che cosa minaccia l'altro.
 - **Giocare a tempo**, contro il computer, in due o con gli amici: Bullet, Blitz, Rapida e Classica, da 1 minuto a 3 ore a testa, con o senza secondi in più a ogni mossa. Con gli amici anche a giorni, da 1 a 14 per ogni mossa.
+- **Un punteggio Elo**, uno per ogni tipo di partita e col metodo Glicko, come su chess.com. Cambia solo con le partite contro persone vere.
 - **Sfidare un amico a distanza.** Si cerca per nome, o si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. Durante la partita il maestro tace; alla fine la riguarda con te.
+- **Scriversi e ricevere notifiche.** Con gli amici con cui si è giocato c'è una chat, e una notifica avvisa quando qualcuno sfida, scrive o muove, anche con l'app chiusa.
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
 - **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno, la sua precisione e una stima dell'abilità in punti Elo. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
 - **Imparare**, con 80 lezioni, 715 problemi da scegliere per tema e difficoltà, tutte le aperture (3.865, di cui 48 spiegate mossa per mossa), i propri errori da rifare, la corsa a tempo e le coordinate.
@@ -20,7 +22,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 
 ## Che cosa resta sul telefono, e che cosa no
 
-Il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto e il paese di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese e se è online, e lo può sfidare. La foto resta per chi ci gioca, e uno sconosciuto si può bloccare. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
+Il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto, il paese e il punteggio Elo di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese, il suo Elo e se è online, e lo può sfidare. La foto resta per chi ci gioca, e uno sconosciuto si può bloccare. Le chat stanno solo sui telefoni: il server fa da postino, tiene un messaggio finché non è consegnato (al massimo due settimane) e poi lo cancella. Chi accende le notifiche lascia al server l'indirizzo a cui mandarle, e il loro testo viaggia cifrato fino al telefono. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
 
 ## Metterla sul telefono
 

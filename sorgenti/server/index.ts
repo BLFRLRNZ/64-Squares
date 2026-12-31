@@ -2,6 +2,7 @@
 // Ogni richiesta è un POST con un testo JSON: { io: [numero, segreto], fa: 'mossa', … }. Risponde { p: partita }, { L: partite } oppure { no: motivo }.
 // Le regole sono quelle dell'app (motore.js), prese da GitHub a un commit preciso. Le tabelle e le funzioni del database stanno in schema.sql.
 import { INIZIO, Motore } from 'https://raw.githubusercontent.com/BLFRLRNZ/64-Squares/f08568c86e4ecc7e7f41ad442064af7d3ad70e58/sorgenti/server/motore.js'
+import { bussa, buono, nuovaChiave } from './bussa.ts'
 
 const CASA = Deno.env.get('SUPABASE_URL')!
 const CHIAVE: string = (() => { try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!).default || '' } catch { return '' } })() || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -10,8 +11,9 @@ const M = Motore()
 const manda = (via: string, x: unknown) => fetch(CASA + via, { method: 'POST', headers: TESTE, body: JSON.stringify(x) })
 async function db(f: string, x: Record<string, unknown>) {
   const r = await manda('/rest/v1/rpc/' + f, x)
-  if (!r.ok) throw Error(f + ' ' + r.status + ' ' + (await r.text()).slice(0, 300))
-  return r.json()
+  const t = await r.text()
+  if (!r.ok) throw Error(f + ' ' + r.status + ' ' + t.slice(0, 300))
+  return t ? JSON.parse(t) : null
 }
 
 const esa = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
@@ -40,10 +42,40 @@ function vista(p: P, io: string) {
     seguito: p.seguito || '', nata: p.nata, finita: p.finita,
   }
 }
-// avvisa sul loro canale quelli che non hanno fatto la richiesta. Se l'avviso si perde non succede niente: l'app rilegge la partita
-function annuncia(p: P, chi: string) {
+// un avviso sul canale di qualcuno. Se si perde non succede niente: l'app rilegge tutto quando si riapre
+const suona = (messages: P[]) => EdgeRuntime.waitUntil(manda('/realtime/v1/api/broadcast', { messages }).then(async (r) => { if (!r.ok) console.error('avviso', r.status, (await r.text()).slice(0, 200)) }, (e) => console.error('avviso', String(e))))
+// avvisa quelli che non hanno fatto la richiesta. prima è com'era la partita: serve a capire che cosa è successo
+function annuncia(p: P, chi: string, prima: P) {
   const L = [p.B, p.N, p.C, p.I].filter((x, i, a) => x && x.id !== chi && a.findIndex((y) => y && y.id === x.id) === i)
-  if (L.length) EdgeRuntime.waitUntil(manda('/realtime/v1/api/broadcast', { messages: L.map((x) => ({ topic: x.campana, event: 'partita', payload: { p: vista(p, x.id) }, private: false })) }).then(async (r) => { if (!r.ok) console.error('avviso', r.status, (await r.text()).slice(0, 200)) }, (e) => console.error('avviso', String(e))))
+  if (L.length) suona(L.map((x) => ({ topic: x.campana, event: 'partita', payload: { p: vista(p, x.id) }, private: false })))
+  for (const x of L) if (x.avvisi) { const q = notizia(p, x.id, prima); if (q) chiamalo(x, { ...q, tag: 'p-' + p.id, u: '#partita-' + p.id }, p.base && p.stato === 'gioca' ? Math.min(86400, Math.max(60, resta(p) / 1000 | 0)) : 172800) }
+}
+// ---- le notifiche: chi ha l'app aperta risponde all'avviso in pochi secondi. Se non lo fa, si bussa al suo telefono
+const PAUSA = Number(Deno.env.get('PAUSA_AVVISI') || 5000)
+let firmaAvvisi: P = null
+const chiaveAvvisi = async () => firmaAvvisi ||= (await db('chiave', { p: null, s: null })) || await db('chiave', await nuovaChiave())
+function chiamalo(chi: P, x: P, durata: number) {
+  EdgeRuntime.waitUntil((async () => {
+    await new Promise((r) => setTimeout(r, PAUSA))
+    const L = await db('avvisi_per', { chi_: chi.id, secondi: Math.ceil(PAUSA / 1000) + 1 }), k = L.length && await chiaveAvvisi()
+    for (const v of L) { const s = await bussa(v, k, x, durata); if (s === 404 || s === 410) await db('avviso_morto', { indirizzo_: v.indirizzo }) }
+  })().catch((e) => console.error('bussa', String(e))))
+}
+const primo = (l: P) => String(l?.nome || '').split(' ')[0] || 'L’altro', orologio = (ms: number) => { const s = Math.max(0, ms / 1000 | 0); return (s >= 3600 ? (s / 3600 | 0) + ':' + String((s % 3600) / 60 | 0).padStart(2, '0') : s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') }
+const giorni = (n: number) => n === 1 ? 'un giorno' : n + ' giorni', comeSiGioca = (p: P) => p.base ? (p.base < 60 ? p.base + ' secondi' : p.base === 60 ? 'Un minuto' : Math.round(p.base / 60) + ' minuti') + ' a testa' : p.inc ? Mai(giorni(p.inc)) + ' per ogni mossa' : 'Senza orologio', Mai = (t: string) => t[0].toUpperCase() + t.slice(1)
+const PERCHE: P = { matto: 'Scacco matto.', tempo: 'Tempo finito.', accordo: 'Patta d’accordo.', stallo: 'Stallo.', ripetizione: 'La stessa posizione tre volte.', cinquanta: 'Cinquanta mosse senza catture.', materiale: 'Non ci sono più pezzi per dare matto.' }
+// che cosa c'è da dirgli, se c'è: una sfida, una risposta, una mossa, come è finita
+function notizia(p: P, chi: string, prima: P) {
+  const me = lato(p, chi), lui = me ? (me === 'w' ? p.N : p.B) : p.C, n = primo(lui)
+  if (p.stato === 'attesa') return p.invitato === chi && !prima ? { t: (lui?.nome || 'Un amico') + ' ti sfida a scacchi', x: comeSiGioca(p) + '. Tocca per rispondere.' } : null
+  if (p.stato === 'gioca') {
+    if (!prima) return { t: n + ' ha accettato la sfida', x: me === 'w' ? 'Hai il bianco: cominci tu.' : `Hai il nero: comincia ${n}.` }
+    if (p.patta === altro(me) && prima.patta !== p.patta) return { t: n + ' propone la patta', x: 'Tocca per rispondere.' }
+    if (p.n > prima.n && tocca(p) === me) return { t: 'Tocca a te', x: `${n} ha giocato ${M.partita(INIZIO, mosse(p)).at(-1).san}.` + (p.base ? ` Ti restano ${orologio(p['t' + me])}.` : p.inc ? ` Hai ${giorni(p.inc)}.` : '') }
+    return null
+  }
+  if (p.stato !== 'finita' || prima && prima.stato === 'finita') return null
+  return { t: p.ris === '½' ? 'Patta con ' + n : (p.ris === '1-0') === (me === 'w') ? 'Hai vinto contro ' + n : 'Ha vinto ' + n, x: (p.motivo === 'abbandono' ? n + ' ha lasciato la partita.' : PERCHE[p.motivo] || '') + ' Tocca per rivederla col maestro.' }
 }
 const mosse = (p: P): string[] => (p.mosse ? p.mosse.split(' ') : [])
 // quanto resta a chi deve muovere. Con base 0 e inc maggiore di 0 la partita è a giorni: inc dice quanti per ogni mossa, e a ogni mossa si riparte da capo
@@ -64,7 +96,7 @@ async function cambia(io: string, seg: string, g: string, f: (p: P, l: string) =
     if (!x) return { p: vista(p, io) }
     if (x.no) return { no: x.no, p: vista(p, io) }
     const r = await db('scrivi', { g, da: p.v, x })
-    if (r) { annuncia(r, io); return { p: vista(r, io) } }
+    if (r) { annuncia(r, io, p); return { p: vista(r, io) } }
   }
   return { no: 'occupata' }
 }
@@ -95,7 +127,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
       const r = await db('sfida', { io, seg, codice_: nuovoCodice(), salone_: 'sala-' + esa(caso(20)), scelta_: scelta, base_: base, inc_: inc, con_: con })
       if (r.no === 'codice') continue
       if (r.no) return r
-      annuncia(r, io)
+      annuncia(r, io, null)
       return { p: vista(r, io) }
     }
     return { no: 'occupata' }
@@ -123,7 +155,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     if (codice && await db('frena', { k: 'leggi:' + (await chi()), ogni: 3600, massimo: 240 })) return { no: 'troppo' }
     const r = await db('entra', { io, seg, codice_: codice, g: codice ? null : x.g })
     if (r.no) return r
-    if (r.stato === 'gioca' && r.n === 0) annuncia(r, io)
+    if (r.stato === 'gioca' && r.n === 0) annuncia(r, io, null)
     return { p: vista(r, io) }
   },
   stato: (io, seg, x) => cambia(io, seg, x.g, solo),
@@ -151,7 +183,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     let r = await db('rivincita', { io, seg, g: x.g, salone_: 'sala-' + esa(caso(20)) })
     if (!r.no && r.stato === 'attesa' && r.creatore !== io) r = await db('entra', { io, seg, codice_: null, g: r.id })
     if (r.no) return r
-    if (r.n === 0) annuncia(r, io)
+    if (r.n === 0) annuncia(r, io, null)
     return { p: vista(r, io) }
   },
   async mie(io, seg) {
@@ -159,20 +191,39 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     if (r.no) return r
     // le partite finite per il tempo mentre nessuno guardava si chiudono adesso
     const L = await Promise.all(r.L.map(async (p: P) => scaduta(p, 700) ? (await cambia(io, seg, p.id, solo)).p || vista(p, io) : vista(p, io)))
-    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, E: e.E || [], livello: e.livello ?? null }
+    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, muto: a.chat === false, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, chat: r.chat !== false, M: r.M || [], E: e.E || [], livello: e.livello ?? null }
   },
   volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
   dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),
   async cancella(io, seg) {
     const r = await db('cancella', { io, seg })
     if (r.no) return r
-    for (const p of r.L) annuncia(p, io)
+    for (const p of r.L) annuncia(p, io, { stato: 'gioca' })
     return { fatto: true }
+  },
+  // ---- la chat: fra amici, cioè fra chi ha già giocato insieme. Il server fa solo da postino: tiene il messaggio finché il telefono dell'altro non dice di averlo, poi lo butta
+  async scrivi(io, seg, x) {
+    const testo = [...String(x.testo ?? '').normalize('NFC').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (c) => c === '\n' ? c : '').replace(/\n{3,}/g, '\n\n').trim()].slice(0, 500).join('').trim()
+    if (!testo) return { no: 'vuoto' }
+    const r = await db('scrive', { io, seg, con_: x.con, testo_: testo })
+    if (r.no) return r
+    suona([{ topic: r.a.campana, event: 'messaggio', payload: { m: r.m, da: { id: r.da.id, nome: r.da.nome, paese: r.da.paese, foto: r.da.foto_n } }, private: false }])
+    if (r.a.avvisi) chiamalo(r.a, { t: r.da.nome, x: testo.slice(0, 180), tag: 'm-' + io, u: '#chat-' + io, m: r.m }, 1209600)
+    return { m: r.m }
+  },
+  ricevuti: (io, seg, x) => db('ricevuti', { io, seg, quali: (Array.isArray(x.quali) ? x.quali : []).filter(Number.isSafeInteger).slice(0, 300) }),
+  parla: (io, seg, x) => db('parla', { io, seg, si: !!x.si }),
+  // ---- le notifiche: senza indirizzo si chiede la chiave pubblica, con l'indirizzo ci si iscrive, con via ci si toglie
+  async avvisi(io, seg, x) {
+    if (!x.indirizzo) return { chiave: (await chiaveAvvisi()).p }
+    const [p, a] = x.via ? [null, null] : [x.p, x.a]
+    if (!buono(x.indirizzo) || !x.via && !(/^[\w-]{87}$/.test(p) && /^[\w-]{22}$/.test(a))) return { no: 'indirizzo' }
+    return db('avviso', { io, seg, indirizzo_: x.indirizzo, p, a })
   },
   // la chiama il database da solo, qualche volta al giorno
   async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}) } },
 }
-const LIBERE = new Set(['leggi', 'trova', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica'])
+const LIBERE = new Set(['leggi', 'trova', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'scrivi'])
 
 Deno.serve(async (req) => {
   const o = req.headers.get('origin') || '', buona = o === 'https://blfrlrnz.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)

@@ -69,6 +69,9 @@ const TARA={k:[2182,-370.5,918],media:1666};
 function abilita(val,note,mosse,w){let q=0,m=0,n=0,b=0;for(let i=0;i<mosse.length;i++){const N=note[i];if((i%2===0)!==w||!N||N.v==='libro'||N.v==='obbligata'||val[i]==null||val[i+1]==null)continue;const s=w?1:-1,x=50+s*val[i]/2,d=Math.max(0,x-50-s*val[i+1]/2);n++;if(N.b===mosse[i])b++;if(x>8&&x<92){m++;q+=d*d}}
   if(n<8||m<6)return null;const[k0,k1,k2]=TARA.k,z=k0+k1*Math.log(Math.sqrt(q/m)+2)+k2*b/n,e=TARA.media+(z-TARA.media)*(1.1+.5*Math.min(1,Math.max(0,(n-10)/12))),c=e-350*Math.min(1.15,Math.max(0,(2500-e)/1300));return Math.max(100,Math.min(3200,Math.round(c/50)*50))}
 
+// quanto è forte chi gioca, visto nelle sue ultime partite già analizzate. Con meno di tre non si dice niente
+function visto(){const L=[...ARCH.values()].filter(g=>g.mode!=='0'&&g.prec&&g.val&&g.note).sort((a,b)=>b.d<a.d?-1:1).slice(0,20).map(g=>abilita(g.val,g.note,g.mosse,g.me==='w')).filter(Boolean);return L.length<3?0:Math.round(L.reduce((a,b)=>a+b,0)/L.length)}
+
 // ---------- la mossa nulla: che cosa farebbe chi ha appena mosso se l'altro passasse. Da qui il maestro ricava minacce e piani
 async function nulla(p,l,ms){if(p.fine||p.sc)return{mi:'',mg:0};const f=p.fen.split(' ');f[1]=p.w?'b':'w';f[3]='-';const r=await calcola({tipo:'analizza',fen:f.join(' '),ms,mpv:1}).catch(()=>null);if(!r||!r.linee[0])return null;const z=r.linee[0];
   return{mi:z.pv.slice(0,7).map(x=>x.s).join(' '),mg:z.m?(z.m>0?10000-z.m:-10000-z.m):!l||l.m?0:Math.round(z.p+l.p)}}

@@ -32,6 +32,34 @@ async function pagina() {
 }
 const file = async (f, q) => await salvato(f).catch(() => null) || fetch(q).then(r => salva(f, r).catch(() => r));
 
+// ---- le notifiche delle partite a distanza. Un messaggio arrivato mentre l'app è chiusa si salva qui, nell'archivio della chat (lo stesso di chat.js), e poi si dice al server che può buttarlo
+const archivio = () => new Promise((si, no) => { const r = indexedDB.open('64squares-chat', 1); r.onupgradeneeded = () => { r.result.createObjectStore('messaggi', { keyPath: 'id' }); r.result.createObjectStore('cose'); }; r.onsuccess = () => si(r.result); r.onerror = () => no(r.error); });
+const con = (d, che, modo, f) => new Promise((si, no) => { const t = d.transaction(che, modo), q = f(t.objectStore(che)); t.oncomplete = () => si(q.result); t.onabort = t.onerror = () => no(t.error); });
+async function conserva(m) {
+  const d = await archivio();
+  try {
+    if (!await con(d, 'messaggi', 'readonly', s => s.get(m.id))) await con(d, 'messaggi', 'readwrite', s => s.put({ id: m.id, con: m.da, mia: false, testo: m.testo, quando: m.quando, letto: false }));
+    const io = await con(d, 'cose', 'readonly', s => s.get('io'));
+    if (io) await fetch(io.casa, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ io: io.chi, fa: 'ricevuti', quali: [m.id] }) });
+  } finally { d.close(); }
+  for (const c of await clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage({ posta: true });
+}
+addEventListener('push', e => {
+  let x = {}; try { x = e.data.json(); } catch (_) {}
+  e.waitUntil(Promise.all([
+    registration.showNotification(x.t || '64 Squares', { body: x.x || '', tag: x.tag || 'scacchi', renotify: true, lang: 'it', icon: base + 'icone/icona-192.png', data: x.u || '' }).then(async () => { if (navigator.setAppBadge) await navigator.setAppBadge((await registration.getNotifications()).length || 1); }).catch(() => {}),
+    x.m ? conserva(x.m).catch(() => {}) : null,
+  ]));
+});
+addEventListener('notificationclick', e => {
+  const u = e.notification.data || ''; e.notification.close();
+  e.waitUntil((async () => {
+    const L = (await clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => c.url.startsWith(base)), c = L.find(c => c.focused) || L[0];
+    if (!c) return clients.openWindow(base + u);
+    c.postMessage({ vai: u }); return c.focus();
+  })());
+});
+
 addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
   if (q.method !== 'GET' || !u.href.startsWith(base) || q.headers.has('range')) return;

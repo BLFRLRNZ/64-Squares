@@ -3,13 +3,13 @@
 // Di partenza nessuno vede nessuno. Chi accende «Fatti trovare» nel Profilo si cerca per nome e si sfida senza link: di lui si vedono il nome, il paese e se è online. La foto la vede solo chi ci gioca, e lo decide l'arbitro
 const Trova={q:'',di:'',L:null,guaio:'',riga:false,n:0,t:0};let guaioV='',occupatoV=false;
 // chi si fa trovare è online finché ha l'app aperta: lo ripete ogni minuto, e quando la chiude lo dice, se fa in tempo
-function presenteR(si=!document.hidden){if(Io.visibile&&Io.campana&&navigator.onLine!==false)chiamaR('qui',{si}).catch(()=>{})}
+function presenteR(si=!document.hidden){if((Io.visibile||Io.avvisi)&&Io.campana&&navigator.onLine!==false)chiamaR('qui',{si}).catch(()=>{})}
 setInterval(()=>{if(document.hidden)return;presenteR(true);if(ctx==='profilo'&&Rete.A.length)allineaR();else if($('trovati')&&!Trova.q)trovaR()},60000);document.addEventListener('visibilitychange',()=>presenteR());
 async function fattiTrovare(si){if(occupatoV)return;if(!Io.nome)return apriBenv('modifica');occupatoV=true;guaioV='';Io.visibile=si;tutto();
   try{await iscriviR(true,true);if(si&&!Io.visibile)throw Error('arbitro')}catch(e){Io.visibile=!si;guaioV=guaioR(e)}
   occupatoV=false;salvaIo();filoR();if(si)presenteR(true);tutto();return!guaioV}
-const rigaV=(su,f)=>{const l=el('label','opz'),s=el('span'),i=el('input');i.type='checkbox';i.setAttribute('role','switch');i.checked=su;i.disabled=occupatoV;i.onchange=()=>f(i.checked);s.append(el('b','','Fatti trovare'),el('small','','Chi ha l’app può cercarti per nome e sfidarti'));l.append(s,i);return l};
-const statoV=()=>guaioV?el('p','guaio',guaioV):el('p','nota_',occupatoV?'Un attimo…':Io.visibile?`Sei online: chi cerca «${Io.nome}» ti trova, e vede il nome e il paese. La foto la vede solo chi gioca con te.`:'Adesso non ti vede nessuno. Ti può sfidare solo chi ha un tuo link, e gli amici con cui hai già giocato.');
+const rigaV=(su,f,t='Fatti trovare',x='Chi ha l’app può cercarti per nome e sfidarti',occ=occupatoV)=>{const l=el('label','opz'),s=el('span'),i=el('input');i.type='checkbox';i.setAttribute('role','switch');i.checked=su;i.disabled=occ;i.onchange=()=>f(i.checked);s.append(el('b','',t),el('small','',x));l.append(s,i);return l};
+const statoV=()=>guaioV?el('p','guaio',guaioV):el('p','nota_',occupatoV?'Un attimo…':Io.visibile?`Sei online: chi cerca «${Io.nome}» ti trova, e vede nome, paese ed Elo. La foto la vede solo chi gioca con te.`:'Adesso non ti vede nessuno. Ti può sfidare solo chi ha un tuo link, e gli amici con cui hai già giocato.');
 
 // ---- la ricerca, in cima a «Sfida un amico». Senza un nome, dice chi è online adesso
 async function trovaR(){const n=++Trova.n,q=Trova.q.trim();if(q.length===1){Trova.L=null;Trova.guaio='';return riempiT()}
