@@ -22,7 +22,7 @@ let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)pos
 function chiudiG(){const y=posG;chiudiI();dentro=daG;casa=true;tutto();scorri(0,y)}
 // ---- la domanda resta scritta finché non si risponde: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
 const spegniQ=g=>{if(g&&g.q){clearTimeout(g.q.t);g.q=null}},vediG=g=>['Fammela vedere',()=>raccontaG(g,g.i+1),1];
-function chiediG(g){const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:g.sc[g.i].x.split(/(?<=[.?!]) /).slice(-2).join(' '),mot:'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}
+function chiediG(g){const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:(g.sc[g.i].x.match(/[^.?!]+[.?!]+/g)||[g.sc[g.i].x]).slice(-2).join('').trim(),mot:'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}
 async function muoviG(u){const g=Gg,z=g.sc[g.i].q;clearTimeout(g.q.t);zittaVoce();
   if(z.ok.includes(u)){if(!g.q.n)g.prese++;spegniQ(g);g.P=M.dopo(g.P.fen,u);g.u=u;IN({tit:'È proprio quella',tono:'si',nulla:1});tutto(true);const k=g.i+1;await aspetta(1000);if(Gg===g&&!Reg.on&&!g.q)raccontaG(g,k);return}
   g.q.n++;const dice=k=>{const c=Object.keys(z.no).find(x=>x.split(' ').includes(k));return c&&z.no[c]},t=dice(u)||dice(u.slice(0,2))||z.no[''];IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
