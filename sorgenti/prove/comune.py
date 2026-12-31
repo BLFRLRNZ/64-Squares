@@ -27,7 +27,7 @@ def fine():
 CADUTA=re.compile('internal error|Blob loading failed')
 # un telefono; «dati» sono le cose salvate la volta prima: {'scacchi':{...},'scacchi-partite':[...]}
 def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500,benvenuto=False,rete=False):
-    c=getattr(p,MOT).launch_persistent_context(profilo or tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=scala,locale='it-IT',has_touch=True,is_mobile=True);c.set_default_timeout(9000);g=c.new_page();g.err=[]
+    c=getattr(p,MOT).launch_persistent_context(profilo or tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=scala,locale='it-IT',has_touch=True,is_mobile=True,**({'proxy':{'server':os.environ['HTTPS_PROXY'],'bypass':'localhost,127.0.0.1'}} if rete and os.environ.get('HTTPS_PROXY') else {}));c.set_default_timeout(9000);g=c.new_page();g.err=[]
     g.on('pageerror',lambda e:g.err.append(str(e)));g.on('console',lambda m:m.type=='error' and not H.giu and not(MOT=='webkit' and CADUTA.search(m.text)) and(stockfish or '/sf/' not in str((m.location or {}).get('url'))) and(rete or 'supabase.co' not in str((m.location or {}).get('url'))) and g.err.append(m.text+' '+str((m.location or {}).get('url'))[-50:]))
     if not stockfish:c.route('**/sf/**',lambda r:r.abort())
     # di solito il server delle partite a distanza non si tocca: lo prova amico.py

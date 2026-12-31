@@ -13,7 +13,9 @@ with sync_playwright() as p:
     print('una partita nuova')
     ok('Stockfish completo parte',attendi(g,lambda:'19 completo è pronto' in motore(g),90),motore(g));pulita(g,'gioca')
     g.click('#bd [aria-label^=e2]');g.click('#bd [aria-label^=e4]');ok('il computer risponde',attendi(g,lambda:len(re.findall(r'\S+',T(g,'.mosse')))>1,15),T(g,'.mosse'))
-    g.click('#barra >> text=Un indizio');ok('dà un indizio',attendi(g,lambda:'Guarda bene' in T(g,'#mtesto') or len(T(g,'#mtesto'))>30,15),T(g,'#mtesto'));g.click('.nome');g.wait_for_timeout(300);pulita(g,'nuova partita');g.keyboard.press('Escape')
+    g.click('#barra >> text=Un indizio');ok('dà un indizio',attendi(g,lambda:'Guarda bene' in T(g,'#mtesto') or len(T(g,'#mtesto'))>30,15),T(g,'#mtesto'))
+    ok('avvisa quando la voce è pronta',attendi(g,lambda:g.is_visible('#notizia'),120) and 'può parlare' in T(g,'#notizia'),T(g,'#notizia'));g.click('#notizia p');ok('e l’avviso se ne va con un tocco',not g.is_visible('#notizia'))
+    g.click('.nome');g.wait_for_timeout(300);pulita(g,'nuova partita');g.keyboard.press('Escape')
     mosse=T(g,'.mosse');g.evaluate("navigator.serviceWorker.ready.then(()=>1)");g.wait_for_timeout(1500);H.giu=True;ricarica(g);g.wait_for_timeout(2500)
     ok('senza rete si riapre con la stessa partita',T(g,'.mosse')==mosse,T(g,'.mosse'));ok('senza rete parte anche Stockfish',attendi(g,lambda:'pronto' in motore(g),30),motore(g));g.click('#nav [data-c=impara]');g.wait_for_timeout(600);ok('senza rete ci sono i disegni',not g.evaluate("[...document.images].filter(i=>i.complete&&!i.naturalWidth).length"))
     H.giu=False;H.finti={'index.html':open(RADICE+'/index.html').read().replace('Versione ','Versione di prova '),'sw.js':open(RADICE+'/sw.js').read().replace("VERSIONE = '","VERSIONE = 'prova-")}

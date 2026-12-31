@@ -11,26 +11,32 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 ## Che cosa si può fare
 
 - **Giocare** contro il computer, da Principiante a Stockfish 19 al massimo della forza, oppure in due sullo stesso schermo. Se una mossa costa cara il maestro ti ferma prima che l'avversario risponda. Quando serve dà un indizio o dice che cosa minaccia l'altro.
+- **Sfidare un amico a distanza.** Si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. Durante la partita il maestro tace; alla fine la riguarda con te.
+- **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
 - **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno e la sua precisione. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
-- **Imparare**, con 40 lezioni, 299 problemi, 10 aperture, i propri errori da rifare, la corsa a tempo e le coordinate.
+- **Imparare**, con 40 lezioni, 299 problemi, tutte le aperture (3.865, di cui 43 spiegate mossa per mossa), i propri errori da rifare, la corsa a tempo e le coordinate.
 - **Cambiare aspetto**: quattro stili, e ogni parte si può prendere da uno diverso.
 
-Le partite e i progressi restano sul dispositivo: non c'è nessun server che li raccoglie.
+## Che cosa resta sul telefono, e che cosa no
+
+Il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto e il paese di chi gioca, che vede solo l'avversario. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
 
 ## Metterla sul telefono
 
 - **iPhone e iPad**: aprila con Safari, tocca Condividi e poi «Aggiungi alla schermata Home».
 - **Android**: aprila con Chrome e scegli «Installa» dal menu, oppure tocca «Installa 64 Squares» nelle Impostazioni dell'app.
 
-Si apre a tutto schermo e funziona anche senza rete. La prima volta scarica Stockfish, che pesa 99 MB e poi resta lì. Le quattro voci del maestro, 400 MB in tutto, si scaricano solo se le scegli: Impostazioni, Voce.
+Si apre a tutto schermo e funziona anche senza rete. La prima volta scarica Stockfish, che pesa 99 MB e poi resta lì. Le quattro voci del maestro, 400 MB in tutto, si scaricano solo se ne scegli una: al primo avvio, o più tardi da Impostazioni, Voce.
 
 ## Come è fatta
 
-L'app è una pagina sola, senza librerie e senza server. `index.html`, `manifest.webmanifest` e `sw.js` li scrive `sorgenti/monta.py`: si cambiano i sorgenti, non quei tre file.
+L'app è una pagina sola, senza librerie. Un server serve soltanto per le partite a distanza: sta su Supabase, e il suo codice è in `sorgenti/server/`. `index.html`, `manifest.webmanifest` e `sw.js` li scrive `sorgenti/monta.py`: si cambiano i sorgenti, non quei tre file.
 
 | Cartella | Che cosa contiene |
 |---|---|
 | `sorgenti/` | il codice, lo stile e lo script che monta l'app |
+| `sorgenti/server/` | il database e l'arbitro delle partite a distanza ([come sono fatti](sorgenti/server/LEGGIMI.md)) |
+| `libro/` | il catalogo delle aperture |
 | `img/`, `icone/`, `font/` | disegni, icone e caratteri |
 | `sf/` | Stockfish 19, diviso in pezzi da 8 MB |
 | `voce/` | le voci del maestro: il motore che le fa parlare, i pezzi da scaricare (li rifà `sorgenti/voci.py`) e le anteprime |
@@ -42,7 +48,7 @@ python3 sorgenti/monta.py
 python3 sorgenti/prove/giro.py
 ```
 
-Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright).
+Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, e `prove/server.mjs`, che controlla l'arbitro.
 
 ## Parti di altri
 

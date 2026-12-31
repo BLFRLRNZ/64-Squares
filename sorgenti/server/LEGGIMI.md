@@ -10,6 +10,6 @@ L'app non ha nessuna chiave segreta: in `sorgenti/rete.js` c'è solo quella pubb
 
 Per cambiare l'arbitro si modifica `index.ts` e lo si pubblica come funzione `gioco`, con `verify_jwt` spento (chi chiama lo controlla lui). Se cambiano le regole, prima si mettono su GitHub e poi in cima a `index.ts` si scrive il commit nuovo.
 Per cambiare il database si aggiunge una migrazione e si riporta qui la modifica.
-`node sorgenti/prove/server.mjs` prova l'arbitro per intero su un database in memoria (serve `npm i @electric-sql/pglite`).
+`node sorgenti/prove/server.mjs` prova l'arbitro per intero su un database in memoria (serve `npm i --no-save @electric-sql/pglite`). `python3 sorgenti/prove/amico.py` fa giocare due telefoni passando dal server vero, e alla fine cancella i due giocatori.
 
 Quello che resta sul server: nome, foto e paese di chi gioca a distanza, e le mosse delle sue partite. Le partite finite si cancellano dopo un mese, i profili dopo sei mesi che nessuno li usa, e chiunque può cancellare il suo dall'app.
