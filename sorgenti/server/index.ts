@@ -97,9 +97,9 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     return { no: 'occupata' }
   },
   // per nome fra chi si fa trovare; senza un nome, chi è in linea adesso
-  async trova(io, seg, x) {
+  async trova(io, seg, x, chi) {
     const q = semplice(x.q).slice(0, 24).trim()
-    return q.length === 1 ? { L: [] } : await db('trova', { io, seg, q })
+    return q.length === 1 ? { L: [] } : await db('trova', { io: io || null, seg, q, chi: await chi() })
   },
   qui: (io, seg, x) => db('presente', { io, seg, si: x.si !== false }),
   async leggi(io, _seg, x, chi) {
@@ -164,7 +164,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   // la chiama il database da solo, qualche volta al giorno
   async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}) } },
 }
-const LIBERE = new Set(['leggi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica'])
+const LIBERE = new Set(['leggi', 'trova', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica'])
 
 Deno.serve(async (req) => {
   const o = req.headers.get('origin') || '', buona = o === 'https://blfrlrnz.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)

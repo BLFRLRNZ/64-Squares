@@ -19,13 +19,14 @@ function tempoR(g,l){const t=giorniR(g)?g.inc*864e5:g['t'+l];if(g.stato!=='gioca
 
 // ---------- l'arbitro: una richiesta, una risposta. Se la rete manca, l'errore lo raccoglie chi ha chiamato
 async function chiamaR(fa,x={},ultima){const c=new AbortController(),t=setTimeout(()=>c.abort(),13000);let r;
-  try{const q=await fetch(`${RETE.casa}/functions/v1/gioco?forceFunctionRegion=${RETE.zona}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:[Io.id,Io.seg],fa,...x}),signal:c.signal});r=await q.json()}finally{clearTimeout(t)}
+  try{const q=await fetch(`${RETE.casa}/functions/v1/gioco?forceFunctionRegion=${RETE.zona}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:Io.campana||fa==='profilo'?[Io.id,Io.seg]:undefined,fa,...x}),signal:c.signal,keepalive:fa==='qui'});r=await q.json()}finally{clearTimeout(t)}
   if(!r||r.no==='guasto'||r.no==='occupata'||r.message)throw Error('arbitro');
   // il profilo è stato cancellato perché non lo si usava da mesi: si rifà uguale
   if(r.no==='chi'&&fa!=='profilo'&&!ultima){await iscriviR(true);return chiamaR(fa,x,true)}return r}
 // il profilo va sul server solo quando serve: alla prima sfida, e dopo ogni modifica
-async function iscriviR(forza){if(Io.id&&Io.campana&&!Io.daMandare&&!forza)return;if(!Io.id){Io.id=crypto.randomUUID?crypto.randomUUID():esaR(16).replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12})$/,'$1-$2-4$3-a$4-$5');Io.seg=esaR(32)}
-  const r=await chiamaR('profilo',{nome:Io.nome,paese:Io.paese,foto:Io.foto||null});if(r.no)throw Object.assign(Error(r.no),{no:r.no});Object.assign(Io,{campana:r.campana,daMandare:false});salvaIo();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+// chi si fa trovare con un nome già preso: se l'ha appena chiesto glielo si dice (chiesto), altrimenti si salva il resto e si smette di farsi trovare
+async function iscriviR(forza,chiesto){if(Io.id&&Io.campana&&!Io.daMandare&&!forza)return;if(!Io.id){Io.id=crypto.randomUUID?crypto.randomUUID():esaR(16).replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12})$/,'$1-$2-4$3-a$4-$5');Io.seg=esaR(32)}
+  const manda=()=>chiamaR('profilo',{nome:Io.nome,paese:Io.paese,foto:Io.foto||null,visibile:!!Io.visibile});let r=await manda();if(r.no==='preso'&&!chiesto){Io.visibile=false;r=await manda();if(!r.no)notiziaR(`Il nome «${Io.nome}» è già preso: per ora non ti trova nessuno`,'Vedi',()=>vaiA('profilo'))}if(r.no)throw Object.assign(Error(r.no),{no:r.no});Object.assign(Io,{campana:r.campana,daMandare:false,visibile:!!r.visibile});salvaIo();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
 
 // ---------- una partita come la racconta l'arbitro: vale la più recente, e da quello che è cambiato si capisce che cosa è successo
 function arrivaR(p,o={}){const g=Rete.L.get(p.id),t0=Date.now();
@@ -37,7 +38,7 @@ function arrivaR(p,o={}){const g=Rete.L.get(p.id),t0=Date.now();
 function persaR(g){if(!Rete.L.delete(g.id))return;if(Rete.aperta===g.id)Rete.aperta='';salvaR();filoR();eventoR('persa',g)}
 const chiediR=g=>{g.chiesto=Date.now();return chiamaR('stato',{g:g.id}).then(r=>{if(r.p)arrivaR(r.p);else if(r.no==='partita')persaR(g)}).catch(()=>{})};
 // tutte insieme: quando l'app si apre, quando torna la rete, quando il filo si riattacca
-function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana){Io.campana=r.campana;salvaIo()}const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
+function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
 
 // ---------- la mossa: si vede subito, e intanto viaggia. Se la rete manca si riprova finché non arriva, anche riaprendo l'app
 function muoviR(g,u){g.invio={n:g.n,u,ms:g.da+Date.now()-g.t0,t:Date.now()};salvaR();spedisciR(g)}
@@ -49,7 +50,7 @@ async function spedisciR(g){if(g.spedendo)return;g.spedendo=true;let pausa_=700;
 // Se cade si riattacca da solo, e quello che si è perso si rilegge; finché manca, ogni tanto si chiede all'arbitro (battitoR)
 const Filo={ws:null,pronto:false,saputo:0,n:0,sale:new Map(),qui:new Map(),cuore:0,silenzi:0,tenta:0,t:0};
 const manda_=(topic,event,payload,j)=>{const ref=String(++Filo.n);Filo.ws.send(JSON.stringify({topic,event,payload,ref,join_ref:j||(event==='phx_join'?ref:null)}));return ref};
-function filoR(){const g=apertaR(),vuole=!!Io.campana&&navigator.onLine!==false&&(inCorsoR().length>0||Rete.A.length>0&&!document.hidden||!!g&&ctx==='rete'&&g.stato==='finita');clearTimeout(Filo.t);
+function filoR(){const g=apertaR(),vuole=!!Io.campana&&navigator.onLine!==false&&(inCorsoR().length>0||(Rete.A.length>0||Io.visibile)&&!document.hidden||!!g&&ctx==='rete'&&g.stato==='finita');clearTimeout(Filo.t);
   if(!vuole){if(Filo.ws){const w=Filo.ws;Filo.ws=null;staccaR();w.close()}return}if(!Filo.ws)return attaccaR();if(Filo.ws.readyState===1)saleR()}
 function staccaR(){Filo.pronto=false;Filo.saputo=0;clearInterval(Filo.cuore);Filo.sale.clear();Filo.qui.clear()}
 function attaccaR(){let w;try{w=Filo.ws=new WebSocket(`${RETE.casa.replace('https','wss')}/realtime/v1/websocket?apikey=${RETE.chiave}&vsn=1.0.0`)}catch(e){return}
@@ -73,7 +74,7 @@ function battitoR(){if(document.hidden||!Rete.L.size)return;for(const q of Rete.
   if(g.stato==='gioca'&&aTempoR(g)&&g.n>1&&tempoR(g,toccaR(g))<=0?muto>1200:(g.stato==='attesa'||!miaR(g))&&muto>(Filo.pronto?45000:3500))chiediR(g)}
 setInterval(battitoR,1000);
 // dopo un po' in secondo piano il telefono taglia il filo senza dirlo: al ritorno se ne attacca uno nuovo e si rilegge tutto
-let viaDa=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){viaDa=Date.now();return}if(Filo.ws&&Date.now()-viaDa>6000){const w=Filo.ws;Filo.ws=null;staccaR();w.close()}Filo.tenta=0;filoR();if(inCorsoR().length||Rete.A.length&&Date.now()-Rete.quando>20000)allineaR()});addEventListener('online',()=>{Filo.tenta=0;filoR();if(inCorsoR().length)allineaR()});
+let viaDa=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){viaDa=Date.now();return}if(Filo.ws&&Date.now()-viaDa>6000){const w=Filo.ws;Filo.ws=null;staccaR();w.close()}Filo.tenta=0;filoR();if(inCorsoR().length||(Rete.A.length||Io.visibile)&&Date.now()-Rete.quando>20000)allineaR()});addEventListener('online',()=>{Filo.tenta=0;filoR();if(inCorsoR().length)allineaR()});
 
 // ---------- le facce: la foto di un amico si chiede una volta sola, e di nuovo quando la cambia
 const cercati=new Set(),fogliR=new Map();
