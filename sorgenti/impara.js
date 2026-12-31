@@ -75,25 +75,12 @@ const COO={ora:()=>VUOTA,girata:()=>K.nera,ultima:()=>null,mosse:()=>[],puoi:()=
   testa:()=>{const s=el('span','',K.on?Math.max(0,Math.ceil((K.fine-Date.now())/1000)):'30');s.id='conto';return titolo('Coordinate',K.on?K.punti+' giuste':'Dal lato '+(K.nera?'nero':'bianco'),s,()=>{chiudiI();tutto();scrollTo(0,0)})},piede:()=>K.on?el('div','bersaglio',K.c):stato('Il maestro'),barra:()=>[],spunti:()=>[],fen:()=>INIZIO,fatti:async()=>'Esercizio sulle coordinate della scacchiera: colonne da a ad h, righe da 1 a 8.'};
 const VUOTA={b:Array(64).fill(''),leg:[],w:true,sc:false,re:-1,fen:'8/8/8/8/8/8/8/8 w - - 0 1',fine:''};
 
-// ---------- le aperture da studiare
-const ucis=t=>{let f=INIZIO;return t.split(' ').map(s=>{const p=M.foto(f),k=s.replace(/[+#]/g,''),m=p.leg.find(m=>M.dopo(f,m.u).san.replace(/[+#]/g,'')===k);f=M.dopo(f,m.u).fen;return m.u})};
-function apriStudio(id,prova){zitto();regiaFerma();zittaVoce();chiudiI();ctx='impara';const s=STUDIO.find(x=>x.id===id),ms=ucis(s.m);O={s,ms,pp:M.partita(INIZIO,ms),i:0,prova:!!prova,nera:s.c==='b',sb:0};if(prova){notaO();tutto();di(testoN());tocNero()}else{notaO();regiaParti(sceneO(O),0)}scrollTo(0,0)}
-const sceneO=o=>({fin:o.ms.length,testo:async k=>k?o.s.x[k-1]:`${o.s.t}. ${o.s.d}. La giochi col ${o.nera?'nero':'bianco'}.`,mostra(k,x){if(O!==o)return;o.i=k;notaO(x);if(ctx==='impara')tutto(true)},finita(){if(O!==o)return;o.fine=true;prog.studi[o.s.id]=Math.max(1,prog.studi[o.s.id]||0);notaO()}});
-function notaO(x){const o=O,i=o.i;if(o.prova){const mia=(i%2===0)!==o.nera;IN(i>=o.ms.length?{tit:o.sb?'Fatto':'Perfetto',tono:'si',x:o.sb?`Con ${o.sb} ${o.sb===1?'errore':'errori'}. Riguardala e riprova.`:'Tutte le mosse a memoria. Questa apertura adesso è tua.',b:[['Ancora',()=>apriStudio(o.s.id,true),1],['Riguarda',()=>apriStudio(o.s.id)]]}:{tit:mia?'Tocca a te':'',x:i?o.s.x[i-1]:'Gioca le mosse che ricordi. Io rispondo per l’avversario.'});return}
-  IN({tit:i?num(i-1)+o.pp[i].san:o.s.t,x:x||(i?o.s.x[i-1]:o.s.d+'.'),b:o.fine||i===o.ms.length?[['Provala a memoria',()=>apriStudio(o.s.id,true),1]]:[]})}
-async function tocNero(){const o=O;if(!o||!o.prova||o.i>=o.ms.length||(o.i%2===0)!==o.nera)return;o.fermo=true;await aspetta(650);if(O!==o)return;o.i++;o.fermo=false;if(o.i>=o.ms.length)finitoO();notaO();tutto(true)}
-const finitoO=()=>{if(!O.sb)prog.studi[O.s.id]=2};
-function muoviO(u){const o=O;QI().frecce=[];QI().segni=[];if(!o.prova){return}if(u!==o.ms[o.i]){o.sb++;o.ind=(o.ind||0)+1;IN({tit:M.dopo(o.pp[o.i].fen,u).san+' non è la mossa di questa apertura',tono:'no',x:o.ind>1?'Era '+o.pp[o.i+1].san+'.':'Ripensaci.'});if(o.ind>1)QI().frecce=[[o.ms[o.i],'si']];tutto();return di(testoN())}o.ind=0;o.i++;if(o.i>=o.ms.length)finitoO();notaO();tutto(true);if(o.i>=o.ms.length)di(testoN());tocNero()}
-const APE={ora:()=>O.pp[O.i],girata:()=>O.nera,ultima:()=>O.pp[O.i].u,mosse:p=>p.leg,puoi:()=>O.prova&&!O.fermo&&O.i<O.ms.length&&(O.i%2===0)!==O.nera,muovi:muoviO,bloccato(t){QI().N.fb=t+'.';QI().N.tono='no';tutto()},
-  testa:()=>titolo(O.s.t,O.prova?'A memoria':O.s.d,`${O.i} di ${O.ms.length}`,()=>{chiudiI();tutto();scrollTo(0,0)}),
-  barra(){const o=O,va=i=>{regiaFerma();o.i=i;notaO();tutto(true)};return o.prova?[['Indizio','aiuto',()=>{o.sb++;QI().frecce=[[o.ms[o.i],'si']];disegna()},!APE.puoi(),'pr'],['Riguarda',0,()=>apriStudio(o.s.id),0,'sc'],['Ricomincia','ric',()=>apriStudio(o.s.id,true),0,'tondo']]:[['Dall’inizio','inizio',()=>va(0),!o.i,'solo'],['Mossa precedente','su',()=>va(o.i-1),!o.i,'solo'],tastoPlay(()=>regiaParti(sceneO(o),o.i>=o.ms.length?0:o.i?o.i+1:0)),['Mossa successiva','giu',()=>va(o.i+1),o.i>=o.ms.length,'solo'],[String(Reg.vel).replace('.',',')+'×',0,velocita,0,'vel']]},
-  spunti:()=>O.prova?[]:['Che piano ho dopo?'],fen:()=>O.pp[O.i].fen,async fatti(){const p=O.pp[O.i],a=p.fine?null:await analisi(O.ms.slice(0,O.i));return`Chi impara studia l’apertura «${O.s.t}» col ${O.nera?'nero':'bianco'}.\nLinea completa: ${elenco(O.pp,O.ms.length)}\nMosse giocate finora: ${elenco(O.pp,O.i)||'nessuna'}\n`+await quadroPos(p,a)}};
-
 const qui=()=>L?LEZ:Z?PRO:K?COO:O?APE:null;
 F.impara={pagina:()=>!qui(),chiudi(){dentro='';chiudiI()},entra(){dentro=''},ora:()=>qui().ora(),girata:()=>qui().girata(),ultima:()=>qui().ultima(),mosse:p=>qui().mosse(p),puoi:()=>qui().puoi(),muovi:u=>qui().muovi(u),stelle:()=>qui().stelle?qui().stelle():[],tocco:i=>qui().tocco?qui().tocco(i):false,bloccato:t=>qui().bloccato(t),
   testa:()=>qui().testa(),piede:()=>qui().piede?qui().piede():stato('Il maestro'),barra:()=>qui().barra(),quadro:()=>null,spunti:()=>qui().spunti(),riserbo:()=>' Se l’esercizio non è ancora risolto non rivelare la soluzione, a meno che la domanda la chieda in modo esplicito: dai un indizio.',fenProva:()=>qui().fen(),fatti:()=>qui().fatti(),
-  elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():pagImparaG()};
-let dentro='';const entraIn=d=>{dentro=d;tutto();scrollTo(0,0)};
+  elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():/^fam:/.test(dentro)&&LB.stato==='si'?pagFamiglia(LB.fam[dentro.slice(4)]):pagImparaG(),
+  conBarra:()=>!!qui().conBarra&&qui().conBarra(),val:()=>qui().val?qui().val():null};
+let dentro='';const entraIn=d=>{if(d!=='aperture'||!/^fam/.test(dentro))cercato='';dentro=d;tutto();scrollTo(0,0)};
 // negli elenchi e nelle finestre i pezzi sono sempre quelli incisi: fanno parte delle pagine disegnate, non della scacchiera
 const tassello=(x,s)=>{const k=el('span','tassello'+(s?' s':''));k.dataset.pezzi='incisi';if(ICO[x])k.innerHTML=svg(x);else k.append(pezzo(x));return k};
 const rigaI=(ic,t,d,x,f,s)=>{const b=bott(null,f,'riga'),q=el('span');q.append(el('b','',t),el('small','',d));b.append(tassello(ic,s),q);if(x)b.append(el('em',/fatta|a memoria/.test(x)?'fatta':'',x));return b};
@@ -105,12 +92,11 @@ const fatte_=(n,tot,una,tante)=>`${n} ${n===1?una:tante} su ${tot}`;
 function modi(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,a=STUDIO.filter(s=>prog.studi[s.id]).length,e=miei().length,c=Math.max(prog.coord.w||0,prog.coord.b||0);return[
   ['lezioni','Lezioni','Dai pezzi ai finali, con calma',n?fatte_(n,TUTTE.length,'fatta','fatte'):TUTTE.length+' lezioni',()=>entraIn('lezioni')],
   ['problemi','Problemi','Trova la mossa che vince',prog.risolti?`${prog.risolti} risolt${prog.risolti===1?'o':'i'}, livello ${prog.pr}`:PROB.length+' problemi',()=>apriProb('prob')],
-  ['aperture','Aperture','Le prime mosse, spiegate',a?fatte_(a,STUDIO.length,'vista','viste'):STUDIO.length+' aperture',()=>entraIn('aperture')],
+  ['aperture','Aperture','Tutte, dalle più giocate alle più strane',daRip().length?daRip().length+' da ripassare':a?fatte_(a,STUDIO.length,'vista','viste'):QUANTE+' aperture',()=>entraIn('aperture')],
   ['errori','I tuoi errori','Le mosse sbagliate, da rifare',e?e+' da ripassare':'Nessuno, per ora',()=>apriProb('miei')],
   ['corsa','Corsa a tempo','Quanti ne risolvi in tre minuti',prog.corsa?'Record: '+prog.corsa:'',()=>apriProb('corsa')],
   ['coordinate','Coordinate','I nomi delle case, a colpo d’occhio',c?'Record: '+c:'',()=>apriCoord(false)],
   ['libera','Scacchiera libera','Muovi tutti e due i colori e il motore ti segue','',()=>{chiudiI();apriAnalisi({id:'libera',mosse:[],me:'w',mode:'0'},{libera:true})}]]}
 function pagLezioni(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,pr=TUTTE.find(l=>!prog.fatte[l.id]),cap=pr?pr.cap:'',f=el('div','foglio');f.append(Object.assign(el('div','sez')));f.firstChild.append(el('p','',n?`${n} fatte su ${TUTTE.length}.`:'Se sai già muovere i pezzi, parti da «Contare i pezzi».'));
   for(const x of CORSO){const d=document.createElement('details'),s=document.createElement('summary'),k=x.l.filter(y=>prog.fatte[y.id]).length,q=el('div','sez');d.open=aperti.has(x.c)||(!aperti.size&&x.c===cap);d.ontoggle=()=>{d.open?aperti.add(x.c):aperti.delete(x.c);velo()};s.append(el('h2','',x.c),el('span','',`${k} di ${x.l.length}`));d.append(s);x.l.forEach((y,i)=>d.append(rigaI(y.g,y.t,y.p.length===1?'Un esercizio':y.p.length+' esercizi',prog.fatte[y.id]?'fatta':'',()=>apri(y.id),i%2)));q.append(d);f.append(q)}return[testaP('Lezioni',()=>entraIn('')),f]}
-function pagAperture(){const f=el('div','foglio'),q=el('div','sez');q.append(el('p','','Guardala commentata, poi rigiocala a memoria.'));STUDIO.forEach((s,i)=>q.append(rigaI(s.c==='w'?'P':'p',s.t,s.d,['','vista','a memoria'][prog.studi[s.id]||0],()=>apriStudio(s.id),i%2)));f.append(q);return[testaP('Aperture',()=>entraIn('')),f]}
 const aperti=new Set();

@@ -110,7 +110,7 @@ function maestro(){if(!replay()&&!F[ctx].pagina())$('piede').replaceChildren(...
   // nella partita commentata lo spazio è del commento: le azioni stanno nel quarto tasto e nel menu
   if(!inv&&rep&&A.i&&!A.fin&&!A.prova&&!A.ramo&&N.prog==null)az.length=0;
   else if(!inv&&rep&&parlo()&&N.prog==null&&!chiede&&A.i)az.push(['Chiedi',()=>apriChiedi(true)]);
-  $('azioni').className=N.quiz?'quiz':'';$('azioni').replaceChildren(...(rep&&va?[]:az).map(([t,f,p])=>bott(t,f,p?'pr':'')));$('mtesto').classList.toggle('lungo',lun>150);$('mtesto').replaceChildren(...r);
+  $('azioni').className=N.quiz?'quiz':N.vie&&!az.length?'vie':'';$('azioni').replaceChildren(...N.vie&&!az.length?N.vie.map(v=>{const b=bott(null,v.f);b.append(el('b','',v.s),el('span','',v.t));if(v.n>1)b.append(el('em','',v.n));return b}):(rep&&va?[]:az).map(([t,f,p])=>bott(t,f,p?'pr':'')));$('mtesto').classList.toggle('lungo',lun>150);$('mtesto').replaceChildren(...r);
   $('dialogo').hidden=!chiede||!parlo();$('spunti').replaceChildren(...(chiede&&!N.att?F[ctx].spunti():[]).map(t=>Array.isArray(t)?bott(t[0],()=>{chiede=false;tutto();t[1]()}):bott(t,()=>chiedi(t))))}
 function apriChiedi(si){chiede=si;tutto();if(si)$('domanda').focus({preventScroll:true})}
 // le mosse in fila, come nei libri

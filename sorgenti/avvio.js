@@ -10,7 +10,8 @@ $('impsu').innerHTML=svg('su');$('impsu').onclick=()=>{const c=daDove;daDove='';
 // la nuova partita: chi scegli qui conta da quando cominci; la partita in corso cambia avversario solo se lo chiedi
 const inGioco=()=>S.mosse.length>0&&!PART().fine;
 function testoDlg(){const m=$('md').value;$('nw-no').textContent=!inGioco()?'Annulla':m===S.mode?'Continua questa partita':m==='0'?'Continua questa in due':'Continua questa contro '+AVV[m]}
-function apriDlg(){$('md').value=S.mode;testoDlg();$('dlg').showModal()}
+// si può cominciare da un'apertura: da = le mosse già fatte e come si chiama
+let daAp=null;function apriDlg(da){daAp=da&&da.ms&&da.ms.length?da:null;$('dlgda').hidden=!daAp;$('dlgda').textContent=daAp?'Si comincia da: '+daAp.t+'.':'';$('md').value=S.mode;testoDlg();$('dlg').showModal()}
 function cambiaAvv(m){fermaAvv();daCapo();guarda=false;S.mode=m;S.say='';S.who='';if(!pausa)avanti(true);tutto()}
 $('md').onchange=testoDlg;$('nw-no').onclick=()=>{const m=$('md').value;$('dlg').close();if(inGioco()&&m!==S.mode)cambiaAvv(m)};
 $('versoaspetto').onclick=apriAspetto;$('versovoce').onclick=apriVoci;$('chiudi').innerHTML=svg('x');$('chiudi').onclick=()=>apriChiedi(false);$('chiedi').querySelector('[type=submit]').innerHTML=svg('invia');
@@ -20,7 +21,7 @@ addEventListener('scroll',velo,{passive:true});addEventListener('resize',()=>{ri
 $('altop').onclick=()=>{S.parla=!S.parla;smetti();pulsantiVoce();cambiaVoce(voceOn());if(!S.parla&&Vm)Vm.chiudi();tutto()};
 $('provavoce').onclick=()=>di(SALUTO,{forza:true,regia:true});
 $('timbro').onchange=e=>{S.timbro=e.target.value;voceNota='';zittaVoce();cambiaTimbro();if($('lavoce').open)disegnaVoci();$('provavoce').click()};$('ritmo').onchange=e=>{S.ritmo=+e.target.value;if(T&&T.setRate)T.setRate(S.ritmo).catch(()=>{});$('provavoce').click();salva()};
-for(const c of'wb')$('nw-'+c).onclick=()=>{S.mode=$('md').value;$('dlg').close();if(A)chiudiA();nuova(c)};$('pg-w').onclick=()=>importa('w');$('pg-b').onclick=()=>importa('b');
+for(const c of'wb')$('nw-'+c).onclick=()=>{S.mode=$('md').value;$('dlg').close();if(A)chiudiA();const d=daAp;if(d)chiudiI();nuova(c,d&&d.ms)};$('pg-w').onclick=()=>importa('w');$('pg-b').onclick=()=>importa('b');
 $('coach').onchange=e=>{S.coach=e.target.value;if(pausa&&!segue()){pausa=false;C.gioca.frecce=[];avanti(true)}else if(!S.mosse.length)GN(saluto());tutto()};
 if(!FUORI)$('voce').onchange=e=>{S.voce=e.target.value;zitto();for(const c in C)C[c].N.chi='';if(A){A.guasto=false;if(A.g.mosse.length)commentaTutta(A)}tutto()};const fermaSF=()=>{ricordaNo(true);if(SF.via)SF.via.abort();if(SF.stato==='chiede'){SF.stato='fermo';avvisaSF()}};$('sfrifai').onclick=()=>{if(SF.stato==='scarico')return fermaSF();provaSF(0);ricordaNo(false);if(SF.W){SF.W.terminate();SF.W=null}SF.stato='';avviaSF('completo')};$('sfno').onclick=fermaSF;$('sfsi').onclick=()=>{ricordaNo(false);sfDetto=0;SF.stato='';avviaSF('completo')};
 $('barval').onchange=e=>{S.barra=e.target.checked;tutto()};
@@ -38,7 +39,7 @@ function salva(){try{localStorage.setItem('scacchi',JSON.stringify(snap()))}catc
   const stato=p.fine?esito(p):altrui(p)?(S.mode==='k'?'Tocca a Claude: scrivi «tocca a te» in chat':'Muove l’avversario'):'Muove il '+(p.w?'bianco':'nero');
   const doc={nv:3,id:S.id,mosse:S.mosse,me:S.me,flip:S.flip,commento:S.say,chi:S.who,fen:p.fen,stato,legali:p.leg.map(m=>m.u),note:S.note};for(const k of PREF)doc[k]=S[k];const j=JSON.stringify(doc);if(j!==inviato){inviato=j;scriviDoc(j)}
   const f=JSON.stringify(prog);if(f!==inviatoP){const primo=!inviatoP;inviatoP=f;if(!primo||Object.keys(prog.fatte).length)db.doc('maestro/progressi').set(JSON.parse(f)).catch(()=>{})}}
-const unisci=(a,b)=>({...a,...b,fatte:{...a.fatte,...b.fatte},coord:{w:Math.max(a.coord?.w||0,b.coord?.w||0),b:Math.max(a.coord?.b||0,b.coord?.b||0)},corsa:Math.max(a.corsa||0,b.corsa||0),studi:{...a.studi,...b.studi},ripresi:{...a.ripresi,...b.ripresi},visti:b.visti&&b.visti.length?b.visti:a.visti||[]});
+const unisci=(a,b)=>({...a,...b,fatte:{...a.fatte,...b.fatte},coord:{w:Math.max(a.coord?.w||0,b.coord?.w||0),b:Math.max(a.coord?.b||0,b.coord?.b||0)},corsa:Math.max(a.corsa||0,b.corsa||0),studi:{...a.studi,...b.studi},rip:{...a.rip,...b.rip},ripresi:{...a.ripresi,...b.ripresi},visti:b.visti&&b.visti.length?b.visti:a.visti||[]});
 function carica(d){ // legge anche i salvataggi delle versioni di prima
   const ms=(d.mosse||d.moves||[]).map(m=>typeof m==='string'?m:nc(m.f)+nc(m.t)+(m.pr||'')),p=M.partita(INIZIO,ms);if(!p)return;let mode=String(d.mode??NUOVO.mode);if(mode==='c'||mode==='x')mode=NUOVO.mode;const note={};for(const k in d.note||{}){const n={...d.note[k]};if(n.v==='bella')n.v='ottima';if(TIPI[n.v])note[k]=n}
   const q={},gia=S;for(const k of PREF)if(d[k]!==undefined)q[k]=d[k];S={...NUOVO,...q,id:d.id||(ms.length?impronta(ms.join('')+mode):''),mosse:ms,mode:AVV[mode]||mode==='0'?mode:'2',me:d.me==='b'?'b':'w',flip:!!d.flip,say:d.say||d.commento||'',who:d.who||d.chi||'',note};S.aspetto=buono(S.aspetto);S.mix=S.mix?buono(S.mix):null;if(!d.stile){S.mix=gia.mix||S.mix||(d.aspetto&&!puro(S.aspetto)?S.aspetto:null);S.aspetto=buono(gia.aspetto)}if(!(d.stile>1)){S.aspetto=comune(S.aspetto);S.mix=comune(S.mix)}S.stile=2;P=p}
