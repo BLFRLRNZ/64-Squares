@@ -10,7 +10,7 @@
 [data-caratteri=forti]{--tit:Archivo,"Arial Black",Arial,sans-serif;--ui:Archivo,Arial,sans-serif;--g-tit:800;--g-for:700;--g-med:600;--g-nor:500;--ls:-.045em;--stira:118%;--h1:52px;--h2:31px;--h3:22px;--fz:16.5px;--pic:15px}
 /* ---- chi prende quale inchiostro */
 :root,#maestro,#dialogo,#barra,#quadro,.invito{--k:var(--giu);--k2:var(--giu2);--a:var(--ga);--acc:var(--gacc);--acct:var(--gacct);--pil:var(--gpil);--pilt:var(--gpilt);--t:var(--gt);--si:var(--gsi);--no:var(--gno);--me:var(--gme)}
-#testa,.ptesta{--k:var(--su);--k2:var(--su2);--a:var(--su)}
+#testa,.ptesta,.ptesta+.invito{--k:var(--su);--k2:var(--su2);--a:var(--su)}
 dialog,#aspetto,.foglio,#sfbarra{--k:var(--fk);--k2:var(--fk2);--a:var(--fa);--acc:var(--facc);--acct:var(--facct);--pil:var(--ft);--pilt:var(--fk);--t:var(--ft);--si:var(--fsi);--no:var(--fno);--me:var(--fme)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;touch-action:pan-x pan-y}[hidden]{display:none!important}
 html{background:var(--fondo);-webkit-text-size-adjust:100%;overscroll-behavior:none}

@@ -105,3 +105,5 @@
 .bottini .presi{--k:var(--stretta,1);--lk:calc(var(--l)*var(--piccola,1));padding:0}
 .bottini .presi .pz{width:var(--lk);height:calc(var(--lk)*var(--alt));margin:calc((26px - var(--lk)*var(--alt))/2) 0 calc((26px - var(--lk)*var(--alt))/2) calc(var(--p)*var(--k) - var(--lk))}
 .bottini .presi .pz:first-child{margin-inline-start:calc((var(--p)*var(--k) - var(--lk))/2)}.bottini .presi .pz:last-of-type{margin-inline-end:calc((var(--p)*var(--k) - var(--lk))/2)}
+/* ---- i problemi: quanto difficili */
+:root .sez .gettoni{padding-inline:0;flex-wrap:wrap;overflow:visible;gap:8px}

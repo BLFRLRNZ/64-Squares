@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 1.6, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 1.7, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="carta" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa.">
@@ -23,7 +23,7 @@
 [data-caratteri=forti]{--tit:Archivo,"Arial Black",Arial,sans-serif;--ui:Archivo,Arial,sans-serif;--g-tit:800;--g-for:700;--g-med:600;--g-nor:500;--ls:-.045em;--stira:118%;--h1:52px;--h2:31px;--h3:22px;--fz:16.5px;--pic:15px}
 /* ---- chi prende quale inchiostro */
 :root,#maestro,#dialogo,#barra,#quadro,.invito{--k:var(--giu);--k2:var(--giu2);--a:var(--ga);--acc:var(--gacc);--acct:var(--gacct);--pil:var(--gpil);--pilt:var(--gpilt);--t:var(--gt);--si:var(--gsi);--no:var(--gno);--me:var(--gme)}
-#testa,.ptesta{--k:var(--su);--k2:var(--su2);--a:var(--su)}
+#testa,.ptesta,.ptesta+.invito{--k:var(--su);--k2:var(--su2);--a:var(--su)}
 dialog,#aspetto,.foglio,#sfbarra{--k:var(--fk);--k2:var(--fk2);--a:var(--fa);--acc:var(--facc);--acct:var(--facct);--pil:var(--ft);--pilt:var(--fk);--t:var(--ft);--si:var(--fsi);--no:var(--fno);--me:var(--fme)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;touch-action:pan-x pan-y}[hidden]{display:none!important}
 html{background:var(--fondo);-webkit-text-size-adjust:100%;overscroll-behavior:none}
@@ -257,6 +257,8 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 .bottini .presi{--k:var(--stretta,1);--lk:calc(var(--l)*var(--piccola,1));padding:0}
 .bottini .presi .pz{width:var(--lk);height:calc(var(--lk)*var(--alt));margin:calc((26px - var(--lk)*var(--alt))/2) 0 calc((26px - var(--lk)*var(--alt))/2) calc(var(--p)*var(--k) - var(--lk))}
 .bottini .presi .pz:first-child{margin-inline-start:calc((var(--p)*var(--k) - var(--lk))/2)}.bottini .presi .pz:last-of-type{margin-inline-end:calc((var(--p)*var(--k) - var(--lk))/2)}
+/* ---- i problemi: quanto difficili */
+:root .sez .gettoni{padding-inline:0;flex-wrap:wrap;overflow:visible;gap:8px}
 /* ================= i colori: tutto quello che un tema può cambiare sta qui, e solo qui
    Un tema dà uno sfondo, dei colori, una scacchiera e dei pezzi. Non sposta e non ridimensiona niente: in questo file non si scrivono
    misure, caratteri, margini o posizioni dell'interfaccia (lo controlla prove/temi.py), e negli altri due non si nomina nessun tema.
@@ -357,7 +359,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 1.6, 31 dicembre 2026</small></p></div>
+<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 1.7, 31 dicembre 2026</small></p></div>
 </div>
 </section>
 </main>
@@ -733,7 +735,7 @@ aggiungi("L'apertura",'apertura',
 aggiungi('La tattica','duemosse',
  {id:'trappola',g:'b',t:'Il pezzo senza uscita',p:[
   {x:'Un pezzo può essere perso senza che nessuno lo prenda: basta togliergli tutte le case. Hai il nero. Chiudi in gabbia l’alfiere.',f:'r5k1/4bppp/p7/1pp5/8/1B6/PPP2PPP/R5K1 b - - 0 1',s:['c5c4'],no:'L’alfiere in b3 ha una sola strada: chiudila con un pedone.',ok:'I suoi stessi pedoni gli tolgono le altre case. Lo prendi alla prossima.'},
-  {x:'Un cavallo sul bordo ha poche case, e a volte nessuna. Attaccalo.',f:'6k1/5ppp/5p2/7n/8/3BP3/5PPP/6K1 w - - 0 1',s:['g2g4'],no:'Un pedone può attaccare il cavallo in h5.',ok:'In f4 e in g3 ci sono i tuoi pedoni, le altre case sono occupate dai suoi. Il cavallo è perso.'}]},
+  {x:'Un cavallo sul bordo ha poche case, e a volte nessuna. Attaccalo.',f:'6k1/5ppp/5p2/7n/8/3BP3/5PPP/6K1 w - - 0 1',s:['g2g4'],no:'Un pedone può attaccare il cavallo in h5.',ok:'Le case f4 e g3 le controllano i tuoi pedoni, le altre sono occupate dai suoi. Il cavallo è perso.'}]},
  {id:'deviazione',g:'r',t:'La deviazione',p:[
   {x:'La donna nera ha un compito solo: difendere g7. Offrile qualcosa che non può rifiutare, e quel compito resta scoperto.',f:'5qk1/5p1p/5PpQ/4r3/8/7P/5PPK/3R4 w - - 0 1',s:['d1d8','f8d8','h6g7'],no:'Cerca una mossa che costringa la donna a lasciare f8.',ok:'La torre costa cinque punti, il re non ha prezzo.'},
   {x:'La donna nera è difesa soltanto dal suo re. Porta via il re.',f:'r5k1/pp3qp1/8/8/8/5Q2/PPP3P1/2K4R w - - 0 1',s:['h1h8','g8h8','f3f7'],non:{f3f7:'È solo uno scambio alla pari. Puoi averla per una torre.'},no:'Uno scacco sulla colonna h costringe il re a prendere.',ok:'Una torre per una donna: quattro punti.'}]},
@@ -747,7 +749,7 @@ aggiungi('La tattica','duemosse',
  {id:'mulinello',g:'r',t:'Il mulinello',p:[
   {x:'Mosca, 1925: Carlos Torre contro Emanuel Lasker, campione del mondo per ventisette anni. Il bianco dà la donna, e poi torre e alfiere diventano un mulinello: la torre prende e scopre lo scacco, torna in g7 con un altro scacco, e ricomincia.',f:'r3rnk1/pb3pp1/3pp2p/1q4BQ/1P1P4/4N1R1/P4PPP/4R1K1 w - - 4 1',s:['g5f6','b5h5','g3g7','g8h8','g7f7','h8g8','f7g7','g8h8','g7b7','h8g8','b7g7','g8h8','g7g5','h8h7','g5h5'],no:'Alfiere in f6, poi la torre prende in g7. Da lì mangia i pezzi sulla settima, e torna sempre in g7. Alla fine va a prendersi la donna.',ok:'Una donna data e ripresa, più due pedoni e un alfiere portati via per strada. Il re nero non poteva fare altro che andare avanti e indietro.'}]},
  {id:'sottopromo',g:'n',t:'Non sempre donna',p:[
-  {x:'Un pedone può diventare anche cavallo, alfiere o torre. Se qui fai donna, il nero prende e finisce tutto. Guarda bene che cosa attaccherebbe un cavallo.',f:'8/q1P1k3/8/8/8/8/5PPP/6K1 w - - 0 1',s:['c7c8n','e7d7','c8a7'],non:{c7c8q:'La donna in a7 è libera di dare scacchi. C’è di meglio: un cavallo, che dà scacco subito.'},no:'Portalo in c8 e scegli il cavallo.',ok:'Scacco e forchetta. È raro, ma quando capita vince la partita.'}]},
+  {x:'Un pedone può diventare anche cavallo, alfiere o torre. Se qui fai donna perdi: il nero dà scacco in a1 e il tuo re non ha aria. Guarda bene che cosa attaccherebbe un cavallo.',f:'8/q1P1k3/8/8/8/8/5PPP/6K1 w - - 0 1',s:['c7c8n','e7d7','c8a7'],non:{c7c8q:'Il nero va in a1 e dà matto: la tua donna può solo mettersi in mezzo, e viene presa.'},no:'Portalo in c8 e scegli il cavallo.',ok:'Scacco e forchetta. È raro, ma quando capita vince la partita.'}]},
  {id:'perpetuo',g:'q',t:'Salvarsi con gli scacchi',p:[
   {x:'Hai una torre e un alfiere in meno e stai per prendere matto. Non serve vincere: basta non lasciarlo mai respirare. Trova due scacchi che si ripetono.',f:'6k1/pp1Q2p1/8/8/3q2r1/P7/1b4PP/7K w - - 0 1',s:['d7e8','g8h7','e8h5','h7g8','h5e8'],no:'Dai scacco, e scegli una casa da cui puoi darne subito un altro.',ok:'Si chiama scacco perpetuo: dopo tre volte la stessa posizione è patta. Quando stai perdendo, cercalo sempre.'}]});
 aggiungi('Schemi di matto','damiano',
@@ -782,12 +784,12 @@ aggiungi('Giocare con un piano','reattivo',
   {x:'Quando non sai che cosa fare, cerca il tuo pezzo che lavora di meno e trovagli un posto migliore. Qual è?',f:'r2q1rk1/pp2bppp/2n1bn2/3pp3/8/N2P1NP1/PPP1PPBP/R1BQ1RK1 w - - 0 1',q:[['Il cavallo in a3',1,'Un cavallo sul bordo controlla la metà delle case, e questo non minaccia niente.'],['L’alfiere in g2',0,'Guarda tutta la diagonale lunga: sta benissimo.'],['Il cavallo in f3',0,'Attacca e5 e controlla il centro: è il tuo pezzo migliore.']]},
   {x:'Riportalo verso il centro.',f:'r2q1rk1/pp2bppp/2n1bn2/3pp3/8/N2P1NP1/PPP1PPBP/R1BQ1RK1 w - - 0 1',s:['c2c3|a3b1|a3b5|c2c4'],no:'Muovi il cavallo, o fagli spazio in c2 con un pedone.',ok:'Bastano due o tre mosse così e tutta la posizione migliora.'}]},
  {id:'opposti',g:'p',t:'Arrocchi opposti',p:[
-  {x:'Il tuo re è a sinistra, il suo a destra. I pedoni davanti al suo re sono tuoi da spingere: non scoprono niente. Comincia la corsa.',f:'r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R w - - 0 9',s:['h2h4|g2g4'],no:'Spingi uno dei pedoni sul lato del re nero.',ok:'Vince chi arriva prima: qui ogni mossa lenta si paga.'}]});
+  {x:'Il tuo re è a sinistra, il suo a destra. I pedoni del lato destro li puoi spingere senza scoprire il tuo re. Comincia la corsa.',f:'r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R w - - 0 9',s:['h2h4|g2g4'],no:'Spingi uno dei pedoni sul lato del re nero.',ok:'Vince chi arriva prima: qui ogni mossa lenta si paga.'}]});
 aggiungi('I finali','pedonefin',
  {id:'quadrato',g:'k',t:'La regola del quadrato',p:[
   {x:'Il re nero prenderà il pedone? Invece di contare, disegna un quadrato che ha per lato la strada del pedone. Se il re ci entra, arriva in tempo. Tocca al nero.',f:'8/8/4k3/P7/8/8/8/6K1 b - - 0 1',k:['a5','a6','a7','a8','b8','c8','d8','d7','d6','d5','c5','b5'],q:[['Sì, entra nel quadrato',1,'Con la prossima mossa è in d6 o in d7: dentro. Il pedone è preso.'],['No, resta fuori',0,'Da e6 può andare in d6: è sul bordo del quadrato, quindi è dentro.']]},
   {x:'Stesso pedone, ma il re parte da f6. Tocca ancora al nero.',f:'8/8/5k2/P7/8/8/8/6K1 b - - 0 1',k:['a5','a6','a7','a8','b8','c8','d8','d7','d6','d5','c5','b5'],q:[['Entra anche stavolta',0,'Da f6 arriva in e6 o in e7: ancora fuori, e poi il quadrato si stringe.'],['Resta fuori, il pedone passa',1,'Esatto. Una casa di differenza decide la partita.']]},
-  {x:'Hai il nero. Entra nel quadrato.',f:'8/8/8/1P2k3/8/8/8/6K1 b - - 0 1',s:['e5d6|e5d5'],no:'Il quadrato va da b5 a e8: resta dentro anche dopo la prossima spinta.',ok:'Lo raggiungi. Nei finali di pedoni questa regola fa risparmiare un sacco di conti.'}]},
+  {x:'Hai il nero. Entra nel quadrato.',f:'8/8/8/1P2k3/8/8/8/6K1 b - - 0 1',s:['e5d6|e5d5|e5e6'],no:'Il quadrato va da b5 a e8: resta dentro anche dopo la prossima spinta.',ok:'Lo raggiungi. Nei finali di pedoni questa regola fa risparmiare un sacco di conti.'}]},
  {id:'opposizione',g:'k',t:"L'opposizione",p:[
   {x:'Due re di fronte, con una casa in mezzo: si chiama opposizione, e chi deve muovere cede il passo. Mettiti di fronte al re nero, così tocca a lui.',f:'8/4k3/8/8/2P2K2/8/8/8 w - - 0 1',s:['f4e5'],no:'Il re nero è in e7: tra voi due deve restare una casa sola.',ok:'Il re nero deve spostarsi, e il tuo avanza dall’altra parte.'},
   {x:'È andata così. Continua tu: il re davanti, il pedone dietro, e ogni volta che puoi prendi l’opposizione. Porta il pedone a donna.',f:'8/3k4/8/4K3/2P5/8/8/8 w - - 0 1',gioca:'donna',ok:'Con l’opposizione il re apre la strada al suo pedone.'},
@@ -812,7 +814,7 @@ aggiungi('I finali','pedonefin',
  {id:'lucena',g:'r',t:'Costruire il ponte',p:[
   {x:'È la posizione più importante dei finali di torre: il tuo re è davanti al pedone e deve uscire senza prendere scacchi all’infinito. Prima allontana il re nero, poi porta la torre in quarta: farà da ponte.',f:'1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1',s:['c1d1','d8e7','d1d4','a2a1','b8c7','a1c1','c7b6','c1b1','b6c6','b1c1','c6b5','c1b1','d4b4'],no:'Segui il piano: scacco in d1, torre in d4, poi il re esce e la torre si mette in mezzo agli scacchi.',ok:'La torre copre l’ultimo scacco e il pedone passa. Si chiama il ponte di Lucena.'}]},
  {id:'duealfieri',g:'b',t:'Matto con due alfieri',p:[
-  {x:'Due alfieri uno accanto all’altro fanno un muro che il re non passa. Stringilo nell’angolo, col tuo re vicino. Gioca fino al matto.',f:'2k5/8/2K5/3BB3/8/8/8/8 w - - 0 1',gioca:'matto',ok:'Adesso sai dare matto con tutto quello che basta per farlo.'}]});
+  {x:'Due alfieri uno accanto all’altro fanno un muro che il re non passa. Stringilo nell’angolo, col tuo re vicino. Gioca fino al matto.',f:'2k5/8/2K5/3BB3/8/8/8/8 w - - 0 1',gioca:'matto',ok:'Due torri, donna, torre, due alfieri: adesso sai chiudere tutti i finali che capitano davvero.'}]});
 CORSO.push({c:'Colpi celebri',d:'Mosse passate alla storia, da ritrovare',l:[
  {id:'immortale',g:'n',t:'L’Immortale',p:[
   {x:'Londra, 1851: Anderssen contro Kieseritzky. Il bianco ha già dato un alfiere e due torri, e la donna nera è lontana, in a1. Con quello che gli resta dà matto in tre.',f:'r1b1k1nr/p2p1ppp/n2B4/1p1NPN1P/6P1/3P1Q2/P1P1K3/q5b1 w kq - 2 1',s:['f5g7','e8d8','f3f6','g8f6','d6e7'],no:'Comincia da uno scacco di cavallo, e non avere paura di dare anche la donna.',ok:'Tre pezzi leggeri contro tutto l’esercito nero. Era una partita amichevole: la chiamano l’Immortale.'}]},
@@ -1090,7 +1092,12 @@ STUDIO.push(
 {id:'noe',t:'La trappola dell’arca di Noè',c:'b',g:'t',d:'Nella spagnola: un alfiere chiuso dai pedoni',m:'e4 e5 Cf3 Cc6 Ab5 a6 Aa4 d6 d4 b5 Ab3 Cxd4 Cxd4 exd4 Dxd4 c5 Dd5 Ae6 Dc6+ Ad7 Dd5 c4',x:['Il bianco apre di re.','Rispondi alla pari.','Attacca e5.','Lo difendi.','La spagnola.','Chiedi all’alfiere che cosa vuole fare.','Si ritira.','Difendi e5.','Il bianco apre il centro: qui comincia il pericolo per lui.','Scacci l’alfiere.','Torna indietro.','Cambi i cavalli.','Il bianco riprende.','Anche tu.','Ecco l’errore: riprendere con la donna.','La attacchi guadagnando tempo.','La donna minaccia la torre.','La difendi attaccando ancora la donna.','Uno scacco.','Copri lo scacco e la attacchi.','La donna torna indietro.','L’alfiere in b3 non ha più case: è perso.']},
 {id:'elefante',t:'La trappola dell’elefante',c:'b',g:'t',d:'Gambetto di donna: un pedone che costa un pezzo',m:'d4 d5 c4 e6 Cc3 Cf6 Ag5 Cbd7 cxd5 exd5 Cxd5 Cxd5 Axd8 Ab4+ Dd2 Axd2+ Rxd2 Rxd8',x:['Il bianco apre di donna.','Rispondi alla pari.','Il gambetto di donna.','Lo rifiuti con solidità.','Sviluppo naturale.','Anche tu.','Inchioda il cavallo.','Sembra lasciare indifeso d5. Non è così.','Il bianco cambia.','Riprendi.','Il bianco crede che il cavallo sia inchiodato.','E invece prendi: lasci la donna.','Il bianco la prende.','Scacco! L’unica difesa è rimettere in gioco la donna.','Deve coprire così.','Ti riprendi la donna.','Il re riprende.','E tu riprendi l’alfiere. Hai un pezzo in più.']},
 {id:'siberiana',t:'La trappola siberiana',c:'b',g:'t',d:'Contro il gambetto Morra: matto o donna',m:'e4 c5 d4 cxd4 c3 dxc3 Cxc3 Cc6 Cf3 e6 Ac4 Dc7 O-O Cf6 De2 Cg4 h3 Cd4',x:['Il bianco apre di re.','La siciliana.','Il gambetto Morra.','Prendi.','Offre un altro pedone.','Accetti.','Il bianco ha sviluppo in cambio.','Sviluppi.','Il bianco sviluppa.','Solido.','L’alfiere guarda f7.','La donna si mette sulla diagonale di h2.','Il bianco arrocca.','Sviluppi e guardi g4.','Una mossa naturale, ma sbagliata.','Donna e cavallo puntano h2.','Il bianco scaccia il cavallo.','Il colpo: attacchi la donna e chi difende h2. Se prende il cavallo in d4, è matto in h2.']},
-{id:'laskert',t:'La trappola di Lasker',c:'b',g:'t',d:'Controgambetto Albin: un pedone diventa cavallo',m:'d4 d5 c4 e5 dxe5 d4 e3 Ab4+ Ad2 dxe3 Axb4 exf2+ Re2 fxg1=C+',x:['Il bianco apre di donna.','Rispondi alla pari.','Il gambetto di donna.','Il controgambetto Albin: offri il pedone di re.','Il bianco lo prende.','In cambio hai un pedone fastidioso in d4.','L’errore: il bianco vuole toglierlo subito.','Scacco.','Il bianco copre.','Prendi e lasci l’alfiere.','Il bianco lo prende.','Scacco: il re non può prendere, perderebbe la donna.','Il re esce.','Il pedone diventa cavallo, con scacco! Se fosse una donna, il bianco si salverebbe. Così la sua donna cade.']}
+{id:'laskert',t:'La trappola di Lasker',c:'b',g:'t',d:'Controgambetto Albin: un pedone diventa cavallo',m:'d4 d5 c4 e5 dxe5 d4 e3 Ab4+ Ad2 dxe3 Axb4 exf2+ Re2 fxg1=C+',x:['Il bianco apre di donna.','Rispondi alla pari.','Il gambetto di donna.','Il controgambetto Albin: offri il pedone di re.','Il bianco lo prende.','In cambio hai un pedone fastidioso in d4.','L’errore: il bianco vuole toglierlo subito.','Scacco.','Il bianco copre.','Prendi e lasci l’alfiere.','Il bianco lo prende.','Scacco: il re non può prendere, perderebbe la donna.','Il re esce.','Il pedone diventa cavallo, con scacco! Se fosse una donna, il bianco si salverebbe. Così la sua donna cade.']},
+{id:'kieninger',t:'La trappola di Kieninger',c:'b',g:'t',d:'Gambetto di Budapest: matto affogato in otto mosse',m:'d4 Cf6 c4 e5 dxe5 Cg4 Af4 Cc6 Cf3 Ab4+ Cbd2 De7 a3 Cgxe5 axb4 Cd3#',x:['Il bianco apre di donna.','Controlli e4.','Spazio per il bianco.','Il gambetto di Budapest.','Il bianco prende.','Vai a riprenderti il pedone.','Lo difende con l’alfiere.','Lo attacchi ancora.','Lo difende ancora.','Uno scacco.','Il cavallo copre: sembra naturale.','Terzo attaccante su e5. Intanto la donna si mette sulla colonna del re.','Il bianco chiede all’alfiere di decidersi.','Tu lo lasci lì e riprendi il pedone.','L’errore: prendere l’alfiere.','Matto affogato. Il pedone e2 non può prendere: dietro c’è il re.']},
+{id:'stafford',t:'Il gambetto Stafford',c:'b',g:'t',d:'Difesa russa: lasci la donna e dai matto',m:'e4 e5 Cf3 Cf6 Cxe5 Cc6 Cxc6 dxc6 d3 Ac5 Ag5 Cxe4 Axd8 Axf2+ Re2 Ag4#',x:['Il bianco apre di re.','Rispondi alla pari.','Attacca e5.','Contrattacchi e4.','Il bianco prende.','Il gambetto Stafford: un pedone per giocare in fretta. Contro chi lo conosce non basta, ma punisce le mosse naturali.','Il bianco cambia.','Riprendi così: si aprono le strade dei due alfieri.','Difende e4 con calma.','L’alfiere guarda f2.','L’errore: inchioda il cavallo. O così crede.','Lo muovi lo stesso, e lasci la donna.','Il bianco la prende.','Scacco.','L’unica casa.','Matto. Due alfieri e un cavallo valgono più di una donna.']},
+{id:'shilling',t:'La trappola di Blackburne',c:'b',g:'t',d:'Contro l’italiana: un pedone avvelenato in e5',m:'e4 e5 Cf3 Cc6 Ac4 Cd4 Cxe5 Dg5 Cxf7 Dxg2 Tf1 Dxe4+ Ae2 Cf3#',x:['Il bianco apre di re.','Rispondi alla pari.','Attacca e5.','Lo difendi.','L’italiana.','Lasci il pedone. È una trappola: se il bianco risponde bene stai un po’ peggio.','L’errore: il pedone è avvelenato.','Attacchi il cavallo e il pedone g2 insieme.','Una forchetta su donna e torre. Sembra fortissima…','…ma arrivi prima tu.','La torre si sposta.','Scacco.','L’alfiere copre.','Matto affogato: l’alfiere non può prendere, perché la tua donna lo tiene inchiodato.']},
+{id:'englundt',t:'La trappola del gambetto Englund',c:'b',g:'t',d:'Contro 1. d4: matto sull’ultima riga',m:'d4 e5 dxe5 Cc6 Cf3 De7 Af4 Db4+ Ad2 Dxb2 Ac3 Ab4 Dd2 Axc3 Dxc3 Dc1#',x:['Il bianco apre di donna.','Il gambetto Englund: un pedone subito. Chi sa rispondere sta meglio, ma in tanti inciampano.','Lo prende.','Attacchi e5.','Lo difende.','Secondo attaccante.','Secondo difensore.','Scacco, e intanto guardi b2 e f4.','Il bianco copre con l’alfiere.','Prendi in b2: la torre in a1 è sotto tiro.','L’errore: attacca la donna con l’alfiere. La mossa giusta era il cavallo in c3.','Lo inchiodi.','Il bianco lo difende con la donna.','Prendi.','Riprende, e la donna lascia l’ultima riga.','Matto. Nessuno può mettersi in mezzo.']},
+{id:'carot',t:'Il matto affogato della Caro-Kann',c:'w',g:'t',d:'Sei mosse, e il pedone e7 non può prendere',m:'e4 c6 d4 d5 Cc3 dxe4 Cxe4 Cd7 De2 Cgf6 Cd6#',x:['Il pedone di re al centro.','La Caro-Kann.','Due pedoni al centro.','Il nero li sfida.','Difendi e4.','Il nero cambia.','Riprendi.','Il nero prepara l’altro cavallo: è una mossa normalissima.','Una mossa strana: la donna chiude la strada al suo alfiere. Ma guarda la colonna del re.','Naturale, e sbagliata.','Matto. Il pedone e7 non può prendere: dietro c’è il re.']}
 );
 for(const s of STUDIO)s.g=s.g||(s.id==='legal'||s.id==='fegatello'?'t':s.c==='w'?'b':'n');
 // l'idea di ogni famiglia, in due righe
@@ -1149,306 +1156,306 @@ const IDEAF={
 'Gambetto danese':'Il bianco offre due pedoni per due alfieri puntati sul re. Spettacolare; il nero può restituirli e stare bene.'};
 // i gruppi del catalogo, dalle prime mosse
 const GRUPPI=[['1. e4 e5','Partite aperte: si lotta subito coi pezzi'],['1. e4, le altre risposte','Il nero lascia il centro e poi lo attacca'],['1. d4 d5','Partite chiuse: contano i piani lunghi'],['1. d4 Cf6','Le difese indiane: prima i pezzi, poi il centro'],['1. d4, le altre risposte','Olandese e risposte insolite'],['Le altre prime mosse','Inglese, Réti e tutte le altre']];
-// Problemi creati con il motore di questa pagina e controllati con Stockfish: posizione|ultima mossa|soluzione|difficoltà|temi
-const PROBLEMI=`4r3/1p1k4/p1b5/P2p1Q2/8/1PP3P1/1KB2q2/8 b - -|g6f5|f2f5|550|
-8/1r6/2P3p1/p2B3p/P7/5Pk1/6P1/6K1 w - -|g4g3|c6b7|570|finale
-8/2N3p1/4R3/4P3/5k2/7P/2p5/6K1 b - -|g2g1|c2c1q|570|promo,forch,finale
-2k5/6p1/2P1p3/7p/8/3P2K1/5r2/3R4 w - -|c7c8|g3f2|580|finale
-2r5/4Npk1/8/p4p2/1P6/P3P1P1/5P2/4K3 w - -|g8g7|e7c8|590|finale
-8/6R1/p7/2k5/3rP3/5P1p/P1P2P1P/6K1 b - -|g6g7|d4d1|600|m1,finale
-8/3k1pp1/1r2p3/4q2p/3B4/2P5/P4PPP/5RK1 w - -|b8b6|d4e5|600|finale
-6k1/2P2pp1/1p2p2p/2r5/3P2P1/4PP2/p4P2/R5K1 w - -|d5c5|d4c5|600|finale
-8/2pr4/5P1p/R7/P5k1/2P5/3p1KP1/2rR4 b - -|g1f2|c1d1|600|finale
-8/3p2k1/5ppp/3P4/5B2/r2R3P/8/3K4 b - -|d2d1|a3d3|600|finale
-2R5/5rkp/6p1/1P3n2/4K3/7P/P1P3P1/8 b - -|e3e4|f5d6|600|forch,finale
-6k1/5ppp/4p3/1p3n2/p7/P2K3P/5bP1/2R5 w - -|e1f2|c1c8|610|m1,finale
-3r2k1/3p1N2/1p3P2/4P2b/2B5/2K5/1pP5/8 w - -|f8g8|f7d8|610|finale
-3r4/8/1R2pk2/5p2/2R5/8/5PPP/6K1 b - -|c7c4|d8d1|610|m1,finale
-R7/7p/5p1k/3P4/8/P4p2/3n1K1P/4rB2 b - -|g1f2|e1f1|610|finale
-4rrk1/p5p1/2p1p1pp/3p4/8/PP2P2P/2K2BP1/5B1R b - -|d3c2|f8f2|610|
-2R5/8/8/6pp/3kP3/5K1P/6P1/2r5 w - -|c5d4|c8c1|610|finale
-8/6k1/1p5p/p3r1p1/P1P5/5P2/P4PKP/4R3 w - -|g8g7|e1e5|610|finale
-8/5p2/2K2p1p/1P6/8/5kP1/3R2r1/8 w - -|e4f3|d2g2|610|finale
-3r4/5Np1/4p1k1/5p2/2pn4/6PP/5KP1/3R4 w - -|h6g6|f7d8|610|finale
-8/2k2pp1/p7/7p/2N1K3/1P1rP1P1/1b3PBP/8 w - -|d4b2|e4d3|610|finale
-3r2k1/4R2p/8/2p1N1P1/1p3B2/b3P3/P1P2PP1/1K6 b - -|c7e7|d8d1|610|m1
-8/8/5k1p/1p2ppp1/1P2b3/r2pR2P/3R2P1/3K4 b - -|e1d1|a3a1|620|m1,finale
-3r4/p1r5/2N3pk/8/3p4/3P4/PP3PPP/5RK1 w - -|c8c7|c6d8|620|finale
-8/5p1p/4k2p/1pQ5/6p1/8/p5r1/K7 w - -|d6e6|c5c6|620|forch,finale
-8/2k1n1p1/5p1p/2q5/5P2/Q7/5P1P/6K1 w - -|c6c7|a3c5|620|forch,finale
-6k1/1p4p1/6B1/4p2p/r3P2p/8/2P2bP1/1K1R4 w - -|h8g8|d1d8|620|m1,finale
-6R1/8/p1p2p2/4k2P/8/5P2/5K2/6r1 b - -|g3f2|g1g8|620|finale
-3r4/pp3N2/5k2/8/8/2P2K1R/8/8 w - -|g5f6|f7d8|620|finale
-r1b5/1p6/4p1p1/p3rk2/P1P1R1Rp/1P3B1P/1K3PP1/8 w - -|g5f5|e4f4|620|m1
-r2r4/1p3Q2/1p2p3/2B4p/4k3/7P/PPP2PP1/1K6 b - -|d4c5|d8d1|630|m1,finale
-6k1/1RB5/p1p3p1/5p2/2b5/8/2r2PPP/6K1 b - -|f4c7|c2c1|630|m1,finale
-6k1/4b1p1/5p2/3r4/8/8/R4PPP/6K1 b - -|a1a2|d5d1|630|m1,finale
-1k6/ppp3pp/8/8/P7/5BP1/q4r1P/4R1K1 w - -|b2f2|e1e8|630|m1,finale
-3r1k2/2R5/5Np1/1p1p2P1/p2Pp3/4Pn1P/1r6/3R3K b - -|h7c7|b2h2|630|m1
-8/7p/8/p4b1k/7P/6Q1/P4KP1/8 w - -|g4h5|g3g5|630|m1,finale
-6k1/3p1ppp/2pr4/1r2R3/4pP1P/P1PbP3/6P1/3R2K1 w - -|b8b5|e5e8|630|m1
-8/5p2/5R2/5p1k/1p4r1/pP1r4/P2p1P2/3R3K b - -|g1h1|d3h3|630|m1,finale
-6k1/2p1R1p1/p2p2B1/1p1P2r1/1PP5/P3K1P1/1r6/8 w - -|f2b2|e7e8|630|m1,finale
-5r1k/3pR3/1p1P3p/p1p1r3/P3B3/1P4PP/7K/8 w - -|e8f8|e7e5|630|finale
-6k1/5ppp/p2N2b1/bp6/3p2P1/7P/1r2PPB1/3K2R1 b - -|e4d6|b2b1|640|m1
-6kr/1p4p1/p1p5/P1P1B2p/1P3P1P/5RP1/3q4/4R1K1 b - -|c3f3|d2e1|640|
-2r1kb1r/p1p1pppp/P1p3q1/3p4/3Pb3/4B2P/1PP1PPP1/1R1QKBR1 b k -|h1g1|e4c2|640|forch
-1k1r3r/Np3ppp/2qb1n2/2p5/Pp1P4/4P3/1P3PPP/R1BQ1RK1 w - -|c8b8|a7c6|640|forch
-8/1p5p/4rppk/1p6/1P1Q3P/P5P1/1Pr5/6K1 b - -|h2h4|e6e1|640|m1,finale
-6k1/5pp1/p7/1p6/PP2P1bp/2Q2pq1/2B3P1/7K b - -|h2h1|g3g2|640|m1,finale
-6q1/6bp/1p2pk2/3b1p1Q/3P4/rpn1BP1B/2p3PP/2R1R1K1 w - -|a8g8|e3g5|640|m1
-3r4/7Q/1pkP2R1/p1p5/P4p2/1q5P/6P1/6K1 w - -|d7c6|h7c7|640|forch,finale
-5k2/5p2/p4p2/P4Np1/4p3/1Pr1P3/5PPP/3R2K1 w - -|g7f8|d1d8|640|m1,finale
-1k3n2/pp3Npp/8/3r1p2/1b2n3/8/P1R3PP/2R4K w - -|c3b4|c2c8|640|m1
-3k4/1p1r3p/5P2/3pQ3/3Pn2P/b7/P4P2/3R2K1 w - -|f8a3|e5b8|640|m1
-8/1p3kp1/p3p3/2PbP2p/PB5P/7r/5P2/4R1K1 b - -|b1e1|h3h1|640|m1,finale
-2r1k3/1R3p1p/3p1P2/1p6/3n4/7P/5K2/6R1 w - -|f8e8|g1g8|640|m1,finale
-2b1r3/1p1p1k1p/3p1N2/3P2P1/1P6/3r4/1b3PP1/3RR1K1 w - -|g8f7|f6e8|640|
-6k1/6p1/5p1p/2p1pP2/p1P5/P3P1PP/1r2Q2K/2q5 b - -|g4e2|b2e2|650|m1,finale
-6kr/p1p3pp/5p2/1pQ5/1Pb4P/2q5/4PPP1/3K1B1R b - -|e1d1|c4b3|650|m1
-8/p1k4p/1p6/2p1p1p1/3b4/BP5r/P2PRP2/4K3 b - -|c1a3|h3h1|650|m1,finale
-2r2k2/5pp1/7p/BR1p3P/1P4P1/K7/3r1P2/3bR3 b - -|b3a3|c8c3|650|m1
-5kr1/r2pRp2/3P3p/4Q3/7P/8/5P1P/5K2 w - -|g7g8|e7e8|650|m1,finale
-5k2/pp3ppp/8/1B3P2/1P1p4/6P1/b2PQ1KP/2r5 w - -|g8f8|e2e8|650|m1,finale
-3r4/3k4/1p1P2pq/p1p4p/P4p2/1P4RP/6P1/4Q1K1 w - -|e8d7|e1e7|650|finale
-1k6/p1pr1pp1/2p1p2p/P1B1b3/1P6/5P2/6KP/3R4 w - -|d4e5|d1d7|650|finale
-r1b3k1/1p2nppp/8/p7/8/6B1/PP2NPPP/3R2K1 w - -|d5e7|d1d8|650|m1
-3r2k1/5p2/8/4P1p1/PP2Q3/3pK2P/2q2P2/8 b - -|d2e3|c2e2|650|m1,finale
-1R6/5ppk/3p1n1p/3Pp3/4P2P/r4PP1/q3B1K1/2Q5 b - -|d2c1|a2e2|650|
-7k/5Qpp/1p6/p1p1r3/3pP3/3q1P2/6P1/4R1K1 w - -|e8e5|f7f8|650|m1,finale
-5br1/pR5p/P1p1kp1P/3pP3/3P4/2r4P/P4P2/4K1R1 w - -|e7e6|g1g8|660|
-4r3/6pk/1p5p/p1pQ4/P4P2/1P4PP/7K/4r3 b - -|g1h2|e8e2|660|finale
-8/1B3pk1/1P2b2R/P4pP1/4p3/r7/1r4P1/5K2 b - -|e2f1|a3a1|660|m1
-8/2R1n3/4pkrQ/p2p2p1/P2P1pP1/4P3/3r1PP1/5RK1 w - -|g8g6|h6f8|660|m1
-rn4k1/6pp/1B6/p5N1/P1q5/7P/1P4P1/3R3K w - -|f7c4|d1d8|660|m1
-4k3/1Q2rp2/8/p1pPp3/2P5/1P4PN/5P1q/1K1R4 w - -|d7e8|b7c8|660|m1
-2r5/PQ6/4pk2/3pNpp1/3Pn3/4P2P/2r3PK/8 w - -|g6f6|b7f7|660|m1
-3rr1k1/1p2q2p/2ppb2p/4p3/2P1P3/P6P/1nQN1PP1/3RR1K1 b - -|a4c2|b2d1|660|
-8/1RR2pk1/5n1p/p4Kp1/8/5PP1/1P1r3r/8 b - -|f4f5|d2d5|660|m1
-3r1k2/1Rp2ppp/p7/5N2/1n6/q1b5/2P2PPP/3R2K1 w - -|a8d8|d1d8|660|m1
-6kr/5ppp/8/pp1B4/2pn4/6P1/PP3P1P/1K2R3 w - -|f8g8|e1e8|660|m1,finale
-rq2k2r/n3bpp1/Qp3n1p/p7/3P4/P3PNBP/1P3PP1/4K1NR w Kk -|f8e7|g3b8|660|
-5rk1/5pp1/2br4/1p2p3/1P2Pn2/2PQ2PB/3N3P/5RK1 w - -|d5f4|d3d6|660|
-6k1/7p/2Q1r1p1/6P1/p5q1/Pb6/5PP1/2R3K1 w - -|e8e6|c6c8|660|
-R7/p5kp/5p2/8/5p2/6r1/r7/4K3 b - -|f1e1|g3g1|660|m1,finale
-6r1/R1p4p/1p1k1p2/3b1K1P/8/1r6/8/3R4 b - -|g4f5|b3f3|660|m1
-r2qkb1r/ppp2pp1/2n3np/8/3PB3/5N2/PPP2PPP/R1BQR1K1 w kq -|d5d8|e4c6|660|m1
-6r1/1p2k1p1/p1p4B/P4Q1P/1P2P3/8/2q2PP1/3rR1K1 w - -|f8e7|h6g5|660|
-8/5ppk/1p5p/p2p3r/P3p3/4P1P1/4q3/5RK1 b - -|f2g3|e2h2|660|m1,finale
-3r2k1/1p4p1/7p/3q1p2/p2p1K2/6PP/1P6/4R2R b - -|e5f4|g7g5|660|m1,finale
-1r1r2k1/p2p1ppp/b2Q4/3PN3/8/P1P2PPq/1RP4P/1R4K1 b - -|f1b1|b8b2|670|
-6k1/3b1p2/B1p3p1/3pp1K1/5P2/8/5q2/8 b - -|h4g5|f2f4|670|m1,finale
-8/1p6/p5Rp/P3kp1P/1bB5/8/4NK2/8 w - -|f6e5|g6e6|670|m1,finale
-3r3k/p1R2Q2/3r4/4p3/1P1pP3/P2P3q/4KP2/8 w - -|e6d6|f7g7|670|m1
-1k1r1br1/p1p1pp1Q/2p2qp1/8/4P3/8/PP3PPP/R1B3KR b - -|h3h7|d8d1|670|m1
-5r2/2RNp3/1R3pb1/k6p/3Pn3/4P2P/P5P1/6K1 w - -|f7f8|c7a7|670|m1
-2r2rk1/5pp1/p2Np2p/P1P5/8/2q1BQP1/Pn3PRP/6K1 b - -|h5f3|c3e1|670|m1
-1k6/pp3p1p/3q1p2/5B2/P3K2P/1n2P3/1P3PP1/8 b - -|f3e4|b3d2|670|m1,finale
-8/5Q2/1kp1p1r1/3p4/3PbP1B/1Pb1P2P/4B1Pq/5KR1 w - -|c7b6|h4d8|670|m1
-6k1/p4pp1/7q/4b3/Pp2p3/4P1PQ/P4P2/2B4K b - -|h2h1|h6h3|670|finale
-3r4/Q2b1kp1/2p4p/1p1p4/1P6/P1PKP1n1/3B4/3R3q b - -|e2d3|h1e4|670|m1
-6k1/5ppp/3b1n2/3pp1N1/7P/4P1P1/1rr2P2/3RKR2 b - -|f3g5|c2e2|670|m1
-2r3k1/2p2p1p/p5p1/1p6/6n1/1PP3q1/2Q3B1/3R3K b - -|d4d1|g3h2|670|m1
-3k3r/5QR1/nqp5/3p3p/1b6/6PP/1PPp2PK/1R6 w - -|e8d8|f7d7|670|m1
-2r3k1/3bn1pp/1B2r3/Q3p3/p4p2/P7/3NP1PP/4KB1n b - -|c5a5|c8c1|670|m1
-8/p1k1n1pp/Pr2p3/2p1N3/4P3/2PK2P1/3R1r2/R7 b - -|d1d2|b6d6|670|
-r1bk1b1r/ppp1n1pp/8/1B1PNp2/P7/1nN5/1P1P1PPP/2BK3R w - -|f7f5|e5f7|670|m1
-r3kbr1/Bp2p3/5ppp/8/3pPn2/3P2Pq/PPP2P1P/RN1Q2KR b q -|f1g1|h3g2|670|m1
-5br1/5p2/p1kp1Np1/1p5p/1P5P/6P1/P1PK1P2/4R3 w - -|d7c6|f6g8|670|finale
-5k2/2R5/7R/3r3p/bP6/6P1/5PKP/8 w - -|d1d5|h6h8|670|m1,finale
-8/5p2/6pk/7p/p2Q3P/4N3/5PP1/6K1 w - -|g7h6|d4h8|670|m1,finale
-2r1r1k1/1pp2pp1/p7/2Pqp2p/P2nN3/4Q1PP/1P2PP2/3RKR2 b - -|d2e3|d4c2|670|m1
-8/ppR2pkp/5p2/3b4/3r4/1P6/5PPP/r3R1K1 b - -|e7e1|a1e1|680|m1
-2bqr3/5ppp/2pn3k/p7/8/2PB2N1/PrP2PPP/2RQR1K1 w - -|f8e8|d1h5|680|m1
-3r2k1/5ppp/3q1n2/1P6/2R4P/PQ2P3/5PP1/4KR2 b - -|h1f1|d6d2|680|m1
-2rk1b1r/Q3pppp/8/2p1N3/2b5/P7/1Pq2PPP/R1B2RK1 w - -|e6c4|a7d7|680|m1
-4r2k/6pp/2R1p3/4NrQ1/7K/1P5P/P6P/6q1 b - -|g4h4|g1g5|680|m1
-1rbk1b1r/pp1pp1p1/2nP1pB1/6N1/7P/4P3/PP1K2P1/RN5R w - -|h5h8|g5f7|680|forch
-3r2k1/1p3pp1/2p4p/p2p4/3P1qP1/1PbP1P2/3N1QP1/3RR1K1 b - -|e2f2|c3d4|680|
-1rb2rk1/1p1n1ppp/p2pp3/8/3P2P1/5N2/Pq1BPPP1/1Q2KB1R w K -|b6b2|b1h7|680|m1
-2r3k1/2p2ppp/2p1p3/p1PpB3/1q1P4/3bP2P/4QPP1/5KR1 b - -|h5e2|b4b1|680|m1
-2kr1bnr/2pqppp1/1pN1b2p/pB1p4/8/2N1P3/PPPP1PPP/R1BQ1RK1 w - -|a7a5|b5a6|680|m1
-1rk2r2/5p2/p1p2Q2/2ppN1Bp/P7/2P4P/1P3PP1/6K1 w - -|d7c8|f6c6|680|m1
-r5k1/pp3r1p/3pQ1p1/n6P/3q4/6N1/PPP2PP1/1K3B1R b - -|h4h5|d4d1|680|m1
-k3r3/p5Q1/p1pq1n2/7r/2P1P1p1/P2P2P1/4BP2/1R1R2K1 w - -|d8e8|g7b7|680|m1
-8/5p1k/2r2B1n/3q3Q/1Pp1p3/4P2P/5P2/2R3K1 w - -|f5h6|h5d5|680|
-3r2k1/1p3ppp/8/7q/1R6/1Q6/2r2PPP/5RK1 w - -|g6h5|b3c2|680|
-Q2r2k1/5ppp/8/1p5q/1R6/8/5PPP/5RK1 w - -|d2d8|a8d8|680|m1
-5kr1/p4pp1/2B5/4RP2/6R1/6KP/PPr5/8 w - -|d2c2|e5e8|690|m1
-r1b3k1/pp1p1ppp/2p5/1Pb5/4N2n/q7/N1P1K1PP/1R1Q1B1R b - -|c3e4|a3e3|690|m1
-3Rr1k1/5ppp/7q/5Q2/p1p2n2/P6P/1P3bP1/1R3K2 w - -|e2e8|d8e8|690|m1
-5rk1/p6p/1p3p2/2P1b3/br2P3/3B3P/P4PP1/2K4R b - -|b1c1|e5f4|690|m1
-4Q3/1p3ppk/1R6/3p3p/P2P3P/5N2/5PP1/6K1 w - -|g8h7|f3g5|690|m1,finale
-5k2/2R5/p2N1B2/1p5p/1nP5/7P/P1b2PPK/8 w - -|c6b4|c7c8|690|m1
-3r1rk1/pp4pp/4R3/2p5/3p2n1/2PB4/PP2KPP1/RN1Q3q b - -|f1e2|f8f2|690|m1
-1k5r/5pp1/1p5p/p6P/PP1b4/1q6/3P4/2R1KR2 b - -|d1e1|h8e8|690|m1
-6k1/1p3ppp/p2q4/3p4/3Q4/P5PP/1Pr2P1K/4R3 w - -|c8c2|e1e8|690|finale
-3rr3/6k1/p5pp/2B2p2/3N4/4R2P/5PPK/1q3Q2 b - -|g1h2|b1f1|690|
-3rkb1r/1bp2pp1/4p2p/p2q4/P1NP2P1/6P1/1PQBNP1K/1R3R2 b k -|h3g4|d5g2|690|m1
-2rq2k1/1p3p2/p1pPr1pQ/3n4/Pn1p4/8/1P1P1PPP/RBB3K1 b - -|h5h6|e6e1|690|m1
-3rr1k1/1p3pp1/p5qp/P2p4/4p2n/1BP1Pn1P/RP1BQP1P/5K1R b - -|d1e2|g6g2|690|m1
-1k3r2/p5pp/Ppqbp3/2p5/2P1B3/2Q3P1/1P1nK2P/R1B2R2 b - -|f2e2|c6e4|690|
-rnb1kb1r/ppp2ppp/4pn2/8/3qN3/3B4/PPP2PPP/R1BQK1NR w KQkq -|d8d4|d3b5|690|
-3rk2r/4q2p/p1p3p1/4n3/2P2P2/7Q/PK2R1PP/4R3 w k -|d7e5|e2e5|690|
-4kb2/p3pp2/1pP3p1/1Q2B3/7r/P2p4/1P3PPP/R2R2K1 w - -|d4d3|c6c7|690|m1
-5rk1/6b1/1p3pBp/3bp3/1q4P1/p2P2Q1/P1R2P2/2K5 b - -|b1c1|b4e1|690|m1
-2r2k2/pp3p2/5Qp1/P2N4/8/8/q1r2PPP/5RK1 w - -|g7f8|f6h8|690|m1
-6k1/6n1/1pq1N1Qp/3pB3/3P1P2/8/4rbPK/3R4 w - -|h5g7|g6g7|690|m1
-r1b3k1/pp3ppp/3p4/2Bp4/6n1/1B3N2/PPK2PPP/4R3 w - -|d7d6|e1e8|690|m1
-r1k4r/2p1b1pp/ppQ1Np2/8/2PP1B2/8/qP3PPP/5RK1 w - -|d8c8|c6c7|700|m1
-r3kb1r/2p2ppp/p4n2/4N3/8/2N1Q2q/PPP2Pb1/R1BR2K1 b kq -|d2e3|h3h1|700|m1
-6k1/p5p1/4p3/1prb4/1KN4R/2P4P/1P6/8 b - -|b3b4|c5c4|700|forch,finale
-3r1rk1/p3Rpp1/Bpb4p/6P1/5P2/2N1Q2q/PPP4P/4R1K1 b - -|f3f4|h3g2|700|m1
-2r1k2r/4bppp/2p1pn2/4R3/1p1q4/PP1p3P/1B1P1PP1/RN1Q2K1 b k -|c1b2|d4b2|700|forch
-3r2k1/1p3ppp/4p3/2Q5/7P/3n1q2/P4P1K/2RB1R2 b - -|g3h4|f3f4|700|forch
-4kb1r/4ppp1/7p/p2pP3/6b1/1P1PB3/P1r1BqPP/3K3R b k -|f1e2|f2e2|700|m1
-r1bk3r/pp1N1ppp/4pq2/1Bb5/8/4B3/PPP2PPP/2KR3R w - -|f8c5|d7f6|700|
-r4rk1/1p3pBp/p3p3/6qN/8/3p1P2/3Pn3/2RQRK2 b - -|g2f1|g5g1|700|m1
-1r1r4/1p3p1k/4R3/6Q1/1P6/P2p2p1/2P3P1/1K6 w - -|g8h7|e6h6|700|m1,finale
-2r3k1/p4ppp/q2b4/2r1pQ2/1p2P3/2N3P1/1P1P1P1P/2B1n2K b - -|h3f5|a6f1|700|m1
-3r2rk/PB4p1/7q/4B3/3p3Q/3P4/1PP2PP1/4R2K w - -|g5h6|h4h6|700|m1
-r1b2q1k/1p1p2p1/2nN3p/p3p1N1/P3P3/8/4BRPP/2R3K1 w - -|d8f8|f2f8|700|m1
-4rrk1/1Q4pp/p1R5/5p1P/3P4/P2RB1bK/1P4P1/4qq2 b - -|g4h3|f1h1|700|m1
-1rq3k1/6br/2p2pNp/2p5/Q1P1p3/P1B1P2P/1P4P1/3R2K1 w - -|h8h7|g6e7|700|forch
-r1b2r1k/pp3Qpp/4p3/8/8/2P4P/P1P1B1Pq/3RKR2 w - -|g8h8|f7f8|710|m1
-rk3b1r/pp2p1pp/5n1q/1B6/2Q5/2N2K2/P4PPP/R2R4 w - -|d2h6|d1d8|710|m1
-r2q1rk1/pppb1pp1/3p1b2/3P3p/4Q3/3BB3/PPP2PPP/R4RK1 w - -|h7h5|e4h7|710|m1
-5rk1/1pp1P1b1/p6p/8/3q4/3Q4/P2N2PP/3RK3 b - -|e4d3|d4f2|710|m1
-1r2k2r/pp3pp1/2p2n1p/4p3/3B2PP/1P2KP2/P1q5/1R1Q1R2 b k -|b2d4|f6d5|710|m1
-r3kb1r/1pp1qppp/2Np4/3b4/1B6/1P2Q3/P3PPPP/1K3B1R w kq -|d8e7|c6e7|710|
-rn1q1br1/pp4p1/2p4p/k7/2Q5/2NPB3/PPP2PPP/R3R1K1 w - -|b4a5|c4a4|710|m1
-1rb3k1/ppp2ppp/1b2p3/n3P3/2B1NB2/2P5/PPK3PP/3R4 w - -|c6a5|d1d8|710|m1
-5rk1/5ppp/2p2qb1/p3n1N1/P3P2Q/1rP1b1NP/6P1/3RKB1R b - -|e2g3|f6f2|710|m1
-rnb1kb1r/pp1pqp1p/6p1/2p1Q3/8/5N2/PPP1PPPP/R1B1KB1R w KQkq -|d8e7|e5h8|710|
-3krq2/5Qpp/1pp5/8/3p2B1/8/PPP2PPP/1R4K1 w - -|d6f8|f7d7|710|m1
-5r2/4kpp1/5n1p/8/1pP1bq1P/r4N2/3RP1P1/3QKB1R b K -|d8d2|f4g3|710|m1
-5rk1/1b3pp1/2p2q1p/p2p4/2P5/1P2r3/PbRQN1PP/5BKR b - -|d1d2|e3e2|710|
-rnb3k1/pp3ppp/5P2/8/P7/B1pQ4/2P1KPqP/1R5R w - -|c6g2|d3d8|710|m1
-r2q3r/pp4p1/1b3p2/2knR1N1/Q7/P1P3P1/1P1P1P1P/R1B3K1 w - -|c6c5|g5e4|710|m1
-r1bB1b1r/ppp2k1p/2n1p1p1/7Q/3P4/8/PPP2PpP/R3KB1R w KQ -|g7g6|h5f3|710|
-4rk1r/ppq3pp/5b2/P4B2/8/3Q3P/1P1P1PP1/R1B3K1 b - -|e4d3|e8e1|710|forch
-r5k1/3Q2pp/6q1/r3R3/8/P1n1P2P/5PP1/4R1K1 w - -|d5c3|e5a5|710|
-8/6pk/4p3/7p/3P1Qq1/1P6/r7/3R1R1K w - -|a8a2|f4g4|740|
-8/4kp2/3Rp3/4B3/7p/2P5/r4PPP/6K1 b - -|d1d6|a2a1 d6d1 a1d1|760|m2,finale
-8/5ppk/2R4p/4P3/8/2K4P/5P1P/5r2 b - -|c2c3|f1c1 c3d4 c1c6|760|finale
-2r4n/5Qpk/1q2R2p/8/p4p2/P1P5/1P4PP/7K w - -|g6h8|f7f5|760|
-6k1/5ppp/1p6/p2R4/6P1/2b4P/4r3/1K6 w - -|e1c3|d5d8 e2e8 d8e8|760|m2,finale
-8/1p3p1p/6k1/8/P3R1K1/6PP/r7/8 b - -|d4e4|f7f5 g4f3 f5e4|770|forch,finale
-r1b2rk1/pp1p1p1p/n4b1Q/q2N4/2PpP3/P6P/1P3PP1/3RKB1R w K -|d8a5|b2b4|780|
-8/1b1p4/pp6/3p2P1/3P4/1PK2k2/2P5/8 w - -|c8b7|g5g6|780|finale
-3R3r/4ppb1/4k3/P7/6P1/4P1P1/1P4K1/8 w - -|f8g7|d8h8 g7h8 a5a6|790|finale
-1r6/1r2kp2/4p3/4P2p/8/5p2/5P1P/R5K1 b - -|b1a1|b7b1 a1b1 b8b1|790|m2,finale
-8/8/6p1/5p1p/2k2P1P/3pK1P1/8/8 b - -|f3f4|c4c3|790|finale
-8/3bk3/7R/1p6/6p1/3p2P1/1P3P1P/6K1 b - -|b6h6|d3d2|800|finale
-7k/6pp/8/p7/3p4/PR6/1P1qrPPP/5QK1 w - -|e8e2|b3b8 e2e8 b8e8|800|m2,finale
-8/4bk2/2R4p/4B3/r7/1R6/1P3PPP/6K1 b - -|b5b3|a4a1 c6c1 a1c1|800|m2
-4r3/3k4/p7/1p4Q1/2pBrP2/2P5/PP3PPP/R5K1 b - -|c5g5|e4e1 a1e1 e8e1|800|m2
-2k4r/1pp5/7p/R4Np1/1b2p3/1P5P/P1K3P1/8 w - -|a3b4|a5a8 c8d7 a8h8|800|finale
-6k1/1R3ppp/8/8/2bp1nP1/6NP/2P3BK/4r3 w - -|e8e1|b7b8 e1e8 b8e8|800|m2
-3R4/5ppk/1Q2p2p/4P3/p7/2b3B1/2q2PPP/6K1 b - -|c7b6|c2c1 d8d1 c1d1|810|m2
-8/2n1k3/3p2p1/3P4/2K1PN2/5p1P/1P6/8 b - -|d3f4|f3f2|810|finale
-3Bk1r1/5pp1/Rb5p/1p1p3P/1P1Pb1Pn/3r3B/4QP2/4KR2 b - -|g5d8|h4f3 e2f3 e4f3|810|
-6k1/1p3ppp/4p3/2R5/3r1q1P/7K/P4P2/3B1R2 w - -|d8d4|c5c8 d4d8 c8d8|810|m2
-5R2/4pKp1/8/8/7P/6k1/1p6/8 w - -|b3b2|f8b8|810|finale
-q1bbkr2/1pQ2pp1/4p2p/4p3/4P3/2P4P/P1P2PP1/1K3B1R w - -|e7d8|f1b5 c8d7 c7d7|820|m2
-6k1/5pp1/Q7/8/8/5PP1/1P1r3P/1qR4K b - -|c7c1|b1c1 a6f1 c1f1|820|m2,finale
-1r6/p1k1n1pp/B2pp3/2p5/3QP3/6P1/P1P1P2P/1R4K1 b - -|d1d4|b8b1 g1f2 c5d4|820|
-8/1k3pp1/6rp/2n1BK2/4P3/1p1r4/1P3PP1/R1R5 b - -|e1c1|g6g5 f5f4 c5e6|820|m2
-1k6/1rb2p1p/6r1/P1R1pQ2/3p4/3P4/3P1PPP/6K1 b - -|c1c5|b7b1 c5c1 b1c1|820|m2
-4kr2/p7/7p/P2R2p1/2r1n3/4P3/6PP/6K1 b - -|d1d5|c4c1 d5d1 c1d1|820|m2,finale
-8/6k1/5n2/BR2N3/8/1n3K2/1Pr5/8 b - -|d5b5|b3d4 f3e3 d4b5|820|forch
-8/3k4/3B3p/2Q5/4K3/2b4P/5P1P/8 w - -|e6d7|c5c7 d7e6 c7e7|830|m2,finale
-7k/2P4p/5p2/1N6/5q2/2P5/2b3PP/4K3 b - -|f2e1|f4e3 e1f1 c2d3|830|m2,finale
-5r2/2pb1pk1/8/3RPp1p/1r4pN/6B1/2P2PPP/6K1 b - -|d1d5|b4b1 d5d1 b1d1|830|m2
-5b1r/1pR2pp1/7p/pk1qp3/4N3/3P2RP/PP3P2/6K1 w - -|e6d5|e4c3 b5a6 c3d5|840|forch
-2r2rk1/p1q2ppp/1p6/1P1p4/P3p1n1/4P3/1BP1QPPP/2R1N1K1 b - -|f3e1|c7h2 g1f1 h2h1|840|m2
-6k1/1p1R4/5Bp1/5n1p/8/PP3B1P/5PPK/2r5 w - -|h7g8|f3d5 g8f8 d7d8|840|m2
-1q4k1/1B2Q2p/6p1/5p2/7P/6P1/1Pp2P1K/2r5 w - -|d1c1|b7d5 g8h8 e7f6|840|m2,finale
-r5k1/p4p1p/Pp1R2p1/4Q3/2p3q1/3b4/R4PPP/6K1 b - -|d5d6|g4d1 e5e1 d1e1|840|m2
-2k4r/1r6/2p4p/4P1p1/p7/b1P2bBN/3R1P1P/6K1 b - -|h4g3|b7b1 d2d1 b1d1|850|m2
-6k1/1p4pp/pR2P3/n5pr/3p4/P2P4/P2r4/5RK1 w - -|h3h5|e6e7|850|
-4r1k1/p4ppp/8/3Q4/2p2P1P/2q5/P4PP1/1K1R4 b - -|b7d5|e8b8 d5b7 b8b7|850|m2,finale
-8/1p1k3P/8/5p2/5P2/3K4/2r3P1/n7 b - -|h6h7|c2c8|850|finale
-r4r2/pNq1kpp1/4bb2/1B6/3p2p1/8/PPP2PP1/R1B1QRK1 w - -|d7e6|e1b4 c7c5 b4c5|850|m2
-3q2kr/p4ppp/P7/1P2Q3/4RP2/8/2r3PP/5RK1 w - -|a8d8|e5e8 d8e8 e4e8|850|m2
-3r2k1/1bp1qp2/4p1PQ/3pP3/3p4/1PP2N2/5PP1/3R2K1 w - -|c5d4|h6h7 g8f8 h7h8|850|m2
-2k1n3/Ppp2ppp/8/8/8/1R1p1P1P/3P1KP1/2r5 b - -|g1f2|c1a1|860|finale
-5qrk/1pp1R3/pb1p2p1/3P2Q1/P2P4/8/1PN2PPP/6K1 w - -|g7f8|g5h4 f8h6 h4h6|860|m2
-2r3kr/1pq1b1p1/p2p1nBp/2p1p3/P3P3/2N4Q/2P2PPP/1R2KR2 w - -|e6e5|h3e6 g8f8 e6f7|860|m2
-7b/pp2rQ1p/3k1n2/3p1P2/3P3P/P7/P4P2/3R2K1 w - -|e8e7|f7f8|860|
-8/2k4P/5pB1/2Kp4/p1b5/8/8/3r4 b - -|h6h7|d1h1|860|finale
-r1b1kb1r/ppp2pp1/4p2p/4n1B1/3qp3/1BP5/PP1N1PPP/R2QK2R b KQkq -|c2c3|e5d3 e1e2 d4f2|870|m2
-r2qk2r/1b3pbp/1p2p1p1/pN1pNn2/4nP2/B6P/PPP1P1P1/2RQKB1R b Kkq -|f2f4|d8h4 g2g3 h4g3|870|m2
-4r1k1/1pp1bpp1/p7/P1qbP2Q/3p3p/1P1B3P/2PB1PP1/4R1K1 w - -|e6d5|h5h7 g8f8 h7h8|880|m2
-2r1r3/1pp2kB1/7p/p2p4/b3q3/2Q3PP/1P2PP2/4KBR1 b - -|d4g7|e4b1 e1d2 b1d1|880|m2
-3rr3/pp3pk1/6pp/8/3n1Q2/3b4/PP3PPP/2RR2K1 b - -|f1d1|d4e2 g1h1 e2f4|880|forch
-2rr2k1/pp3ppp/3P1q2/3N4/6b1/QP4P1/P4P1P/3RR2K b - -|c7d5|f6f2 b3b4 c8c2|880|
-1k1r4/ppp2qpp/8/2b5/P2n4/2N3P1/1P1QBP1P/5RK1 b - -|e1d2|d4f3 e2f3 d8d2|880|forch
-3rr3/1p3N1k/5np1/p2pNqQ1/P7/1P5P/2P2PP1/3RR1K1 w - -|e6f5|g5h6 h7g8 h6h8|880|m2
-2k3r1/p2b4/7p/4p3/2q5/5P2/3RPPBP/5K1R b - -|d1d2|c4c1 d2d1 c1d1|880|m2
-6rk/pp1n1p2/2q2p1p/2p5/2P3Q1/P3P3/1P3PPP/2RR2K1 w - -|f8g8|g4h3|910|
-1r4k1/1p1nqp2/3p1p1p/P1pPP3/2P1P1r1/1P1B4/3Q1P1K/3RR3 b - -|f4e5|e7e5 h2h1 e5h5|920|m2
-2r3k1/8/8/8/P4N2/5qP1/4R3/4K3 b - -|f1e1|c8c1 e1d2 f3c3|930|m2,finale
-3r2k1/5Rbp/3NN3/3pP2p/p2P4/3b3P/1P3PPK/8 w - -|b5a4|f7g7 g8h8 d6f7|930|m2
-8/4kp2/1P4r1/8/2n3QP/4P3/5P2/6K1 w - -|d6c4|g4g6 f7g6 b6b7|930|sacr,finale
-6k1/p2n1ppp/2p5/1pN5/1P1P4/1QP1rP2/6Pq/5K2 b - -|d3c5|h2h1 f1f2 h1e1|940|m2
-6k1/1R4B1/5p2/p1p5/8/3q1PKP/PQ3P2/4r3 b - -|g2f3|d3g6 g3h2 g6g1|950|m2
-4r1k1/3p1ppp/b1p5/8/3P1P1P/4Bp2/Pr3P2/3RK2R b - -|h2h4|e8e3 f2e3 f3f2|950|m2
-rnb4r/pp3ppp/2p1p3/1k6/3RnB1P/1NP5/P3PPP1/1K3B1R w - -|c4b5|e2e3 b5b6 d4b4|960|m2
-8/2R5/4ppk1/3p4/p2PnQ2/P3P2p/1P3PrP/7K w - -|g7g6|c7c2|960|finale
-1rbq4/ppN3Q1/2np1NB1/2k5/4PP2/PP6/2P3PP/R2R2K1 w - -|a8b8|d1d5 c5b6 d5b5|970|m2
-4r3/3k2p1/1R1Bpb1p/p6Q/2P5/8/P2r1PPP/6K1 w - -|e7d7|h5b5 d7d8 b6b8|970|m2
-8/1n4pp/4k3/P7/8/1P6/1KP5/8 w - -|e7e6|a5a6 b7d6 a6a7|970|finale
-2r5/5kp1/2B4p/4P2P/8/8/r4PP1/2R3K1 w - -|f8f7|c6d5 f7e7 c1c8 a2a1 g1h2|970|forch,finale
-rq3kr1/ppp3bp/6p1/3Q2B1/3pP3/8/PPP2PPP/2R2RK1 w - -|e7f8|d5c5 f8e8 c5e7|970|m2
-3rr1k1/ppQ2ppp/5n2/8/8/P2q3P/1P3PP1/RN3RK1 b - -|c2c7|d3f1|980|sacr
-8/8/PK3pp1/1N2b3/8/1P4kp/8/8 w - -|h4h3|a6a7 h3h2 a7a8q|980|promo,finale
-3r1r2/3n1pb1/5k1p/p1p1pNp1/PpQpPq2/1P1P4/1B1P1P2/3R1RK1 w - -|a6a5|c4a6 d7b6 a6b6 d8d6 b6d6|990|m3
-1kr5/5pp1/p1p1rn1p/1p1pN3/1P1P1q1P/P1P5/2Q2PP1/3RR1K1 w - -|e8e6|g2g3|1000|
-5k2/p4P1p/8/5N2/P1p2bP1/2p5/4K3/7B b - -|f3h1|c3c2|1010|finale
-5k2/pp1P1ppp/8/4p3/7P/P7/5PP1/3b2K1 b - -|d6d7|f8e7 d7d8q e7d8|1010|finale
-2r3k1/5pp1/3p1b2/q2Pp3/4P3/5N1P/Q5P1/R5K1 b - -|f2a2|c8c1 a1c1 a5a2|1020|sacr,forch
-2kr3r/p4pQ1/3Bb2p/8/2p1q3/8/PP3PPP/2K2B1R b - -|b1c1|e4e1 c1c2 e6f5 f1d3 f5d3|1030|m3
-2rrb2k/2p1b1p1/ppnqppB1/8/P2PQ3/2P1BN2/5PPP/3RR1K1 w - -|b7b6|e4h4 h8g8 h4h7 g8f8 h7h8|1030|m3
-8/2pr4/5k1p/R4P2/P5P1/2P5/2rp2P1/3R2K1 b - -|c5a5|c2c1|1030|finale
-2r1k2r/1ppbqpp1/6np/p3b3/6P1/2N1QN1P/PPP1P1P1/3RKB1R b Kk -|g3g4|e5g3 e1d2 g3f4 e3f4 g6f4|1040|
-8/3R1ppk/7p/2p5/4P3/4BK1P/2p2P1P/r7 b - -|d8d7|a1a3|1050|finale
-1r6/pp1R2p1/2p5/8/2Pb2k1/6q1/1P6/K7 b - -|a2a1|g3a3 a1b1 a3b2|1060|m2,sacr,finale
-r4rk1/pb1p1pp1/pq2p2p/3pPn1Q/3P2P1/2P2N1P/PP1N1P2/2R1R1K1 b - -|g2g4|g7g6 g4f5 g6h5|1060|
-2r3r1/1B1k1p2/p2Bp2p/1pR5/6Pn/8/PP3P1P/1K1R4 w - -|e7d7|d6f8 d7e8 c5c8|1060|m2,sacr
-6k1/4b1p1/ppB1P3/5r1p/1P1P4/2P3Qq/7P/2R3K1 b - -|e5g3|f5g5 c6g2 g5g3|1070|
-6B1/1pq1r2p/5p1k/p5p1/P2P4/7b/2PQPP2/4K1R1 b - -|d5g8|c7h2 g1g5 f6g5|1070|
-5b1r/1p2k1pp/3pb3/p5q1/2P5/3P4/P4KPP/4RB1R b - -|g3f2|g5f4 f2g1 f4d4 e1e3 d4e3|1080|m3
-1k6/8/5Np1/3BP3/4P2p/7P/3r2P1/2R3K1 w - -|b7b8|f6d7 b8a7 c1a1 d2a2 a1a2|1090|m3,finale
-6r1/3k1pb1/4p1pp/3pB3/3RR3/r7/5PPP/6K1 b - -|e1e4|a3a1 d4d1 a1d1 e4e1 d1e1|1100|m3
-1k6/pp6/2r1NRQ1/3p4/1P6/6P1/5PK1/4q3 w - -|c8c6|f6f8 c6c8 f8c8 b8c8 g6e8|1100|m3
-2r5/1R3p1k/p3bQpp/q3P3/8/2P2N2/5PPP/6K1 b - -|b1b7|a5a1 b7b1 a1b1 f3e1 b1e1|1100|m3
-4r2k/6pp/8/1Q6/2p1q3/P7/P5PP/2R4K b - -|c5b5|e4e1 c1e1 e8e1|1110|m2,sacr,finale
-3R1b1r/4p1k1/5ppp/8/pN6/1qB1P1Q1/2R2PPP/6K1 b - -|b8g3|b3b1 c2c1 b1c1 d8d1 c1d1 c3e1 d1e1|1120|m4
-8/3k4/1P6/4K3/7p/4P3/8/8 b - -|e4e5|h4h3 b6b7 d7c7 b7b8q c7b8|1120|finale
-8/p1n5/6p1/1p1PK2p/1P5k/P7/8/8 w - -|g3h4|d5d6 c7a8 d6d7 a8b6 d7d8q|1120|promo,forch,finale
-r1k2r2/1ppb2R1/4p2Q/p2p4/3P1q2/2P5/5P2/R3B1K1 w - -|e4f4|h6f4 f8f4 g7g8|1120|
-2rqkb1r/1p2np2/p1p1b2p/4N1pQ/1n1Pp3/PBN1B3/1PP2PPP/3R1RK1 w k -|d5e4|h5f7 e6f7 b3f7|1150|m2,sacr
-r1bq1rk1/ppp3bp/2np1p1p/8/3PQ3/3B1N1P/PPP2PP1/RN2K2R w KQ -|e7f6|e4h7|1180|
-R1QRb1k1/5ppp/p4n2/8/2N5/5N2/p3rPPP/6K1 w - -|b3a2|d8e8 e2e8 c8e8 f6e8 a8e8|1220|m3
-4kb1r/3bppp1/1q5p/p2pPn2/5BQ1/1P1P4/P1r2PPP/4KB1R b k -|h4g4|b6f2 e1d1 f5e3 f4e3 d7g4 f1e2 f2e2|1220|m4
-1r2kr2/3qbp2/p1p2Q2/2pp2Bp/P7/2P2N1P/1P3PP1/4R1K1 w - -|d8b8|e1e7 e8d8 e7d7 d8d7 f3e5 d7c8 f6c6|1220|m4
-r1b1kr2/pp3pQp/2qnp2B/8/8/8/PPP1BPPP/3R1RK1 w q -|e4d6|g7f8 e8d7 f8f7 d7d8 h6g5|1230|m3,sacr
-5rk1/1R4pp/4p3/8/8/3K4/p7/3R4 b - -|e3d3|f8d8 d3c2 d8d1 b7b8 g8f7|1240|finale
-6k1/5ppp/3p4/8/2p3B1/2P4Q/p1qB1PPP/1r2R1K1 w - -|a3a2|g4d1|1250|sacr
-6k1/1p3pp1/1R6/Q2p3p/P2Pq2P/5N2/2r2PP1/6K1 w - -|c8c2|a5a8 c2c8 a8c8 e4e8 c8e8 g8h7 f3g5|1260|m4
-8/2R3pk/2p4p/p1P4P/P3N3/2Pr1pP1/5K2/8 w - -|g8h7|e4f6 h7h8 c7c8 d3d8 c8d8|1300|m3,sacr,finale
-8/3Q2pp/p5k1/P4p2/2P5/8/1P1B4/1K6 w - -|f7g6|d7e6 g6h5 e6f5 h5h4 d2e1|1380|m3,finale
-5rk1/pbp2p1p/4pBp1/1pq1P1Q1/4n3/PB2P3/2Pr1PPP/R3R1K1 w - -|c3e4|g5h6 e4f6 e5f6 f8d8 h6g7|1430|m3
-3rkbQ1/4ppp1/2p5/4P3/1P1P1P2/q1P3Pr/7P/2R2RK1 b - -|f2f1|a3b2|1460|
-3k1b1r/4p1pp/1N2pn2/p3N3/1p6/6B1/P4PPP/5RK1 w - -|e8d8|f1c1 f6e4 c1c8|1510|m2
-3r1r2/1pq2pk1/p3pnp1/P2p3p/2pPn3/2P1PNbP/1PB1QPP1/R1B2R1K b - -|e1f1|g3f2 f1f2 e4g3 h1g1 g3e2|1520|forch
-8/2k2p2/6pp/2p1p3/2P2nP1/4K3/r4P2/8 b - -|d2e3|f7f5 g4f5 g6f5 e3f3 a2a3|1600|m3,finale
-r3kb1r/pp3ppp/2pp4/4p3/4P1n1/1QNP1q2/PP1P1P1P/R1B2RK1 b kq -|d1f1|f3h3 b3e6 f7e6 f1e1 h3h2 g1f1 h2f2|1610|m4
-4rrk1/1p6/p5p1/P2P1Qp1/2p4p/2P1n3/1PB1K1P1/3R2Bq b - -|f1e2|h1g2 g1f2 e3f1 c2e4 e8e4 f5e4 g2f2|1720|m4,sacr
-2b1R2N/2k2Bpp/2p2q2/2b5/Q7/P7/1r3PPP/5RK1 b - -|e1e8|f6f2 f1f2 b2b1 a4d1 b1d1 e8e1 d1e1|1780|m4,sacr
-5rk1/1Q3pp1/p1R5/8/4q3/6P1/1P3P1P/6K1 b - -|g2g1|f8d8 c6c8 e4b7 c8d8 g8h7|1810|finale
-2krr3/2p5/2p3p1/Qp6/4p1q1/1bPp2P1/1P1R1P2/4K2R w - -|d7c8|h1h7 g4e2 d2e2 b3f7 h7f7 e8e7 f7e7|1850|`.split('\n');
+// I primi problemi: posizione|ultima mossa|soluzione|difficoltà|temi|come continua. Gli altri sono in libro/problemi.json, li crea genera.js e li sceglie raccogli.js
+const PROBLEMI=`4r3/1p1k4/p1b5/P2p1Q2/8/1PP3P1/1KB2q2/8 b - -|g6f5|f2f5|550||c2f5 d7d6 b2c2 d6e5
+8/1r6/2P3p1/p2B3p/P7/5Pk1/6P1/6K1 w - -|g4g3|c6b7|570|promo,finale|g3f4 b7b8q f4e3 b8b6
+8/2N3p1/4R3/4P3/5k2/7P/2p5/6K1 b - -|g2g1|c2c1q|570|promo,finale|g1f2 c1c2 f2e1 c2c7
+2k5/6p1/2P1p3/7p/8/3P2K1/5r2/3R4 w - -|c7c8|g3f2|580|presa,finale|g7g5 d1h1 h5h4 f2e3
+2r5/4Npk1/8/p4p2/1P6/P3P1P1/5P2/4K3 w - -|g8g7|e7c8|590|presa,finale|a5b4 a3b4 g7f6 c8d6
+8/6R1/p7/2k5/3rP3/5P1p/P1P2P1P/6K1 b - -|g6g7|d4d1|600|m1,corr,finale|
+8/3k1pp1/1r2p3/4q2p/3B4/2P5/P4PPP/5RK1 w - -|b8b6|d4e5|600|presa,finale|f7f6 e5d4 b6a6 f2f4
+6k1/2P2pp1/1p2p2p/2r5/3P2P1/4PP2/p4P2/R5K1 w - -|d5c5|d4c5|600|promo,finale|g8h7 c7c8q b6c5 c8c5
+8/2pr4/5P1p/R7/P5k1/2P5/3p1KP1/2rR4 b - -|g1f2|c1d1|600|presa,finale|a5e5 d1c1 e5e4 g4g5
+8/3p2k1/5ppp/3P4/5B2/r2R3P/8/3K4 b - -|d2d1|a3d3|600|presa,finale|d1c2 d3d5 c2c3 d5a5
+2R5/5rkp/6p1/1P3n2/4K3/7P/P1P3P1/8 b - -|e3e4|f5d6|600|forch,finale|e4d4 d6c8 c2c4 f7a7
+6k1/5ppp/4p3/1p3n2/p7/P2K3P/5bP1/2R5 w - -|e1f2|c1c8|610|m1,corr,finale|
+3r2k1/3p1N2/1p3P2/4P2b/2B5/2K5/1pP5/8 w - -|f8g8|f7d8|610|presa,finale|g8f8 c3b2 h5f3 d8f7
+3r4/8/1R2pk2/5p2/2R5/8/5PPP/6K1 b - -|c7c4|d8d1|610|m1,corr,finale|
+R7/7p/5p1k/3P4/8/P4p2/3n1K1P/4rB2 b - -|g1f2|e1f1|610|finale|f2e3 f1e1 e3d2 f3f2
+4rrk1/p5p1/2p1p1pp/3p4/8/PP2P2P/2K2BP1/5B1R b - -|d3c2|f8f2|610|presa|c2c3 e6e5 e3e4 e8f8
+2R5/8/8/6pp/3kP3/5K1P/6P1/2r5 w - -|c5d4|c8c1|610|presa,finale|d4d3 c1d1 d3c3 d1d6
+8/6k1/1p5p/p3r1p1/P1P5/5P2/P4PKP/4R3 w - -|g8g7|e1e5|610|presa,finale|g7f6 e5b5 f6e6 b5b6
+8/5p2/2K2p1p/1P6/8/5kP1/3R2r1/8 w - -|e4f3|d2g2|610|finale|f3g2 b5b6 g2g3 b6b7
+3r4/5Np1/4p1k1/5p2/2pn4/6PP/5KP1/3R4 w - -|h6g6|f7d8|610|presa,finale|d4b3 d8c6 g6h7 c6b4
+8/2k2pp1/p7/7p/2N1K3/1P1rP1P1/1b3PBP/8 w - -|d4b2|e4d3|610|presa,finale|b2a1 g2f3 g7g6 f3d5
+3r2k1/4R2p/8/2p1N1P1/1p3B2/b3P3/P1P2PP1/1K6 b - -|c7e7|d8d1|610|m1,corr|
+8/8/5k1p/1p2ppp1/1P2b3/r2pR2P/3R2P1/3K4 b - -|e1d1|a3a1|620|m1,finale|
+3r4/p1r5/2N3pk/8/3p4/3P4/PP3PPP/5RK1 w - -|c8c7|c6d8|620|presa,finale|c7c2 b2b4 c2d2 d8f7
+8/5p1p/4k2p/1pQ5/6p1/8/p5r1/K7 w - -|d6e6|c5c6|620|forch,finale|e6f5 c6g2 h6h5 a1a2
+8/2k1n1p1/5p1p/2q5/5P2/Q7/5P1P/6K1 w - -|c6c7|a3c5|620|presa,finale|c7d8 c5b5 f6f5 b5a4
+6k1/1p4p1/6B1/4p2p/r3P2p/8/2P2bP1/1K1R4 w - -|h8g8|d1d8|620|m1,finale|
+6R1/8/p1p2p2/4k2P/8/5P2/5K2/6r1 b - -|g3f2|g1g8|620|presa,finale|h5h6 g8h8 f2g3 h8h6
+3r4/pp3N2/5k2/8/8/2P2K1R/8/8 w - -|g5f6|f7d8|620|presa,finale|f6e5 h3h4 e5f5 d8b7
+r1b5/1p6/4p1p1/p3rk2/P1P1R1Rp/1P3B1P/1K3PP1/8 w - -|g5f5|e4f4|620|m1|
+r2r4/1p3Q2/1p2p3/2B4p/4k3/7P/PPP2PP1/1K6 b - -|d4c5|d8d1|630|m1,corr,finale|
+6k1/1RB5/p1p3p1/5p2/2b5/8/2r2PPP/6K1 b - -|f4c7|c2c1|630|m1,corr,finale|
+6k1/4b1p1/5p2/3r4/8/8/R4PPP/6K1 b - -|a1a2|d5d1|630|m1,corr,finale|
+1k6/ppp3pp/8/8/P7/5BP1/q4r1P/4R1K1 w - -|b2f2|e1e8|630|m1,corr,finale|
+3r1k2/2R5/5Np1/1p1p2P1/p2Pp3/4Pn1P/1r6/3R3K b - -|h7c7|b2h2|630|m1|
+8/7p/8/p4b1k/7P/6Q1/P4KP1/8 w - -|g4h5|g3g5|630|m1,finale|
+6k1/3p1ppp/2pr4/1r2R3/4pP1P/P1PbP3/6P1/3R2K1 w - -|b8b5|e5e8|630|m1,corr|
+8/5p2/5R2/5p1k/1p4r1/pP1r4/P2p1P2/3R3K b - -|g1h1|d3h3|630|m1,finale|
+6k1/2p1R1p1/p2p2B1/1p1P2r1/1PP5/P3K1P1/1r6/8 w - -|f2b2|e7e8|630|m1,finale|
+5r1k/3pR3/1p1P3p/p1p1r3/P3B3/1P4PP/7K/8 w - -|e8f8|e7e5|630|presa,finale|f8f2 e4g2 h8g7 h2g1
+6k1/5ppp/p2N2b1/bp6/3p2P1/7P/1r2PPB1/3K2R1 b - -|e4d6|b2b1|640|m1|
+6kr/1p4p1/p1p5/P1P1B2p/1P3P1P/5RP1/3q4/4R1K1 b - -|c3f3|d2e1|640|presa|g1g2 g8f7 f3f2 h8d8
+2r1kb1r/p1p1pppp/P1p3q1/3p4/3Pb3/4B2P/1PP1PPP1/1R1QKBR1 b k -|h1g1|e4c2|640|forch|d1c1 c2b1 h3h4 c8b8
+1k1r3r/Np3ppp/2qb1n2/2p5/Pp1P4/4P3/1P3PPP/R1BQ1RK1 w - -|c8b8|a7c6|640|presa|b7c6 g2g3 h7h5 f2f4
+8/1p5p/4rppk/1p6/1P1Q3P/P5P1/1Pr5/6K1 b - -|h2h4|e6e1|640|m1,finale|
+6k1/5pp1/p7/1p6/PP2P1bp/2Q2pq1/2B3P1/7K b - -|h2h1|g3g2|640|m1,finale|
+6q1/6bp/1p2pk2/3b1p1Q/3P4/rpn1BP1B/2p3PP/2R1R1K1 w - -|a8g8|e3g5|640|m1|
+3r4/7Q/1pkP2R1/p1p5/P4p2/1q5P/6P1/6K1 w - -|d7c6|h7c7|640|finale|c6d5 c7f7 d5e5 g6g5
+5k2/5p2/p4p2/P4Np1/4p3/1Pr1P3/5PPP/3R2K1 w - -|g7f8|d1d8|640|m1,finale|
+1k3n2/pp3Npp/8/3r1p2/1b2n3/8/P1R3PP/2R4K w - -|c3b4|c2c8|640|m1,corr|
+3k4/1p1r3p/5P2/3pQ3/3Pn2P/b7/P4P2/3R2K1 w - -|f8a3|e5b8|640|m1|
+8/1p3kp1/p3p3/2PbP2p/PB5P/7r/5P2/4R1K1 b - -|b1e1|h3h1|640|m1,finale|
+2r1k3/1R3p1p/3p1P2/1p6/3n4/7P/5K2/6R1 w - -|f8e8|g1g8|640|m1,finale|
+2b1r3/1p1p1k1p/3p1N2/3P2P1/1P6/3r4/1b3PP1/3RR1K1 w - -|g8f7|f6e8|640|presa|d3b3 e8d6 f7g7 d6c8
+6k1/6p1/5p1p/2p1pP2/p1P5/P3P1PP/1r2Q2K/2q5 b - -|g4e2|b2e2|650|m1,finale|
+6kr/p1p3pp/5p2/1pQ5/1Pb4P/2q5/4PPP1/3K1B1R b - -|e1d1|c4b3|650|m1|
+8/p1k4p/1p6/2p1p1p1/3b4/BP5r/P2PRP2/4K3 b - -|c1a3|h3h1|650|m1,corr,finale|
+2r2k2/5pp1/7p/BR1p3P/1P4P1/K7/3r1P2/3bR3 b - -|b3a3|c8c3|650|m1|
+5kr1/r2pRp2/3P3p/4Q3/7P/8/5P1P/5K2 w - -|g7g8|e7e8|650|m1,finale|
+5k2/pp3ppp/8/1B3P2/1P1p4/6P1/b2PQ1KP/2r5 w - -|g8f8|e2e8|650|m1,finale|
+3r4/3k4/1p1P2pq/p1p4p/P4p2/1P4RP/6P1/4Q1K1 w - -|e8d7|e1e7|650|finale|d7c6 g3d3 h6g7 e7g7
+1k6/p1pr1pp1/2p1p2p/P1B1b3/1P6/5P2/6KP/3R4 w - -|d4e5|d1d7|650|presa,finale|b8c8 d7f7 a7a6 f3f4
+r1b3k1/1p2nppp/8/p7/8/6B1/PP2NPPP/3R2K1 w - -|d5e7|d1d8|650|m1,corr|
+3r2k1/5p2/8/4P1p1/PP2Q3/3pK2P/2q2P2/8 b - -|d2e3|c2e2|650|m1,finale|
+1R6/5ppk/3p1n1p/3Pp3/4P2P/r4PP1/q3B1K1/2Q5 b - -|d2c1|a2e2|650|presa|g2h1 e2f3 h1g1 f3g3
+7k/5Qpp/1p6/p1p1r3/3pP3/3q1P2/6P1/4R1K1 w - -|e8e5|f7f8|650|m1,corr,finale|
+5br1/pR5p/P1p1kp1P/3pP3/3P4/2r4P/P4P2/4K1R1 w - -|e7e6|g1g8|660|presa|f8h6 e5f6 e6f6 e1f1
+4r3/6pk/1p5p/p1pQ4/P4P2/1P4PP/7K/4r3 b - -|g1h2|e8e2|660|finale|d5g2 e2g2 h2g2 e1e3
+8/1B3pk1/1P2b2R/P4pP1/4p3/r7/1r4P1/5K2 b - -|e2f1|a3a1|660|m1|
+8/2R1n3/4pkrQ/p2p2p1/P2P1pP1/4P3/3r1PP1/5RK1 w - -|g8g6|h6f8|660|m1|
+rn4k1/6pp/1B6/p5N1/P1q5/7P/1P4P1/3R3K w - -|f7c4|d1d8|660|m1,corr|
+4k3/1Q2rp2/8/p1pPp3/2P5/1P4PN/5P1q/1K1R4 w - -|d7e8|b7c8|660|m1,corr|
+2r5/PQ6/4pk2/3pNpp1/3Pn3/4P2P/2r3PK/8 w - -|g6f6|b7f7|660|m1|
+3rr1k1/1p2q2p/2ppb2p/4p3/2P1P3/P6P/1nQN1PP1/3RR1K1 b - -|a4c2|b2d1|660||e1d1 e8f8 d1b1 e6h3
+8/1RR2pk1/5n1p/p4Kp1/8/5PP1/1P1r3r/8 b - -|f4f5|d2d5|660|m1|
+3r1k2/1Rp2ppp/p7/5N2/1n6/q1b5/2P2PPP/3R2K1 w - -|a8d8|d1d8|660|m1,corr|
+6kr/5ppp/8/pp1B4/2pn4/6P1/PP3P1P/1K2R3 w - -|f8g8|e1e8|660|m1,corr,finale|
+rq2k2r/n3bpp1/Qp3n1p/p7/3P4/P3PNBP/1P3PP1/4K1NR w Kk -|f8e7|g3b8|660|presa|e8g8 b8a7 f8c8 g1e2
+5rk1/5pp1/2br4/1p2p3/1P2Pn2/2PQ2PB/3N3P/5RK1 w - -|d5f4|d3d6|660|presa|f4h3 g1g2 c6e8 g2h3
+6k1/7p/2Q1r1p1/6P1/p5q1/Pb6/5PP1/2R3K1 w - -|e8e6|c6c8|660||g8f7 c8d7 e6e7 d7g4
+R7/p5kp/5p2/8/5p2/6r1/r7/4K3 b - -|f1e1|g3g1|660|m1,finale|
+6r1/R1p4p/1p1k1p2/3b1K1P/8/1r6/8/3R4 b - -|g4f5|b3f3|660|m1|
+r2qkb1r/ppp2pp1/2n3np/8/3PB3/5N2/PPP2PPP/R1BQR1K1 w kq -|d5d8|e4c6|660|m1|
+6r1/1p2k1p1/p1p4B/P4Q1P/1P2P3/8/2q2PP1/3rR1K1 w - -|f8e7|h6g5|660||e7d6 f5f4 d6e6 f4g4
+8/5ppk/1p5p/p2p3r/P3p3/4P1P1/4q3/5RK1 b - -|f2g3|e2h2|660|m1,finale|
+3r2k1/1p4p1/7p/3q1p2/p2p1K2/6PP/1P6/4R2R b - -|e5f4|g7g5|660|m1,finale|
+1r1r2k1/p2p1ppp/b2Q4/3PN3/8/P1P2PPq/1RP4P/1R4K1 b - -|f1b1|b8b2|670|presa|b1c1 h3h6 d6h6 g7h6
+6k1/3b1p2/B1p3p1/3pp1K1/5P2/8/5q2/8 b - -|h4g5|f2f4|670|m1,finale|
+8/1p6/p5Rp/P3kp1P/1bB5/8/4NK2/8 w - -|f6e5|g6e6|670|m1,finale|
+3r3k/p1R2Q2/3r4/4p3/1P1pP3/P2P3q/4KP2/8 w - -|e6d6|f7g7|670|m1|
+1k1r1br1/p1p1pp1Q/2p2qp1/8/4P3/8/PP3PPP/R1B3KR b - -|h3h7|d8d1|670|m1,corr|
+5r2/2RNp3/1R3pb1/k6p/3Pn3/4P2P/P5P1/6K1 w - -|f7f8|c7a7|670|m1|
+2r2rk1/5pp1/p2Np2p/P1P5/8/2q1BQP1/Pn3PRP/6K1 b - -|h5f3|c3e1|670|m1,corr|
+1k6/pp3p1p/3q1p2/5B2/P3K2P/1n2P3/1P3PP1/8 b - -|f3e4|b3d2|670|m1,finale|
+8/5Q2/1kp1p1r1/3p4/3PbP1B/1Pb1P2P/4B1Pq/5KR1 w - -|c7b6|h4d8|670|m1|
+6k1/p4pp1/7q/4b3/Pp2p3/4P1PQ/P4P2/2B4K b - -|h2h1|h6h3|670|presa,finale|h1g1 h3e6 c1d2 e6a2
+3r4/Q2b1kp1/2p4p/1p1p4/1P6/P1PKP1n1/3B4/3R3q b - -|e2d3|h1e4|670|m1|
+6k1/5ppp/3b1n2/3pp1N1/7P/4P1P1/1rr2P2/3RKR2 b - -|f3g5|c2e2|670|m1|
+2r3k1/2p2p1p/p5p1/1p6/6n1/1PP3q1/2Q3B1/3R3K b - -|d4d1|g3h2|670|m1|
+3k3r/5QR1/nqp5/3p3p/1b6/6PP/1PPp2PK/1R6 w - -|e8d8|f7d7|670|m1|
+2r3k1/3bn1pp/1B2r3/Q3p3/p4p2/P7/3NP1PP/4KB1n b - -|c5a5|c8c1|670|m1,corr|
+8/p1k1n1pp/Pr2p3/2p1N3/4P3/2PK2P1/3R1r2/R7 b - -|d1d2|b6d6|670|infi,devia|d3c4 d6d2 e5d3 d2d3
+r1bk1b1r/ppp1n1pp/8/1B1PNp2/P7/1nN5/1P1P1PPP/2BK3R w - -|f7f5|e5f7|670|m1|
+r3kbr1/Bp2p3/5ppp/8/3pPn2/3P2Pq/PPP2P1P/RN1Q2KR b q -|f1g1|h3g2|670|m1|
+5br1/5p2/p1kp1Np1/1p5p/1P5P/6P1/P1PK1P2/4R3 w - -|d7c6|f6g8|670|presa,finale|d6d5 c2c3 a6a5 b4a5
+5k2/2R5/7R/3r3p/bP6/6P1/5PKP/8 w - -|d1d5|h6h8|670|m1,finale|
+8/5p2/6pk/7p/p2Q3P/4N3/5PP1/6K1 w - -|g7h6|d4h8|670|m1,finale|
+2r1r1k1/1pp2pp1/p7/2Pqp2p/P2nN3/4Q1PP/1P2PP2/3RKR2 b - -|d2e3|d4c2|670|m1,affo|
+8/ppR2pkp/5p2/3b4/3r4/1P6/5PPP/r3R1K1 b - -|e7e1|a1e1|680|m1,corr|
+2bqr3/5ppp/2pn3k/p7/8/2PB2N1/PrP2PPP/2RQR1K1 w - -|f8e8|d1h5|680|m1|
+3r2k1/5ppp/3q1n2/1P6/2R4P/PQ2P3/5PP1/4KR2 b - -|h1f1|d6d2|680|m1|
+2rk1b1r/Q3pppp/8/2p1N3/2b5/P7/1Pq2PPP/R1B2RK1 w - -|e6c4|a7d7|680|m1|
+4r2k/6pp/2R1p3/4NrQ1/7K/1P5P/P6P/6q1 b - -|g4h4|g1g5|680|m1|
+1rbk1b1r/pp1pp1p1/2nP1pB1/6N1/7P/4P3/PP1K2P1/RN5R w - -|h5h8|g5f7|680|forch|d8e8 f7h8 e8d8 h8f7
+3r2k1/1p3pp1/2p4p/p2p4/3P1qP1/1PbP1P2/3N1QP1/3RR1K1 b - -|e2f2|c3d4|680|presa|f2d4 f4d4 g1h1 d4d3
+1rb2rk1/1p1n1ppp/p2pp3/8/3P2P1/5N2/Pq1BPPP1/1Q2KB1R w K -|b6b2|b1h7|680|m1|
+2r3k1/2p2ppp/2p1p3/p1PpB3/1q1P4/3bP2P/4QPP1/5KR1 b - -|h5e2|b4b1|680|m1,corr|
+2kr1bnr/2pqppp1/1pN1b2p/pB1p4/8/2N1P3/PPPP1PPP/R1BQ1RK1 w - -|a7a5|b5a6|680|m1|
+1rk2r2/5p2/p1p2Q2/2ppN1Bp/P7/2P4P/1P3PP1/6K1 w - -|d7c8|f6c6|680|m1|
+r5k1/pp3r1p/3pQ1p1/n6P/3q4/6N1/PPP2PP1/1K3B1R b - -|h4h5|d4d1|680|m1,corr|
+k3r3/p5Q1/p1pq1n2/7r/2P1P1p1/P2P2P1/4BP2/1R1R2K1 w - -|d8e8|g7b7|680|m1|
+8/5p1k/2r2B1n/3q3Q/1Pp1p3/4P2P/5P2/2R3K1 w - -|f5h6|h5d5|680|presa|c6f6 c1c4 h6f5 d5e4
+3r2k1/1p3ppp/8/7q/1R6/1Q6/2r2PPP/5RK1 w - -|g6h5|b3c2|680|presa|h7h6 b4b3 h5g4 b3g3
+Q2r2k1/5ppp/8/1p5q/1R6/8/5PPP/5RK1 w - -|d2d8|a8d8|680|m1,corr|
+5kr1/p4pp1/2B5/4RP2/6R1/6KP/PPr5/8 w - -|d2c2|e5e8|690|m1,corr|
+r1b3k1/pp1p1ppp/2p5/1Pb5/4N2n/q7/N1P1K1PP/1R1Q1B1R b - -|c3e4|a3e3|690|m1|
+3Rr1k1/5ppp/7q/5Q2/p1p2n2/P6P/1P3bP1/1R3K2 w - -|e2e8|d8e8|690|m1,corr|
+5rk1/p6p/1p3p2/2P1b3/br2P3/3B3P/P4PP1/2K4R b - -|b1c1|e5f4|690|m1|
+4Q3/1p3ppk/1R6/3p3p/P2P3P/5N2/5PP1/6K1 w - -|g8h7|f3g5|690|m1,finale|
+5k2/2R5/p2N1B2/1p5p/1nP5/7P/P1b2PPK/8 w - -|c6b4|c7c8|690|m1|
+3r1rk1/pp4pp/4R3/2p5/3p2n1/2PB4/PP2KPP1/RN1Q3q b - -|f1e2|f8f2|690|m1|
+1k5r/5pp1/1p5p/p6P/PP1b4/1q6/3P4/2R1KR2 b - -|d1e1|h8e8|690|m1|
+6k1/1p3ppp/p2q4/3p4/3Q4/P5PP/1Pr2P1K/4R3 w - -|c8c2|e1e8|690|finale|d6f8 e8f8 g8f8 d4d5
+3rr3/6k1/p5pp/2B2p2/3N4/4R2P/5PPK/1q3Q2 b - -|g1h2|b1f1|690|presa|d4e6 g7g8 e6d8 e8e3
+3rkb1r/1bp2pp1/4p2p/p2q4/P1NP2P1/6P1/1PQBNP1K/1R3R2 b k -|h3g4|d5g2|690|m1|
+2rq2k1/1p3p2/p1pPr1pQ/3n4/Pn1p4/8/1P1P1PPP/RBB3K1 b - -|h5h6|e6e1|690|m1,corr|
+3rr1k1/1p3pp1/p5qp/P2p4/4p2n/1BP1Pn1P/RP1BQP1P/5K1R b - -|d1e2|g6g2|690|m1|
+1k3r2/p5pp/Ppqbp3/2p5/2P1B3/2Q3P1/1P1nK2P/R1B2R2 b - -|f2e2|c6e4|690|presa|c3e3 e4c4 e3d3 c4d3
+rnb1kb1r/ppp2ppp/4pn2/8/3qN3/3B4/PPP2PPP/R1BQK1NR w KQkq -|d8d4|d3b5|690|scop|c8d7 d1d4 d7b5 e4f6
+3rk2r/4q2p/p1p3p1/4n3/2P2P2/7Q/PK2R1PP/4R3 w k -|d7e5|e2e5|690|inch|d8d7 e5e7 d7e7 h3c8
+4kb2/p3pp2/1pP3p1/1Q2B3/7r/P2p4/1P3PPP/R2R2K1 w - -|d4d3|c6c7|690|m1|
+5rk1/6b1/1p3pBp/3bp3/1q4P1/p2P2Q1/P1R2P2/2K5 b - -|b1c1|b4e1|690|m1|
+2r2k2/pp3p2/5Qp1/P2N4/8/8/q1r2PPP/5RK1 w - -|g7f8|f6h8|690|m1|
+6k1/6n1/1pq1N1Qp/3pB3/3P1P2/8/4rbPK/3R4 w - -|h5g7|g6g7|690|m1|
+r1b3k1/pp3ppp/3p4/2Bp4/6n1/1B3N2/PPK2PPP/4R3 w - -|d7d6|e1e8|690|m1,corr|
+r1k4r/2p1b1pp/ppQ1Np2/8/2PP1B2/8/qP3PPP/5RK1 w - -|d8c8|c6c7|700|m1|
+r3kb1r/2p2ppp/p4n2/4N3/8/2N1Q2q/PPP2Pb1/R1BR2K1 b kq -|d2e3|h3h1|700|m1|
+6k1/p5p1/4p3/1prb4/1KN4R/2P4P/1P6/8 b - -|b3b4|c5c4|700|presa,finale|h4c4 d5c4 h3h4 g8h7
+3r1rk1/p3Rpp1/Bpb4p/6P1/5P2/2N1Q2q/PPP4P/4R1K1 b - -|f3f4|h3g2|700|m1|
+2r1k2r/4bppp/2p1pn2/4R3/1p1q4/PP1p3P/1B1P1PP1/RN1Q2K1 b k -|c1b2|d4b2|700|presa|e5a5 b2a1 a3b4 a1d4
+3r2k1/1p3ppp/4p3/2Q5/7P/3n1q2/P4P1K/2RB1R2 b - -|g3h4|f3f4|700|inter|h2g2 d3c5 c1c5 g7g6
+4kb1r/4ppp1/7p/p2pP3/6b1/1P1PB3/P1r1BqPP/3K3R b k -|f1e2|f2e2|700|m1|
+r1bk3r/pp1N1ppp/4pq2/1Bb5/8/4B3/PPP2PPP/2KR3R w - -|f8c5|d7f6|700|presa|d8c7 e3c5 g7f6 c5e7
+r4rk1/1p3pBp/p3p3/6qN/8/3p1P2/3Pn3/2RQRK2 b - -|g2f1|g5g1|700|m1|
+1r1r4/1p3p1k/4R3/6Q1/1P6/P2p2p1/2P3P1/1K6 w - -|g8h7|e6h6|700|m1,finale|
+2r3k1/p4ppp/q2b4/2r1pQ2/1p2P3/2N3P1/1P1P1P1P/2B1n2K b - -|h3f5|a6f1|700|m1,corr|
+3r2rk/PB4p1/7q/4B3/3p3Q/3P4/1PP2PP1/4R2K w - -|g5h6|h4h6|700|m1|
+r1b2q1k/1p1p2p1/2nN3p/p3p1N1/P3P3/8/4BRPP/2R3K1 w - -|d8f8|f2f8|700|m1,corr|
+4rrk1/1Q4pp/p1R5/5p1P/3P4/P2RB1bK/1P4P1/4qq2 b - -|g4h3|f1h1|700|m1|
+1rq3k1/6br/2p2pNp/2p5/Q1P1p3/P1B1P2P/1P4P1/3R2K1 w - -|h8h7|g6e7|700|forch|g8h8 e7c8 b8c8 d1d7
+r1b2r1k/pp3Qpp/4p3/8/8/2P4P/P1P1B1Pq/3RKR2 w - -|g8h8|f7f8|710|m1,corr|
+rk3b1r/pp2p1pp/5n1q/1B6/2Q5/2N2K2/P4PPP/R2R4 w - -|d2h6|d1d8|710|m1,corr|
+r2q1rk1/pppb1pp1/3p1b2/3P3p/4Q3/3BB3/PPP2PPP/R4RK1 w - -|h7h5|e4h7|710|m1|
+5rk1/1pp1P1b1/p6p/8/3q4/3Q4/P2N2PP/3RK3 b - -|e4d3|d4f2|710|m1|
+1r2k2r/pp3pp1/2p2n1p/4p3/3B2PP/1P2KP2/P1q5/1R1Q1R2 b k -|b2d4|f6d5|710|m1|
+r3kb1r/1pp1qppp/2Np4/3b4/1B6/1P2Q3/P3PPPP/1K3B1R w kq -|d8e7|c6e7|710|presa|f8e7 b4c3 d5e6 e3g3
+rn1q1br1/pp4p1/2p4p/k7/2Q5/2NPB3/PPP2PPP/R3R1K1 w - -|b4a5|c4a4|710|m1|
+1rb3k1/ppp2ppp/1b2p3/n3P3/2B1NB2/2P5/PPK3PP/3R4 w - -|c6a5|d1d8|710|m1,corr|
+5rk1/5ppp/2p2qb1/p3n1N1/P3P2Q/1rP1b1NP/6P1/3RKB1R b - -|e2g3|f6f2|710|m1|
+rnb1kb1r/pp1pqp1p/6p1/2p1Q3/8/5N2/PPP1PPPP/R1B1KB1R w KQkq -|d8e7|e5h8|710|presa|f7f6 c1h6 d7d5 h6f8
+3krq2/5Qpp/1pp5/8/3p2B1/8/PPP2PPP/1R4K1 w - -|d6f8|f7d7|710|m1|
+5r2/4kpp1/5n1p/8/1pP1bq1P/r4N2/3RP1P1/3QKB1R b K -|d8d2|f4g3|710|m1|
+5rk1/1b3pp1/2p2q1p/p2p4/2P5/1P2r3/PbRQN1PP/5BKR b - -|d1d2|e3e2|710|sacr|d2e2 b2d4 e2f2 d4f2
+rnb3k1/pp3ppp/5P2/8/P7/B1pQ4/2P1KPqP/1R5R w - -|c6g2|d3d8|710|m1,corr|
+r2q3r/pp4p1/1b3p2/2knR1N1/Q7/P1P3P1/1P1P1P1P/R1B3K1 w - -|c6c5|g5e4|710|m1|
+r1bB1b1r/ppp2k1p/2n1p1p1/7Q/3P4/8/PPP2PpP/R3KB1R w KQ -|g7g6|h5f3|710|forch,inter|f7g8 f1g2 c8d7 d8c7
+4rk1r/ppq3pp/5b2/P4B2/8/3Q3P/1P1P1PP1/R1B3K1 b - -|e4d3|e8e1|710||d3f1 e1f1 g1f1 c7f4
+r5k1/3Q2pp/6q1/r3R3/8/P1n1P2P/5PP1/4R1K1 w - -|d5c3|e5a5|710|presa|a8f8 d7d4 f8c8 a5e5
+8/6pk/4p3/7p/3P1Qq1/1P6/r7/3R1R1K w - -|a8a2|f4g4|740||h5g4 d1d3 a2a5 h1g1
+8/4kp2/3Rp3/4B3/7p/2P5/r4PPP/6K1 b - -|d1d6|a2a1 d6d1 a1d1|760|m2,corr,finale|
+8/5ppk/2R4p/4P3/8/2K4P/5P1P/5r2 b - -|c2c3|f1c1 c3d4 c1c6|760|infi,finale|h3h4 c6c2 d4e3 c2c4
+2r4n/5Qpk/1q2R2p/8/p4p2/P1P5/1P4PP/7K w - -|g6h8|f7f5|760|inter|h7g8 e6b6 c8e8 b6e6
+6k1/5ppp/1p6/p2R4/6P1/2b4P/4r3/1K6 w - -|e1c3|d5d8 e2e8 d8e8|760|m2,corr,finale|
+8/1p3p1p/6k1/8/P3R1K1/6PP/r7/8 b - -|d4e4|f7f5 g4f3 f5e4|770|forch,finale|f3e3 a2a4 g3g4 g6g5
+r1b2rk1/pp1p1p1p/n4b1Q/q2N4/2PpP3/P6P/1P3PP1/3RKB1R w K -|d8a5|b2b4|780|sacr|f6g7 d5f6 g7f6 b4a5
+8/1b1p4/pp6/3p2P1/3P4/1PK2k2/2P5/8 w - -|c8b7|g5g6|780|promo,finale|a6a5 g6g7 a5a4 g7g8q
+3R3r/4ppb1/4k3/P7/6P1/4P1P1/1P4K1/8 w - -|f8g7|d8h8 g7h8 a5a6|790|promo,finale|h8b2 a6a7 e6f6 a7a8q
+1r6/1r2kp2/4p3/4P2p/8/5p2/5P1P/R5K1 b - -|b1a1|b7b1 a1b1 b8b1|790|m2,sacr,corr,finale|
+8/8/6p1/5p1p/2k2P1P/3pK1P1/8/8 b - -|f3f4|c4c3|790|finale|e3f2 d3d2 f2e2 c3c2
+8/3bk3/7R/1p6/6p1/3p2P1/1P3P1P/6K1 b - -|b6h6|d3d2|800|finale|h6h7 e7d8 h7h8 d8c7
+7k/6pp/8/p7/3p4/PR6/1P1qrPPP/5QK1 w - -|e8e2|b3b8 e2e8 b8e8|800|m2,corr,finale|
+8/4bk2/2R4p/4B3/r7/1R6/1P3PPP/6K1 b - -|b5b3|a4a1 c6c1 a1c1|800|m2,corr|
+4r3/3k4/p7/1p4Q1/2pBrP2/2P5/PP3PPP/R5K1 b - -|c5g5|e4e1 a1e1 e8e1|800|m2,sacr,corr|
+2k4r/1pp5/7p/R4Np1/1b2p3/1P5P/P1K3P1/8 w - -|a3b4|a5a8 c8d7 a8h8|800|infi,finale|d7e6 g2g4 e6e5 h8c8
+6k1/1R3ppp/8/8/2bp1nP1/6NP/2P3BK/4r3 w - -|e8e1|b7b8 e1e8 b8e8|800|m2,corr|
+3R4/5ppk/1Q2p2p/4P3/p7/2b3B1/2q2PPP/6K1 b - -|c7b6|c2c1 d8d1 c1d1|810|m2,corr|
+8/2n1k3/3p2p1/3P4/2K1PN2/5p1P/1P6/8 b - -|d3f4|f3f2|810|promo,finale|c4d3 f2f1q d3e3 g6g5
+3Bk1r1/5pp1/Rb5p/1p1p3P/1P1Pb1Pn/3r3B/4QP2/4KR2 b - -|g5d8|h4f3 e2f3 e4f3|810||a6a1 b6d4 a1c1 d4c3
+6k1/1p3ppp/4p3/2R5/3r1q1P/7K/P4P2/3B1R2 w - -|d8d4|c5c8 d4d8 c8d8|810|m2,corr|
+5R2/4pKp1/8/8/7P/6k1/1p6/8 w - -|b3b2|f8b8|810|finale|g3h4 f7e6 h4g4 e6e5
+q1bbkr2/1pQ2pp1/4p2p/4p3/4P3/2P4P/P1P2PP1/1K3B1R w - -|e7d8|f1b5 c8d7 c7d7|820|m2|
+6k1/5pp1/Q7/8/8/5PP1/1P1r3P/1qR4K b - -|c7c1|b1c1 a6f1 c1f1|820|m2,corr,finale|
+1r6/p1k1n1pp/B2pp3/2p5/3QP3/6P1/P1P1P2P/1R4K1 b - -|d1d4|b8b1 g1f2 c5d4|820|inter|e2e3 b1b6 a6d3 e6e5
+8/1k3pp1/6rp/2n1BK2/4P3/1p1r4/1P3PP1/R1R5 b - -|e1c1|g6g5 f5f4 c5e6|820|m2|
+1k6/1rb2p1p/6r1/P1R1pQ2/3p4/3P4/3P1PPP/6K1 b - -|c1c5|b7b1 c5c1 b1c1|820|m2,corr|
+4kr2/p7/7p/P2R2p1/2r1n3/4P3/6PP/6K1 b - -|d1d5|c4c1 d5d1 c1d1|820|m2,corr,finale|
+8/6k1/5n2/BR2N3/8/1n3K2/1Pr5/8 b - -|d5b5|b3d4 f3e3 d4b5|820|forch|a5b6 f6d5 e3d3 c2c1
+8/3k4/3B3p/2Q5/4K3/2b4P/5P1P/8 w - -|e6d7|c5c7 d7e6 c7e7|830|m2,finale|
+7k/2P4p/5p2/1N6/5q2/2P5/2b3PP/4K3 b - -|f2e1|f4e3 e1f1 c2d3|830|m2,finale|
+5r2/2pb1pk1/8/3RPp1p/1r4pN/6B1/2P2PPP/6K1 b - -|d1d5|b4b1 d5d1 b1d1|830|m2,corr|
+5b1r/1pR2pp1/7p/pk1qp3/4N3/3P2RP/PP3P2/6K1 w - -|e6d5|e4c3 b5a6 c3d5|840|forch|a5a4 g1f1 a6a7 g3f3
+2r2rk1/p1q2ppp/1p6/1P1p4/P3p1n1/4P3/1BP1QPPP/2R1N1K1 b - -|f3e1|c7h2 g1f1 h2h1|840|m2,corr|
+6k1/1p1R4/5Bp1/5n1p/8/PP3B1P/5PPK/2r5 w - -|h7g8|f3d5 g8f8 d7d8|840|m2|
+1q4k1/1B2Q2p/6p1/5p2/7P/6P1/1Pp2P1K/2r5 w - -|d1c1|b7d5 g8h8 e7f6|840|m2,finale|
+r5k1/p4p1p/Pp1R2p1/4Q3/2p3q1/3b4/R4PPP/6K1 b - -|d5d6|g4d1 e5e1 d1e1|840|m2,corr|
+2k4r/1r6/2p4p/4P1p1/p7/b1P2bBN/3R1P1P/6K1 b - -|h4g3|b7b1 d2d1 b1d1|850|m2,corr|
+6k1/1p4pp/pR2P3/n5pr/3p4/P2P4/P2r4/5RK1 w - -|h3h5|e6e7|850|promo|h5h1 g1h1 h7h5 e7e8q
+4r1k1/p4ppp/8/3Q4/2p2P1P/2q5/P4PP1/1K1R4 b - -|b7d5|e8b8 d5b7 b8b7|850|m2,finale|
+8/1p1k3P/8/5p2/5P2/3K4/2r3P1/n7 b - -|h6h7|c2c8|850|finale|g2g4 f5g4 f4f5 c8h8
+r4r2/pNq1kpp1/4bb2/1B6/3p2p1/8/PPP2PP1/R1B1QRK1 w - -|d7e6|e1b4 c7c5 b4c5|850|m2|
+3q2kr/p4ppp/P7/1P2Q3/4RP2/8/2r3PP/5RK1 w - -|a8d8|e5e8 d8e8 e4e8|850|m2,sacr,corr|
+3r2k1/1bp1qp2/4p1PQ/3pP3/3p4/1PP2N2/5PP1/3R2K1 w - -|c5d4|h6h7 g8f8 h7h8|850|m2,corr|
+2k1n3/Ppp2ppp/8/8/8/1R1p1P1P/3P1KP1/2r5 b - -|g1f2|c1a1|860|finale|b3d3 a1a7 d3e3 e8d6
+5qrk/1pp1R3/pb1p2p1/3P2Q1/P2P4/8/1PN2PPP/6K1 w - -|g7f8|g5h4 f8h6 h4h6|860|m2|
+2r3kr/1pq1b1p1/p2p1nBp/2p1p3/P3P3/2N4Q/2P2PPP/1R2KR2 w - -|e6e5|h3e6 g8f8 e6f7|860|m2|
+7b/pp2rQ1p/3k1n2/3p1P2/3P3P/P7/P4P2/3R2K1 w - -|e8e7|f7f8|860||d6d7 f8b8 e7e4 d1b1
+8/2k4P/5pB1/2Kp4/p1b5/8/8/3r4 b - -|h6h7|d1h1|860|finale|c5b4 c4b3 b4c3 h1h3
+r1b1kb1r/ppp2pp1/4p2p/4n1B1/3qp3/1BP5/PP1N1PPP/R2QK2R b KQkq -|c2c3|e5d3 e1e2 d4f2|870|m2|
+r2qk2r/1b3pbp/1p2p1p1/pN1pNn2/4nP2/B6P/PPP1P1P1/2RQKB1R b Kkq -|f2f4|d8h4 g2g3 h4g3|870|m2|
+4r1k1/1pp1bpp1/p7/P1qbP2Q/3p3p/1P1B3P/2PB1PP1/4R1K1 w - -|e6d5|h5h7 g8f8 h7h8|880|m2,corr|
+2r1r3/1pp2kB1/7p/p2p4/b3q3/2Q3PP/1P2PP2/4KBR1 b - -|d4g7|e4b1 e1d2 b1d1|880|m2|
+3rr3/pp3pk1/6pp/8/3n1Q2/3b4/PP3PPP/2RR2K1 b - -|f1d1|d4e2 g1h1 e2f4|880|forch|h2h4 d8d7 f2f3 e8d8
+2rr2k1/pp3ppp/3P1q2/3N4/6b1/QP4P1/P4P1P/3RR2K b - -|c7d5|f6f2 b3b4 c8c2|880|forch|e1e2 f2e2 d5e7 g8h8
+1k1r4/ppp2qpp/8/2b5/P2n4/2N3P1/1P1QBP1P/5RK1 b - -|e1d2|d4f3 e2f3 d8d2|880|scop,forch,sacr|c3e4 f7f3 e4d2 f3d3
+3rr3/1p3N1k/5np1/p2pNqQ1/P7/1P5P/2P2PP1/3RR1K1 w - -|e6f5|g5h6 h7g8 h6h8|880|m2|
+2k3r1/p2b4/7p/4p3/2q5/5P2/3RPPBP/5K1R b - -|d1d2|c4c1 d2d1 c1d1|880|m2,corr|
+6rk/pp1n1p2/2q2p1p/2p5/2P3Q1/P3P3/1P3PPP/2RR2K1 w - -|f8g8|g4h3|910||d7f8 g1h1 f6f5 d1g1
+1r4k1/1p1nqp2/3p1p1p/P1pPP3/2P1P1r1/1P1B4/3Q1P1K/3RR3 b - -|f4e5|e7e5 h2h1 e5h5|920|m2|
+2r3k1/8/8/8/P4N2/5qP1/4R3/4K3 b - -|f1e1|c8c1 e1d2 f3c3|930|m2,finale|
+3r2k1/5Rbp/3NN3/3pP2p/p2P4/3b3P/1P3PPK/8 w - -|b5a4|f7g7 g8h8 d6f7|930|m2|
+8/4kp2/1P4r1/8/2n3QP/4P3/5P2/6K1 w - -|d6c4|g4g6 f7g6 b6b7|930|promo,sacr,finale|e7e6 b7b8q c4e5 g1f1
+6k1/p2n1ppp/2p5/1pN5/1P1P4/1QP1rP2/6Pq/5K2 b - -|d3c5|h2h1 f1f2 h1e1|940|m2|
+6k1/1R4B1/5p2/p1p5/8/3q1PKP/PQ3P2/4r3 b - -|g2f3|d3g6 g3h2 g6g1|950|m2|
+4r1k1/3p1ppp/b1p5/8/3P1P1P/4Bp2/Pr3P2/3RK2R b - -|h2h4|e8e3 f2e3 f3f2|950|m2,devia,sacr|
+rnb4r/pp3ppp/2p1p3/1k6/3RnB1P/1NP5/P3PPP1/1K3B1R w - -|c4b5|e2e3 b5b6 d4b4|960|m2,scop|
+8/2R5/4ppk1/3p4/p2PnQ2/P3P2p/1P3PrP/7K w - -|g7g6|c7c2|960|finale|e4g5 e3e4 g5e4 f4h4
+1rbq4/ppN3Q1/2np1NB1/2k5/4PP2/PP6/2P3PP/R2R2K1 w - -|a8b8|d1d5 c5b6 d5b5|970|m2|
+4r3/3k2p1/1R1Bpb1p/p6Q/2P5/8/P2r1PPP/6K1 w - -|e7d7|h5b5 d7d8 b6b8|970|m2|
+8/1n4pp/4k3/P7/8/1P6/1KP5/8 w - -|e7e6|a5a6 b7d6 a6a7|970|promo,finale|d6f5 a7a8q e6f6 a8d8
+2r5/5kp1/2B4p/4P2P/8/8/r4PP1/2R3K1 w - -|f8f7|c6d5 f7e7 c1c8 a2a1 g1h2|970|scop,finale|a1a5 c8c7 e7d8 c7g7
+rq3kr1/ppp3bp/6p1/3Q2B1/3pP3/8/PPP2PPP/2R2RK1 w - -|e7f8|d5c5 f8e8 c5e7|970|m2|
+3rr1k1/ppQ2ppp/5n2/8/8/P2q3P/1P3PP1/RN3RK1 b - -|c2c7|d3f1|980|presa|g1h2 d8d1 b1d2 f1g1
+8/8/PK3pp1/1N2b3/8/1P4kp/8/8 w - -|h4h3|a6a7 h3h2 a7a8q|980|promo,finale|g6g5 a8h1 g5g4 b6c6
+3r1r2/3n1pb1/5k1p/p1p1pNp1/PpQpPq2/1P1P4/1B1P1P2/3R1RK1 w - -|a6a5|c4a6 d7b6 a6b6 d8d6 b6d6|990|m3|
+1kr5/5pp1/p1p1rn1p/1p1pN3/1P1P1q1P/P1P5/2Q2PP1/3RR1K1 w - -|e8e6|g2g3|1000|trapp|f4e4 e1e4 f6e4 c3c4
+5k2/p4P1p/8/5N2/P1p2bP1/2p5/4K3/7B b - -|f3h1|c3c2|1010|promo,finale|h1c6 c2c1q a4a5 f4g5
+5k2/pp1P1ppp/8/4p3/7P/P7/5PP1/3b2K1 b - -|d6d7|f8e7 d7d8q e7d8|1010|finale|f2f3 d8e7 g1f2 e5e4
+2r3k1/5pp1/3p1b2/q2Pp3/4P3/5N1P/Q5P1/R5K1 b - -|f2a2|c8c1 a1c1 a5a2|1020|devia,sacr|g1h2 a2e2 c1e1 e2d3
+2kr3r/p4pQ1/3Bb2p/8/2p1q3/8/PP3PPP/2K2B1R b - -|b1c1|e4e1 c1c2 e6f5 f1d3 f5d3|1030|m3|
+2rrb2k/2p1b1p1/ppnqppB1/8/P2PQ3/2P1BN2/5PPP/3RR1K1 w - -|b7b6|e4h4 h8g8 h4h7 g8f8 h7h8|1030|m3,corr|
+8/2pr4/5k1p/R4P2/P5P1/2P5/2rp2P1/3R2K1 b - -|c5a5|c2c1|1030|finale|a5a6 f6f7 a6h6 c1d1
+2r1k2r/1ppbqpp1/6np/p3b3/6P1/2N1QN1P/PPP1P1P1/3RKB1R b Kk -|g3g4|e5g3 e1d2 g3f4 e3f4 g6f4|1040|inch|e2e3 f4g6 c3d5 e7c5
+8/3R1ppk/7p/2p5/4P3/4BK1P/2p2P1P/r7 b - -|d8d7|a1a3|1050|finale|f3e2 a3e3 e2d2 e3e2
+1r6/pp1R2p1/2p5/8/2Pb2k1/6q1/1P6/K7 b - -|a2a1|g3a3 a1b1 a3b2|1060|m2,finale|
+r4rk1/pb1p1pp1/pq2p2p/3pPn1Q/3P2P1/2P2N1P/PP1N1P2/2R1R1K1 b - -|g2g4|g7g6 g4f5 g6h5|1060|trapp|g1h1 g8h7 b2b4 f8g8
+2r3r1/1B1k1p2/p2Bp2p/1pR5/6Pn/8/PP3P1P/1K1R4 w - -|e7d7|d6f8 d7e8 c5c8|1060|m2,scop,devia|
+6k1/4b1p1/ppB1P3/5r1p/1P1P4/2P3Qq/7P/2R3K1 b - -|e5g3|f5g5 c6g2 g5g3|1070|inch|h2g3 h3g3 c1f1 g3c3
+6B1/1pq1r2p/5p1k/p5p1/P2P4/7b/2PQPP2/4K1R1 b - -|d5g8|c7h2 g1g5 f6g5|1070|forch|d2d3 h3g4 f2f3 h2g1
+5b1r/1p2k1pp/3pb3/p5q1/2P5/3P4/P4KPP/4RB1R b - -|g3f2|g5f4 f2g1 f4d4 e1e3 d4e3|1080|m3|
+1k6/8/5Np1/3BP3/4P2p/7P/3r2P1/2R3K1 w - -|b7b8|f6d7 b8a7 c1a1 d2a2 a1a2|1090|m3,finale|
+6r1/3k1pb1/4p1pp/3pB3/3RR3/r7/5PPP/6K1 b - -|e1e4|a3a1 d4d1 a1d1 e4e1 d1e1|1100|m3,corr|
+1k6/pp6/2r1NRQ1/3p4/1P6/6P1/5PK1/4q3 w - -|c8c6|f6f8 c6c8 f8c8 b8c8 g6e8|1100|m3,attira,devia|
+2r5/1R3p1k/p3bQpp/q3P3/8/2P2N2/5PPP/6K1 b - -|b1b7|a5a1 b7b1 a1b1 f3e1 b1e1|1100|m3,corr|
+4r2k/6pp/8/1Q6/2p1q3/P7/P5PP/2R4K b - -|c5b5|e4e1 c1e1 e8e1|1110|m2,sacr,corr,finale|
+3R1b1r/4p1k1/5ppp/8/pN6/1qB1P1Q1/2R2PPP/6K1 b - -|b8g3|b3b1 c2c1 b1c1 d8d1 c1d1 c3e1 d1e1|1120|m4,devia,corr|
+8/3k4/1P6/4K3/7p/4P3/8/8 b - -|e4e5|h4h3 b6b7 d7c7 b7b8q c7b8|1120|finale|e3e4 h3h2 e5f6 b8c8
+8/p1n5/6p1/1p1PK2p/1P5k/P7/8/8 w - -|g3h4|d5d6 c7a8 d6d7 a8b6 d7d8q|1120|promo,finale|h4g4 d8d1 g4g3 d1d3
+r1k2r2/1ppb2R1/4p2Q/p2p4/3P1q2/2P5/5P2/R3B1K1 w - -|e4f4|h6f4 f8f4 g7g8|1120|infi|d7e8 g8e8 c8d7 e8a8
+2rqkb1r/1p2np2/p1p1b2p/4N1pQ/1n1Pp3/PBN1B3/1PP2PPP/3R1RK1 w k -|d5e4|h5f7 e6f7 b3f7|1150|m2,sgom,sacr|
+r1bq1rk1/ppp3bp/2np1p1p/8/3PQ3/3B1N1P/PPP2PP1/RN2K2R w KQ -|e7f6|e4h7|1180|presa|g8f7 d3g6 f7e6 e1g1
+R1QRb1k1/5ppp/p4n2/8/2N5/5N2/p3rPPP/6K1 w - -|b3a2|d8e8 e2e8 c8e8 f6e8 a8e8|1220|m3,sacr,corr|
+4kb1r/3bppp1/1q5p/p2pPn2/5BQ1/1P1P4/P1r2PPP/4KB1R b k -|h4g4|b6f2 e1d1 f5e3 f4e3 d7g4 f1e2 f2e2|1220|m4,scop,sacr,devia|
+1r2kr2/3qbp2/p1p2Q2/2pp2Bp/P7/2P2N1P/1P3PP1/4R1K1 w - -|d8b8|e1e7 e8d8 e7d7 d8d7 f3e5 d7c8 f6c6|1220|m4,scop,attira,devia|
+r1b1kr2/pp3pQp/2qnp2B/8/8/8/PPP1BPPP/3R1RK1 w q -|e4d6|g7f8 e8d7 f8f7 d7d8 h6g5|1230|m3,devia|
+5rk1/1R4pp/4p3/8/8/3K4/p7/3R4 b - -|e3d3|f8d8 d3c2 d8d1 b7b8 g8f7|1240|promo,finale|c2d1 a2a1q d1c2 a1d4
+6k1/5ppp/3p4/8/2p3B1/2P4Q/p1qB1PPP/1r2R1K1 w - -|a3a2|g4d1|1250|forch|f7f5 d1c2 b1e1 d2e1
+6k1/1p3pp1/1R6/Q2p3p/P2Pq2P/5N2/2r2PP1/6K1 w - -|c8c2|a5a8 c2c8 a8c8 e4e8 c8e8 g8h7 f3g5|1260|m4|
+8/2R3pk/2p4p/p1P4P/P3N3/2Pr1pP1/5K2/8 w - -|g8h7|e4f6 h7h8 c7c8 d3d8 c8d8|1300|m3,corr,finale|
+8/3Q2pp/p5k1/P4p2/2P5/8/1P1B4/1K6 w - -|f7g6|d7e6 g6h5 e6f5 h5h4 d2e1|1380|m3,devia,finale|
+5rk1/pbp2p1p/4pBp1/1pq1P1Q1/4n3/PB2P3/2Pr1PPP/R3R1K1 w - -|c3e4|g5h6 e4f6 e5f6 f8d8 h6g7|1430|m3|
+3rkbQ1/4ppp1/2p5/4P3/1P1P1P2/q1P3Pr/7P/2R2RK1 b - -|f2f1|a3b2|1460|forch|f1f2 b2c1 g1g2 h3h6
+3k1b1r/4p1pp/1N2pn2/p3N3/1p6/6B1/P4PPP/5RK1 w - -|e8d8|f1c1 f6e4 c1c8|1510|m2|
+3r1r2/1pq2pk1/p3pnp1/P2p3p/2pPn3/2P1PNbP/1PB1QPP1/R1B2R1K b - -|e1f1|g3f2 f1f2 e4g3 h1g1 g3e2|1520|forch,sacr|f2e2 f6e4 c1d2 f7f6
+8/2k2p2/6pp/2p1p3/2P2nP1/4K3/r4P2/8 b - -|d2e3|f7f5 g4f5 g6f5 e3f3 a2a3|1600|m3,finale|
+r3kb1r/pp3ppp/2pp4/4p3/4P1n1/1QNP1q2/PP1P1P1P/R1B2RK1 b kq -|d1f1|f3h3 b3e6 f7e6 f1e1 h3h2 g1f1 h2f2|1610|m4|
+4rrk1/1p6/p5p1/P2P1Qp1/2p4p/2P1n3/1PB1K1P1/3R2Bq b - -|f1e2|h1g2 g1f2 e3f1 c2e4 e8e4 f5e4 g2f2|1720|m4,scop,devia,sacr|
+2b1R2N/2k2Bpp/2p2q2/2b5/Q7/P7/1r3PPP/5RK1 b - -|e1e8|f6f2 f1f2 b2b1 a4d1 b1d1 e8e1 d1e1|1780|m4,sacr,corr|
+5rk1/1Q3pp1/p1R5/8/4q3/6P1/1P3P1P/6K1 b - -|g2g1|f8d8 c6c8 e4b7 c8d8 g8h7|1810|finale|d8d2 b7e4 d2d7 f7f6
+2krr3/2p5/2p3p1/Qp6/4p1q1/1bPp2P1/1P1R1P2/4K2R w - -|d7c8|h1h7 g4e2 d2e2 b3f7 h7f7 e8e7 f7e7|1850||d3d2 e2d2 c8b7 e7c7`.split('\n');
 {
 // ---------- il maestro senza Claude: l'occhio trova i fatti, le frasi li raccontano
 // L'occhio del maestro: dalla posizione e dalle linee del motore ricava che cosa succede e perché. Niente testo, solo fatti controllati.
@@ -4031,7 +4038,7 @@ function chiudiI(){regiaFerma();if(K)clearInterval(K.t);if(Z&&Z.t)clearInterval(
 function passo(k){zitto();zittaVoce();const l=L.l,q=l.p[k],p=M.foto(q.f);let da=-1;if(q.prendi||q.stelle)da=p.b.findIndex(x=>x&&x===x.toUpperCase()&&x!=='P');
   L={l,k,q,p,fen:q.f,j:0,n:0,pz:da,stelle:q.stelle?[...q.stelle]:[],fatto:!(q.s||q.prendi||q.stelle||q.gioca||q.q),fermo:false,ult:null,ind:0,fb:'',tono:'',nera:!!q.nera||!p.w&&!q.q};sel=-1;QI().frecce=(q.a||[]).map(u=>[u,'no']);QI().segni=q.k||[];testoLez();tutto();di(q.x)}
 function testoLez(){const q=L.q,ult=L.k===L.l.p.length-1;IN({x:q.x,fb:L.fb,tono:L.tono,b:[]});if(q.q&&!L.fatto){QI().N.quiz=1;QI().N.b=q.q.map(([t,ok,r])=>[t,()=>{if(ok)completa(r);else{nota(r,'no');tutto()}}])}
-  if(L.fatto&&ult)QI().N.b=[['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scrollTo(0,0)}]]}
+  const tl=TEMAL[L.l.id];if(L.fatto&&ult)QI().N.b=[...(tl&&PROB.some(x=>x.t.includes(tl))?[['Problemi: '+nomeT(tl),()=>{dallaPartita=false;apriProb('prob',{tema:tl})}]]:[]),['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scrollTo(0,0)}]]}
 const nota=(t,c)=>{L.fb=t;L.tono=c;testoLez();if(c&&t)di(t)};
 function completa(t){L.fatto=true;L.fb=t;L.tono='si';if(L.k===L.l.p.length-1)prog.fatte[L.l.id]=1;testoLez();tutto();di(t)}
 function dopoLez(){if(L.k<L.l.p.length-1)return passo(L.k+1);const n=TUTTE[TUTTE.findIndex(l=>l.id===L.l.id)+1];if(n)apri(n.id);else{chiudiI();tutto()}}
@@ -4061,47 +4068,10 @@ const LEZ={ora:()=>L.p,girata:()=>L.nera,ultima:()=>L.ult,mosse:p=>L.pz>=0?p.leg
   spunti:()=>['Spiegamelo in un altro modo'],fen:()=>L.fen,async fatti(){const q=L.q,s=q.s&&(q.s[L.j]==='#'?L.p.leg.filter(m=>M.dopo(L.fen,m.u).fine==='matto').map(m=>m.u):(q.s[L.j]||'').split('|')).filter(u=>L.p.leg.some(m=>m.u===u)).map(u=>M.dopo(L.fen,u).san).join(' oppure ');
     return[`Lezione «${L.l.t}», capitolo «${L.l.cap}».`,'Testo dell’esercizio: '+q.x,'Muove il '+(L.p.w?'bianco':'nero')+'.',...pezziTesto(L.fen),...(s?['Soluzione: '+s]:[]),...(q.q?['Risposta giusta: '+q.q.find(x=>x[1])[0]+'. '+q.q.find(x=>x[1])[2]]:[]),...(L.fatto?['L’esercizio è già risolto. '+(q.ok||'')]:[])].join('\n')}};
 
-// ---------- i problemi: allenamento, corsa a tempo e i propri errori
-const TEMI={m1:'Matto in una mossa',m2:'Matto in due mosse',m3:'Matto in tre mosse',m4:'Matto in quattro mosse',forch:'Forchetta',sacr:'Sacrificio',promo:'Promozione',finale:'Finale'};
-const PROB=PROBLEMI.map((r,i)=>{const[f,p,s,q,t]=r.split('|');return{i,f:f+' 0 1',p,s:s.split(' '),r:+q,t:t?t.split(','):[]}});
-function scegliProb(){const v=new Set(prog.visti);let c=PROB.filter(x=>!v.has(x.i));if(!c.length){prog.visti=[];c=PROB}const m=Z.corsa?500+Z.punti*55:prog.pr;c=c.slice().sort((a,b)=>Math.abs(a.r-m)-Math.abs(b.r-m)).slice(0,Z.corsa?6:10);return c[Math.random()*c.length|0]}
-const miei=()=>[...ARCH.values()].filter(g=>g.nv>=3&&g.mode!=='0'&&g.note).sort((a,b)=>b.d<a.d?-1:1).flatMap(g=>Object.keys(g.note).map(Number).filter(n=>STOP.test(g.note[n].v)&&(n%2===0)===(g.me==='w')&&!prog.ripresi[g.id+':'+n]).map(n=>({g,n})));
-function apriProb(tipo){zitto();regiaFerma();zittaVoce();chiudiI();ctx='impara';Z={tipo,corsa:tipo==='corsa',punti:0,errori:0,serie:0,ora:Date.now()};if(Z.corsa){Z.fine=Date.now()+180000;Z.t=setInterval(()=>{if(!Z||!Z.corsa||Z.chiusa)return;const s=$('conto');if(s)s.textContent=restano();if(Date.now()>Z.fine)fineCorsa()},500)}prossimo();scrollTo(0,0)}
-const restano=()=>{const s=Math.max(0,Math.ceil((Z.fine-Date.now())/1000));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-function prossimo(){const z=Z;z.ind=0;z.sb=false;z.fatto=false;z.fermo=false;z.j=0;QI().frecce=[];QI().segni=[];QI().chat=[];sel=-1;
-  if(z.tipo==='miei'){const m=miei();if(!m.length){z.vuoto=true;z.p=M.foto(INIZIO);IN({tit:'Nessun errore da ripassare',x:'Quando riguardi le tue partite, le mosse sbagliate finiscono qui: potrai cercare tu quella giusta.'});return tutto()}
-    z.m=m[0];const pp=M.partita(INIZIO,z.m.g.mosse);z.pp=pp;z.p=pp[z.m.n];z.ult=z.p.u;IN({tit:'Da una tua partita',x:`Contro ${chiE(z.m.g,z.m.g.me!=='w')}, ${quando(z.m.g.d)}. Qui hai giocato ${pp[z.m.n+1].san}: trova di meglio.`});tutto();return di(testoN())}
-  z.q=scegliProb();prog.visti=[...prog.visti,z.q.i].slice(-Math.floor(PROB.length*.7));z.fen=z.q.f;z.p=M.foto(z.fen);z.nera=!z.p.w;z.ult=z.q.p;const m=z.q.t.find(t=>/^m\d/.test(t));
-  IN(z.corsa?{x:(z.p.w?'Muove il bianco':'Muove il nero')+(m?': '+TEMI[m].toLowerCase()+'.':'.')}:{tit:z.p.w?'Muove il bianco':'Muove il nero',x:m?TEMI[m]+': trovalo.':'C’è una sola mossa che vince. Trovala.'});tutto(true);if(!z.corsa)di(testoN())}
-function esitoProb(ok){const z=Z;if(z.corsa){if(ok)z.punti++;else z.errori++;if(z.errori>2)return fineCorsa();return setTimeout(()=>{if(Z===z&&!z.chiusa)prossimo()},ok?350:900)}
-  if(!z.segnato){const e=1/(1+10**((z.q.r-prog.pr)/400)),d=Math.round(28*((ok&&!z.ind?1:ok?.5:0)-e));z.delta=d;prog.pr=Math.max(300,prog.pr+d);z.serie=ok&&!z.ind?z.serie+1:0;prog.risolti=(prog.risolti||0)+(ok?1:0);z.segnato=true}}
-function fineCorsa(){const z=Z;z.chiusa=true;z.fatto=true;clearInterval(z.t);const rec=z.punti>(prog.corsa||0);if(rec)prog.corsa=z.punti;IN({tit:z.punti+(z.punti===1?' problema risolto':' problemi risolti'),tono:'si',x:rec&&z.punti?'È il tuo nuovo record.':'Il tuo record è '+(prog.corsa||0)+'.',b:[['Un’altra corsa',()=>apriProb('corsa'),1],['Basta così',()=>{chiudiI();tutto()}]]});tutto();di(testoN())}
-async function muoviZ(u){const z=Z,cx=QI();cx.frecce=[];cx.segni=[];
-  if(z.tipo==='miei'){const{g,n}=z.m,ms=[...g.mosse.slice(0,n),u],d=M.dopo(z.pp[n].fen,u);z.fermo=true;cx.frecce=[[u,'az']];cx.N.fb='Controllo…';tutto();const v=await giudizio(ms,n,[...z.pp.slice(0,n+1),{...d,u}]);if(Z!==z)return;z.fermo=false;if(!v)return tutto();
-    if(!MALE.test(v.v)){prog.ripresi[g.id+':'+n]=1;z.fatto=true;cx.frecce=[[u,'si']];IN({tit:d.san+': così va bene',tono:'si',x:u===g.note[n].b?'È anche la mossa che avrei scelto io.':`Buona scelta. Io avrei giocato ${g.note[n].s}.`})}else{cx.frecce=v.r?[[v.r,'no']]:[];IN({tit:d.san+': non ancora',tono:'no',x:v.x+' Prova ancora.'})}tutto();return di(testoN())}
-  const d=M.dopo(z.fen,u),ok=u===z.q.s[z.j]||d.fine==='matto';
-  if(!ok){if(!z.corsa){esitoProb(false);z.sb=true;cx.N.fb=d.san+' non basta. Riprova, o chiedi un indizio.';cx.N.tono='no';tutto();return di('Non è questa. Riprova.')}z.fermo=true;cx.frecce=[[z.q.s[z.j],'si']];cx.N={tit:'No',tono:'no',x:'La mossa era '+M.dopo(z.fen,z.q.s[z.j]).san+'.'};tutto();return esitoProb(false)}
-  z.fen=d.fen;z.p=d;z.ult=u;z.j++;if(z.j>=z.q.s.length||d.fine){z.fatto=!z.corsa;z.fermo=true;esitoProb(true);const t=z.q.t.filter(t=>!/^m\d|finale/.test(t)).map(t=>TEMI[t].toLowerCase());
-      if(!z.corsa){IN({tit:z.sb?'Trovata':'Risolto',tono:'si',x:(d.fine==='matto'?'Scacco matto.':'Posizione vinta.')+(t.length?' Il tema è: '+t.join(' e ')+'.':''),b:sample&&S.voce!=='motore'?[['Spiegami',()=>{cx.N.b=[];parla('Il problema è risolto. Spiega in tre frasi perché la soluzione funziona e come riconoscere un’occasione simile in partita.')}]]:[]});di(testoN())}else cx.N={tit:'Giusto',tono:'si'};return tutto(true)}
-  z.fermo=true;cx.N.fb=z.corsa?'':'Giusto. Continua.';cx.N.tono='si';tutto(true);await aspetta(z.corsa?380:650);if(Z!==z||z.chiusa)return;const r=z.q.s[z.j];z.p=M.dopo(z.fen,r);z.fen=z.p.fen;z.ult=r;z.j++;z.fermo=false;tutto(true)}
-function indizioZ(){const z=Z;z.ind++;const u=z.tipo==='miei'?z.m.g.note[z.m.n].b:z.q.s[z.j];if(z.ind<2){QI().segni=[u.slice(0,2)];QI().N.fb=`Guarda ${ART[z.p.b[ic(u)].toLowerCase()]} in ${u.slice(0,2)}.`;QI().N.tono=''}else{QI().segni=[];QI().frecce=[[u,'si']]}tutto()}
-const PRO={ora:()=>Z.p,girata:()=>Z.tipo==='miei'?Z.m&&Z.m.g.me==='b':Z.nera,ultima:()=>Z.ult,mosse:p=>p.leg,puoi:()=>!Z.fatto&&!Z.fermo&&!Z.chiusa&&!Z.vuoto,muovi:muoviZ,bloccato(t){QI().N.fb=t+'.';QI().N.tono='no';tutto()},
-  testa(){const z=Z,f=()=>{chiudiI();tutto();scrollTo(0,0)};if(z.corsa){const s=el('span','',restano());s.id='conto';return titolo('Corsa',`${z.punti} risolti · ${z.errori} errori su 3`,s,f)}return z.tipo==='miei'?titolo('I tuoi errori',miei().length+' da ripassare',null,f):titolo('Problemi',z.q?'Difficoltà circa '+z.q.r:'',String(prog.pr)+(z.segnato&&z.delta?` (${z.delta>0?'+':'−'}${Math.abs(z.delta)})`:''),f)},
-  barra(){const z=Z;if(z.vuoto)return[['Vai alle tue partite',0,()=>{chiudiI();vaiA('analisi')},0,'pr']];if(z.corsa)return z.chiusa?[]:[['Salta',0,()=>{z.errori++;if(z.errori>2)fineCorsa();else prossimo()},0,'sc']];const ch=parlo()?[['Chiedi',0,()=>apriChiedi(true),0,'sc']]:[];return z.fatto?[['Prossimo',0,()=>{z.segnato=false;prossimo()},0,'pr'],...ch]:[['Indizio','aiuto',indizioZ,z.fermo,'pr'],...ch,['Salta',0,()=>{if(z.tipo==='miei')prog.ripresi[z.m.g.id+':'+z.m.n]=1;else if(!z.segnato)esitoProb(false);z.segnato=false;prossimo()},0,'sc']]},
-  spunti:()=>Z.corsa||Z.vuoto||Z.fatto?[]:['Come si ragiona qui?'],fen:()=>Z.p.fen,async fatti(){const z=Z;if(z.tipo==='miei')return quadroErrore(z.m.g.mosse,z.pp,z.m.n,z.m.g.note[z.m.n],z.m.g.me);let f=z.q.f;const s=z.q.s.map(u=>{const d=M.dopo(f,u);f=d.fen;return d.san}).join(' ');return['Problema di tattica. Muove il '+(z.nera?'nero':'bianco')+'.',...pezziTesto(z.q.f),'Soluzione completa: '+s,z.q.t.length?'Tema: '+z.q.t.map(t=>TEMI[t]).join(', '):'',z.fatto?'Il problema è già risolto.':'Chi impara è alla mossa '+(1+(z.j>>1))+' della soluzione.'].filter(Boolean).join('\n')}};
-
-// ---------- le coordinate
-function apriCoord(nera){zitto();regiaFerma();zittaVoce();chiudiI();ctx='impara';K={nera,punti:0,sb:0,on:false,c:'',s:30};IN({tit:'Le coordinate',x:'Ti do il nome di una casa, tu la tocchi. Hai trenta secondi. Le lettere sono le colonne, i numeri le righe.',b:[['Via',viaCoord,1]]});tutto();scrollTo(0,0)}
-function viaCoord(){const k=K;k.on=true;k.punti=k.sb=0;k.fine=Date.now()+30000;clearInterval(k.t);k.t=setInterval(()=>{if(K!==k)return clearInterval(k.t);const s=$('conto');if(s)s.textContent=Math.max(0,Math.ceil((k.fine-Date.now())/1000));if(Date.now()>k.fine){clearInterval(k.t);k.on=false;QI().segni=[];const q=k.nera?'b':'w',rec=k.punti>(prog.coord[q]||0);if(rec)prog.coord[q]=k.punti;IN({tit:k.punti+(k.punti===1?' casa giusta':' case giuste'),tono:'si',x:rec?'È il tuo record.':'Il tuo record è '+(prog.coord[q]||0)+'.',b:[['Ancora',viaCoord,1],['Dal lato '+(k.nera?'bianco':'nero'),()=>apriCoord(!k.nera)]]});tutto();di(testoN())}},250);nuovaCasa()}
-function nuovaCasa(){let c;do c=nc(Math.random()*64|0);while(c===K.c);K.c=c;IN({nulla:1});tutto()}
-const COO={ora:()=>VUOTA,girata:()=>K.nera,ultima:()=>null,mosse:()=>[],puoi:()=>false,muovi(){},bloccato(){},tocco(i){if(!K.on)return true;if(nc(i)===K.c){K.punti++;QI().segni=[];nuovaCasa()}else{K.sb++;QI().segni=[nc(i)];disegna()}return true},
-  testa:()=>{const s=el('span','',K.on?Math.max(0,Math.ceil((K.fine-Date.now())/1000)):'30');s.id='conto';return titolo('Coordinate',K.on?K.punti+' giuste':'Dal lato '+(K.nera?'nero':'bianco'),s,()=>{chiudiI();tutto();scrollTo(0,0)})},piede:()=>K.on?el('div','bersaglio',K.c):stato('Il maestro'),barra:()=>[],spunti:()=>[],fen:()=>INIZIO,fatti:async()=>'Esercizio sulle coordinate della scacchiera: colonne da a ad h, righe da 1 a 8.'};
-const VUOTA={b:Array(64).fill(''),leg:[],w:true,sc:false,re:-1,fen:'8/8/8/8/8/8/8/8 w - - 0 1',fine:''};
-
 const qui=()=>L?LEZ:Z?PRO:K?COO:O?APE:null;
 F.impara={pagina:()=>!qui(),chiudi(){dentro='';chiudiI()},entra(){dentro=''},ora:()=>qui().ora(),girata:()=>qui().girata(),ultima:()=>qui().ultima(),mosse:p=>qui().mosse(p),puoi:()=>qui().puoi(),muovi:u=>qui().muovi(u),stelle:()=>qui().stelle?qui().stelle():[],tocco:i=>qui().tocco?qui().tocco(i):false,bloccato:t=>qui().bloccato(t),
   testa:()=>qui().testa(),piede:()=>qui().piede?qui().piede():stato('Il maestro'),barra:()=>qui().barra(),quadro:()=>null,spunti:()=>qui().spunti(),riserbo:()=>' Se l’esercizio non è ancora risolto non rivelare la soluzione, a meno che la domanda la chieda in modo esplicito: dai un indizio.',fenProva:()=>qui().fen(),fatti:()=>qui().fatti(),
-  elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():/^fam:/.test(dentro)&&LB.stato==='si'?pagFamiglia(LB.fam[dentro.slice(4)]):pagImparaG(),
+  elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():/^fam:/.test(dentro)&&LB.stato==='si'?pagFamiglia(LB.fam[dentro.slice(4)]):dentro==='problemi'?pagProblemi():dentro==='corsa'?pagCorsa():dentro==='coordinate'?pagCoord():pagImparaG(),
   conBarra:()=>!!qui().conBarra&&qui().conBarra(),val:()=>qui().val?qui().val():null};
 let dentro='';const entraIn=d=>{if(d!=='aperture'||!/^fam/.test(dentro))cercato='';dentro=d;tutto();scrollTo(0,0)};
 // negli elenchi e nelle finestre i pezzi sono sempre quelli incisi: fanno parte delle pagine disegnate, non della scacchiera
@@ -4112,17 +4082,105 @@ function prossimaLez(){const g=[...ARCH.values()].filter(g=>g.nv>=3&&g.mode!=='0
   const l=TUTTE.find(l=>!prog.fatte[l.id])||TUTTE[0],n=TUTTE.filter(l=>prog.fatte[l.id]).length;return{l,x:n>=TUTTE.length?'Hai finito tutte le lezioni. Da qui puoi ripassare.':n?`${n} lezioni fatte su ${TUTTE.length}. Si riparte da qui.`:'Si parte da qui, con calma. Se sai già muovere i pezzi, vai alle lezioni e comincia da «Contare i pezzi».'}}
 // i modi di allenarsi: nome, che cosa si fa, a che punto sei
 const fatte_=(n,tot,una,tante)=>`${n} ${n===1?una:tante} su ${tot}`;
-function modi(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,a=STUDIO.filter(s=>prog.studi[s.id]).length,e=miei().length,c=Math.max(prog.coord.w||0,prog.coord.b||0);return[
+function modi(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,a=STUDIO.filter(s=>prog.studi[s.id]).length,e=miei().length,c=Math.max(0,...Object.values(prog.coord));return[
   ['lezioni','Lezioni','Dai pezzi ai finali, con calma',n?fatte_(n,TUTTE.length,'fatta','fatte'):TUTTE.length+' lezioni',()=>entraIn('lezioni')],
-  ['problemi','Problemi','Trova la mossa che vince',prog.risolti?`${prog.risolti} risolt${prog.risolti===1?'o':'i'}, livello ${prog.pr}`:PROB.length+' problemi',()=>apriProb('prob')],
+  ['problemi','Problemi','Per tema, per difficoltà, o su misura',daRif().length>4?daRif().length+' da rifare':prog.risolti?`${prog.risolti} risolt${prog.risolti===1?'o':'i'}, livello ${prog.pr}`:QUANTIP+' problemi',()=>entraIn('problemi')],
   ['aperture','Aperture','Tutte, dalle più giocate alle più strane',daRip().length?daRip().length+' da ripassare':a?fatte_(a,STUDIO.length,'vista','viste'):QUANTE+' aperture',()=>entraIn('aperture')],
   ['errori','I tuoi errori','Le mosse sbagliate, da rifare',e?e+' da ripassare':'Nessuno, per ora',()=>apriProb('miei')],
-  ['corsa','Corsa a tempo','Quanti ne risolvi in tre minuti',prog.corsa?'Record: '+prog.corsa:'',()=>apriProb('corsa')],
-  ['coordinate','Coordinate','I nomi delle case, a colpo d’occhio',c?'Record: '+c:'',()=>apriCoord(false)],
+  ['corsa','Corsa a tempo','Quanti ne risolvi prima di tre errori',Math.max(recordC(3),recordC(5),recordC(0))?'Record: '+Math.max(recordC(3),recordC(5),recordC(0)):'',()=>entraIn('corsa')],
+  ['coordinate','Coordinate','Le case e i salti del cavallo, a colpo d’occhio',c?'Record: '+c:'',()=>entraIn('coordinate')],
   ['libera','Scacchiera libera','Muovi tutti e due i colori e il motore ti segue','',()=>{chiudiI();apriAnalisi({id:'libera',mosse:[],me:'w',mode:'0'},{libera:true})}]]}
 function pagLezioni(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,pr=TUTTE.find(l=>!prog.fatte[l.id]),cap=pr?pr.cap:'',f=el('div','foglio');f.append(Object.assign(el('div','sez')));f.firstChild.append(el('p','',n?`${n} fatte su ${TUTTE.length}.`:'Se sai già muovere i pezzi, parti da «Contare i pezzi».'));
   for(const x of CORSO){const d=document.createElement('details'),s=document.createElement('summary'),k=x.l.filter(y=>prog.fatte[y.id]).length,q=el('div','sez');d.open=aperti.has(x.c)||(!aperti.size&&x.c===cap);d.ontoggle=()=>{d.open?aperti.add(x.c):aperti.delete(x.c);velo()};s.append(el('h2','',x.c),el('span','',`${k} di ${x.l.length}`));d.append(s);x.l.forEach((y,i)=>d.append(rigaI(y.g,y.t,y.p.length===1?'Un esercizio':y.p.length+' esercizi',prog.fatte[y.id]?'fatta':'',()=>apri(y.id),i%2)));q.append(d);f.append(q)}return[testaP('Lezioni',()=>entraIn('')),f]}
 const aperti=new Set();
+
+// ---------- allenarsi: i problemi a tema, quelli da rifare, la corsa, i propri errori, le coordinate
+// i temi dei problemi: nome, pezzo che li disegna, che cosa si fa
+const TEMI={m1:['Matto in una mossa','q','Una mossa, e la partita è finita'],m2:['Matto in due mosse','q','Uno scacco, una risposta, matto'],m3:['Matto in tre mosse','r','Un po’ più lontano'],m4:['Matto in quattro o più','k','Per chi ha pazienza'],corr:['Matto del corridoio','r','Il re chiuso dietro ai suoi pedoni'],affo:['Matto affogato','n','Il re soffocato dai suoi pezzi'],
+  forch:['Forchetta','n','Due bersagli con una mossa sola'],inch:['Inchiodatura','b','Un pezzo che non può muoversi'],infi:['Infilata','b','Quello davanti scappa, quello dietro cade'],scop:['Attacco di scoperta','r','Un pezzo si sposta, un altro colpisce'],devia:['Togliere il difensore','q','Portarlo via, o dargli troppo da fare'],attira:['Attirare un pezzo','n','Farlo andare dove vuoi tu'],trapp:['Pezzo senza uscita','b','Attaccare chi non può scappare'],sacr:['Sacrificio','q','Dare qualcosa per avere di più'],presa:['Pezzo in presa','p','Prendere quello che è difeso male'],
+  promo:['Promozione','p','Un pedone che arriva in fondo'],finale:['Finale','k','Pochi pezzi, una sola strada'],sgom:['Aprire la strada','r','Liberare una linea per chi sta dietro'],inter:['Guadagnare un tempo','n','Una mossa che obbliga a rispondere, poi il colpo']},nomeT=t=>TEMI[t][0].toLowerCase();
+const GRUPPIT=[['I matti',['m1','m2','m3','m4','corr','affo']],['I colpi',['forch','inch','infi','scop','devia','attira','trapp','sacr','sgom','inter','presa']],['Il resto',['promo','finale']]];
+// il tema su cui allenarsi dopo una lezione
+const TEMAL={matto:'m1',duemosse:'m2',affogato:'m3',mulinello:'scop',corridoio:'corr',forchetta:'forch',inchiodatura:'inch',infilata:'infi',scoperta:'scop',doppioscacco:'scop',difensore:'devia',deviazione:'devia',sovraccarico:'devia',adescamento:'attira',trappola:'trapp',donogreco:'sacr',intermezzo:'inter',presa:'presa',valore:'presa',sottopromo:'promo',pedonefin:'promo',opposizione:'finale',quadrato:'finale',reattivo:'finale'};
+// i primi stanno nella pagina, gli altri in libro/problemi.json e si leggono quando servono. Il numero di un problema non cambia mai: chi l'ha già fatto lo ritrova
+const leggiP=(r,i)=>{const[f,p,s,q,t,z]=r.split('|');return{i,f:f+' 0 1',p,s:s.split(' '),r:+q,t:t?t.split(','):[],z:z?z.split(' '):[]}},PROB=PROBLEMI.map(leggiP),QUANTIP='606';
+let viaP=null,altriP=false;const tuttiP=()=>viaP||(viaP=fetch('libro/problemi.json').then(r=>{if(!r.ok)throw Error('problemi');return r.json()}).then(d=>{for(const r of d.righe)PROB.push(leggiP(r,PROB.length));altriP=true}).catch(()=>{viaP=null}));
+const FASCE={'':'Su misura',f:'Facili',m:'Medi',d:'Difficili'},nellaF=(x,f)=>!f||(f==='f'?x.r<740:f==='m'?x.r>=740&&x.r<960:x.r>=960);
+// quelli sbagliati tornano: il giorno dopo, poi dopo tre, poi dopo sette
+const daRif=()=>Object.entries(prog.rifai||{}).filter(([i,r])=>r.q<=oggi()&&PROB[i]).sort((a,b)=>a[1].q-b[1].q).map(([i])=>+i);
+function scegliProb(){const z=Z;if(z.tipo==='rifai'){const i=daRif()[0];return i==null?null:PROB[i]}
+  const v=new Set(prog.visti),ok=x=>(!z.tema||x.t.includes(z.tema))&&(z.corsa||nellaF(x,z.fascia));let c=PROB.filter(x=>ok(x)&&!v.has(x.i));if(!c.length){c=PROB.filter(ok);if(!c.length)c=PROB.filter(x=>!z.tema||x.t.includes(z.tema));const k=new Set(c.map(x=>x.i));prog.visti=prog.visti.filter(i=>!k.has(i))}
+  const m=z.corsa?500+z.punti*50:z.fascia?0:prog.pr;if(m)c=c.slice().sort((a,b)=>Math.abs(a.r-m)-Math.abs(b.r-m)).slice(0,z.corsa?8:12);return c[Math.random()*c.length|0]}
+const miei=()=>[...ARCH.values()].filter(g=>g.nv>=3&&g.mode!=='0'&&g.note).sort((a,b)=>b.d<a.d?-1:1).flatMap(g=>Object.keys(g.note).map(Number).filter(n=>{const r=prog.ripresi[g.id+':'+n];return STOP.test(g.note[n].v)&&(n%2===0)===(g.me==='w')&&(!r||r>1&&r<=oggi())}).map(n=>({g,n})));
+const recordC=m=>Math.max((prog.corse||{})[m]||0,m===3&&prog.corsa||0);
+async function apriProb(tipo,o={}){zitto();regiaFerma();zittaVoce();if(tipo!=='miei'&&!altriP){const c=ctx;await Promise.race([tuttiP(),aspetta(3500)]);if(ctx!==c)return}chiudiI();ctx='impara';Z={tipo,tema:o.tema||'',fascia:prog.fascia||'',corsa:tipo==='corsa',min:o.min,punti:0,errori:0,serie:0,sbagliati:[]};if(Z.corsa&&Z.min){Z.fine=Date.now()+Z.min*6e4;Z.t=setInterval(()=>{if(!Z||!Z.corsa||Z.chiusa)return;const s=$('conto');if(s)s.textContent=restano();if(Date.now()>Z.fine)fineCorsa()},500)}prossimo();scrollTo(0,0)}
+const restano=()=>{const s=Math.max(0,Math.ceil((Z.fine-Date.now())/1000));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
+function prossimo(){const z=Z;Object.assign(z,{ind:0,sb:false,fatto:false,fermo:false,segnato:false,delta:0,j:0});QI().frecce=[];QI().segni=[];QI().chat=[];sel=-1;const vuoto=(tit,x)=>{z.vuoto=true;z.fermo=true;z.p=M.foto(INIZIO);z.q=null;IN({tit,x});tutto()};
+  if(z.tipo==='miei'){const m=miei();if(!m.length)return vuoto('Nessun errore da ripassare','Quando riguardi le tue partite, le mosse sbagliate finiscono qui: potrai cercare tu quella giusta.');
+    z.m=m[0];const pp=M.partita(INIZIO,z.m.g.mosse);z.pp=pp;z.p=pp[z.m.n];z.ult=z.p.u;IN({tit:'Da una tua partita',x:`Contro ${chiE(z.m.g,z.m.g.me!=='w')}, ${quando(z.m.g.d)}. Qui hai giocato ${pp[z.m.n+1].san}: trova di meglio.`});tutto();return di(testoN())}
+  z.q=scegliProb();if(!z.q)return vuoto('Per oggi hai finito','Quelli che ti sono riusciti tornano fra qualche giorno, per essere sicuri che restino.');
+  if(z.tipo!=='rifai')prog.visti=[...prog.visti,z.q.i].slice(-Math.floor(PROB.length*.7));z.fen=z.q.f;z.p=M.foto(z.fen);z.nera=!z.p.w;z.ult=z.q.p;const m=z.q.t.find(t=>/^m\d/.test(t)),chi=z.p.w?'Muove il bianco':'Muove il nero';
+  IN(z.corsa?{x:chi+(m?': '+nomeT(m)+'.':'.')}:{tit:chi,x:m?TEMI[m][0]+': trovalo.':z.tema&&TEMI[z.tema][2]!==''&&z.tema!=='finale'?TEMI[z.tema][2]+'.':'C’è una sola mossa che vince. Trovala.'});tutto(true);if(!z.corsa)di(testoN())}
+// il voto, i temi e il ripasso si aggiornano al primo esito: chi riprova dopo un errore non li cambia più
+function esitoProb(ok){const z=Z;if(z.corsa){if(ok)z.punti++;else{z.errori++;z.sbagliati.push(z.q.i);(prog.rifai=prog.rifai||{})[z.q.i]={l:0,q:oggi()}}if(z.errori>2)return fineCorsa();return setTimeout(()=>{if(Z===z&&!z.chiusa)prossimo()},ok?350:1100)}
+  if(z.segnato)return;z.segnato=true;const netto=ok&&!z.ind,i=z.q.i,R=prog.rifai=prog.rifai||{},T_=prog.temi=prog.temi||{};
+  if(z.tipo!=='rifai'){const e=1/(1+10**((z.q.r-prog.pr)/400)),d=Math.round(28*((netto?1:ok?.5:0)-e));z.delta=d;prog.pr=Math.max(300,prog.pr+d)}
+  for(const t of z.q.t){const[g,n]=T_[t]||[0,0];T_[t]=[g+(netto?1:0),n+1]}
+  if(!netto)R[i]={l:0,q:oggi()+1};else if(R[i]){const l=R[i].l+1;if(l>2)delete R[i];else R[i]={l,q:oggi()+[0,3,7][l]}}
+  z.serie=netto?z.serie+1:0;prog.risolti=(prog.risolti||0)+(ok?1:0)}
+function fineCorsa(){const z=Z;z.chiusa=true;z.fatto=true;clearInterval(z.t);const m=z.min,v=recordC(m),rec=z.punti>v;if(rec)(prog.corse=prog.corse||{})[m]=z.punti;const n=z.sbagliati.length;
+  IN({tit:z.punti+(z.punti===1?' problema risolto':' problemi risolti'),tono:'si',x:rec&&z.punti?'È il tuo nuovo record.':'Il tuo record è '+Math.max(v,z.punti)+'.',b:[['Un’altra corsa',()=>apriProb('corsa',{min:m}),1],n?[n===1?'Rifai quello sbagliato':'Rifai i '+n+' sbagliati',()=>apriProb('rifai')]:null,['Basta così',()=>{chiudiI();tutto()}]].filter(Boolean)});tutto();di(testoN())}
+// il maestro guarda la soluzione intera, e come va avanti dopo: dice che cosa cercare, e alla fine perché funziona
+function maestroZ(k){const z=Z,mio=z.tipo==='miei';if(mio){const{g,n}=z.m,S_=String(g.note[n].seq||g.note[n].s).split(' ');return{R:Racconto(M,Occ,ARCHIVIO,{pp:z.pp.slice(0,n+1),mosse:g.mosse.slice(0,n),me:g.me,nomi:[],usate:detti,seme:Date.now()&0x7fffffff,stato:{}}),S_}}
+  const pp=M.partita(z.q.f,[...z.q.s,...z.q.z])||M.partita(z.q.f,z.q.s);return{R:Racconto(M,Occ,ARCHIVIO,{pp:[pp[k]],mosse:[],me:pp[k].w?'w':'b',nomi:[],usate:detti,seme:Date.now()&0x7fffffff,stato:{}}),S_:pp.slice(k+1).map(p=>p.san)}}
+const dice=(k,f)=>{try{const{R,S_}=maestroZ(k);return R[f](S_)||''}catch(e){console.warn('problema',e);return''}};
+async function muoviZ(u){const z=Z,cx=QI();cx.frecce=[];cx.segni=[];
+  if(z.tipo==='miei'){const{g,n}=z.m,ms=[...g.mosse.slice(0,n),u],d=M.dopo(z.pp[n].fen,u);z.fermo=true;cx.frecce=[[u,'az']];cx.N.fb='Controllo…';tutto();const v=await giudizio(ms,n,[...z.pp.slice(0,n+1),{...d,u}]);if(Z!==z)return;z.fermo=false;if(!v)return tutto();
+    if(!MALE.test(v.v)){const k=g.id+':'+n,giusta=u===g.note[n].b;prog.ripresi[k]=prog.ripresi[k]>1||z.ind?1:oggi()+7;z.fatto=true;cx.frecce=[[u,'si']];IN({tit:d.san+': così va bene',tono:'si',x:(giusta?dice(0,'mostra')||'È anche la mossa che avrei scelto io.':`Buona scelta. Io avrei giocato ${g.note[n].s}.`)})}else{cx.frecce=v.r?[[v.r,'no']]:[];IN({tit:d.san+': non ancora',tono:'no',x:v.x+' Prova ancora.'})}tutto();return di(testoN())}
+  const d=M.dopo(z.fen,u),ok=u===z.q.s[z.j]||d.fine==='matto';
+  if(!ok){if(!z.corsa){esitoProb(false);z.sb=true;cx.N.fb=d.san+' non basta. Riprova, o chiedi un indizio.';cx.N.tono='no';tutto();return di('Non è questa. Riprova.')}z.fermo=true;cx.frecce=[[z.q.s[z.j],'si']];cx.N={tit:'No',tono:'no',x:'La mossa era '+M.dopo(z.fen,z.q.s[z.j]).san+'.'};tutto();return esitoProb(false)}
+  z.fen=d.fen;z.p=d;z.ult=u;z.j++;if(z.j>=z.q.s.length||d.fine){z.fatto=!z.corsa;z.fermo=true;esitoProb(true);
+      if(!z.corsa){const t=z.q.t.filter(t=>TEMI[t]&&!/^m\d|finale/.test(t)).map(nomeT),x=dice(0,'mostra');IN({tit:z.serie>2?z.serie+' di fila':z.sb?'Trovata':'Risolto',tono:'si',x:x||(d.fine==='matto'?'Scacco matto.':'Posizione vinta.'),mot:t.length?'Tema: '+t.join(', '):'',b:[['Rivedi la soluzione',rivediZ],...(sample&&S.voce!=='motore'?[['Spiegami',()=>{cx.N.b=[];parla('Il problema è risolto. Spiega in tre frasi perché la soluzione funziona e come riconoscere un’occasione simile in partita.')}]]:[])]});di(testoN())}else cx.N={tit:'Giusto',tono:'si'};return tutto(true)}
+  z.fermo=true;cx.N.fb=z.corsa?'':'Giusto. Continua.';cx.N.tono='si';tutto(true);await aspetta(z.corsa?380:650);if(Z!==z||z.chiusa)return;const r=z.q.s[z.j];z.p=M.dopo(z.fen,r);z.fen=z.p.fen;z.ult=r;z.j++;z.fermo=false;tutto(true)}
+// la soluzione rigiocata, con due mosse in più per vedere che cosa si è guadagnato
+async function rivediZ(){const z=Z,q=z.q,S_=[...q.s,...(q.t.some(t=>/^m\d/.test(t))?[]:q.z)];z.vedo=(z.vedo||0)+1;const g=z.vedo;z.p=M.foto(q.f);z.ult=q.p;QI().frecce=[];tutto(true);let f=q.f;for(const u of S_){await aspetta(900);if(Z!==z||z.vedo!==g||z.q!==q||ctx!=='impara')return;z.p=M.dopo(f,u);if(!z.p)return;f=z.p.fen;z.ult=u;tutto(true)}}
+function indizioZ(){const z=Z,cx=QI();z.ind++;const u=z.tipo==='miei'?z.m.g.note[z.m.n].b:z.q.s[z.j];if(z.ind<2){cx.segni=[u.slice(0,2)];cx.N.fb=dice(z.j,'indizio')||`Guarda ${ART[z.p.b[ic(u)].toLowerCase()]} in ${u.slice(0,2)}.`;cx.N.tono=''}else{cx.segni=[];cx.frecce=[[u,'si']]}tutto()}
+const esciZ=()=>{chiudiI();tutto();scrollTo(0,0)};
+const PRO={ora:()=>Z.p,girata:()=>Z.vuoto?false:Z.tipo==='miei'?Z.m&&Z.m.g.me==='b':Z.nera,ultima:()=>Z.vuoto?null:Z.ult,mosse:p=>p.leg,puoi:()=>!Z.fatto&&!Z.fermo&&!Z.chiusa&&!Z.vuoto,muovi:muoviZ,bloccato(t){QI().N.fb=t+'.';QI().N.tono='no';tutto()},
+  testa(){const z=Z;if(z.corsa){const s=el('span','',z.min?restano():String(z.punti));if(z.min)s.id='conto';return titolo(z.min?z.min+' minuti':'Senza tempo',`${z.punti} risolti, ${z.errori} errori su 3`,s,esciZ)}
+    return z.tipo==='miei'?titolo('I tuoi errori',miei().length+' da ripassare',null,esciZ):z.tipo==='rifai'?titolo('Da rifare',z.vuoto?'':daRif().length+(z.fatto?' ancora':' in tutto'),null,esciZ):titolo(z.tema?TEMI[z.tema][0]:'Problemi',z.q?'Difficoltà circa '+z.q.r:'',String(prog.pr)+(z.segnato&&z.delta?` (${z.delta>0?'+':'−'}${Math.abs(z.delta)})`:''),esciZ)},
+  barra(){const z=Z;if(z.vuoto)return[z.tipo==='miei'?['Vai alle tue partite',0,()=>{chiudiI();vaiA('analisi')},0,'pr']:['Torna ai problemi',0,()=>{dentro='problemi';esciZ()},0,'pr']];if(z.corsa)return z.chiusa?[]:[['Salta',0,()=>{if(z.fermo)return;z.fermo=true;esitoProb(false);if(!z.chiusa){QI().frecce=[[z.q.s[z.j],'si']];QI().N={tit:'Saltato',x:'La mossa era '+M.dopo(z.fen,z.q.s[z.j]).san+'.'};tutto()}},0,'sc']];
+    const ch=parlo()?[['Chiedi',0,()=>apriChiedi(true),0,'sc']]:[];return z.fatto?[['Prossimo',0,prossimo,0,'pr'],...ch]:[['Indizio','aiuto',indizioZ,z.fermo,'pr'],...ch,['Salta',0,()=>{if(z.tipo==='miei')prog.ripresi[z.m.g.id+':'+z.m.n]=oggi()+3;else esitoProb(false);prossimo()},0,'sc']]},
+  spunti:()=>Z.corsa||Z.vuoto||Z.fatto?[]:['Come si ragiona qui?'],fen:()=>Z.p.fen,async fatti(){const z=Z;if(z.tipo==='miei')return quadroErrore(z.m.g.mosse,z.pp,z.m.n,z.m.g.note[z.m.n],z.m.g.me);let f=z.q.f;const s=z.q.s.map(u=>{const d=M.dopo(f,u);f=d.fen;return d.san}).join(' ');return['Problema di tattica. Muove il '+(z.nera?'nero':'bianco')+'.',...pezziTesto(z.q.f),'Soluzione completa: '+s,z.q.t.length?'Tema: '+z.q.t.filter(t=>TEMI[t]).map(nomeT).join(', '):'',z.fatto?'Il problema è già risolto.':'Chi impara è alla mossa '+(1+(z.j>>1))+' della soluzione.'].filter(Boolean).join('\n')}};
+
+// ---- le coordinate: trovare una casa, dirne il nome, vedere i salti del cavallo
+const ESC={trova:['Trova la casa','Ti do il nome di una casa, tu la tocchi. Le lettere sono le colonne, i numeri le righe.',30],nome:['Che casa è?','Si accende una casa: scegli il suo nome fra i quattro in basso.',30],cavallo:['I salti del cavallo','Porta il cavallo sulla stella col minor numero di salti. Se ne usi di più, non vale.',60]},chiaveK=k=>k.tipo==='trova'?(k.nera?'b':'w'):k.tipo;
+function apriCoord(tipo,nera){zitto();regiaFerma();zittaVoce();chiudiI();ctx='impara';const[t,x,s]=ESC[tipo];K={tipo,nera:!!nera,punti:0,sb:0,on:false,c:'',s,stella:''};IN({tit:t,x:x+` Hai ${s===30?'trenta secondi':'un minuto'}.`,b:[['Via',viaCoord,1]]});tutto();scrollTo(0,0)}
+function viaCoord(){const k=K;k.on=true;k.punti=k.sb=0;k.fine=Date.now()+k.s*1000;clearInterval(k.t);k.t=setInterval(()=>{if(K!==k)return clearInterval(k.t);const s=$('conto');if(s)s.textContent=Math.max(0,Math.ceil((k.fine-Date.now())/1000));if(Date.now()>k.fine){clearInterval(k.t);k.on=false;k.p=null;k.stella='';sel=-1;QI().segni=[];const q=chiaveK(k),v=prog.coord[q]||0,rec=k.punti>v;if(rec)prog.coord[q]=k.punti;
+  IN({tit:k.tipo==='cavallo'?k.punti+(k.punti===1?' stella presa':' stelle prese'):k.punti+(k.punti===1?' casa giusta':' case giuste'),tono:'si',x:rec?'È il tuo record.':'Il tuo record è '+Math.max(v,k.punti)+'.',b:[['Ancora',viaCoord,1],k.tipo==='trova'?['Dal lato '+(k.nera?'bianco':'nero'),()=>apriCoord('trova',!k.nera)]:null].filter(Boolean)});tutto();di(testoN())}},250);nuovaCasa()}
+// quanti salti servono al cavallo per andare da una casa all'altra
+function saltiC(a,b){let v=new Set([a]),q=[a],n=0;while(q.length){if(q.includes(b))return n;const r=[];for(const s of q)for(const[x,y]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){const c=(s&7)+x,g=(s>>3)+y,t=g*8+c;if(c>=0&&c<8&&g>=0&&g<8&&!v.has(t)){v.add(t);r.push(t)}}q=r;n++}return 9}
+const soloC=i=>{let f='';for(let r=0;r<8;r++){const c=i-r*8;f+=(r?'/':'')+(c>=0&&c<8?(c||'')+'N'+(7-c||''):'8')}return f+' w - - 0 1'};
+function nuovaCasa(){const k=K;if(k.tipo==='cavallo'){const a=k.p?k.p.b.indexOf('N'):Math.random()*64|0;let b;do{b=Math.random()*64|0;k.n=saltiC(a,b)}while(k.n<1||k.n>(k.punti<4?2:3));if(!k.p)k.p=M.foto(soloC(a));k.stella=nc(b);k.fatti=0;IN({x:`${k.n===1?'Un salto':k.n+' salti'}.`});return tutto()}
+  let c;do c=nc(Math.random()*64|0);while(c===k.c);k.c=c;if(k.tipo==='nome'){const i=ic(c),V=[nc(63-i),nc(i^7),nc(i^56),nc((i&7)*8+(i>>3)),nc(i&7?i-1:i+1),nc(i>7?i-8:i+8),nc((i&7)<7?i+1:i-1)].filter((x,j,a)=>x!==c&&a.indexOf(x)===j).sort(()=>Math.random()-.5).slice(0,3);k.op=[c,...V].sort();QI().segni=[c]}IN({nulla:1});tutto()}
+function diNome(o){const k=K;if(!k.on)return;if(o===k.c){k.punti++;nuovaCasa()}else{k.sb++;IN({fb:o+' no: era '+k.c+'.',tono:'no',nulla:1});const c=k.c;k.op=[];tutto();setTimeout(()=>{if(K===k&&k.on&&k.c===c)nuovaCasa()},900)}}
+const COO={ora:()=>K.p||VUOTA,girata:()=>K.nera,ultima:()=>null,mosse:p=>p.leg,puoi:()=>K.on&&K.tipo==='cavallo',stelle:()=>K.stella?[K.stella]:[],bloccato(){},
+  muovi(u){const k=K,a=u.slice(2,4);k.p=M.foto(soloC(ic(a)));k.fatti++;sel=-1;if(a===k.stella){const bene=k.fatti<=k.n;if(bene)k.punti++;else k.sb++;nuovaCasa();if(!bene){QI().N.fb='Si poteva in meno salti.';QI().N.tono='no';tutto()}}else tutto(true)},
+  tocco(i){if(K.tipo==='cavallo')return false;if(!K.on||K.tipo==='nome')return true;if(nc(i)===K.c){K.punti++;QI().segni=[];nuovaCasa()}else{K.sb++;QI().segni=[nc(i)];disegna()}return true},
+  testa:()=>{const s=el('span','',K.on?Math.max(0,Math.ceil((K.fine-Date.now())/1000)):String(K.s));s.id='conto';return titolo(ESC[K.tipo][0],K.on?K.punti+(K.punti===1?' giusta':' giuste'):K.tipo==='trova'?'Dal lato '+(K.nera?'nero':'bianco'):'',s,esciZ)},piede:()=>K.on&&K.tipo==='trova'?el('div','bersaglio',K.c):stato('Il maestro'),barra:()=>K.on&&K.tipo==='nome'?(K.op||[]).map(o=>[o,0,()=>diNome(o),0,'sc']):[],spunti:()=>[],fen:()=>INIZIO,fatti:async()=>'Esercizio sulle coordinate della scacchiera: colonne da a ad h, righe da 1 a 8.'};
+const VUOTA={b:Array(64).fill(''),leg:[],w:true,sc:false,re:-1,fen:'8/8/8/8/8/8/8/8 w - - 0 1',fine:''};
+
+// ---- le pagine
+function pagProblemi(){const i=el('div','invito'),f=el('div','foglio'),q=el('div','sez'),R=daRif(),n=prog.risolti||0,T_=prog.temi||{},fs=prog.fascia||'';if(!altriP)tuttiP().then(()=>{if(altriP&&ctx==='impara'&&!qui()&&dentro==='problemi')tutto()});
+  const debole=Object.entries(T_).filter(([t,[g,n]])=>TEMI[t]&&n>4&&g/n<.7&&PROB.filter(x=>x.t.includes(t)).length>7).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1])[0];
+  i.append(el('h2','',n?'Livello '+prog.pr:'Trova la mossa che vince'),el('p','',(fs?`Hai scelto quelli ${FASCE[fs].toLowerCase()}.`:'Te li scelgo su misura: se li risolvi diventano più difficili.')+(debole?` Quello che ti riesce meno: ${nomeT(debole[0])}.`:'')),bott(n?'Continua':'Comincia',()=>apriProb('prob'),'pieno'));
+  const g=el('div','gettoni');for(const k in FASCE){const b=bott(FASCE[k],()=>{prog.fascia=k;salva();tutto()});b.setAttribute('aria-pressed',k===fs);g.append(b)}q.append(el('h2','','Quanto difficili'),g);
+  if(R.length)q.append(el('h2','capt','Da rifare'),rigaI('ric',R.length===1?'Un problema sbagliato':R.length+' problemi sbagliati','Tornano finché non ti riescono tre volte','',()=>apriProb('rifai')));
+  for(const[t,L_]of GRUPPIT){const V=L_.map(k=>[k,PROB.filter(x=>x.t.includes(k)).length]).filter(([,n])=>n>5);q.append(el('h2','capt',t),...V.map(([k,m])=>{const[a,b]=T_[k]||[0,0];return rigaI(TEMI[k][1],TEMI[k][0],b>2?`Al primo colpo ${a} su ${b}`:TEMI[k][2],String(m),()=>apriProb('prob',{tema:k}))}))}
+  f.append(q);return[testaP('Problemi',()=>entraIn('')),i,f]}
+const pagina3=(t,x,R)=>{const i=el('div','invito'),f=el('div','foglio'),q=el('div','sez');i.append(el('p','',x));q.append(...R.map(([ic_,a,b,r,v])=>rigaI(ic_,a,b,r?'Record '+r:'',v)));f.append(q);return[testaP(t,()=>entraIn('')),i,f]};
+const pagCorsa=()=>pagina3('Corsa a tempo','Si parte facile e si sale. Al terzo errore finisce: quelli sbagliati li ritrovi fra i problemi da rifare.',[['tempo','Tre minuti','Per svegliarsi',recordC(3),()=>apriProb('corsa',{min:3})],['tempo','Cinque minuti','Con un po’ di respiro',recordC(5),()=>apriProb('corsa',{min:5})],['mirino','Senza tempo','Conta solo non sbagliare',recordC(0),()=>apriProb('corsa',{min:0})]]);
+const pagCoord=()=>{const c=prog.coord;return pagina3('Coordinate','Chi sa i nomi delle case a colpo d’occhio legge le partite e vede le mosse più in fretta.',[['K','Trova la casa, dal lato bianco','Ti do il nome, tu la tocchi',c.w,()=>apriCoord('trova')],['k','Trova la casa, dal lato nero','Le stesse case, viste dall’altra parte',c.b,()=>apriCoord('trova',true)],['P','Che casa è?','La vedi accesa, ne dici il nome',c.nome,()=>apriCoord('nome')],['N','I salti del cavallo','La strada più breve fino alla stella',c.cavallo,()=>apriCoord('cavallo')]])};
 
 // ---------- le aperture: il catalogo completo, la spiegazione mossa per mossa, la prova a memoria e il ripasso
 // il catalogo (libro/aperture.json, lo scrive libro.js) si legge la prima volta che serve. LB.rad è l'albero delle mosse, LB.per trova un nome dalla posizione
@@ -4188,6 +4246,9 @@ const APE={ora:()=>O.pp[O.i],girata:()=>O.nera!==!!O.giri,ultima:()=>O.pp[O.i].u
   testa(){const n=nomeO(O.prova?{...O,i:O.ms.length}:O),m=bott(null,menuO,'','altro');m.setAttribute('aria-label','Altro');return titolo(n.t,O.prova?'A memoria, col '+(O.nera?'nero':'bianco'):n.d,m,chiudiO)},
   barra(){const o=O,va=i=>{regiaFerma();zittaVoce();o.i=i;o.tutte=false;notaO();tutto(true)};return o.prova?[['Indizio','aiuto',()=>{o.sb++;QI().frecce=[[o.ms[o.i],'si']];disegna()},!APE.puoi(),'pr'],['Riguarda',0,riguardaO,0,'sc'],['Ricomincia','ric',()=>provaO(),0,'tondo']]:[['Mossa precedente','su',()=>va(o.i-1),!o.i,'tondo'],tastoPlay(()=>regiaParti(sceneO(o),o.i>=o.ms.length?0:o.i?o.i+1:0)),['Mossa successiva','giu',()=>va(o.i+1),o.i>=o.ms.length,'tondo'],Reg.on&&!Reg.ferma?[String(Reg.vel).replace('.',',')+'×',0,velocita,0,'sc vel_']:['Provala',0,()=>provaO(),o.ms.length<3,'sc']]},
   spunti:()=>O.prova?[]:['Che piano ho dopo?'],fen:()=>O.pp[O.i].fen,async fatti(){const n=nomeO(O),p=O.pp[O.i],a=p.fine?null:await analisi(O.ms.slice(0,O.i));return`Chi impara studia l’apertura «${n.t}», ${n.d}, col ${O.nera?'nero':'bianco'}.\nLinea completa: ${elenco(O.pp,O.ms.length)}\nMosse giocate finora: ${elenco(O.pp,O.i)||'nessuna'}\n`+await quadroPos(p,a)}};
+
+// sulla scacchiera libera: come si chiama quello che si sta giocando
+const nomeL=a=>{if(LB.stato!=='si'){if(LB.stato!=='no')catalogo().then(()=>{if(A===a&&LB.stato==='si')tutto()});return''}const pp=a.ramo?a.ramo.pp:[];for(let i=pp.length-1;i>0;i--){const z=LB.per.get(improntaP(pp[i].fen));if(z&&z.r)return nomeR(z.r)}return''};
 
 // ---- le pagine: la ricerca, quelle spiegate, le tue, e tutte per famiglia
 const aperteA=new Set(['b']),semplice=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'");let cercato='';
@@ -4268,7 +4329,7 @@ function piedeG(){const q=[],p=F.gioca.ora(),mia=tocc()&&(S.mode==='0'||PART().w
 // nel carattere dei titoli + e - sono fili: si scrivono con quello del testo
 const conSegni=(e,t)=>{tip(t).split(/([+#=-])/).forEach((x,i)=>e.append(i%2?el('span','sg',x):x));return e};
 function capoG(tit,N){const d=el('div','capo'),h=conSegni(el('p','giud'+(tit.length<15?' breve':'')+(N.tono?' '+N.tono:'')),tit),s=A.i&&!A.fin&&!A.prova&&!A.ramo;if(s&&SEGNI[N.v])h.append(el('span','segno'+(MALE.test(N.v)?' male':''),SEGNI[N.v]));d.append(h);if(s&&A.val[A.i]!=null){const[t,c]=chiSta(A.val[A.i],A.g,A.pp[A.i].fine);d.append(el('span','sta '+c,t))}return d}
-function testaAG(){const a=A,gira=['Gira la scacchiera','flip',()=>{a.flip=!a.flip;tutto()}],scelte=['Impostazioni','imposta',apriImp];if(a.libera)return insegna('Scacchiera libera','',null,esciA);
+function testaAG(){const a=A,gira=['Gira la scacchiera','flip',()=>{a.flip=!a.flip;tutto()}],scelte=['Impostazioni','imposta',apriImp];if(a.libera)return insegna('Scacchiera libera',nomeL(a),null,esciA);
   if(a.prova)return insegna('Trova di meglio','Al posto di '+a.pp[a.prova.n+1].san,null,()=>vaiI(a.prova.n+1));
   if(a.ramo)return insegna('Una variante','Dopo '+(a.ramo.da?num(a.ramo.da-1)+a.pp[a.ramo.da].san:'l’inizio'),null,()=>vaiI(a.i),()=>menu([gira,scelte]));if(a.tab==='motore')return insegna('Analisi del motore','',null,()=>scheda('commento'),()=>menu([gira,scelte]));
   const chiede_=parlo()&&a.i&&!a.fin&&quartoA(a)[0]!=='Chiedi';
@@ -4388,7 +4449,8 @@ function salva(){try{localStorage.setItem('scacchi',JSON.stringify(snap()))}catc
   const stato=p.fine?esito(p):altrui(p)?(S.mode==='k'?'Tocca a Claude: scrivi «tocca a te» in chat':'Muove l’avversario'):'Muove il '+(p.w?'bianco':'nero');
   const doc={nv:3,id:S.id,mosse:S.mosse,me:S.me,flip:S.flip,commento:S.say,chi:S.who,fen:p.fen,stato,legali:p.leg.map(m=>m.u),note:S.note};for(const k of PREF)doc[k]=S[k];const j=JSON.stringify(doc);if(j!==inviato){inviato=j;scriviDoc(j)}
   const f=JSON.stringify(prog);if(f!==inviatoP){const primo=!inviatoP;inviatoP=f;if(!primo||Object.keys(prog.fatte).length)db.doc('maestro/progressi').set(JSON.parse(f)).catch(()=>{})}}
-const unisci=(a,b)=>({...a,...b,fatte:{...a.fatte,...b.fatte},coord:{w:Math.max(a.coord?.w||0,b.coord?.w||0),b:Math.max(a.coord?.b||0,b.coord?.b||0)},corsa:Math.max(a.corsa||0,b.corsa||0),studi:{...a.studi,...b.studi},rip:{...a.rip,...b.rip},ripresi:{...a.ripresi,...b.ripresi},visti:b.visti&&b.visti.length?b.visti:a.visti||[]});
+const maxK=(a={},b={})=>{const o={...a};for(const k in b)o[k]=Math.max(o[k]||0,b[k]||0);return o},piuT=(a={},b={})=>{const o={...a};for(const k in b)if(!o[k]||b[k][1]>=o[k][1])o[k]=b[k];return o};
+const unisci=(a,b)=>({...a,...b,fatte:{...a.fatte,...b.fatte},coord:maxK(a.coord,b.coord),corse:maxK(a.corse,b.corse),temi:piuT(a.temi,b.temi),rifai:{...a.rifai,...b.rifai},corsa:Math.max(a.corsa||0,b.corsa||0),studi:{...a.studi,...b.studi},rip:{...a.rip,...b.rip},ripresi:{...a.ripresi,...b.ripresi},visti:b.visti&&b.visti.length?b.visti:a.visti||[]});
 function carica(d){ // legge anche i salvataggi delle versioni di prima
   const ms=(d.mosse||d.moves||[]).map(m=>typeof m==='string'?m:nc(m.f)+nc(m.t)+(m.pr||'')),p=M.partita(INIZIO,ms);if(!p)return;let mode=String(d.mode??NUOVO.mode);if(mode==='c'||mode==='x')mode=NUOVO.mode;const note={};for(const k in d.note||{}){const n={...d.note[k]};if(n.v==='bella')n.v='ottima';if(TIPI[n.v])note[k]=n}
   const q={},gia=S;for(const k of PREF)if(d[k]!==undefined)q[k]=d[k];S={...NUOVO,...q,id:d.id||(ms.length?impronta(ms.join('')+mode):''),mosse:ms,mode:AVV[mode]||mode==='0'?mode:'2',me:d.me==='b'?'b':'w',flip:!!d.flip,say:d.say||d.commento||'',who:d.who||d.chi||'',note};S.aspetto=buono(S.aspetto);S.mix=S.mix?buono(S.mix):null;if(!d.stile){S.mix=gia.mix||S.mix||(d.aspetto&&!puro(S.aspetto)?S.aspetto:null);S.aspetto=buono(gia.aspetto)}if(!(d.stile>1)){S.aspetto=comune(S.aspetto);S.mix=comune(S.mix)}S.stile=2;P=p}

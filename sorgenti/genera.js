@@ -11,6 +11,7 @@ const sf=(fen,nodi,n)=>new Promise(r=>{const v=[];cb=l=>{const m=/ multipv (\d+)
 const cp=l=>l.m?(l.m>0?2000:-2000):l.p,prob=l=>l.m?(l.m>0?1:-1):2/(1+Math.exp(-.00368*l.p))-1;
 // una mossa sola: la seconda scelta non vince, o non dà matto
 const unica=(a,b)=>!b||(a.m>0?!(b.m>0):prob(a)>.48&&prob(a)-prob(b)>.42&&prob(b)<.3);
+const m0_=(p,a)=>{const m=p.leg.find(q=>q.u===a.u);return!a.m&&m&&m.c&&M.guadagno(p.fen,a.u)>=250};
 async function linea(fen){const s=[];let f=fen,matto=0;for(let k=0;k<6;k++){const[a,b]=await sf(f,k?160000:260000,2);if(!a||!unica(a,b)||matto&&!(a.m>0))break;if(!k)matto=a.m>0?a.m:0;s.push(a.u);const d=M.dopo(f,a.u);if(!d)return null;if(d.fine){if(d.fine!=='matto')return null;return{s,matto,poi:[]}}
     const[r]=await sf(d.fen,120000,1);if(!r)break;const e=M.dopo(d.fen,r.u);if(!e||e.fine)break;s.push(r.u);f=e.fen}
   if(s.length%2===0)s.pop();if(!s.length||matto&&s.length<matto*2-1)return null;
@@ -27,6 +28,7 @@ function temi(fen,s,matto,prec,poi){const t=[],L=[];let f=fen;for(const u of[...
     const era=pos,m=era.leg.find(q=>q.u===u);if(!m)break;pos=M.dopo(era.fen,u);n++;if(!pos||pos.fine)break;
     const[a,b]=await sf(pos.fen,12000,2);if(!a)break;persa=Math.abs(cp(a))>650?persa+1:0;if(persa>9)break;if(!unica(a,b)||pos.leg.length<5||n-ultimo<3||trovati>3)continue;
     if(m.c&&a.u.slice(2,4)===u.slice(2,4)&&!a.m)continue; // semplice ripresa
+    if(m0_(pos,a)&&Math.random()<.88)continue; // un pezzo in presa: ne bastano pochi
     const k=pos.fen.split(' ').slice(0,2).join();if(visti.has(k))continue;const l=await linea(pos.fen);if(!l)continue;visti.add(k);const T=temi(pos.fen,l.s,l.matto,u,l.poi);
     // quanto deve cercare il motore, partendo da zero, per vederla
     let d=8.5;for(const[no,x]of[[60,2],[250,3],[1000,4],[4000,5.5],[16000,7]]){dico('ucinewgame');const[c]=await sf(pos.fen,no,1);if(c&&c.u===l.s[0]){d=x;break}}

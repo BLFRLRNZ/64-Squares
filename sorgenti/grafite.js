@@ -48,7 +48,7 @@ function piedeG(){const q=[],p=F.gioca.ora(),mia=tocc()&&(S.mode==='0'||PART().w
 // nel carattere dei titoli + e - sono fili: si scrivono con quello del testo
 const conSegni=(e,t)=>{tip(t).split(/([+#=-])/).forEach((x,i)=>e.append(i%2?el('span','sg',x):x));return e};
 function capoG(tit,N){const d=el('div','capo'),h=conSegni(el('p','giud'+(tit.length<15?' breve':'')+(N.tono?' '+N.tono:'')),tit),s=A.i&&!A.fin&&!A.prova&&!A.ramo;if(s&&SEGNI[N.v])h.append(el('span','segno'+(MALE.test(N.v)?' male':''),SEGNI[N.v]));d.append(h);if(s&&A.val[A.i]!=null){const[t,c]=chiSta(A.val[A.i],A.g,A.pp[A.i].fine);d.append(el('span','sta '+c,t))}return d}
-function testaAG(){const a=A,gira=['Gira la scacchiera','flip',()=>{a.flip=!a.flip;tutto()}],scelte=['Impostazioni','imposta',apriImp];if(a.libera)return insegna('Scacchiera libera','',null,esciA);
+function testaAG(){const a=A,gira=['Gira la scacchiera','flip',()=>{a.flip=!a.flip;tutto()}],scelte=['Impostazioni','imposta',apriImp];if(a.libera)return insegna('Scacchiera libera',nomeL(a),null,esciA);
   if(a.prova)return insegna('Trova di meglio','Al posto di '+a.pp[a.prova.n+1].san,null,()=>vaiI(a.prova.n+1));
   if(a.ramo)return insegna('Una variante','Dopo '+(a.ramo.da?num(a.ramo.da-1)+a.pp[a.ramo.da].san:'l’inizio'),null,()=>vaiI(a.i),()=>menu([gira,scelte]));if(a.tab==='motore')return insegna('Analisi del motore','',null,()=>scheda('commento'),()=>menu([gira,scelte]));
   const chiede_=parlo()&&a.i&&!a.fin&&quartoA(a)[0]!=='Chiedi';

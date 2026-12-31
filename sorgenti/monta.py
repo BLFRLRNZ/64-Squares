@@ -7,15 +7,16 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='1.6','31 dicembre 2026'
+NUMERO,DATA='1.7','31 dicembre 2026'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
 cerca="Gioco degli scacchi in italiano con un maestro che parla. Si gioca contro Claude, contro il computer o in due; le partite finite ripartono da sole dalla prima mossa e vengono commentate mossa per mossa. C'è l'analisi con Stockfish 19, con precisione, tipi di mossa e aperture, e un corso con lezioni, problemi, corsa a tempo e coordinate. Ogni partita finita ha un titolo e un disegno preso dal suo momento più importante. Lo stile è Grafite, con pezzi incisi a tratto su carta; dall'aspetto si possono mischiare sfondo, scacchiera, pezzi, caratteri e andamento di altri tre stili, Intarsio, Orizzonte e Manifesto."
 dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa.'
+QUANTIP=f"{r('problemi.js').count(chr(10))-1+(len(json.load(open('../libro/problemi.json'))['righe']) if os.path.exists('../libro/problemi.json') else 0):,}".replace(',','.')
 js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js'])
-parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','gioca.js','analisi.js','impara.js','repertorio.js','grafite.js','aspetto.js','avvio.js']
-app=lambda fuori:''.join(r(f) for f in(parti[:-1]+['fuori.js']+parti[-1:] if fuori else parti))
+parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','gioca.js','analisi.js','impara.js','allenati.js','repertorio.js','grafite.js','aspetto.js','avvio.js']
+app=lambda fuori:''.join(r(f) for f in(parti[:-1]+['fuori.js']+parti[-1:] if fuori else parti)).replace('%QUANTIP%',QUANTIP)
 DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i')
 pz=''.join('[data-pezzi='+s+']{'+''.join(f'--{c}{k}:url(img/{DIS[s]}-{c}{k}.webp);' for c in'wb' for k in'kqrbnp')+'}' if s!='primi' else '[data-pezzi=primi]{'+''.join(f'--{c}{k}:var(--primi-{c}{k});' for c in'wb' for k in'kqrbnp')+'}' for s in ['bosso','porcellana','sagome','primi','incisi'])+''.join(f'.pz.{c}{k}{{background-image:var(--{c}{k})}}' for c in'wb' for k in'kqrbnp')
 css=(r('stile.css')+r('grafite.css')+r('colori.css')).replace('/*PEZZI*/',pz)

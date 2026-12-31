@@ -64,6 +64,9 @@ const APE={ora:()=>O.pp[O.i],girata:()=>O.nera!==!!O.giri,ultima:()=>O.pp[O.i].u
   barra(){const o=O,va=i=>{regiaFerma();zittaVoce();o.i=i;o.tutte=false;notaO();tutto(true)};return o.prova?[['Indizio','aiuto',()=>{o.sb++;QI().frecce=[[o.ms[o.i],'si']];disegna()},!APE.puoi(),'pr'],['Riguarda',0,riguardaO,0,'sc'],['Ricomincia','ric',()=>provaO(),0,'tondo']]:[['Mossa precedente','su',()=>va(o.i-1),!o.i,'tondo'],tastoPlay(()=>regiaParti(sceneO(o),o.i>=o.ms.length?0:o.i?o.i+1:0)),['Mossa successiva','giu',()=>va(o.i+1),o.i>=o.ms.length,'tondo'],Reg.on&&!Reg.ferma?[String(Reg.vel).replace('.',',')+'×',0,velocita,0,'sc vel_']:['Provala',0,()=>provaO(),o.ms.length<3,'sc']]},
   spunti:()=>O.prova?[]:['Che piano ho dopo?'],fen:()=>O.pp[O.i].fen,async fatti(){const n=nomeO(O),p=O.pp[O.i],a=p.fine?null:await analisi(O.ms.slice(0,O.i));return`Chi impara studia l’apertura «${n.t}», ${n.d}, col ${O.nera?'nero':'bianco'}.\nLinea completa: ${elenco(O.pp,O.ms.length)}\nMosse giocate finora: ${elenco(O.pp,O.i)||'nessuna'}\n`+await quadroPos(p,a)}};
 
+// sulla scacchiera libera: come si chiama quello che si sta giocando
+const nomeL=a=>{if(LB.stato!=='si'){if(LB.stato!=='no')catalogo().then(()=>{if(A===a&&LB.stato==='si')tutto()});return''}const pp=a.ramo?a.ramo.pp:[];for(let i=pp.length-1;i>0;i--){const z=LB.per.get(improntaP(pp[i].fen));if(z&&z.r)return nomeR(z.r)}return''};
+
 // ---- le pagine: la ricerca, quelle spiegate, le tue, e tutte per famiglia
 const aperteA=new Set(['b']),semplice=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'");let cercato='';
 // un elenco che si riempie solo quando lo si apre
