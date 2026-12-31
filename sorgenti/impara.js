@@ -41,7 +41,7 @@ const LEZ={ora:()=>L.p,girata:()=>L.nera,ultima:()=>L.ult,mosse:p=>L.pz>=0?p.leg
 const qui=()=>L?LEZ:Z?PRO:K?COO:O?APE:Gg?GIG:null;
 F.impara={pagina:()=>!qui(),chiudi(){dentro='';chiudiI()},entra(){dentro=''},ora:()=>qui().ora(),girata:()=>qui().girata(),ultima:()=>qui().ultima(),mosse:p=>qui().mosse(p),puoi:()=>qui().puoi(),muovi:u=>qui().muovi(u),stelle:()=>qui().stelle?qui().stelle():[],tocco:i=>qui().tocco?qui().tocco(i):false,bloccato:t=>qui().bloccato(t),
   testa:()=>qui().testa(),piede:()=>qui().piede?qui().piede():stato('Il maestro'),barra:()=>qui().barra(),quadro:()=>null,spunti:()=>qui().spunti(),riserbo:()=>' Se l’esercizio non è ancora risolto non rivelare la soluzione, a meno che la domanda la chieda in modo esplicito: dai un indizio.',fenProva:()=>qui().fen(),fatti:()=>qui().fatti(),
-  elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():/^fam:/.test(dentro)&&LB.stato==='si'?pagFamiglia(LB.fam[dentro.slice(4)]):dentro==='problemi'?pagProblemi():dentro==='corsa'?pagCorsa():dentro==='coordinate'?pagCoord():pagImparaG(),
+  elenco:()=>dentro==='lezioni'?pagLezioni():dentro==='aperture'?pagAperture():/^fam:/.test(dentro)&&LB.stato==='si'?pagFamiglia(LB.fam[dentro.slice(4)]):dentro==='problemi'?pagProblemi():dentro==='corsa'?pagCorsa():dentro==='coordinate'?pagCoord():/^chi:/.test(dentro)?pagChi(dentro.slice(4)):pagImparaG(),
   conBarra:()=>!!qui().conBarra&&qui().conBarra(),val:()=>qui().val?qui().val():null};
 let dentro='';const entraIn=d=>{if(d!=='aperture'||!/^fam/.test(dentro))cercato='';dentro=d;tutto();scrollTo(0,0)};
 // negli elenchi e nelle finestre i pezzi sono sempre quelli incisi: fanno parte delle pagine disegnate, non della scacchiera

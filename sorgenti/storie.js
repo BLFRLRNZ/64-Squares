@@ -3,11 +3,12 @@
 //   nel testo ogni | è una mossa che si gioca quando la voce arriva lì. a: le mosse fino a quella scorrono mentre la voce parla
 //   v una variante da far vedere; f le mosse da accendere; prima e dopo sono silenzi, in millesimi; n è la scena in cui si dice il nome
 //   q si ferma e chiede la mossa: ok quella giusta, no la risposta alle altre, secondo la casa da cui partono
+// g la persona, in gente.js: la prima storia di ognuno la fa scoprire, le altre si trovano nella sua pagina, dopo.
 // chi, dove e avv si leggono quando il nome si sa; ruba è che cosa imparare; poi la lezione (lez) o l'apertura (ap) da cui continuare; fig il disegno
 // I fatti vengono da: Winter (chesshistory.com), Brady, Edge, Averbakh, Sports Illustrated 1960, ChessBase. Niente frasi inventate: quello che
 // non è certo si racconta come incerto. I giudizi sulle mosse li ha controllati Stockfish 19
 const STORIE=[
-{id:'tredici',t:'Tredici',d:'Una sera d’ottobre, un caldo fuori stagione. Chi ha il nero non ha ancora vinto una partita.',c:'b',
+{id:'tredici',g:'fischer',t:'Tredici',d:'Una sera d’ottobre, un caldo fuori stagione. Chi ha il nero non ha ancora vinto una partita.',c:'b',
  chi:'Bobby Fischer',dove:'New York, 1956',avv:'contro Donald Byrne',ruba:'Se il re avversario è rimasto al centro, i pezzi attivi possono valere più della donna.',poi:['Ritrova il colpo','lez','fischer'],fig:{k:'p',w:false},
  m:'g1f3g8f6c2c4g7g6b1c3f8g7d2d4e8g8c1f4d7d5d1b3d5c4b3c4c7c6e2e4b8d7a1d1d7b6c4c5c8g4f4g5b6a4c5a3a4c3b2c3f6e4g5e7d8b6f1c4e4c3e7c5f8e8e1f1g4e6c5b6e6c4f1g1c3e2g1f1e2d4f1g1d4e2g1f1e2c3f1g1a7b6a3b4a8a4b4b6c3d1h2h3a4a2g1h2d1f2h1e1e8e1b6d8g7f8f3e1c4d5e1f3f2e4d8b8b7b5h3h4h7h5f3e5g8g7h2g1f8c5g1f1e4g3f1e1c5b4e1d1d5b3d1c1g3e2c1b1e2c3b1c1a2c2',
  r:[
@@ -40,7 +41,7 @@ const STORIE=[
  [82,'Sedici anni più tardi sarà campione del mondo. Poi sparirà, e per vent’anni non giocherà più una partita ufficiale.',{dopo:300}],
  [82,'È morto a Reykjavik, nella città dove aveva vinto il titolo. Aveva sessantaquattro anni. Tanti quante le case di una scacchiera.',{dopo:1100}],
  [82,'Si chiamava Robert James Fischer. Per tutti, Bobby.',{n:1,dopo:600}]]},
-{id:'spalle',t:'Di spalle',d:'Un palco a teatro, tre uomini, una scacchiera. Uno dei tre non vede lo spettacolo.',c:'w',
+{id:'spalle',g:'morphy',t:'Di spalle',d:'Un palco a teatro, tre uomini, una scacchiera. Uno dei tre non vede lo spettacolo.',c:'w',
  chi:'Paul Morphy',dove:'Parigi, 1858',avv:'contro il duca di Brunswick e il conte Isouard',ruba:'Porta fuori tutti i pezzi, e apri le strade prima che l’altro abbia finito di svegliare i suoi.',poi:['Rifai il finale','lez','opera'],fig:{k:'q',w:true,giu:true},
  m:'e2e4e7e5g1f3d7d6d2d4c8g4d4e5g4f3d1f3d6e5f1c4g8f6f3b3d8e7b1c3c7c6c1g5b7b5c3b5c6b5c4b5b8d7e1c1a8d8d1d7d8d7h1d1e7e6b5d7f6d7b3b8d7b8d1d8',
  r:[
@@ -70,7 +71,7 @@ const STORIE=[
  [33,'In quei mesi l’americano batté tutti i grandi d’Europa che accettarono di sfidarlo. Era il più forte del mondo. Poi tornò a casa, e smise.',{dopo:400}],
  [33,'Voleva fare l’avvocato. Aprì uno studio, ma chi entrava voleva parlare di scacchi. Così voltò le spalle anche a quelli, e non tornò più indietro.',{dopo:900}],
  [33,'Lo chiamarono l’orgoglio e il dolore degli scacchi. Il suo nome era Paul Morphy.',{n:1,dopo:600}]]},
-{id:'rumore',t:'Rumore',d:'Un teatro pieno, e un campione che si è allenato per anni a non sentire niente.',c:'b',
+{id:'rumore',g:'tal',t:'Rumore',d:'Un teatro pieno, e un campione che si è allenato per anni a non sentire niente.',c:'b',
  chi:'Michail Tal',dove:'Mosca, 1960',avv:'contro Michail Botvinnik',ruba:'Quando stanno per ricacciarti indietro, cerca la mossa che fa domande. Chi deve rispondere ha anche l’orologio contro.',poi:['Studia la sua apertura','ap','estindiana'],fig:{k:'n',w:false},
  m:'c2c4g8f6g1f3g7g6g2g3f8g7f1g2e8g8d2d4d7d6b1c3b8d7e1g1e7e5e2e4c7c6h2h3d8b6d4d5c6d5c4d5d7c5f3e1c8d7e1d3c5d3d1d3f8c8a1b1f6h5c1e3b6b4d3e2c8c4f1c1a8c8g1h2f7f5e4f5d7f5b1a1h5f4g3f4e5f4e3d2b4b2a1b1f4f3b1b2f3e2b2b3c4d4d2e1g7e5h2g1e5f4c3e2c8c1e2d4c1e1g2f1f5e4d4e2f4e5f2f4e5f6b3b7e4d5b7c7d5a2c7a7a2c4a7a8g8f7a8a7f7e6a7a3d6d5g1f2f6h4f2g2e6d6e2g3h4g3f1c4d5c4g2g3d6d5a3a7c4c3a7c7d5d4',
  r:[
