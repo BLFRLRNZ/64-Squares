@@ -401,7 +401,7 @@ create function public.forza(g uuid, t text, out elo double precision, out rd do
 declare fila constant text[] := array['bullet','blitz','rapida','classica','libera','giornaliera']; suo text;
 begin
   select s.elo, sqrt(s.rd * s.rd + 100 * extract(epoch from now() - s.quando) / 86400), s.tipo into elo, rd, suo from public.punteggi s where s.chi = g order by abs(array_position(fila, s.tipo) - array_position(fila, t)), s.rd limit 1;
-  if not found then select coalesce(q.livello, 800), 350 into elo, rd from public.giocatori q where q.id = g;
+  if not found then select coalesce(q.livello, 800), 250 into elo, rd from public.giocatori q where q.id = g;
   elsif suo <> t then rd := greatest(rd, 200); end if;
   rd := least(350, rd);
 end $$;

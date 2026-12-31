@@ -16,7 +16,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 - **Sfidare un amico a distanza.** Si cerca per nome, o si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. Durante la partita il maestro tace; alla fine la riguarda con te.
 - **Scriversi e ricevere notifiche.** Con gli amici con cui si è giocato c'è una chat, e una notifica avvisa quando qualcuno sfida, scrive o muove, anche con l'app chiusa.
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
-- **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno, la sua precisione e una stima dell'abilità in punti Elo. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
+- **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno, la sua precisione e una stima dell'abilità in punti Elo, sulla scala di chess.com: confronta le mosse con quello che ci si aspetta da chi gioca. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
 - **Imparare**, con 80 lezioni, 715 problemi da scegliere per tema e difficoltà, tutte le aperture (3.865, di cui 48 spiegate mossa per mossa), i propri errori da rifare, la corsa a tempo e le coordinate.
 - **Cambiare aspetto**: quattro stili, e ogni parte si può prendere da uno diverso.
 
