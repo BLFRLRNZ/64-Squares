@@ -18,16 +18,16 @@ function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.no
 const sceneG=(g,da)=>{let fin=g.sc.findIndex((z,i)=>i>=da&&z.q);if(fin<0)fin=g.sc.length-1;return{fin,testo:async k=>{const z=g.sc[k];return z.x?{x:z.x,prima:z.prima||0,dopo:z.dopo||0}:{x:'',muta:true}},
   mostra(k,x){if(Gg!==g)return;const mossa=mostraG(g,k,x);if(ctx==='impara')tutto(mossa)},finita(){if(Gg===g)g.sc[fin].q?chiediG(g):fineG(g)}}};
 const raccontaG=(g,k)=>{spegniQ(g);if(!k){g.nome=g.sa;g.prese=0}regiaParti(sceneG(g,k),k)};
-let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=quota();daG=ctx==='impara'&&/^chi:/.test(dentro)?dentro:''}chiudiI();ctx='impara';casa=true;const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scorri(0,0);raccontaG(g,0)}
+let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=quota();daG=ctx==='impara'&&/^chi:/.test(dentro)?dentro:''}chiudiI();ctx='impara';casa=true;uso('storia',id);const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scorri(0,0);raccontaG(g,0)}
 function chiudiG(){const y=posG;chiudiI();dentro=daG;casa=true;tutto();scorri(0,y)}
 // ---- la domanda resta scritta finché non si risponde: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
 const spegniQ=g=>{if(g&&g.q){clearTimeout(g.q.t);g.q=null}},vediG=g=>['Fammela vedere',()=>raccontaG(g,g.i+1),1];
-function chiediG(g){const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:(g.sc[g.i].x.match(/[^.?!]+[.?!]+/g)||[g.sc[g.i].x]).slice(-2).join('').trim(),mot:'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}
+function chiediG(g){uso('storia-mossa','chiesta');const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:(g.sc[g.i].x.match(/[^.?!]+[.?!]+/g)||[g.sc[g.i].x]).slice(-2).join('').trim(),mot:'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}
 async function muoviG(u){const g=Gg,z=g.sc[g.i].q;clearTimeout(g.q.t);zittaVoce();
-  if(z.ok.includes(u)){if(!g.q.n)g.prese++;spegniQ(g);g.P=M.dopo(g.P.fen,u);g.u=u;IN({tit:'È proprio quella',tono:'si',nulla:1});tutto(true);const k=g.i+1;await aspetta(1000);if(Gg===g&&!Reg.on&&!g.q)raccontaG(g,k);return}
+  if(z.ok.includes(u)){if(!g.q.n)g.prese++;uso('storia-mossa',g.q.n?'dopo':'primo');spegniQ(g);g.P=M.dopo(g.P.fen,u);g.u=u;IN({tit:'È proprio quella',tono:'si',nulla:1});tutto(true);const k=g.i+1;await aspetta(1000);if(Gg===g&&!Reg.on&&!g.q)raccontaG(g,k);return}
   g.q.n++;const dice=k=>{const c=Object.keys(z.no).find(x=>x.split(' ').includes(k));return c&&z.no[c]},t=dice(u)||dice(u.slice(0,2))||z.no[''];IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
 // ---- la fine: chi era, che cosa rubargli, e da dove continuare
-function fineG(g){const s=g.s,P_=g.pp[g.pp.length-1];g.fine=g.nome=true;g.P=P_;g.u=P_.u;(prog.casa=prog.casa||{})[s.id]=1;const altra=dopoG(s.g),[t,che,id]=s.poi;
+function fineG(g){const s=g.s,P_=g.pp[g.pp.length-1];g.fine=g.nome=true;g.P=P_;g.u=P_.u;(prog.casa=prog.casa||{})[s.id]=1;uso('storia-fine',s.id);const altra=dopoG(s.g),[t,che,id]=s.poi;
   const Q=g.sc.filter(z=>z.q).length,n=g.prese;QI().frecce=[];IN({tit:chiG(s),...(n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{}),x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),['Il suo dossier',()=>apriChi(s.g,'dossier')],[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
 const primaG=(g,d)=>{for(let i=g.i+d;i>=0&&i<g.sc.length;i+=d)if(g.sc[i].x)return i;return-1};
 // avanti e indietro di una scena: se stava raccontando continua da lì, altrimenti si legge
@@ -47,9 +47,9 @@ function pagCasa(){const u=dopoG(),v=u||STORIE[0],i=el('div','invito'),f=el('div
   for(const s of primeG())f.append(rigaG(s,true));return[i,f]}
 // ---- la pagina di una persona: le sue partite e il suo dossier
 let faccia='partite';const letti=new Set();
-function apriChi(g,f='partite'){faccia=f;casa=true;ctx='impara';if(Gg)chiudiI();entraIn('chi:'+g)}
+function apriChi(g,f='partite'){if(f==='dossier')uso('dossier',g);faccia=f;casa=true;ctx='impara';if(Gg)chiudiI();entraIn('chi:'+g)}
 function pagChi(g){const p=GENTE.find(x=>x.id===g),c=el('div','copertina carta chi_'),t=el('div'),su=bott(null,()=>{casa=true;entraIn('')},'','su'),d=el('div','capitoli');su.setAttribute('aria-label','Torna a '+SERIE);t.append(el('h1','',p.n.replace(' ','\n')),el('p','',p.anni));c.append(disegno('chi-'+g,p.alt),su,t);
-  for(const[n,v]of[['Partite','partite'],['Dossier','dossier']]){const b=bott(n,()=>{if(faccia===v)return;faccia=v;tutto()});b.setAttribute('aria-pressed',faccia===v);d.append(b)}
+  for(const[n,v]of[['Partite','partite'],['Dossier','dossier']]){const b=bott(n,()=>{if(faccia===v)return;faccia=v;if(v==='dossier')uso('dossier',g);tutto()});b.setAttribute('aria-pressed',faccia===v);d.append(b)}
   return[c,d,...(faccia==='dossier'?[dossierDi(p)]:sueDi(p))]}
 function sueDi(p){const S_=sueG(p.id),u=S_.find(daS),v=u||S_[0],i=el('div','invito'),f=el('div','archivio modi');i.append(el('p','',p.invito),bott((u?'Ascolta':'Riascolta')+` «${v.t}»`,()=>apriG(v.id),'pieno'));for(const s of S_)f.append(rigaG(s));return[i,f]}
 // un testo con i rimandi: portano a una storia, a una persona già scoperta o a un'apertura

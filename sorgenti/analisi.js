@@ -105,7 +105,7 @@ async function completaMinacce(a){const t=a.turno=(a.turno||0)+1,via=()=>A!==a||
 
 // ---------- una partita sotto analisi
 const intera=a=>a.val.length===a.pp.length&&a.g.mosse.every((_,i)=>a.note[i]);
-function apriAnalisi(g,o={}){zitto();regiaFerma();zittaVoce();if(A)chiudiA();const pp=M.partita(INIZIO,g.mosse);if(!pp)return;const v=g.nv>=3;sel=-1;ctx='analisi';Object.assign(C.analisi,{frecce:[],segni:[],chat:[]});
+function apriAnalisi(g,o={}){zitto();regiaFerma();zittaVoce();if(A)chiudiA();const pp=M.partita(INIZIO,g.mosse);if(!pp)return;const v=g.nv>=3;sel=-1;ctx='analisi';if(o.libera)uso('libera');Object.assign(C.analisi,{frecce:[],segni:[],chat:[]});
   A={g,pp,ap:apertura(pp),i:0,fin:false,ramo:null,prova:null,tab:o.tab||'commento',note:v?{...g.note}:{},val:v&&g.val?[...g.val]:[],comm:{...(g.comm||{})},finale:g.finale||'',lez:g.lez||[],mot:v?g.mot||'':'',flip:g.me==='b',libera:!!o.libera,lin:null};
   if(g.mosse.length&&(!intera(A)||serveSF(A)))analizzaTutta(A);else if(g.mosse.length&&A.note&&g.mosse.some((_,i)=>A.note[i].tn===undefined))completaMinacce(A);if(g.mosse.length)commentaTutta(A);notaA();if(o.play)regiaParti(sceneA(A),0);else tutto();scorri(0,0)}
 // «indietro» da una partita: quella in corso torna in Gioca, la scacchiera libera torna in Impara, le altre nell'elenco
@@ -157,7 +157,7 @@ async function scriviFinale(a){const g=a.g,mie=g.mosse.map((_,i)=>i).filter(i=>m
 const PARTfine=a=>{const p=a.pp[a.pp.length-1];return a.g.come?a.g.come+'.':p.fine?esito(p,a.g.mode==='0'?'':a.g.me)+'.':a.g.ris?'Risultato: '+a.g.ris+'.':'La partita non è finita.'};
 const chiusura=a=>!daSolo()&&a.finale||intera(a)&&finisci(a).t||(()=>{const ko=a.g.mosse.map((_,i)=>i).filter(i=>mio(a,i)&&a.note[i]&&MALE.test(a.note[i].v)).sort((x,y)=>a.note[y].l-a.note[x].l)[0];return ko==null?'Nessun errore serio: bella partita.':`Il momento che ha pesato di più è stato alla mossa ${1+(ko>>1)}, con ${a.pp[ko+1].san}. ${a.note[ko].x} Meglio era ${a.note[ko].s}.`})();
 const nMosse=g=>{const n=Math.ceil(g.mosse.length/2);return n+(n===1?' mossa':' mosse')};
-const sceneA=a=>({fin:a.pp.length,async testo(k,vivo){const N=a.pp.length;if(k===0){await finche(()=>!vivo()||a.note[Math.min(3,N-2)],30000);if(daSolo()){nuovoRacconto(a);return a.R.apri(a.g.mode==='0'?'':chiE(a.g,a.g.me!=='w'))}return`Riguardiamo la partita. ${a.g.mode==='0'?'':`Hai giocato col ${a.g.me==='w'?'bianco':'nero'} contro ${chiE(a.g,a.g.me!=='w')}. `}Andiamo con calma, mossa per mossa.`}
+const sceneA=a=>(uso('rivista','*',1,a.g.id),{fin:a.pp.length,async testo(k,vivo){const N=a.pp.length;if(k===0){await finche(()=>!vivo()||a.note[Math.min(3,N-2)],30000);if(daSolo()){nuovoRacconto(a);return a.R.apri(a.g.mode==='0'?'':chiE(a.g,a.g.me!=='w'))}return`Riguardiamo la partita. ${a.g.mode==='0'?'':`Hai giocato col ${a.g.me==='w'?'bianco':'nero'} contro ${chiE(a.g,a.g.me!=='w')}. `}Andiamo con calma, mossa per mossa.`}
     if(k===N){await finche(()=>!vivo()||daSolo()&&intera(a)&&!a.manca||!daSolo()&&(a.finale||!a.scrive),15000);return chiusura(a)}const n=k-1;await finche(()=>!vivo()||a.note[n]&&(!a.manca||!daSolo()||a.note[n].tn!==undefined),60000);if(!a.note[n])return a.pp[k].san;
     if(!daSolo()&&!a.comm[n]&&a.scrive&&!a.guasto)await finche(()=>!vivo()||a.comm[n]||!a.scrive||a.guasto,FORTE.test(a.note[n].v)?16000:n<4?7000:4500);
     // da solo il maestro decide anche il ritmo: svelto sulle mosse ovvie, con un silenzio prima di quelle che contano

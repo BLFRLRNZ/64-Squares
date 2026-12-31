@@ -25,6 +25,8 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 
 Il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto, il paese e il punteggio Elo di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese, il suo Elo e se è online, e lo può sfidare. La foto resta per chi ci gioca, e uno sconosciuto si può bloccare. Le chat stanno solo sui telefoni: il server fa da postino, tiene un messaggio finché non è consegnato (al massimo due settimane) e poi lo cancella. Chi accende le notifiche lascia al server l'indirizzo a cui mandarle, e il loro testo viaggia cifrato fino al telefono. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
 
+Per sapere che cosa piace, l'app conta quante volte si aprono lezioni, storie, aperture, problemi e partite, per quanti minuti si usa, da che tipo di dispositivo, e con quale voce e quale aspetto. Al server arrivano solo somme: non c'è un nome, né un numero che dica chi è stato. Chi non vuole essere contato lo spegne dal Profilo, in «I tuoi dati».
+
 ## Metterla sul telefono
 
 - **iPhone e iPad**: aprila con Safari, tocca Condividi e poi «Aggiungi alla schermata Home».
@@ -34,7 +36,7 @@ Si apre a tutto schermo e funziona anche senza rete. La prima volta scarica Stoc
 
 ## Come è fatta
 
-L'app è una pagina sola, senza librerie. Un server serve soltanto per le partite a distanza: sta su Supabase, e il suo codice è in `sorgenti/server/`. `index.html`, `manifest.webmanifest` e `sw.js` li scrive `sorgenti/monta.py`: si cambiano i sorgenti, non quei tre file.
+L'app è una pagina sola, senza librerie. Un server serve soltanto per le partite a distanza e per i conti delle statistiche: sta su Supabase, e il suo codice è in `sorgenti/server/`. `index.html`, `manifest.webmanifest` e `sw.js` li scrive `sorgenti/monta.py`: si cambiano i sorgenti, non quei tre file.
 
 | Cartella | Che cosa contiene |
 |---|---|
@@ -43,6 +45,7 @@ L'app è una pagina sola, senza librerie. Un server serve soltanto per le partit
 | `libro/` | il catalogo delle aperture |
 | `img/`, `icone/`, `font/` | disegni, icone e caratteri |
 | `sf/` | Stockfish 19, diviso in pezzi da 8 MB |
+| `statistiche/` | un'app a parte, per chi fa 64 Squares: mostra i numeri, e si apre con un codice |
 | `voce/` | le voci del maestro: il motore che le fa parlare, i pezzi da scaricare (li rifà `sorgenti/voci.py`) e le anteprime |
 
 Per una versione nuova: cambia i file in `sorgenti/`, alza `NUMERO` e `DATA` in cima a `monta.py`, poi
@@ -52,7 +55,7 @@ python3 sorgenti/monta.py
 python3 sorgenti/prove/giro.py
 ```
 
-Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, e `prove/server.mjs`, che controlla l'arbitro.
+Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, e `prove/server.mjs`, che controlla l'arbitro. Per i conti ci sono `prove/conta.py` (il telefono) e `prove/conti.mjs` (il server).
 
 ## Parti di altri
 

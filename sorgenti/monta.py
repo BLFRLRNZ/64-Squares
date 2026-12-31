@@ -5,9 +5,9 @@
 #     presta la voce. Usa le stesse cartelle img, font, sf e voce, tranne voce/indice.json, che là ha gli indirizzi di Claude
 # A ogni versione nuova si cambiano NUMERO e DATA: si leggono in fondo alle Impostazioni.
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
-import json,re,os,hashlib
+import json,re,os,hashlib,subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='3.8','31 dicembre 2026'
+NUMERO,DATA='3.9','31 dicembre 2026'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
@@ -16,7 +16,7 @@ dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perch�
 QUANTIP=f"{r('problemi.js').count(chr(10))-1+(len(json.load(open('../libro/problemi.json'))['righe']) if os.path.exists('../libro/problemi.json') else 0):,}".replace(',','.')
 js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js','storie.js','gente.js'])
 parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','orologio.js','gioca.js','analisi.js','impara.js','allenati.js','repertorio.js','casa65.js','grafite.js','aspetto.js','avvio.js']
-solofuori=['fuori.js','rete.js','amico.js','trova.js','punti.js','chat.js','avvisi.js','profilo.js','benvenuto.js']
+solofuori=['fuori.js','rete.js','amico.js','trova.js','punti.js','chat.js','avvisi.js','profilo.js','benvenuto.js','conta.js']
 app=lambda fuori:''.join(r(f) for f in(parti[:-1]+solofuori+parti[-1:] if fuori else parti)).replace('%QUANTIP%',QUANTIP)
 DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i')
 pz=''.join('[data-pezzi='+s+']{'+''.join(f'--{c}{k}:url(img/{DIS[s]}-{c}{k}.webp);' for c in'wb' for k in'kqrbnp')+'}' if s!='primi' else '[data-pezzi=primi]{'+''.join(f'--{c}{k}:var(--primi-{c}{k});' for c in'wb' for k in'kqrbnp')+'}' for s in ['bosso','porcellana','sagome','primi','incisi'])+''.join(f'.pz.{c}{k}{{background-image:var(--{c}{k})}}' for c in'wb' for k in'kqrbnp')
@@ -62,4 +62,7 @@ via_=re.compile(r'^(sf/|voce/pezzi/|voce/.*\.(mp3|txt)$|font/.*\.txt$|icone/(sch
 F={f:hashlib.sha256(open('../'+f,'rb').read()).hexdigest()[:10] for f in['index.html','manifest.webmanifest',*(f for d in('icone','img','font','voce','libro') for f in tutti(d))] if not via_.search(f)}
 v=hashlib.sha256(json.dumps(F,sort_keys=True).encode()).hexdigest()[:8]
 scrivi('../sw.js',r('sw_modello.js').replace('__VERSIONE__',f'{NUMERO}-{v}').replace('__FILE__',json.dumps(F,separators=(',',':'))))
+# i nomi di lezioni, storie e aperture per la pagina delle statistiche (statistiche/, che è un'app a parte e non si monta). Serve node; se non c'è, restano quelli di prima
+try:print(subprocess.run(['node','nomi.mjs'],check=True,capture_output=True,text=True).stdout.strip())
+except Exception as e:print('ATTENZIONE, i nomi per le statistiche non sono aggiornati:',getattr(e,'stderr','') or e)
 print('senza rete:',len(F),'file',round(sum(os.path.getsize('../'+k) for k in F)/1e6,1),'MB')

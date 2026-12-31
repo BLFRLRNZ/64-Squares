@@ -3,14 +3,14 @@
 const TUTTE=CORSO.flatMap(c=>c.l.map(l=>({...l,cap:c.c}))),lezione=id=>TUTTE.find(l=>l.id===id),IN=n=>{C.impara.N=n;return n},QI=()=>C.impara;
 // una lezione aperta dalla fine di una partita, quando si esce, riporta a quella partita
 let dallaPartita=false;function esciL(){const p=dallaPartita&&!!A;dallaPartita=false;chiudiI();if(p){ctx='analisi';notaSe()}tutto();scorri(0,0)}
-function apri(id){zitto();regiaFerma();zittaVoce();dallaPartita=ctx==='analisi'&&!!A||!!L&&dallaPartita;chiudiI();ctx='impara';L={l:lezione(id)};passo(0);scorri(0,0)}
+function apri(id){zitto();regiaFerma();zittaVoce();dallaPartita=ctx==='analisi'&&!!A||!!L&&dallaPartita;chiudiI();ctx='impara';L={l:lezione(id)};uso('lezione',id);passo(0);scorri(0,0)}
 function chiudiI(){regiaFerma();if(K)clearInterval(K.t);if(Z&&Z.t)clearInterval(Z.t);spegniQ(Gg);L=Z=K=O=Gg=null;sel=-1;Object.assign(QI(),{N:{},frecce:[],segni:[],chat:[]})}
 function passo(k){zitto();zittaVoce();const l=L.l,q=l.p[k],p=M.foto(q.f);let da=-1;if(q.prendi||q.stelle)da=p.b.findIndex(x=>x&&x===x.toUpperCase()&&x!=='P');
   L={l,k,q,p,fen:q.f,j:0,n:0,pz:da,stelle:q.stelle?[...q.stelle]:[],fatto:!(q.s||q.prendi||q.stelle||q.gioca||q.q),fermo:false,ult:null,ind:0,fb:'',tono:'',nera:!!q.nera||!p.w&&!q.q};sel=-1;QI().frecce=(q.a||[]).map(u=>[u,'no']);QI().segni=q.k||[];testoLez();tutto();di(q.x)}
 function testoLez(){const q=L.q,ult=L.k===L.l.p.length-1;IN({x:q.x,fb:L.fb,tono:L.tono,b:[]});if(q.q&&!L.fatto){QI().N.quiz=1;QI().N.b=q.q.map(([t,ok,r])=>[t,()=>{if(ok)completa(r);else{nota(r,'no');tutto()}}])}
   const tl=TEMAL[L.l.id];const st=STORIE.find(s=>s.poi[2]===L.l.id);if(L.fatto&&ult)QI().N.b=[...(st?[['Ascolta tutta la storia',()=>{dallaPartita=false;apriG(st.id)}]]:[]),...(tl&&PROB.some(x=>x.t.includes(tl))?[['Problemi: '+nomeT(tl),()=>{dallaPartita=false;apriProb('prob',{tema:tl})}]]:[]),['Tutte le lezioni',()=>{dentro='lezioni';dallaPartita=false;chiudiI();tutto();scorri(0,0)}]]}
 const nota=(t,c)=>{L.fb=t;L.tono=c;testoLez();if(c&&t)di(t)};
-function completa(t){L.fatto=true;L.fb=t;L.tono='si';if(L.k===L.l.p.length-1)prog.fatte[L.l.id]=1;testoLez();tutto();di(t)}
+function completa(t){L.fatto=true;L.fb=t;L.tono='si';if(L.k===L.l.p.length-1){prog.fatte[L.l.id]=1;uso('lezione-fine',L.l.id)}testoLez();tutto();di(t)}
 function dopoLez(){if(L.k<L.l.p.length-1)return passo(L.k+1);const n=TUTTE[TUTTE.findIndex(l=>l.id===L.l.id)+1];if(n)apri(n.id);else{chiudiI();tutto()}}
 function mettiL(u,libera){const d=M.dopo(L.fen,u);L.fen=libera?d.fen.replace(' b ',' w '):d.fen;L.p=libera?M.foto(L.fen):d;L.ult=u;return d}
 async function muoviL(u){const q=L.q,me=L,arr=u.slice(2,4);QI().frecce=[];QI().segni=[];L.ind=0;

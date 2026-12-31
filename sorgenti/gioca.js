@@ -29,7 +29,7 @@ const valoreA=(ms,pp,i)=>{const p=pp[i];if(p.fine)return p.fine==='matto'?(p.w?-
 // senza Claude il maestro segue la partita da solo: dice che cosa vuole l'avversario, non che cosa giocare
 async function seguiMossa(n){const g=giro,ms=S.mosse.slice(),pp=P;GN({x:'Guardo che cosa vuole fare…'});maestro();const v=await giudizio(ms,n,pp,{mpv:2,ms:500},n<apertura(pp).fine);if(g!==giro||S.mosse.length!==ms.length)return;if(v){const k=An.get(ms.join(' '));await arricchisci(v,pp,n+1,k&&k.r&&k.r.linee[0],msNulla());if(g!==giro||S.mosse.length!==ms.length||pausa)return}
   const R=raccontoGioco(pp,ms),t=v?R.segui(n,v,valoreA(ms,pp,n),valoreA(ms,pp,n+1)):'';ricordi('detti',detti);if(C.gioca.N.v||C.gioca.N.tit)return;GN(t?{x:t,gesti:R.gestiDi()}:{});if(ctx!=='gioca')return;vedi('gioca');if(t)di(testoN())}
-async function gioca(u){if(!battiC())return;chiede=false;const n=S.mosse.length,me=C.gioca;zitto();zittaVoce();me.frecce=[];passoAiuto=0;if(!n)S.id=nuovoId();S.mosse.push(u);rifai();GN({});
+async function gioca(u){if(!battiC())return;chiede=false;const n=S.mosse.length,me=C.gioca;zitto();zittaVoce();me.frecce=[];passoAiuto=0;if(!n)S.id=nuovoId();if(S.mode!=='0')uso('partita-via',S.mode,1,S.id);S.mosse.push(u);rifai();GN({});
   if(!segue()||PART().fine){if(S.coach!=='no'&&S.mode!=='0'&&!S.oro)segna(n);avanti();return tutto(true)}
   guarda=true;tutto(true);const g=giro,ms=S.mosse.slice(),pp=P,v=await giudizio(ms,n,pp,{},n<apertura(pp).fine);if(g!==giro)return;guarda=false;
   if(v&&MALE.test(v.v)&&daSolo()){guarda=true;await minacciaRisposta(v,pp[n+1],msNulla());if(g!==giro)return;guarda=false;const R=raccontoGioco(pp,ms),r=R.avverti(n,v,valoreA(ms,pp,n),valoreA(ms,pp,n+1));gestiOra=R.gestiDi();if(r){v.x0=v.x;v.x=r}ricordi('detti',detti)}else gestiOra=[];
