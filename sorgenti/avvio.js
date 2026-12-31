@@ -53,7 +53,7 @@ function carica(d){ // legge anche i salvataggi delle versioni di prima
 // un salvataggio di prima di Grafite non cambia lo stile: vale quello che c'è già qui, che di partenza è Grafite
 function remoto(d){const r=d.mosse||[];if(!pronto||r.length<=S.mosse.length||Date.now()<sordo&&scritti.has(r.join(' '))||S.mosse.some((x,i)=>r[i]!==x))return;const p=M.partita(INIZIO,[...r]);if(!p)return;fermaAvv();daCapo();guarda=pausa=false;vista=null;C.gioca.frecce=[];S.mosse=[...r];if(S.oro)S.oro.da=Date.now();S.say=d.commento||'';S.who='';P=p;GN({});avanti();vedi('gioca',true)}
 // tra due copie della stessa partita vale quella con più commenti e giudizi
-const ricca=g=>Object.keys(g.comm||{}).length*100+Object.keys(g.note||{}).length;
+const ricca=g=>Object.keys(g.comm||{}).length*100+Object.keys(g.note||{}).length+(g.nv>3?.5:0);
 function leggiArch(L){for(const g of L)if(g&&g.id&&Array.isArray(g.mosse)){const h=ARCH.get(g.id);if(!h||ricca(g)>ricca(h)&&!(A&&A.g===h))ARCH.set(g.id,JSON.parse(JSON.stringify(g)))}}
 function start(d){let x=d&&(d.S||d.moves)?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('scacchi'))}catch(e){}try{leggiArch(JSON.parse(localStorage.getItem('scacchi-partite'))||[])}catch(e){}
   if(x){if(x.prog)prog=unisci(prog,x.v===3?x.prog:{fatte:x.prog});if(x.S||x.moves)carica(x.S||x)}S.aspetto=buono(S.aspetto);vesti();GN(S.mosse.length?{}:saluto());

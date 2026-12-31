@@ -15,7 +15,8 @@ const vintaR=g=>g.ris==='½'?'½':(g.ris==='1-0')===(g.me==='w')?'1':'0';
 function comeR(g){const v=vintaR(g),chi=v==='1'?'hai vinto':'hai perso';return({matto:'Scacco matto: '+chi,tempo:v==='½'?'Tempo finito, ma è patta':'Tempo finito: '+chi,abbandono:v==='1'?Mai(luiR(g))+' ha lasciato: hai vinto':'Hai lasciato la partita',accordo:'Patta d’accordo',stallo:'Stallo: patta'})[g.motivo]||'Patta: '+(PERCHE[g.motivo]||'nessun vincitore')}
 const idR=g=>'r'+g.id.slice(0,13).replace('-',''),mosseR=g=>g.mosse?g.mosse.split(' '):[];
 function schedaR(g){const ms=mosseR(g),lui=g.lui?g.lui.nome:'Giocatore';return{id:idR(g),rete:g.id,d:new Date(g.finita||Date.now()).toISOString(),mosse:ms,me:g.me,mode:'amico',bianco:g.me==='w'?Io.nome:lui,nero:g.me==='w'?lui:Io.nome,con:g.lui?g.lui.id:'',ris:g.ris,...(aTempoR(g)?{oro:[g.base,g.inc]}:{}),come:comeR(g),...(g.de!=null&&g.lui?{elo:[g.elo,g.de],eloL:[g.lui.elo,g.lui.de]}:{}),ap:apertura(M.partita(INIZIO,ms)).nome}}
-function archiviaR(g){if(g.n>3&&g.ris&&!ARCH.has(idR(g)))salvaPartita(schedaR(g))}
+// una volta sola: se poi la si cancella, o se è troppo vecchia per l'archivio, non deve tornare
+function archiviaR(g){if(g.n<4||!g.ris||ARCH.has(idR(g)))return;const x=schedaR(g);if(!giaZ(x))salvaPartita(x)}
 const rivediR=g=>{if(!SF.stato)iniziaSF();apriAnalisi(ARCH.get(idR(g))||schedaR(g),{tab:'riepilogo'})};
 
 // ---------- aprire e lasciare

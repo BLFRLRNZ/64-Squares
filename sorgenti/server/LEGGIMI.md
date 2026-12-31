@@ -12,13 +12,17 @@ L'app non ha nessuna chiave segreta: in `sorgenti/rete.js` c'è solo quella pubb
 
 Per cambiare l'arbitro si modifica `index.ts`, si prova, lo si mette su GitHub e poi si aggiorna la funzione `gioco`, con `verify_jwt` spento (chi chiama lo controlla lui). La funzione è una riga sola, `import 'https://raw.githubusercontent.com/BLFRLRNZ/64-Squares/<commit>/sorgenti/server/index.ts'`: così su Supabase gira proprio il file che sta qui. Prima si aggiorna l'arbitro e poi l'app, se l'app ha bisogno di qualcosa di nuovo. Se cambiano le regole, prima si mettono su GitHub e poi in cima a `index.ts` si scrive il commit nuovo.
 Per cambiare il database si aggiunge una migrazione e si riporta qui la modifica.
-`node sorgenti/prove/server.mjs` prova l'arbitro per intero su un database in memoria (serve `npm i --no-save @electric-sql/pglite`). `python3 sorgenti/prove/amico.py` fa giocare due telefoni passando dal server vero, e alla fine cancella i due giocatori.
+`node sorgenti/prove/server.mjs` prova l'arbitro per intero su un database in memoria (serve `npm i --no-save @electric-sql/pglite`). `python3 sorgenti/prove/account.py` usa lo stesso arbitro in memoria per provare un account su più telefoni. `python3 sorgenti/prove/amico.py` fa giocare due telefoni passando dal server vero, e alla fine cancella i due giocatori.
 
 La chat sta sui telefoni. Nella tabella `messaggi` ci sono solo quelli in viaggio: quando il telefono di chi riceve li ha salvati (l'app aperta, o `sw.js` se arrivano con la notifica) chiama `ricevuti`, e si cancellano. Una notifica parte solo se nei cinque secondi dopo il fatto il telefono non ha risposto di avere l'app aperta (`qui`).
 
+L'account (`sorgenti/account.js`) è un nickname e una password messi sopra a un profilo che c'è già. Il telefono ricava dalla password una chiave (PBKDF2, 600.000 giri, col nickname come sale) e manda solo quella; qui se ne conserva l'impronta, nella tabella `account`. Non c'è modo di recuperarla. Chi entra porta un segreto nuovo, e la sua impronta va in `telefoni` (al massimo otto): `riconosci` accetta quello e quello del primo telefono, che sta in `giocatori`. Cambiare la password toglie tutti gli altri telefoni. I tentativi sbagliati li ferma `frena`, per nickname e per indirizzo.
+
+Nella tabella `zaini` c'è quello che segue l'account: lezioni, problemi, conti e ultime partite, in un testo compresso che il server non apre. Ha un numero di versione: chi scrive partendo da una vecchia riceve quella nuova, le unisce e riprova. In `ieri` resta com'era l'ultima volta del giorno prima, per rimediare a un errore.
+
 Il punteggio Elo lo tiene il database da solo (la funzione `conta`, che scatta quando una partita comincia o finisce): uno per ogni tipo di partita, col metodo Glicko, come su chess.com. Non serve chiamarlo dall'arbitro, che si limita a farlo vedere.
 
-Quello che resta sul server: nome, foto e paese di chi gioca a distanza o si fa trovare, i suoi punteggi Elo e il livello da cui è partito, quando ha avuto l'app aperta l'ultima volta, chi ha bloccato, l'indirizzo delle sue notifiche, e le mosse delle sue partite. Le partite finite si cancellano dopo un mese, i profili dopo sei mesi che nessuno li usa, e chiunque può cancellare il suo dall'app.
+Quello che resta sul server: nome, foto e paese di chi gioca a distanza o si fa trovare, i suoi punteggi Elo e il livello da cui è partito, quando ha avuto l'app aperta l'ultima volta, chi ha bloccato, l'indirizzo delle sue notifiche, e le mosse delle sue partite. Per chi ha un account, anche il nickname, l'impronta della chiave e lo zaino. Le partite finite si cancellano dopo un mese, i profili dopo sei mesi che nessuno li usa (due anni se hanno un account), e chiunque può cancellare il suo dall'app.
 
 ## Le statistiche
 

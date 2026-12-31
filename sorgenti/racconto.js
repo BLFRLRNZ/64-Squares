@@ -387,7 +387,10 @@ function comeMatto(q){const b=q.b,w=q.w,r=reDi(b,w),me=!w,ch=guardano(b,r,me),o=
 // una mossa che lascia del materiale quando la mossa migliore non lo lasciava, anche se il risultato non cambia: quanto costa
 const cpS=v=>Math.abs(v)>=100?Math.sign(v)*3000:Math.log((1+v/100)/(1-v/100))/.00368;
 function svista(p,q,u,N,prima,v0,v1){const w=p.w;if(q.fine||N.b===u||!N.ris||p.leg.length<2||v0==null||v1==null)return null;const mo=mossa(p,u),R=colpo(q.fen,N.ris.split(' '),{u,a:u.slice(2,4),c:mo.c||''});if(!R||/^(matto|posizione|attacco_lento|perpetuo)$/.test(R.tipo))return null;const net=R.net-(mo.c?V[mo.c]:0);if(net<2||R.k-R.i>4||R.i>0&&R.tipo!=='presa')return null;
-  const pieno=Math.abs(v0)>=100||Math.abs(v1)>=100,calo=(cpS(v0)-cpS(v1))*(w?1:-1);if(!pieno&&calo<130)return null;const B=N.seq?colpo(p.fen,N.seq.split(' '),prima):null,nb=B?(B.tipo==='matto'?9:B.net):0;if(pieno&&nb<=1-net)return null;return{R,net}}
+  const pieno=Math.abs(v0)>=100||Math.abs(v1)>=100,calo=(cpS(v0)-cpS(v1))*(w?1:-1);
+  // col vantaggio già grande un pezzo in meno sposta poco il numero: se la mossa migliore il materiale lo teneva, si dice lo stesso, ma più piano
+  if(!pieno&&calo<130){if(calo<70||!N.seq)return null;const conta_=(b,s)=>b.reduce((t,z)=>t+(z?(bianco(z)===s?1:-1)*V[low(z)]:0),0),fine=(f,L)=>{const l=linea(f,L);return l.length?l[l.length-1].d.b:null},x=fine(p.fen,N.seq.split(' ')),y=fine(q.fen,N.ris.split(' ').slice(0,7));return x&&y&&conta_(x,w)-conta_(y,w)>=2?{R,net,poco:true}:null}
+  const B=N.seq?colpo(p.fen,N.seq.split(' '),prima):null,nb=B?(B.tipo==='matto'?9:B.net):0;if(pieno&&nb<=1-net)return null;return{R,net}}
 return{svista,V,ic,nc,guardano,tocca,raggi,tra,dist,mat,linea,colpo,disegno,inchiodati,difese,matto1,volta,conta,low,bianco,reDi,pezziSu,va,DIR,struttura,passato,colonna,avanza,zona,assalto,arroccato,mossa,scopi,difetti,quadro,osserva,comeMatto,casa,ped,eventi,appeso,malposto,difeso,inMezzo,chiuso,storia,ripresa,casaDi,casaDel,esche}}
 // L'archivio del maestro. Sintassi: {a|b} a scelta, <tu|lui> secondo chi muove, [tu|lui] secondo l'altro, $X pezzi e case, di:$X preposizione articolata, ~X desinenza o/a.
 // $inf $lui $fa: lo stesso scopo all'infinito, detto del pezzo, detto di chi muove.
@@ -1770,7 +1773,7 @@ function commenta(n,N,v0,v1){usate.t++;note[n]=N;segnaVal(n,v0,v1);st.n=n;prepar
   if(!q.fine)out+=filo(n,N,v0,v1,mo,f,tema,out,concreto);
   out=out.replace(/\s+/g,' ').trim();detti.push(out);st.dett[n]={tema,f,concreto,forza:f?9:st.forza||0,parti:t.slice(),seme:st.semi.some(z=>z.n===n)};return out}
 // un pezzo regalato che la bilancia quasi non sente, perché la partita è già decisa
-const svista=(n,N,mo,v0,v1)=>N.sv?{net:N.sv}:O.svista(pp[n],pp[n+1],mosse[n],N,prec(n),v0,v1);
+const svista=(n,N,mo,v0,v1)=>{if(N.sv)return{net:N.sv};const z=N.v==='libro'?null:O.svista(pp[n],pp[n+1],mosse[n],N,prec(n),v0,v1);return z&&!z.poco?z:null};
 // le occasioni tattiche di chi impara: quante ne ha avute, quante ne ha viste
 function segnaColpo(n,N,f){if(me==='0'||!mia(pp[n].w)||!N.seq)return;const p=pp[n];if(N.sb&&N.b!==mosse[n]&&STOP.test(N.v)&&perchePresa(p.fen,N.b,N.sb)){st.colpi.push({n,visto:false});return}const R=O.colpo(p.fen,N.seq.split(' '),prec(n));if(!R)return;const um=prec(n),rip=um&&um.c&&R.x.a===um.a;if(R.tipo==='matto'?R.n>4:R.net<2||/^(scambi|scacco|attacco_lento|posizione|perpetuo)$/.test(R.tipo)||R.tipo==='presa'&&rip)return;const visto=mosse[n]===N.b||!MALE.test(N.v);if(!visto&&!STOP.test(N.v)&&!(f&&f.occasione))return;st.colpi.push({n,visto})}
 const spiegabile=R=>R.passi&&R.passi.length>0&&R.passi[0].i===0&&(R.passi[0].ev.some(e=>CONTANO.includes(e.t)||e.t==='sacrificio')||R.x.sc);

@@ -23,11 +23,11 @@ const PREF=['mode','coach','voce','aspetto','mix','parla','tel','timbro','ritmo'
 let S={...NUOVO},P=M.partita(INIZIO,[]),ctx='gioca',sel=-1,pronto=false,sample=null,db=null,attrezzi=false;
 let vista=null,pausa=false,guarda=false,pensa=null,rotto=false,avviso='',passoAiuto=0,giro=0;                       // la partita in corso
 let A=null,L=null,Z=null,K=null,O=null;                                                                             // analisi, lezione, problemi, coordinate, aperture
-let prog={fatte:{},pr:800,visti:[],corsa:0,coord:{},studi:{},rip:{},ripresi:{}};
+const zeroP=()=>({fatte:{},pr:800,visti:[],corsa:0,coord:{},studi:{},rip:{},ripresi:{}});let prog=zeroP();
 const C={gioca:{N:{},frecce:[],segni:[],chat:[]},analisi:{N:{},frecce:[],segni:[],chat:[]},impara:{N:{},frecce:[],segni:[],chat:[]},imposta:{N:{},frecce:[],segni:[],chat:[]}},X=()=>C[ctx],F={};
 const vedi=(c,anima)=>{if(ctx===c)tutto(anima);else salva()};
-// i posti dove la versione per GitHub aggiunge il profilo, il benvenuto, le partite a distanza e i conti per le statistiche (rete, amico, profilo, benvenuto, conta). Dentro Claude restano così, e non fanno niente
-let uso=()=>{},devia=c=>c,inCorso=()=>null,primaVolta=()=>false,perNome=()=>'',segnaConto=()=>{},altreVoci=()=>{},eccomi=()=>{},eloMio=()=>null,nuovePartite=0;
+// i posti dove la versione per GitHub aggiunge il profilo, l'account, il benvenuto, le partite a distanza e i conti per le statistiche (rete, amico, profilo, benvenuto, account, conta). Dentro Claude restano così, e non fanno niente
+let uso=()=>{},devia=c=>c,inCorso=()=>null,primaVolta=()=>false,perNome=()=>'',segnaConto=()=>{},segnaTolta=()=>{},altreVoci=()=>{},eccomi=()=>{},eloMio=()=>null,nuovePartite=0;
 // le partite dove l'avversario ha un nome suo: quelle incollate e quelle con un amico
 const conNomi=g=>g.mode==='pgn'||g.mode==='amico';
 const nuovoId=()=>'p'+Date.now().toString(36),impronta=t=>{let h=0;for(const c of t)h=Math.imul(h,31)+c.charCodeAt(0)|0;return'g'+(h>>>0).toString(36)};
@@ -81,7 +81,7 @@ async function giudizio(ms,n,pp,o={},libro=false){const a=await analisi(ms.slice
   const d=q.fine?null:await analisi(ms.slice(0,n+1),o.ms?o:{mpv:1,ms:1500,prof:Math.max(4,a.prof-1)});if(!q.fine&&!d)return null;return regala(valutaMossa(a,d,ms[n],pp[n],q,libro),a,d,pp,ms,n)}
 // quando la partita è già decisa anche un pezzo regalato cambia poco le probabilità: ma chi lascia un pezzo non ha giocato una buona mossa, e glielo si dice. n.sv è quanto materiale costa
 function regala(N,a,d,pp,ms,n){const b=a.linee[0],y=d&&d.linee[0];if(!y||!/^(eccellente|buona|impre)$/.test(N.v)||y.m<0||b.m<0&&y.m>0)return N;const s=pp[n].w?100:-100,u=ms[n-1],R=Occ.svista(pp[n],pp[n+1],ms[n],N,n?{u,a:u.slice(2,4),c:Occ.mossa(pp[n-1],u).c||''}:null,prob(b)*s,-prob(y)*s);
-  if(R){N.v=R.net>2?'errore':'impre';N.sv=R.net;N.x=motivo(a,d,pp[n],pp[n+1],b,{p:-y.p,m:-y.m},N.v);N.r=y.pv[0].u}return N}
+  if(R&&!(R.poco&&N.v==='impre')){N.v=R.net>2&&!R.poco?'errore':'impre';N.sv=R.net;N.x=motivo(a,d,pp[n],pp[n+1],b,{p:-y.p,m:-y.m},N.v);N.r=y.pv[0].u}return N}
 const vant=(l,w)=>{const c=w?l.p:-l.p,a=Math.abs(c);return l.m?`${col(l.m>0?w:!w)} dà matto in ${Math.abs(l.m)}`:a<45?'posizione in equilibrio':`${a<130?'leggero vantaggio':a<300?'vantaggio':'vantaggio decisivo'} del ${c>0?'bianco':'nero'}, circa ${(a/100).toFixed(1)} pedoni`};
 const breve=(l,w)=>{const s=(l.m||l.p)*(w?1:-1);return l.m?(s>0?'':'−')+'M'+Math.abs(l.m):(s>0?'+':s<0?'−':'')+(Math.abs(l.p)/100).toFixed(1).replace('.',',')};
 const fila=l=>l.pv.slice(0,5).map(x=>x.s).join(' '),elenco=(pp,n)=>pp.slice(1,n+1).map((p,i)=>(i%2?'':(i/2+1)+'. ')+p.san).join(' ');
