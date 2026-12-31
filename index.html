@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 3.18, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 3.19, 31 dicembre 2026. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
@@ -477,7 +477,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.18, 31 dicembre 2026</small></p></div>
+<div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.19, 31 dicembre 2026</small></p></div>
 </div>
 </section>
 </main>
@@ -2196,6 +2196,255 @@ const GENTE=[
  ['Che cosa ha lasciato',['Un record che dopo più di un secolo è ancora lì: ventisette anni.','Il sacrificio dei due alfieri davanti al re. Lo giocò nel 1889, ad Amsterdam, quando aveva vent’anni, e da allora porta il suo nome.','E una trappola in cui si cade ancora oggi, [quella di Lasker|ap:laskert].']]],
  date:[['1868','Nasce a Berlinchen.'],['1889','Ad Amsterdam sacrifica due alfieri, e vince.'],['1894','Campione del mondo, a venticinque anni.'],['1896','A San Pietroburgo, [La stessa casa|s:stessacasa].'],['1902','Dottore in matematica.'],['1914','Di nuovo a San Pietroburgo, [Noia|s:noia].'],['1921','Perde il titolo contro Capablanca.'],['1924','Primo a New York, a cinquantacinque anni.'],['1933','Lascia la Germania.'],['1935','A Mosca, [Sessantasei|s:sessantasei].'],['1941','Muore a New York.']],
  fonti:[['Wikipedia in inglese, «Emanuel Lasker»','https://en.wikipedia.org/wiki/Emanuel_Lasker'],['Wikipedia in inglese, «St. Petersburg 1914 chess tournament»','https://en.wikipedia.org/wiki/St._Petersburg_1914_chess_tournament'],['Wikipedia in inglese, «Moscow 1935 chess tournament»','https://en.wikipedia.org/wiki/Moscow_1935_chess_tournament'],['Chess.com, «Lasker-Capablanca, Moscow 1935»','https://www.chess.com/article/view/lasker-capablanca-moscow-1935']]}];
+
+// ---------- Le aperture, come sono nate: chi le ha trovate, dove, perché. Poi chi ascolta le gioca. Stanno nella pagina Aperture, non in Casa 65: lì ci sono le partite celebri
+// Il racconto è scritto come quello di storie.js (m le mosse, r le scene, | una mossa che si gioca quando la voce arriva lì, q una domanda), e lo fa andare casa65.js
+// ap è l'apertura, in studio.js: da lì vengono il nome e da che parte si gioca; c è da che parte si guarda il racconto; d l'indizio nell'elenco; dove sta sotto il titolo
+// chi dice in una riga di chi è l'idea, e si legge alla fine; ruba che cosa imparare
+// gi è la parte da giocare: m le mosse dell'apertura, x quello che si dice prima di ogni mossa di chi ascolta (il | è la risposta dell'altro), con le risposte alle mosse diverse,
+//   e in fondo che cosa si è ottenuto. L'ultima frase di ogni passo resta scritta finché non si muove: deve dire che cosa si cerca, e perché
+// I fatti sono controllati sulle fonti in fondo a ogni storia. Quello che non è certo si racconta come incerto, le leggende come leggende, e non si mettono frasi in bocca a nessuno.
+// Delle partite di cui non si è trovata tutta la mossa per mossa si mostra solo la parte sicura. I giudizi li ha controllati Stockfish 19
+const ORIGINI=[
+{id:'nata-evans',ap:'evans',d:'Un capitano di mare, e un pedone regalato per fare in fretta.',c:'w',dove:'Mare d’Irlanda, 1824',fig:{k:'p',w:true},
+ chi:'L’idea è di William Davies Evans, capitano di mare, verso il 1824.',ruba:'Un pedone si può regalare, se in cambio guadagni tempo e centro.',
+ m:'e2e4e7e5g1f3b8c6f1c4f8c5e1g1d7d6b2b4c5b4c2c3b4a5d2d4c8g4d1b3d8d7f3g5c6d8d4e5d6e5',
+ r:[
+ [0,'Il mare d’Irlanda, verso il 1824. Un piroscafo porta la posta avanti e indietro, fra il Galles e l’Irlanda.',{dopo:400}],
+ [0,'Lo comanda un gallese di trentaquattro anni. È in mare da quando ne aveva quattordici. Gli scacchi, invece, li ha imparati tardi, quasi a trenta.',{dopo:400}],
+ [0,'Durante le traversate studia, su un libro, un’apertura che giocano in tanti. I pedoni di re, un cavallo per parte, un alfiere per parte.',{a:6,dopo:200}],
+ [6,'Gli inglesi la chiamano in italiano: Giuoco Piano. Cioè tranquillo.',{dopo:300}],
+ [6,'Il bianco, lì, vorrebbe mettere un pedone in d4, e prendersi il centro. Ma l’alfiere nero, da c5, tiene d’occhio proprio quella casa.',{f:['c5d4'],dopo:300}],
+ [6,'Di solito la spinta si prepara con calma. Il capitano cerca un modo per guadagnare una mossa. E lo trova.',{dopo:500}],
+ [6,'Quando scende a terra, a Londra, lo prova contro Alexander McDonnell, uno dei più forti di quegli anni. La data precisa non la sa nessuno: fra il 1825 e il 1827.',{dopo:300}],
+ [6,'Il capitano arrocca,| e il nero difende il suo pedone.|'],
+ [8,'Eccoci. Tu vuoi il centro, e l’alfiere in c5 ti dà fastidio. Con che mossa lo fai spostare, subito?',{q:{ok:['b2b4'],no:{d2d4:'È la casa giusta, ma è presto: lì il nero arriva in tre, con pedone, cavallo e alfiere.',c2c3:'È la strada tranquilla, e va bene. Ma il capitano voleva guadagnare una mossa.',f3g5:'La donna nera si mangia il cavallo.',c4f7:'Il re lo mangia, e tu hai dato un alfiere per un pedone.','':'L’alfiere nero resta dov’è. Cerca una mossa che lo attacchi.'}}}],
+ [9,'Il pedone, in b4. È un regalo.| Appena l’alfiere lo prende, un altro pedone lo attacca.| E lui deve muoversi ancora.|'],
+ [12,'Intanto il bianco è arrivato dove voleva: pedone in d4.|',{dopo:300}],
+ [13,'Ecco lo scambio. Il bianco ha un pedone in meno. Ma ha il centro, e il nero ha già mosso tre volte lo stesso alfiere.',{dopo:300}],
+ [13,'McDonnell una cosa così non l’ha mai vista. E in poche mosse donna, alfiere e cavallo bianco sono tutti puntati sullo stesso pedone, in f7.',{a:20,dopo:300}],
+ [20,'Guarda il re nero, ancora lì in mezzo. In venti mosse è finita: vince il capitano.',{dopo:600}],
+ [20,'Da allora si chiama gambetto Evans. E per tutto l’Ottocento è l’apertura di chi ama attaccare.',{dopo:400}],
+ [20,'Il capitano ha lasciato anche un’altra idea, che con gli scacchi non c’entra: le luci di tre colori sulle navi, bianca, verde e rossa, perché di notte non si scontrino. La marina inglese le adotta nel 1848.',{dopo:400}],
+ [20,'È morto nel 1872, malato e senza soldi. Quell’anno gli scacchisti avevano fatto una colletta per lui.',{dopo:700}]],
+ gi:{m:'e2e4e7e5g1f3b8c6f1c4f8c5b2b4c5b4c2c3b4a5d2d4',x:[
+ ['Adesso il bianco sei tu. Comincia come cominciava lui: il pedone davanti al re, due passi.'],
+ ['Il nero ti imita.| Attacca quel pedone, e intanto porta fuori un pezzo.'],
+ ['Un cavallo lo difende.| Fai uscire l’alfiere, e puntalo su f7: lì a difendere c’è solo il re.',{f1b5:'È la partita spagnola. Un’altra apertura, e un’altra storia. Qui l’alfiere guarda f7.'}],
+ ['E lui ti imita ancora.| È il momento del regalo: attacca quell’alfiere con un pedone.',{c2c3:'È la strada tranquilla. Il capitano faceva il regalo: il pedone che attacca l’alfiere è un altro.',e1g1:'Lui arroccava prima, e poi spingeva. Ma si può regalare subito, ed è così che si gioca oggi.'}],
+ ['Lo prende.| Attaccalo di nuovo, con il pedone che aiuterà il centro.',{e1g1:'Si può. Ma l’alfiere nero, adesso, va fatto correre.'}],
+ ['L’alfiere scappa.| Prenditi quello che volevi: il centro.',{e1g1:'È buona anche questa. Ma il pedone l’hai dato per il centro: prenditelo.'}],
+ 'Un pedone in meno, e la partita è quasi pari: lo dicono anche i computer di oggi. Ma il nero deve difendersi, e tu attacchi.']},
+ fonti:[['William Davies Evans, Wikipedia in inglese','https://en.wikipedia.org/wiki/William_Davies_Evans'],['Evans Gambit, Wikipedia in inglese','https://en.wikipedia.org/wiki/Evans_Gambit'],['Le due partite contro McDonnell, Texas Chess Association','https://texaschess.org/captainevans/']]},
+{id:'nata-scandinava',ap:'scandinava',d:'Tre poeti, una poesia d’amore, e una donna che non aveva mai corso tanto.',c:'w',dove:'Valencia, verso il 1475',fig:{k:'q',w:false},
+ chi:'Compare per la prima volta in un poema, a Valencia, verso il 1475.',ruba:'Se la donna esce presto, trovale un posto dove non la scaccino.',
+ m:'e2e4d7d5e4d5d8d5b1c3d5d8f1c4g8f6g1f3c8g4h2h3g4f3d1f3e7e6f3b7b8d7c3b5a8c8b5a7d7b6a7c8b6c8d2d4c8d6c4b5d6b5b7b5f6d7d4d5e6d5c1e3f8d6a1d1d8f6d1d5f6g6e3f4d6f4b5d7e8f8d7d8',
+ r:[
+ [0,'Valencia, verso il 1475. Tre poeti scrivono insieme una poesia d’amore. E dentro ci mettono una partita a scacchi.',{dopo:400}],
+ [0,'Uno è Marte, e muove i pezzi rossi. Uno è Venere, e muove i verdi. Il terzo è Mercurio, e fa da arbitro. Parlano a turno, una strofa ciascuno. Le strofe sono sessantaquattro, come le case.',{dopo:400}],
+ [0,'E raccontano una novità. Fino a pochi anni prima la donna era un pezzo da poco: un passo alla volta, solo in diagonale. Adesso attraversa tutta la scacchiera.',{dopo:400}],
+ [0,'È la partita più vecchia che si conosca con la donna di oggi. Marte spinge il pedone di re.| E Venere, invece di imitarlo, lo attacca subito.|'],
+ [2,'Marte lo prende.| Tu sei Venere: come te lo riprendi?',{q:{ok:['d8d5'],no:{g8f6:'Così lo riprendi dopo, col cavallo. Si fa anche oggi, ed è un’ottima idea. Ma qui c’è una donna nuova da far correre.','':'Il pedone in d5 resta lì. C’è un pezzo che ci arriva in un colpo solo.'}}}],
+ [4,'La donna, in d5. Con le regole di prima non ci sarebbe arrivata mai: camminava solo sulle case del suo colore.',{dopo:300}],
+ [4,'Il cavallo la attacca,| e lei torna a casa.| È il difetto di questa apertura, anche adesso: la donna fa due viaggi, e intanto il bianco porta fuori un pezzo.',{dopo:200}],
+ [6,'Poi Venere si distrae. Cambia il suo alfiere con un cavallo, e la donna bianca si ritrova in f3, con tutta la diagonale davanti.',{a:14}],
+ [14,'Adesso gioca per Marte. C’è un pedone nero che non difende nessuno. Quale prendi?',{q:{ok:['f3b7'],no:{f3f6:'Lì la donna te la mangiano, e prendi solo un cavallo.',c4e6:'Quel pedone è difeso: daresti un alfiere.','':'C’è un pedone gratis, e la tua donna lo vede già.'}}}],
+ [15,'In b7. E da lì comincia la raccolta: un altro pedone, e poi una torre.',{a:22}],
+ [22,'Da qui Marte va dritto verso il re. Apre la strada con un pedone, porta la torre sulla colonna d, e il nero para un colpo dopo l’altro. Ma il suo re è rimasto in mezzo.',{a:38,dopo:200}],
+ [38,'Ci siamo: è matto in due mosse. Da dove cominci?',{q:{ok:['b5d7'],no:{'':'Così il matto si allontana. Cerca uno scacco che non lasci scelta al re.'}}}],
+ [39,'Scacco. Il re si può solo spostare,| e la donna lo segue fino in fondo.|'],
+ [41,'Scacco matto. A darlo è lei, la donna nuova.',{dopo:600}],
+ [41,'Con ogni probabilità questa partita non l’ha giocata nessuno: l’hanno composta i poeti. Il manoscritto è saltato fuori nel 1905, e poi si è perso un’altra volta. Ne resta una fotografia, a Barcellona.',{dopo:400}],
+ [41,'L’apertura il suo nome l’ha aspettato quattro secoli. È arrivato dal Nord, da chi l’ha studiata a fondo.',{dopo:500}],
+ [41,'I tre poeti si chiamavano Francesc de Castellví, Narcís Vinyoles e Bernat Fenollar.',{dopo:700}]],
+ gi:{m:'e2e4d7d5e4d5d8d5b1c3d5a5d2d4g8f6g1f3c7c6',x:[
+ ['Ora gioca tu, col nero. Il bianco spinge il pedone di re.| Fai come Venere: attaccalo subito, con un pedone.'],
+ ['Lui prende.| Manda la donna a riprenderselo.',{g8f6:'È l’altra strada, e la giocano in tanti. Ma qui si va con la donna.'}],
+ ['Il cavallo la attacca, come allora.| Venere tornava a casa, e perdeva tempo. Oggi le si trova un posto migliore: sul bordo, in a5.',{d5d8:'È la mossa del poema. Si può, ma la donna ha fatto due viaggi per niente. Prova sul bordo, in a5.',d5d6:'Si gioca anche questa, ed è buona. Ma prova la più classica: sul bordo, in a5.',d5e5:'Dà scacco, ma il bianco si copre con un pezzo, e guadagna un’altra mossa. Prova in a5.'}],
+ ['Il bianco prende il centro.| Fai uscire il cavallo, da quella parte.'],
+ ['Un cavallo anche lui.| Adesso apri una porta alla tua donna: un pedone, un passo solo.',{c8g4:'L’alfiere esce bene. Ma se ti attaccano la donna, adesso, ha poche case dove andare. Prima la porta: un pedone, un passo.',c8f5:'L’alfiere esce bene. Ma se ti attaccano la donna, adesso, ha poche case dove andare. Prima la porta: un pedone, un passo.'}],
+ 'La donna ha una via di fuga, e l’alfiere in c8 può uscire quando vuole. Dopo cinque secoli e mezzo, l’idea di Venere si gioca ancora.']},
+ fonti:[['Scachs d’amor, Wikipedia in inglese','https://en.wikipedia.org/wiki/Scachs_d%27amor'],['Scandinavian Defense, Wikipedia in inglese','https://en.wikipedia.org/wiki/Scandinavian_Defense']]},
+{id:'nata-budapest',ap:'budapest',d:'Contro Rubinstein non sa che cosa giocare. Così lo chiede a un amico.',c:'b',dove:'Berlino, 1918',fig:{k:'n',w:false},
+ chi:'Nasce a Budapest, almeno nel 1896. Lo rende famoso Milan Vidmar, nel 1918.',ruba:'Un pedone regalato si riprende, se ogni pezzo che esce lo attacca.',
+ m:'d2d4g8f6c2c4e7e5d4e5f6g4c1f4b8c6g1f3f8b4b1c3d8e7d1d5b4c3b2c3e7a3a1c1f7f6e5f6g4f6d5d2d7d6f3d4e8g8e2e3c6d4c3d4f6e4d2c2a3a5e1e2f8f4e3f4c8f5c2b2a8e8e2f3e4d2f3g3d2e4g3h4e8e6f1e2e6h6e2h5h6h5h4h5f5g6',
+ r:[
+ [0,'Berlino, aprile 1918. La guerra non è ancora finita, e quattro maestri si trovano per un piccolo torneo.',{dopo:400}],
+ [0,'Il più temuto è Akiba Rubinstein. Col bianco apre di donna, e da lì stringe piano piano, finché l’altro non respira più.',{dopo:300}],
+ [0,'A Milan Vidmar tocca il nero contro di lui, e non sa che cosa rispondere. Allora chiede a un amico ungherese, István Abonyi. E lui gli mostra una cosa che a Budapest si è già vista.',{dopo:500}],
+ [0,'La partita comincia normale. Il pedone di donna,| il cavallo,| un altro pedone bianco.|'],
+ [3,'Il bianco vuole tutto il centro. E il consiglio dell’amico è di regalargli un pedone. Quale?',{q:{ok:['e7e5'],no:{b7b5:'È un regalo anche questo, ma lontano dal centro.',c7c5:'Si gioca anche questa, ed è un’altra apertura. Cerca più vicino al re.',d7d5:'Qui te lo cambiano, e il bianco resta col centro.','':'Così è una partita come le altre. Ed è quella che Rubinstein gioca meglio di tutti.'}}}],
+ [4,'Quello di re, in e5. Rubinstein lo prende,| e il cavallo salta in g4, a riprenderselo.|'],
+ [6,'Il bianco lo difende.| Il nero lo attacca ancora.| Un altro difensore,| uno scacco,| il bianco copre,| e arriva anche la donna nera.|'],
+ [12,'Tre pezzi contro un pedone solo. Rubinstein se lo vuole tenere, e per difenderlo porta la donna in mezzo alla scacchiera.|',{dopo:200}],
+ [13,'Vidmar gli rovina i pedoni,| il bianco riprende,| e la donna nera si infila in a3.| La torre deve difendere.| Poi un’altra spinta, in f6:| Rubinstein prende ancora,| e il cavallo riprende.|'],
+ [20,'Un pedone in più il bianco ce l’ha. Ma tieni d’occhio il suo re: è ancora in e1, e non ha arroccato.',{dopo:200}],
+ [20,'Si cambiano i cavalli, il nero arrocca, e l’altro suo cavallo arriva al centro. Poi la donna dà scacco, da a5.',{a:30}],
+ [30,'Il re si alza, e fa un passo avanti.| È il primo di una passeggiata che non voleva fare.',{dopo:200}],
+ [31,'Vidmar dà una torre per un alfiere,| il bianco riprende,| ed entra in gioco l’ultimo alfiere nero.|'],
+ [34,'La donna bianca si sposta,| arriva un’altra torre,| e il re continua a camminare.| Scacco,| un passo.| Scacco,| un altro passo.|'],
+ [41,'È finito in h4, da solo, lontano da tutti i suoi. All’attacco manca ancora la torre. Dove la porti?',{q:{ok:['e8e6'],no:{'':'Non è la più forte. La tua torre, in due mosse, può arrivare davanti al re.'}}}],
+ [42,'In e6, per andare in h6.| Eccola lì, scacco.| L’alfiere si mette in mezzo,| la torre lo mangia,| il re mangia la torre,| e l’alfiere nero dà scacco.|'],
+ [48,'Dovunque vada, il matto è alla mossa dopo. Rubinstein abbandona.',{dopo:600}],
+ [48,'Nello stesso torneo gli altri due gli giocano la stessa spinta. Con uno perde ancora, con l’altro fa patta. E Vidmar arriva primo.',{dopo:500}],
+ [48,'L’idea, però, era più vecchia. La prima partita che si conosca è del 1896, a Budapest, e chi la giocò disse che il merito era di un altro, Zsigmond Barász.',{dopo:400}],
+ [48,'Ci avevano messo le mani in tanti, e nessuno le ha dato il suo nome. Le è rimasto quello della città.',{dopo:700}]],
+ gi:{m:'d2d4g8f6c2c4e7e5d4e5f6g4c1f4b8c6g1f3f8b4b1d2d8e7',x:[
+ ['Adesso il consiglio di Abonyi lo usi tu, col nero. Il bianco apre di donna.| Fai uscire un cavallo, verso il centro.'],
+ ['Il bianco si allarga.| Regalagli il pedone di re: due passi.'],
+ ['Lo prende, e ti attacca il cavallo.| Mandalo dove può riprenderselo, quel pedone.',{f6e4:'Esiste anche questa, e si chiama variante Fajarowicz. Ma da lì il cavallo non attacca il pedone in e5.'}],
+ ['Un alfiere lo difende.| Porta un altro pezzo ad attaccarlo.',{f8b4:'Lo scacco serve, ma fra un momento. Prima un altro pezzo contro e5.',d7d6:'Così ne regali un altro, per fare in fretta. Vidmar il suo lo voleva indietro. Attaccalo con un pezzo.'}],
+ ['E lui un altro difensore.| Dai uno scacco: il bianco deve fermarsi a coprire.'],
+ ['Si copre col cavallo.| Contro e5 manca un attaccante: la donna, un passo davanti al re.'],
+ 'Tre attaccanti contro due difensori: il pedone torna a casa. E intanto hai già fuori quattro pezzi.']},
+ fonti:[['Budapest Gambit, Wikipedia in inglese','https://en.wikipedia.org/wiki/Budapest_Gambit']]},
+{id:'nata-spagnola',ap:'spagnola',d:'Un prete legge il libro che leggono tutti. E non è d’accordo.',c:'w',dove:'Roma, 1560',fig:{k:'b',w:true},
+ chi:'Porta il nome di Ruy López, il prete che la studiò nel suo libro, nel 1561.',ruba:'Per colpire un pedone difeso, attacca chi lo difende.',
+ m:'e2e4e7e5g1f3b8c6f1b5d7d6d2d4c8d7b1c3g8f6e1g1f8e7f1e1e8g8b5c6d7c6d4e5d6e5d1d8a8d8f3e5c6e4c3e4f6e4e5d3f7f5f2f3e7c5d3c5e4c5c1g5d8d5g5e7f8e8c2c4',
+ r:[
+ [0,'Roma, 1560. Un prete spagnolo è in città per affari di Chiesa, e nel tempo libero gioca a scacchi con gli italiani.',{dopo:400}],
+ [0,'Fra quelli che batte c’è un ragazzo calabrese che studia legge, Leonardo da Cutro. È piccolo, e lo chiamano il Puttino. Tienilo a mente, perché torna.',{dopo:400}],
+ [0,'A Roma il prete trova anche un libro, il più letto di quegli anni. Dice che, se il bianco attacca il pedone in e5, il nero lo deve difendere con il cavallo.',{a:4,dopo:200}],
+ [4,'È un buon consiglio, e lo seguono ancora tutti. Ma il prete ci vede un buco: quel pedone lo difende un cavallo solo. Tu che cosa giocheresti?',{q:{ok:['f1b5'],no:{f1c4:'È la partita italiana, e va benissimo. Ma il cavallo in c6 resta tranquillo.',d2d4:'È la partita scozzese, e colpisce il pedone. Il prete invece colpisce chi lo difende.',f3e5:'Il cavallo in c6 lo mangia: è lì apposta.',b1c3:'Porti fuori un pezzo, ma il cavallo in c6 resta tranquillo.','':'Guarda il cavallo in c6. Quale dei tuoi pezzi lo può attaccare?'}}}],
+ [5,'L’alfiere, in b5. Attacca proprio il difensore. Il prete è convinto che il nero sia già nei guai, e lo scrive in un libro suo, nel 1561.',{dopo:300}],
+ [5,'Su questo aveva torto. Il nero chiede all’alfiere che cosa vuole fare.| Se lui prende il cavallo,| un pedone riprende.| E se poi il bianco mangia in e5,| la donna nera si riprende tutto, da d4.|',{v:['a7a6','b5c6','d7c6','f3e5','d8d4'],dopo:500}],
+ [5,'Ma la mossa era buona lo stesso, perché quel pensiero al nero resta addosso per tutta la partita. Guarda che cosa succede più di tre secoli dopo, a Dresda.',{dopo:400}],
+ [5,'Georg Marco, un maestro di Vienna, difende il pedone con un altro pedone. Poi porta fuori i pezzi, uno alla volta, e arrocca. Sembrano tutte mosse giuste.',{a:14,dopo:200}],
+ [14,'Il bianco è un medico tedesco, Siegbert Tarrasch. E adesso il pedone in e5 può cadere. Da dove cominci?',{q:{ok:['b5c6'],no:{d4e5:'Quasi. Ma il cavallo in c6 riprende, ed è ancora lì a difendere.',d4d5:'Si può, e il cavallo deve scappare. Ma così il centro si chiude, e il pedone in e5 non cade più.','':'Il cavallo in c6 è ancora lì a difendere. Toglilo di mezzo.'}}}],
+ [15,'Via il cavallo.| Un pedone,| un altro pedone.| Una donna,| l’altra donna.|'],
+ [20,'E il pedone in e5, adesso, non lo difende più nessuno.|',{dopo:300}],
+ [21,'Il nero prova a rifarsi, e ogni mossa lo stringe un po’ di più. Alla diciottesima un pezzo cade in ogni caso, e Marco abbandona.',{a:35,dopo:500}],
+ [35,'E il Puttino? Una quindicina d’anni dopo Roma si presenta a Madrid, alla corte di Filippo II. Davanti al re rigioca contro il prete. Perde la prima partita, e anche la seconda. Poi ne vince tre di fila.',{dopo:600}],
+ [35,'L’alfiere in b5, per la verità, sta già in un manoscritto di settant’anni prima. Ma il nome è rimasto a chi ci aveva ragionato sopra.',{dopo:400}],
+ [35,'Si chiamava Ruy López. In mezzo mondo la partita spagnola si chiama ancora come lui.',{dopo:700}]],
+ gi:{m:'e2e4e7e5g1f3b8c6f1b5a7a6b5a4g8f6e1g1f8e7f1e1b7b5a4b3',x:[
+ ['Adesso gioca tu, col bianco. Il pedone davanti al re, due passi.'],
+ ['Il nero risponde uguale.| Attacca il suo pedone, con un cavallo.'],
+ ['Lo difende col cavallo, come dice il libro.| E tu fai come il prete: attacca chi difende.',{f1c4:'È la partita italiana, e va benissimo. Ma il cavallo in c6 resta tranquillo. Attacca lui.'}],
+ ['Il nero ti chiede che cosa vuoi fare di quell’alfiere.| Non cambiarlo: tienilo puntato sul cavallo.',{b5c6:'È la variante di cambio, e l’hanno giocata anche i campioni del mondo. Ma così il nero respira: tieni la pressione.',b5c4:'Da lì il cavallo non lo guarda più. Tienilo sulla stessa diagonale.'}],
+ ['Adesso è lui che attacca il tuo pedone.| Lascialo stare: prima metti al sicuro il re.',{d2d3:'Difende, e si gioca molto anche così. Ma puoi arroccare subito: se lui prende in e4, il pedone te lo riprendi.'}],
+ ['Il nero prepara l’arrocco.| Ora difendi il pedone in e4, con la torre.',{d2d3:'Lo difende anche questa, ed è buona. Ma con la torre la minaccia sul pedone in e5 diventa vera.'}],
+ ['E ti scaccia l’alfiere.| Mettilo dove guarda f7.'],
+ 'È la spagnola. Non hai ancora vinto niente. Ma il nero deve pensare a e5, e anche a f7, e tu non hai nessuna fretta.']},
+ fonti:[['Ruy López de Segura, Wikipedia in inglese','https://en.wikipedia.org/wiki/Ruy_L%C3%B3pez_de_Segura'],['Ruy Lopez, Wikipedia in inglese','https://en.wikipedia.org/wiki/Ruy_Lopez']]},
+{id:'nata-italiana',ap:'italiana',d:'Un ragazzo calabrese gira l’Europa, e vende i suoi segreti scritti a mano.',c:'w',dove:'Londra, 1623',fig:{k:'k',w:false,giu:true},
+ chi:'Si giocava già, ma a farne un’arma è stato Gioachino Greco, verso il 1620.',ruba:'Due pedoni affiancati al centro valgono un rischio, se l’altro re non ha arroccato.',
+ m:'e2e4e7e5g1f3b8c6f1c4f8c5c2c3g8f6d2d4e5d4c3d4c5b4b1c3f6e4e1g1e4c3b2c3b4c3d1b3c3a1c4f7e8f8c1g5c6e7f3e5a1d4f7g6d7d5b3f3c8f5g6f5d4e5f5e6e5f6g5f6g7f6f3f6f8e8f6f7',
+ r:[
+ [0,'Verso il 1620 un ragazzo della provincia di Cosenza se ne va in giro per l’Europa. Ha una cosa sola da vendere: quello che sa sugli scacchi.',{dopo:400}],
+ [0,'Gioca a soldi con i nobili. E a chi paga bene lascia un quaderno scritto a mano, con i suoi segreti. Lo chiamano il Calabrese.',{dopo:400}],
+ [0,'Roma, la Lorena, Parigi. Si racconta che a Parigi avesse vinto cinquemila scudi, e che sulla strada per Londra i ladri glieli abbiano presi tutti.',{dopo:400}],
+ [0,'A Londra cambia modo di scrivere. Prima, nei suoi quaderni, c’erano singole posizioni. Adesso ci mette partite intere, dalla prima mossa al matto.',{dopo:400}],
+ [0,'Questa comincia come cominciavano già in tanti. I pedoni di re, un cavallo per parte, un alfiere per parte.',{a:6}],
+ [6,'Il bianco vorrebbe due pedoni affiancati, al centro. Uno c’è già, in e4. L’altro va in d4. Come lo prepari?',{q:{ok:['c2c3'],no:{d2d4:'È lì che vuoi arrivare. Ma adesso il nero lo mangia, e non hai un pedone pronto a riprendere.',b2b4:'Questa è di un capitano gallese, due secoli dopo: il gambetto Evans.','':'In d4 non ti aiuta. Serve un pedone pronto a riprendere.'}}}],
+ [7,'In c3. Il nero attacca il pedone in e4,| e il bianco non lo difende: va avanti.| Il nero prende,| il pedone in c3 riprende.| Eccoli lì, fianco a fianco.'],
+ [11,'Uno scacco,| il cavallo copre,| e il nero si porta via il pedone in e4.| Il bianco lascia fare, e arrocca.|',{dopo:200}],
+ [15,'Guarda i due re. Quello bianco è al sicuro. Quello nero è ancora in mezzo, e i suoi pezzi vanno a caccia.',{dopo:200}],
+ [15,'Mangiano un cavallo,| il bianco riprende,| e mangiano un altro pedone.| Poi la donna esce in b3, e lascia una torre in regalo.| Il nero se la prende.|'],
+ [20,'Una torre in più. Ma è andato a cercarla nell’angolo più lontano dal suo re. Tu da dove cominci?',{q:{ok:['c4f7'],no:{f1e1:'È forte anche questa. Il Calabrese però comincia da più vicino, in f7.','':'Il re nero è ancora al centro. Cerca uno scacco che lo tiri fuori.'}}}],
+ [21,'L’alfiere, in f7. Il re si sposta,| e arriva l’altro alfiere.| Il nero ci mette in mezzo un cavallo,| e il bianco porta avanti il suo.|'],
+ [25,'L’alfiere nero continua a mangiare: due pedoni, una torre, un cavallo. E intanto le torri nere non si sono mai mosse.',{a:32,dopo:200}],
+ [32,'Scacco,| si copre,| l’alfiere prende,| il pedone riprende.| Scacco con la donna,| e il re torna indietro.|'],
+ [38,'Finiscila tu. È matto in una mossa.',{q:{ok:['f6f7'],no:{f6h8:'È scacco, e ti prendi una torre. Ma qui c’è il matto.',e6f7:'È scacco, ma il re ha ancora dove andare.','':'Il matto c’è subito. Guarda la donna, e l’alfiere in e6 che la protegge.'}}}],
+ [39,'Scacco matto.',{dopo:500}],
+ [39,'Nei suoi quaderni l’avversario non ha un nome. Forse certe partite le ha giocate davvero, forse le ha costruite lui, per insegnare. Oggi si sa che il nero, qui, si poteva difendere meglio.',{dopo:400}],
+ [39,'Muore verso il 1634, dall’altra parte dell’oceano, nelle Indie occidentali. Aveva poco più di trent’anni.',{dopo:500}],
+ [39,'Si chiamava Gioachino Greco.',{dopo:700}]],
+ gi:{m:'e2e4e7e5g1f3b8c6f1c4f8c5c2c3g8f6d2d4e5d4c3d4c5b4b1c3',x:[
+ ['Adesso il Calabrese sei tu, col bianco. Comincia dal pedone davanti al re.'],
+ ['Il nero ti copia.| Attacca il suo pedone, col cavallo.'],
+ ['Lo difende.| Porta l’alfiere a guardare f7: lì a difendere c’è solo il re.',{f1b5:'È la partita spagnola. Il Calabrese puntava f7, vicino al re.'}],
+ ['Ti copia ancora.| Prepara il centro: un pedone, un passo piccolo.',{b2b4:'È il gambetto Evans, e arriverà due secoli dopo. Adesso serve un passo piccolo, per sostenere d4.'}],
+ ['Il nero attacca in e4.| Non difendere: vai avanti, al centro.',{d2d3:'È la strada tranquilla, e oggi la giocano i campioni. Greco non aspettava: due passi.'}],
+ ['Lui prende.| Riprendi, e metti i due pedoni fianco a fianco.',{f3d4:'Riprendi, ma il centro resta a metà. Usa il pedone: è lì per questo.',e4e5:'È una buona mossa anche questa. Ma il pedone in c3 è lì per riprendere: usalo.'}],
+ ['Uno scacco.| Copriti col cavallo, in c3, e lascia pure il pedone in e4: è un’esca.',{c1d2:'È la più sicura, e va benissimo. Greco però cercava la battaglia: copre col cavallo, in c3.',b1d2:'Copre anche così, ed è solida. Greco il cavallo lo metteva in c3.'}],
+ 'Due pedoni al centro, e un’esca in e4. Se il nero la mangia, tu arrocchi, e comincia la partita che hai appena visto.']},
+ fonti:[['Gioachino Greco, Wikipedia in inglese','https://en.wikipedia.org/wiki/Gioachino_Greco'],['Giuoco Piano, Wikipedia in inglese','https://en.wikipedia.org/wiki/Giuoco_Piano']]},
+{id:'nata-carokann',ap:'carokann',d:'Due cognomi con un trattino in mezzo. Ma, che si sappia, non ci hanno mai lavorato insieme.',c:'b',dove:'Amburgo, 1885',fig:{k:'b',w:false},
+ chi:'Porta i nomi di Marcus Kann, che la giocava già nel 1884, e di Horatio Caro, che la pubblicò nel 1886.',ruba:'Fai uscire l’alfiere prima di chiudergli la porta.',
+ m:'e2e4c7c6d2d4d7d5e4e5c8f5f1d3f5d3d1d3e7e6f2f4c6c5c2c3b8c6g1f3d8b6e1g1g8h6b2b3c5d4c3d4h6f5c1b2a8c8a2a3c6d4f3d4f8c5f1d1f5d4b2d4c5d4d3d4c8c1g1f2c1d1d4b6a7b6f2e2d1h1e2f2e8d7g2g3h8c8f2g2c8c1b1d2h1h2',
+ r:[
+ [0,'Contro il pedone di re,| nell’Ottocento una difesa solida c’è già: la francese. Un passo in e6,| il bianco si allarga,| e il nero colpisce.|',{v:['e2e4','e7e6','d2d4','d7d5'],dopo:200}],
+ [0,'Ha un difetto. L’alfiere in c8 resta chiuso dietro quel pedone, e a volte ci resta per tutta la partita.',{v:[],w:1,f:['c8e6'],dopo:400}],
+ [0,'E allora qualcuno prova a cambiare un dettaglio. L’inizio è lo stesso,| ma il passo lo fa un altro pedone, in c6.|',{dopo:300}],
+ [2,'A Vienna lo gioca, già nel 1884, un uomo di cui si sa pochissimo. Si chiama Marcus Kann.',{dopo:300}],
+ [2,'L’anno dopo, a un torneo ad Amburgo, gli tocca Jacques Mieses: vent’anni, e una gran voglia di attaccare.| Il nero colpisce al centro.| Il bianco passa avanti.|'],
+ [5,'Con la francese, qui, il tuo alfiere sarebbe già in prigione. Adesso no. Che cosa giochi?',{q:{ok:['c8f5'],no:{e7e6:'Così la porta all’alfiere la chiudi tu.',c6c5:'Attacca il centro, e si gioca davvero. Ma c’è un pezzo che aspetta di uscire dall’inizio.','':'Guarda l’alfiere in c8. Questa volta ha la strada aperta.'}}}],
+ [6,'L’alfiere esce, finché la porta è aperta. Il bianco gli propone il cambio,| il nero accetta,| la donna riprende.| E solo adesso il pedone va in e6.|',{dopo:200}],
+ [10,'Mieses prepara l’attacco dalla parte del re. Kann, intanto, porta tutto contro un pedone solo, quello in d4. Prima un pedone, poi un cavallo, poi la donna, poi un altro cavallo.',{a:24,dopo:200}],
+ [24,'Fai i conti, in d4. Attaccano in tre, e difendono in tre. Il bianco deve stare attento. E invece gioca una mossa da niente.|',{dopo:200}],
+ [25,'Kann prende.| Il bianco riprende,| e un alfiere gli inchioda il cavallo.| La torre difende.| Poi si cambia tutto, in d4: cavallo,| alfiere,| alfiere con scacco,| donna.|',{dopo:200}],
+ [33,'Conta i pezzi: ti manca un cavallo. E la donna bianca attacca la tua. Però la torre in a1 e il cavallo in b1 non si sono mai mossi. Che cosa giochi?',{q:{ok:['c8c1'],no:{b6d4:'Cambi le donne, e il cavallo ti manca ancora.',b6b3:'Mangi un pedone. Ma il cavallo ti manca ancora.',c8c2:'La strada è quella. Ma vai fino in fondo.','':'La tua donna è attaccata, e ti manca un cavallo. Serve una mossa che risolva tutto insieme: guarda la prima fila del bianco.'}}}],
+ [34,'La torre, in c1. Se il bianco ti mangia la donna, tu gli mangi la torre con scacco, e poi ti riprendi anche la donna.',{dopo:300}],
+ [34,'Mieses sposta il re.| La torre mangia lo stesso,| e le donne spariscono,| una per parte.|'],
+ [38,'Il cavallo in b1 e la torre in a1 sono ancora lì, e non riescono a uscire. Le torri nere entrano tutte e due, e alla ventiquattresima mossa è finita.',{a:48,dopo:500}],
+ [48,'Kann muore pochi mesi dopo, nel febbraio del 1886.',{dopo:500}],
+ [48,'A ottobre, su una rivista di Berlino, Horatio Caro presenta la stessa difesa, e la chiama apertura Caro. Di Kann non dice niente.',{dopo:400}],
+ [48,'Forse non ne sapeva nulla. I due nomi si leggono insieme, per la prima volta, nel 1890. E da allora non li ha più separati nessuno.',{dopo:700}]],
+ gi:{m:'e2e4c7c6d2d4d7d5b1c3d5e4c3e4c8f5e4g3f5g6h2h4h7h6',x:[
+ ['Adesso tocca a te, col nero. Il bianco apre di re.| Gioca il passo piccolo, quello di Kann e di Caro.',{e7e6:'È la difesa francese: quella che chiude l’alfiere. Qui il passo lo fa il pedone in c7.'}],
+ ['Il bianco si allarga.| Colpisci al centro: il pedone in c6 è lì per sostenerti.'],
+ ['Stavolta difende, col cavallo.| Cambia i pedoni, e la strada dell’alfiere resta aperta.',{e7e6:'Così la porta all’alfiere la chiudi tu. Prima cambia i pedoni.'}],
+ ['Il cavallo riprende.| E adesso tocca all’alfiere: fuori, attaccando quel cavallo.',{g8f6:'Si gioca anche questa, ed è buona. Ma questa è la storia di un alfiere: fuori lui.',b8d7:'Si gioca anche questa, ed è buona. Ma questa è la storia di un alfiere: fuori lui.'}],
+ ['Il cavallo scappa, e te lo attacca.| Mettilo al sicuro, sulla stessa diagonale.'],
+ ['Il bianco vuole togliergli l’aria, spingendo ancora.| Aprigli una porta, con un pedone: un passo.',{h7h5:'Ferma il pedone, ma ti lascia un buco in g5. Basta un passo solo.'}],
+ 'L’alfiere è fuori, al sicuro. Adesso il pedone può andare in e6 quando vuole, e non chiude la porta a nessuno.']},
+ fonti:[['Edward Winter, Chess Notes: la Caro-Kann','https://www.chesshistory.com/'],['Caro-Kann Defence, Wikipedia in inglese','https://en.wikipedia.org/wiki/Caro-Kann']]},
+{id:'nata-francese',ap:'francese',d:'Una sfida per lettera fra due città, e una mossa che sembra timida.',c:'b',dove:'Parigi e Londra, 1834',fig:{k:'p',w:false},
+ chi:'Il nome viene dalla sfida per lettera fra Parigi e Londra, nel 1834.',ruba:'Una fila di pedoni si attacca alla base.',
+ m:'e2e4e7e6d2d4d7d5',
+ r:[
+ [0,'Parigi, gennaio 1834. Il circolo di scacchi sfida quello di Westminster, a Londra. Ma nessuno si siederà davanti a nessuno: le mosse viaggiano per posta.',{dopo:400}],
+ [0,'Londra scrive la prima mossa su un foglio, e la spedisce.| La lettera attraversa la Manica su un battello a vapore.',{dopo:400}],
+ [1,'A Parigi si riuniscono per decidere. In quegli anni quasi tutti rispondono con un pedone in e5, muso contro muso. È la strada più battuta.',{f:['e7e5'],dopo:300}],
+ [1,'Uno di loro ha un’altra idea. Si racconta che sia Jacques Chamouillet, un signore di cinquant’anni. Lo stesso pedone, ma un passo solo.|',{dopo:300}],
+ [2,'Sembra una mossa timida. E Londra si prende tutto il centro.|',{dopo:200}],
+ [3,'Adesso si capisce a che cosa serviva quel passo. Tu che cosa rispondi?',{q:{ok:['d7d5'],no:{c7c5:'Attacca il centro anche questa, ma di fianco. Il pedone in e6 è lì per sostenerne un altro, più vicino.',g8f6:'Il bianco spinge in e5, e il cavallo deve scappare.',d7d6:'Così resti chiuso dietro ai tuoi pedoni.','':'Il bianco si tiene tutto il centro. Il pedone in e6 è lì per sostenerne un altro.'}}}],
+ [4,'In d5, contro il pedone in e4. Se il bianco prende,| un altro pedone nero è pronto a mettersi al suo posto.|',{v:['e4d5','e6d5'],dopo:400}],
+ [4,'Le lettere vanno avanti e indietro per due anni. E alla fine la sfida la vince Parigi.',{dopo:500}],
+ [4,'Da allora quel passo in e6 ha un nome: difesa francese.',{dopo:400}],
+ [4,'La mossa, a dire la verità, era più vecchia. La conosceva già Gioachino Greco, il Calabrese, due secoli prima. E in un libro inglese del 1822 si chiamava, più o meno, partita del pedone di re di un passo.',{dopo:300}],
+ [4,'Un nome così non se lo ricorda nessuno. Per averne uno buono ci voleva una sfida vinta.',{dopo:600}],
+ [4,'E se il bianco non cambia, e passa avanti? È lì che la francese fa vedere i denti. Provala tu.',{dopo:300}]],
+ gi:{m:'e2e4e7e6d2d4d7d5e4e5c7c5c2c3b8c6g1f3d8b6',x:[
+ ['Adesso Parigi sei tu, col nero. Arriva la lettera.| Rispondi con il passo di Chamouillet.',{e7e5:'È la strada più battuta. Lo stesso pedone, ma un passo solo.'}],
+ ['Londra si prende il centro.| Colpiscilo, col pedone che e6 sostiene.'],
+ ['Questa volta il bianco passa avanti.| Il suo pedone in e5 si appoggia a quello in d4. Attacca la base, con un pedone.',{f7f6:'Attacca la punta, e più avanti si fa. Ma si comincia dalla base, in d4.'}],
+ ['Il bianco la sostiene.| Porta un cavallo contro d4.',{d8b6:'Va bene anche subito. Ma prima il cavallo: la donna può aspettare una mossa.',c5d4:'Così liberi la casa c3 al suo cavallo. Tieni la pressione, e aggiungi il tuo.'}],
+ ['E la difende ancora.| Aggiungi la donna, da dove vede d4 e anche b2.',{c8d7:'È buona, e si gioca. Ma la donna, qui, dà più fastidio: mettila dove vede d4 e b2.'}],
+ 'Pedone, cavallo e donna, tutti contro d4. Il bianco ha un centro grande, e deve passare il tempo a tenerlo su. La francese è questa.']},
+ fonti:[['French Defence, Wikipedia in inglese','https://en.wikipedia.org/wiki/French_Defence'],['La partita fra Westminster e Parigi, chessgames.com','https://www.chessgames.com/perl/chessgame?gid=1336356']]},
+{id:'nata-grunfeld',ap:'grunfeld',d:'Porta il nome di un viennese. Ma in India c’era già chi la giocava, quasi settant’anni prima.',c:'b',dove:'Calcutta, 1855',fig:{k:'p',w:true,giu:true},
+ chi:'La giocava già Moheschunder Bannerjee, nel 1855. Il nome è di Ernst Grünfeld, che la riprese nel 1922.',ruba:'Il centro si può anche lasciare, se i tuoi pezzi sono pronti ad attaccarlo.',
+ m:'d2d4g8f6c2c4g7g6b1c3d7d5e2e3f8g7g1f3e8g8c4d5f6d5f1e2d5c3b2c3c7c5e1g1c5d4c3d4b8c6c1b2c8g4a1c1a8c8b2a3d8a5d1b3f8e8c1c5a5b6c5b5b6d8f3g5g4e2g5f7c6a5f7h6g8h8b3g8e8g8h6f7',
+ r:[
+ [0,'Calcutta, 1848. Un socio del circolo di scacchi è in viaggio nelle campagne, e sente parlare di un bramino che non ha mai perso una partita. Lo sfida. E perde.',{dopo:400}],
+ [0,'Allora se lo porta in città, e lo mette davanti a John Cochrane, un avvocato scozzese, uno dei giocatori più forti del suo tempo.',{dopo:300}],
+ [0,'Il bramino si chiama Moheschunder Bannerjee. Al circolo piace tanto che lo assumono, per giocare con i soci.',{dopo:400}],
+ [0,'È cresciuto con le regole indiane, dove quasi tutti i pedoni partono di un passo solo. Guarda come mette i pezzi, nel maggio del 1855. Il cavallo, un pedone avanti di un passo, e lì dietro ci andrà l’alfiere.',{a:5,dopo:200}],
+ [5,'Cochrane ha due pedoni al centro, e adesso può metterci anche il terzo, in e4. Come lo fermi?',{q:{ok:['d7d5'],no:{d7d6:'Così glielo lasci fare, e il centro lo attacchi dopo: è la difesa est-indiana. Buona, ma è un’altra idea.',f8g7:'L’alfiere va lì, prima o poi. Ma intanto il bianco spinge in e4, e il centro è suo.',c7c5:'Il bianco passa avanti, in d5, e ti toglie spazio.','':'Il bianco spinge in e4, e ha tutto il centro. Fermalo adesso.'}}}],
+ [6,'Il pedone, in d5. Se il bianco lo mangia, il nero riprende col cavallo, poi cambia il cavallo, e al bianco resta un centro enorme. Sembra un regalo.',{a:15,dopo:300}],
+ [15,'E invece adesso comincia a sparargli addosso: l’alfiere da lontano, un pedone di lato, un cavallo, un altro alfiere. Tutto contro d4.',{a:22,dopo:200}],
+ [22,'L’idea è bella, ma quel giorno non basta. La donna nera gira a vuoto, e il cavallo di Cochrane arriva fino in f7.',{a:35,dopo:200}],
+ [35,'Il nero sposta un cavallo,| e finisce tutto in tre mosse. Scacco doppio.| Il re va nell’angolo.| La donna si sacrifica,| la torre la prende,| e il cavallo dà matto da solo.|',{dopo:500}],
+ [41,'Il re nero è soffocato dai suoi stessi pezzi. Vince Cochrane, e l’idea del bramino resta lì, per quasi settant’anni.',{dopo:500}],
+ [41,'Vienna, 1922. Ernst Grünfeld è cresciuto in miseria, e da bambino ha perso una gamba. Quell’anno ritira fuori la stessa spinta, in d5.',{dopo:300}],
+ [41,'Ad aprile la prova, e fa patta. A novembre la gioca contro Alexander Alekhine, che cinque anni dopo sarà campione del mondo. E lo batte, in cinquantacinque mosse.',{dopo:400}],
+ [41,'Si racconta che Alekhine, furioso, abbia scagliato il suo re dall’altra parte della stanza.',{dopo:400}],
+ [41,'Da allora si chiama difesa Grünfeld. Il nome di Moheschunder non è rimasto. La sua mossa sì.',{dopo:700}]],
+ gi:{m:'d2d4g8f6c2c4g7g6b1c3d7d5c4d5f6d5e2e4d5c3b2c3f8g7g1f3c7c5',x:[
+ ['Adesso tocca a te, col nero. Il bianco apre di donna.| Il cavallo, verso il centro.'],
+ ['Il bianco si allarga.| Prepara il posto all’alfiere: un pedone, un passo.'],
+ ['Adesso vuole anche e4.| Fermalo, con la mossa di Moheschunder.',{f8g7:'Va lì fra poco. Ma prima ferma il centro, o il bianco spinge in e4.',d7d6:'È la difesa est-indiana: il centro lo lasci, e lo attacchi dopo. Qui lo sfidi subito: due passi.'}],
+ ['Lui prende.| Riprendi, col cavallo.'],
+ ['E si prende il centro, attaccandoti il cavallo.| Cambialo, prima che lo scaccino.',{d5b6:'Si salva, e si gioca. Ma il bianco resta col centro, e non ha pensieri. Cambia i cavalli.',d5f6:'Si salva, ma il bianco lo può scacciare ancora. Cambia i cavalli.'}],
+ ['Il bianco riprende, e guarda che centro.| È proprio quello che volevi: adesso puntagli addosso l’alfiere.'],
+ ['Un cavallo lo difende.| Colpisci d4, con un pedone.',{e8g8:'Va bene uguale, e si fa fra una mossa. Ma prima dai il colpo a d4.'}],
+ 'L’alfiere da una parte e il pedone dall’altra, tutti e due su d4. Il bianco ha il centro, e tu hai qualcosa da attaccare per tutta la partita.']},
+ fonti:[['Grünfeld Defence, Wikipedia in inglese','https://en.wikipedia.org/wiki/Gr%C3%BCnfeld_Defence'],['Indian Defence, Wikipedia in inglese','https://en.wikipedia.org/wiki/Indian_Defence']]}
+];
+// il nome è quello dell'apertura, e la si gioca dalla sua parte
+for(const s of ORIGINI){const a=STUDIO.find(x=>x.id===s.ap);s.t=a.t;s.gi.c=a.c}
 {
 // ---------- il maestro senza Claude: l'occhio trova i fatti, le frasi li raccontano
 // L'occhio del maestro: dalla posizione e dalle linee del motore ricava che cosa succede e perché. Niente testo, solo fatti controllati.
@@ -4330,8 +4579,8 @@ function avvisaSF(){const s=SF.stato==='scarico',v=FUORI&&!s&&SF.stato!=='chiede
 
 // ---------- la voce: quella di Claude dove c'è, altrimenti quella del telefono se la si accende
 const NUM=['','uno','due','tre','quattro','cinque','sei','sette','otto'],LETT={a:'a',b:'bi',c:'ci',d:'di',e:'e',f:'effe',g:'gi',h:'acca'},PAR={C:'cavallo',A:'alfiere',T:'torre',D:'donna',R:'re'};
-// i nomi russi si scrivono in un modo e si dicono in un altro: così le voci italiane li leggono giusti
-const DETTI={Spasskij:'Spaschi',Vasjukov:'Vasiukov',Petrosjan:'Petrosian',Najdorf:'Naidorf',Steinitz:'Stainiz',Zukertort:'Zuchertort',Anderssen:'Andersen',Dufresne:'Dufren',Pillsbury:'Pilsberi',Hastings:'Estings','Čigorin':'Cigorin','Reuben Fine':'Rubin Fain','José Raúl':'Hosé Raul'},CHID=new RegExp(Object.keys(DETTI).join('|'),'g');
+// i nomi stranieri si scrivono in un modo e si dicono in un altro: così le voci italiane li leggono giusti
+const DETTI={Spasskij:'Spaschi',Vasjukov:'Vasiukov',Petrosjan:'Petrosian',Najdorf:'Naidorf',Steinitz:'Stainiz',Zukertort:'Zuchertort',Anderssen:'Andersen',Dufresne:'Dufren',Pillsbury:'Pilsberi',Hastings:'Estings','Čigorin':'Cigorin','Reuben Fine':'Rubin Fain','José Raúl':'Hosé Raul','William Davies Evans':'Uilliam Devis Evans',McDonnell:'Mecdònel','Castellví':'Castelvì','Narcís Vinyoles':'Narsìs Vignòles',Fenollar:'Fenogliàr',Valencia:'Valensia',Rubinstein:'Rubinstain','István Abonyi':'Istvan Abogni',Abonyi:'Abogni','Zsigmond Barász':'Gigmond Baras',Mieses:'Mises','Ruy López':'Rui Lopes','Filippo II':'Filippo secondo',Siegbert:'Sigbert',Jacques:'Giac',Alexander:'Alecsander',Tarrasch:'Tàrrash','Georg Marco':'Gheorg Marco',Horatio:'Orèscio',Chamouillet:'Sciamuié',Westminster:'Uestminster',Cochrane:'Còcran',Moheschunder:'Moesciànder',Bannerjee:'Bànergi','Grünfeld':'Grunfeld',Alekhine:'Alièchin',Fajarowicz:'Faiaròvic'},CHID=new RegExp(Object.keys(DETTI).join('|'),'g');
 function parlato(t){const q=(a,b)=>LETT[a]+' '+NUM[b],fin=(pr,s)=>(pr?', promuove a '+PAR[pr]:'')+(s==='+'?', scacco':s==='#'?', scacco matto':''),pre='(^|[^A-Za-zÀ-ÿ0-9])',post='(?:=([CATD]))?([+#])?(?![A-Za-z0-9])';
   return tip(t).replace(CHID,x=>DETTI[x]).replace(/[«»"“”]/g,'').replace(/\s*(\?\?|\?!|!!|!\?)/g,'').replace(/O-O-O/g,'arrocco lungo').replace(/O-O/g,'arrocco corto').replace(/(\d+)(?:\.|…)\s*(?=[CATDR]?[a-h1-8]?x?[a-h][1-8]|arrocco)/g,'mossa $1, ')
   .replace(new RegExp(pre+'([CATDR])([a-h]|[1-8])?(x)?([a-h])([1-8])'+post,'g'),(_,p,k,d,x,a,b,pr,s)=>p+PAR[k]+(d?' '+(LETT[d]||NUM[d]):'')+(x?' prende in ':' in ')+q(a,b)+fin(pr,s))
@@ -5196,7 +5445,7 @@ const fatte_=(n,tot,una,tante)=>`${n} ${n===1?una:tante} su ${tot}`;
 function modi(){const n=TUTTE.filter(l=>prog.fatte[l.id]).length,a=STUDIO.filter(s=>prog.studi[s.id]).length,e=miei().length,c=Math.max(0,...Object.values(prog.coord));return[
   ['lezioni','Tutte le lezioni','Dai pezzi ai finali, con calma',n?fatte_(n,TUTTE.length,'fatta','fatte'):TUTTE.length+' lezioni',()=>entraIn('lezioni')],
   ['problemi','Problemi','Per tema, per difficoltà, o su misura',daRif().length>4?daRif().length+' da rifare':prog.risolti?`${prog.risolti} risolt${prog.risolti===1?'o':'i'}, livello ${prog.pr}`:QUANTIP+' problemi',()=>entraIn('problemi')],
-  ['aperture','Aperture','Tutte, dalle più giocate alle più strane',daRip().length?daRip().length+' da ripassare':a?fatte_(a,STUDIO.length,'vista','viste'):QUANTE+' aperture',()=>entraIn('aperture')],
+  ['aperture','Aperture','Come sono nate, e come si giocano',daRip().length?daRip().length+' da ripassare':a?fatte_(a,STUDIO.length,'vista','viste'):QUANTE+' aperture',()=>entraIn('aperture')],
   ['errori','I tuoi errori','Le mosse sbagliate, da rifare',e?e+' da ripassare':'Nessuno, per ora',()=>apriProb('miei')],
   ['corsa','Corsa a tempo','Quanti ne risolvi prima di tre errori',Math.max(recordC(3),recordC(5),recordC(0))?'Record: '+Math.max(recordC(3),recordC(5),recordC(0)):'',()=>entraIn('corsa')],
   ['coordinate','Coordinate','Le case e i salti del cavallo, a colpo d’occhio',c?'Record: '+c:'',()=>entraIn('coordinate')],
@@ -5351,7 +5600,7 @@ function muoviO(u){const o=O;QI().frecce=[];QI().segni=[];o.tutte=false;
   if(u!==o.ms[o.i]){o.sb++;o.ind=(o.ind||0)+1;IN({tit:M.dopo(o.pp[o.i].fen,u).san+' non è la mossa di questa apertura',tono:'no',x:o.ind>1?'Era '+o.pp[o.i+1].san+'.':'Ripensaci.'});if(o.ind>1)QI().frecce=[[o.ms[o.i],'si']];tutto();return di(testoN())}o.ind=0;o.i++;if(o.i>=o.ms.length)finitoO();notaO();tutto(true);if(o.i>=o.ms.length)di(testoN());tocNero()}
 // una partita vera che comincia da qui
 function giocaO(){const o=O,n=nomeO(o),ms=o.ms.slice(0,o.prova?o.ms.length:o.i);regiaFerma();zittaVoce();apriDlg({ms,t:n.t+(n.d&&!o.s.x?': '+n.d[0].toLowerCase()+n.d.slice(1):'')})}
-function menuO(){const o=O;menu([o.prova?null:['Provala a memoria','impara',()=>provaO()],['Provala dalla parte del '+(o.nera?'bianco':'nero'),'flip',()=>provaO(true)],['Giocala da qui','gioca',giocaO],['Gira la scacchiera','flip',()=>{o.giri=!o.giri;tutto()}],o.fuori?['Torna alla linea di prima','undo',()=>{o.fuori=false;lineaO(o,o.s.m.split(' '));o.i=o.ms.length;notaO();tutto()}]:null])}
+function menuO(){const o=O,nata=ORIGINI.find(s=>s.ap===o.s.id);menu([nata?['Come è nata','suono',()=>apriG(nata.id)]:null,o.prova?null:['Provala a memoria','impara',()=>provaO()],['Provala dalla parte del '+(o.nera?'bianco':'nero'),'flip',()=>provaO(true)],['Giocala da qui','gioca',giocaO],['Gira la scacchiera','flip',()=>{o.giri=!o.giri;tutto()}],o.fuori?['Torna alla linea di prima','undo',()=>{o.fuori=false;lineaO(o,o.s.m.split(' '));o.i=o.ms.length;notaO();tutto()}]:null])}
 const APE={ora:()=>O.pp[O.i],girata:()=>O.nera!==!!O.giri,ultima:()=>O.pp[O.i].u,mosse:p=>p.leg,puoi:()=>O.prova?!O.fermo&&O.i<O.ms.length&&(O.i%2===0)!==O.nera:!O.pp[O.i].fine,muovi:muoviO,bloccato(t){QI().N.fb=t+'.';QI().N.tono='no';tutto()},
   conBarra:()=>!O.prova&&!(Reg.on&&!Reg.ferma),val(){const p=O.pp[O.i],r=An.get(O.ms.slice(0,O.i).join(' '))?.r;return r&&r.linee&&r.linee[0]?{p:prob(r.linee[0])*(p.w?1:-1),t:breve(r.linee[0],p.w)}:{p:.04,t:''}},
   testa(){const n=nomeO(O.prova?{...O,i:O.ms.length}:O),m=bott(null,menuO,'','altro');m.setAttribute('aria-label','Altro');return titolo(n.t,O.prova?'A memoria, col '+(O.nera?'nero':'bianco'):n.d,m,chiudiO)},
@@ -5377,17 +5626,23 @@ function trovate(){const d=$('trovate'),f=$('tuttelea');if(!d)return;const si=ce
   const R=trova(cercato);d.replaceChildren(el('p','',!R.length?'Nessuna apertura con questo nome.':R.length>60?`${R.length} trovate, ecco le prime 60.`:R.length===1?'Una trovata.':R.length+' trovate.'),...R.slice(0,60).map(r=>rigaC(r)));velo()}
 function barraCerca(){const d=el('label','cerca'),q=el('input');d.innerHTML=svg('cerca');q.type='search';q.id='cercaap';q.placeholder='Cerca un nome, o delle mosse';q.value=cercato;q.autocomplete='off';q.setAttribute('aria-label','Cerca un’apertura');q.enterKeyHint='search';q.oninput=()=>{cercato=q.value;trovate()};q.onkeydown=e=>{if(e.key==='Enter')q.blur()};d.append(q);return d}
 const aspettaLibro=()=>{if(LB.stato!=='si')catalogo().then(()=>{if(ctx==='impara'&&!qui()&&/^(aperture|fam)/.test(dentro)){const a=document.activeElement&&document.activeElement.id==='cercaap';if(a)trovate();else tutto()}})};
-function pagAperture(){aspettaLibro();const R=daRip(),pr=STUDIO.find(s=>!prog.studi[s.id])||STUDIO[0],i=el('div','invito'),f=el('div','foglio'),z=el('div','sez'),tr=el('div','sez'),q=el('div','sez'),S_=g=>STUDIO.filter(s=>s.g===g),fatte=L_=>L_.filter(s=>prog.studi[s.id]).length+' di '+L_.length;tr.id='trovate';tr.hidden=true;q.id='tuttelea';
+// La pagina ha due schede: le origini (origini.js, raccontate e poi giocate; le fa andare casa65.js) e il catalogo. Se c'è qualcosa da ripassare si parte dal catalogo
+let nate=null;const origini_=()=>nate==null?!daRip().length:nate,ilN=s=>(/^(Gambetto|Sistema)/.test(s.t)?'il ':/^[AEIO]/.test(s.t)?'l’':'la ')+s.t[0].toLowerCase()+s.t.slice(1);
+function schedeA(){const d=el('div','capitoli');for(const[n,v]of[['Le origini',true],['Tutte',false]]){const b=bott(n,()=>{if(origini_()===v)return;nate=v;tutto()});b.setAttribute('aria-pressed',origini_()===v);d.append(b)}return d}
+function rigaN(s){const b=bott(null,()=>apriG(s.id),'partita'),k=el('span','quadretto carta'),d=el('span','dati'),z=el('small');k.append(figura(s.fig));z.append(el('b','',daS(s)?minutiG(durataG(montaG(s).sc)):s.dove));d.append(el('span','tp',s.t),el('span','contro',s.d),z);b.append(k,d);return b}
+function pagOrigini(){const u=ORIGINI.find(daS),v=u||ORIGINI[0],i=el('div','invito'),f=el('div','archivio modi'),c=el('div','foglio'),z=el('div','sez');i.append(el('p','','Ogni apertura, una volta, è stata l’idea di qualcuno. Ascolti chi l’ha trovata, e perché. Poi la giochi tu, sulla scacchiera.'),bott((u?'Ascolta ':'Riascolta ')+ilN(v),()=>apriG(v.id),'pieno'));
+  for(const s of ORIGINI)f.append(rigaN(s));z.append(piega('fontin','Le fonti','',()=>[(()=>{const q=el('ul','fonti');for(const s of ORIGINI){const r=el('li','',s.t+': ');s.fonti.forEach(([t,l],n)=>{const a=el(l?'a':'span','',t);if(l){a.href=l;a.target='_blank';a.rel='noopener'}r.append(n?', ':'',a)});q.append(r)}return q})()]));c.append(z);return[i,f,c]}
+function pagAperture(){if(origini_())return[testaP('Aperture',()=>entraIn('')),schedeA(),...pagOrigini()];aspettaLibro();const R=daRip(),pr=STUDIO.find(s=>!prog.studi[s.id])||STUDIO[0],i=el('div','invito'),f=el('div','foglio'),z=el('div','sez'),tr=el('div','sez'),q=el('div','sez'),S_=g=>STUDIO.filter(s=>s.g===g),fatte=L_=>L_.filter(s=>prog.studi[s.id]).length+' di '+L_.length;tr.id='trovate';tr.hidden=true;q.id='tuttelea';
   if(R.length)i.append(el('h2','',R.length===1?'Una da ripassare':R.length+' da ripassare'),el('p','',R.slice(0,3).map(([,r])=>r.t).join(', ')+(R.length>3?' e altre.':'.')),bott('Ripassa',ripassa,'pieno'));else i.append(el('h2','',pr.t),el('p','',pr.d+'. Te la spiego mossa per mossa.'),bott('Guardala commentata',()=>apriStudio(pr.id),'pieno'));
   q.append(el('h2','','Spiegate mossa per mossa'),piega('b','Col bianco',fatte(S_('b')),()=>S_('b').map(rigaSt)),piega('n','Col nero',fatte(S_('n')),()=>S_('n').map(rigaSt)),piega('t','Trappole da conoscere',fatte(S_('t')),()=>S_('t').map(rigaSt)));
   if(LB.stato==='si'){const T_=leTue();if(T_.length)q.append(piega('tue','Quelle che giochi tu',String(T_.length),()=>T_.map(t=>rigaI(pedina(t.r.ms),nomeR(t.r),comeVa(t.G),'',()=>apriRiga(t.r)))));
     q.append(el('h2','capt','Tutte le '+QUANTE),bott('Esplorale sulla scacchiera',()=>apriO({id:'',t:'Aperture',d:'Scegli la prima mossa',c:'w',m:'e4'},{da:0}).fuori=true,'tenue'));
     GRUPPI.forEach(([t,d],g)=>{const F_=LB.fam.filter(x=>x.g===g).sort((a,b)=>b.R.length-a.R.length);q.append(piega('g'+g,t,String(F_.reduce((n,x)=>n+x.R.length,0)),()=>[el('p','',d+'.'),...F_.map(x=>rigaI(pedina(x.m.ms),x.n,mosseT(x.m.ms),x.R.length>1?String(x.R.length):'',()=>x.R.length>1?entraIn('fam:'+x.i):apriRiga(x.m)))]))})}
   else q.append(el('h2','capt','Tutte le '+QUANTE),el('p','vuoto',LB.stato==='no'?'Il catalogo non si è scaricato: serve la rete, la prima volta.':'Apro il catalogo…'));
-  z.append(barraCerca());f.append(z,tr,q);if(cercato)requestAnimationFrame(trovate);return[testaP('Aperture',()=>entraIn('')),i,f]}
+  z.append(barraCerca());f.append(z,tr,q);if(cercato)requestAnimationFrame(trovate);return[testaP('Aperture',()=>entraIn('')),schedeA(),i,f]}
 // una famiglia: l'idea, la linea principale, e le varianti raccolte per ramo
 function pagFamiglia(F_){const i=el('div','invito'),f=el('div','foglio'),q=el('div','sez'),rami=new Map(),st=STUDIO.filter(s=>{let z=LB.rad,r=null;for(const x of s.m.split(' ')){z=z&&z.f[nudoS(x)];if(z&&z.r)r=z.r}return r&&r.fam===F_&&s.id!==SPIEGA[F_.n]});
-  i.append(el('p','',IDEAF[F_.n]||`${varianti(F_.R.length)} nel catalogo. Comincia con ${mosseT(F_.m.ms)}.`),bott('Guardala commentata',()=>apriFam(F_),'pieno'));if(st.length)q.append(el('h2','','Spiegate mossa per mossa'),...st.map(rigaSt));
+  i.append(el('p','',IDEAF[F_.n]||`${varianti(F_.R.length)} nel catalogo. Comincia con ${mosseT(F_.m.ms)}.`),bott('Guardala commentata',()=>apriFam(F_),'pieno'));{const nata=ORIGINI.find(s=>s.ap===SPIEGA[F_.n]);if(nata)i.append(bott('Ascolta come è nata',()=>apriG(nata.id),'tenue'))}if(st.length)q.append(el('h2','','Spiegate mossa per mossa'),...st.map(rigaSt));
   for(const r of F_.R){const[a,...b]=r.v.split(', ');if(!rami.has(a))rami.set(a,[]);rami.get(a).push([r,b.join(', ')])}
   q.append(el('h2',st.length?'capt':'','Le varianti'));for(const[a,L_]of[...rami].sort((x,y)=>(x[0]?1:0)-(y[0]?1:0)||y[1].length-x[1].length)){L_.sort((x,y)=>x[0].ms.length-y[0].ms.length);if(!a){q.append(...L_.map(([r])=>rigaC(r,r===F_.m?'Il punto di partenza':'Con '+num(r.ms.length-1)+r.ms[r.ms.length-1])));continue}
     if(L_.length===1)q.append(rigaC(L_[0][0],Mai(a)+(L_[0][1]?', '+L_[0][1]:'')));else q.append(piega('f'+F_.i+a,Mai(a),String(L_.length),()=>L_.map(([r,b])=>rigaC(r,b?Mai(b):Mai(a)))))}
@@ -5396,6 +5651,7 @@ function pagFamiglia(F_){const i=el('div','invito'),f=el('div','foglio'),q=el('d
 // ---------- Casa 65: le partite celebri raccontate a voce. Le storie stanno in storie.js, la voce e i tempi sono quelli della regia
 // Una storia è una fila di scene: ognuna parte da una posizione e, mentre la voce parla, può giocare altre mosse (N.passi: a quale lettera, che cosa fare).
 // Arrivata a una domanda la regia si ferma e tocca a chi ascolta. Gg è la storia aperta, casa dice quale delle due pagine di Impara si vede
+// Lo stesso motore fa andare le origini delle aperture (origini.js), che però stanno nella pagina Aperture: sono quelle che hanno ap
 const SERIE='Casa 65';let Gg=null,casa=false,posG=0;
 function montaG(s){const U=s.m.match(/.{4}/g),pp=M.partita(INIZIO,U),sc=[],sa=sueG(s.g)[0]!==s;let p=0,fin=null;
   for(const[k,t,o={}]of s.r){while(p+1<k)sc.push({p:++p});let x='',v=null,giu;const dove=[];for(const c of t)c==='|'?dove.push(x.length):x+=c;
@@ -5404,32 +5660,41 @@ function montaG(s){const U=s.m.match(/.{4}/g),pp=M.partita(INIZIO,U),sc=[],sa=su
     // le mosse di una scena: dove c'è il segno, oppure distribuite lungo tutta la frase
     else{const n=o.a?o.a-k:dove.length;giu=Array.from({length:n},(_,i)=>({i:o.a?Math.round(x.length*(.08+.84*i/n)):dove[i],P:pp[k+1+i]}));p=k+n}
     sc.push({...o,p:k,v,x,giu})}
-  return{s,sa,pp,sc,i:0,P:pp[0],u:null,nome:sa,fine:false,q:null,prese:0}}
+  // la parte da giocare di un'apertura: ogni mossa di chi ascolta è una domanda che aspetta quanto serve, e la risposta dell'altro si gioca mentre la voce parla
+  let ul=pp[pp.length-1];if(s.gi){const G=M.partita(INIZIO,s.gi.m.match(/.{4}/g)),X=s.gi.x,nero=s.gi.c==='b'?1:0;ul=G[G.length-1];
+    X.forEach((t,n)=>{const[a,no={}]=[].concat(t),i=2*n+nero,y=a.indexOf('|'),z={p:0,l:s.gi.c,x:a.replace('|',''),v:ul,giu:[],dopo:300};if(n<X.length-1)Object.assign(z,{v:G[Math.max(0,i-1)],giu:y<0?[]:[{i:y,P:G[i]}],q:{ok:[s.gi.m.substr(i*4,4)],no,gi:true}});sc.push(z)})}
+  return{s,sa,pp,sc,ul,i:0,P:pp[0],u:null,nome:sa,fine:false,q:null,prese:0}}
 const durataG=(sc,da=0)=>sc.slice(da).reduce((n,z)=>n+(z.x?z.x.length/13+((z.prima||0)+(z.dopo||0)+250)/1000:.75),0),minutiG=t=>{const m=Math.max(1,Math.round(t/60));return m===1?'1 minuto':m+' minuti'};
 // mette in scena la k: posizione, testo e mosse da giocare. Risponde vero se sulla scacchiera è cambiato qualcosa
-function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.nome=true;g.P=z.v||g.pp[z.p];g.u=g.P===g.pp[0]?null:g.P.u;sel=-1;QI().segni=[];QI().frecce=(z.f||[]).map(u=>[u,'si']);
+function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.nome=true;g.P=z.v||g.pp[z.p];g.u=g.P===g.pp[0]?null:g.P.u||null;sel=-1;QI().segni=[];QI().frecce=(z.f||[]).map(u=>[u,'si']);
   if(x)IN({x,passi:z.giu.map(q=>({i:q.i,f(){if(Gg!==g||g.i!==k||ctx!=='impara')return;g.P=q.P;g.u=q.P.u;luciPassa();disegna(true)}}))});return g.P!==prima}
 const sceneG=(g,da)=>{let fin=g.sc.findIndex((z,i)=>i>=da&&z.q);if(fin<0)fin=g.sc.length-1;return{fin,testo:async k=>{const z=g.sc[k];return z.x?{x:z.x,prima:z.prima||0,dopo:z.dopo||0}:{x:'',muta:true}},
   mostra(k,x){if(Gg!==g)return;const mossa=mostraG(g,k,x);if(ctx==='impara')tutto(mossa)},finita(){if(Gg===g)g.sc[fin].q?chiediG(g):fineG(g)}}};
 const raccontaG=(g,k)=>{spegniQ(g);if(!k){g.nome=g.sa;g.prese=0}regiaParti(sceneG(g,k),k)};
-let daG='';function apriG(id){zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=quota();daG=ctx==='impara'&&/^chi:/.test(dentro)?dentro:''}chiudiI();ctx='impara';casa=true;uso('storia',id);const g=Gg=montaG(STORIE.find(s=>s.id===id));mostraG(g,0,g.sc[0].x);tutto();scorri(0,0);raccontaG(g,0)}
-function chiudiG(){const y=posG;chiudiI();dentro=daG;casa=true;tutto();scorri(0,y)}
+let daG='';function apriG(id){const s=[...STORIE,...ORIGINI].find(s=>s.id===id),qui_=ctx==='impara'?dentro:'';zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=quota();daG=s.ap?/^fam:/.test(qui_)?qui_:'aperture':/^chi:/.test(qui_)?qui_:''}chiudiI();ctx='impara';if(!s.ap)casa=true;uso(s.ap?'apertura':'storia',id);const g=Gg=montaG(s);mostraG(g,0,g.sc[0].x);tutto();scorri(0,0);raccontaG(g,0)}
+function chiudiG(){const y=posG;if(!Gg.s.ap)casa=true;chiudiI();dentro=daG;tutto();scorri(0,y)}
 // ---- la domanda resta scritta finché non si risponde: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
 const spegniQ=g=>{if(g&&g.q){clearTimeout(g.q.t);g.q=null}},vediG=g=>['Fammela vedere',()=>raccontaG(g,g.i+1),1];
-function chiediG(g){uso('storia-mossa','chiesta');const q=g.q={n:0,t:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:(g.sc[g.i].x.match(/[^.?!]+[.?!]+/g)||[g.sc[g.i].x]).slice(-2).join('').trim(),mot:'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}
+// Quando si sfoglia a mano, o quando si gioca l'apertura (gi), il racconto invece aspetta
+const frasiG=(g,n)=>(g.sc[g.i].x.match(/[^.?!]+[.?!]+/g)||[g.sc[g.i].x]).slice(-n).join('').trim(),contaG=(g,k)=>{if(!g.s.ap)uso('storia-mossa',k)};
+function chiediG(g,ferma=g.sc[g.i].q.gi){contaG(g,'chiesta');const q=g.q={n:0,t:ferma?0:setTimeout(()=>{if(Gg===g&&g.q===q&&!document.hidden)raccontaG(g,g.i+1)},26000)};IN({tit:'Tocca a te',x:frasiG(g,2),mot:ferma?'':'Muovi tu, o fra poco vado avanti io.',b:[vediG(g)]});tutto()}
 async function muoviG(u){const g=Gg,z=g.sc[g.i].q;clearTimeout(g.q.t);zittaVoce();
-  if(z.ok.includes(u)){if(!g.q.n)g.prese++;uso('storia-mossa',g.q.n?'dopo':'primo');spegniQ(g);g.P=M.dopo(g.P.fen,u);g.u=u;IN({tit:'È proprio quella',tono:'si',nulla:1});tutto(true);const k=g.i+1;await aspetta(1000);if(Gg===g&&!Reg.on&&!g.q)raccontaG(g,k);return}
-  g.q.n++;const dice=k=>{const c=Object.keys(z.no).find(x=>x.split(' ').includes(k));return c&&z.no[c]},t=dice(u)||dice(u.slice(0,2))||z.no[''];IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
+  if(z.ok.includes(u)){if(!g.q.n)g.prese++;contaG(g,g.q.n?'dopo':'primo');spegniQ(g);g.P=M.dopo(g.P.fen,u);g.u=u;QI().frecce=[];IN({tit:'È proprio quella',tono:'si',nulla:1});tutto(true);const k=g.i+1;await aspetta(z.gi?650:1000);if(Gg===g&&!Reg.on&&!g.q)raccontaG(g,k);return}
+  g.q.n++;const dice=k=>{const c=Object.keys(z.no).find(x=>x.split(' ').includes(k));return c&&z.no[c]};let t=dice(u)||dice(u.slice(0,2))||z.no['']||'Così diventa un’altra partita. '+frasiG(g,1);
+  // mentre si gioca l'apertura, al secondo sbaglio la mossa si accende
+  if(z.gi&&g.q.n>1){t='È questa: guarda le case accese.';QI().frecce=[[z.ok[0],'si']]}IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
 // ---- la fine: chi era, che cosa rubargli, e da dove continuare
-function fineG(g){const s=g.s,P_=g.pp[g.pp.length-1];g.fine=g.nome=true;g.P=P_;g.u=P_.u;(prog.casa=prog.casa||{})[s.id]=1;uso('storia-fine',s.id);const altra=dopoG(s.g),[t,che,id]=s.poi;
-  const Q=g.sc.filter(z=>z.q).length,n=g.prese;QI().frecce=[];IN({tit:chiG(s),...(n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{}),x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),['Il suo dossier',()=>apriChi(s.g,'dossier')],[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
+function fineG(g){const s=g.s,Q=g.sc.filter(z=>z.q).length,n=g.prese,voto=n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{};g.fine=g.nome=true;g.P=g.ul;g.u=g.ul.u;(prog.casa=prog.casa||{})[s.id]=1;QI().frecce=[];uso(s.ap?'apertura-fine':'storia-fine',s.id);
+  // un'apertura finisce con una partita vera, che comincia da lì
+  if(s.ap){const altra=ORIGINI.find(daS);IN({tit:s.t,...voto,x:`${s.chi} Da ricordare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[['Giocala adesso',()=>apriDlg({ms:s.gi.m.match(/.{4}/g),t:s.t}),1],...(altra?[[`Ascolta ${ilN(altra)}`,()=>apriG(altra.id)]]:[]),['Rivedila mossa per mossa',()=>apriStudio(s.ap)]]});return tutto()}
+  const altra=dopoG(s.g),[t,che,id]=s.poi;IN({tit:chiG(s),...voto,x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),['Il suo dossier',()=>apriChi(s.g,'dossier')],[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
 const primaG=(g,d)=>{for(let i=g.i+d;i>=0&&i<g.sc.length;i+=d)if(g.sc[i].x)return i;return-1};
 // avanti e indietro di una scena: se stava raccontando continua da lì, altrimenti si legge
-function saltaG(d){const g=Gg,k=g.fine&&d<0?g.sc.length-1:primaG(g,d);if(k<0)return;const va=Reg.on&&!Reg.ferma;if(va)return raccontaG(g,k);spegniQ(g);regiaFerma();zittaVoce();const z=g.sc[k];tutto(mostraG(g,k,z.x));if(z.giu.length)luciVoce(z.x,{ms:1500+z.x.length*50})}
-const GIG={ora:()=>Gg.P,girata:()=>Gg.s.c==='b',ultima:()=>Gg.u,mosse:p=>p.leg,puoi:()=>!!Gg.q,muovi:muoviG,tocco(){if(Gg.q)clearTimeout(Gg.q.t);return false},bloccato(t){Object.assign(QI().N,{tit:t,x:'',tono:'no'});tutto()},
-  testa(){const g=Gg,s=g.s;return titolo(s.t,g.nome?chiG(s)+', '+s.dove:SERIE,g.fine||g.q?null:minutiG(durataG(g.sc,g.i)),chiudiG)},
+function saltaG(d){const g=Gg,k=g.fine&&d<0?g.sc.length-1:primaG(g,d);if(k<0)return;const va=Reg.on&&!Reg.ferma;if(va)return raccontaG(g,k);spegniQ(g);regiaFerma();zittaVoce();const z=g.sc[k],u=z.giu[z.giu.length-1];tutto(mostraG(g,k,z.x));if(z.q){if(u){g.P=u.P;g.u=u.P.u}return chiediG(g,true)}if(u)luciVoce(z.x,{ms:1500+z.x.length*50})}
+const GIG={ora:()=>Gg.P,girata:()=>(Gg.sc[Gg.i].l||Gg.s.c)==='b',ultima:()=>Gg.u,mosse:p=>p.leg,puoi:()=>!!Gg.q,muovi:muoviG,tocco(){if(Gg.q)clearTimeout(Gg.q.t);return false},bloccato(t){Object.assign(QI().N,{tit:t,x:'',tono:'no'});tutto()},
+  testa(){const g=Gg,s=g.s;return titolo(s.t,s.ap?s.dove:g.nome?chiG(s)+', '+s.dove:SERIE,g.fine||g.q?null:minutiG(durataG(g.sc,g.i)),chiudiG)},
   barra(){const g=Gg;return[['Scena precedente','su',()=>saltaG(-1),!g.fine&&primaG(g,-1)<0,'tondo'],tastoPlay(()=>raccontaG(g,g.q?g.i+1:g.fine?0:g.i)),['Scena successiva','giu',()=>saltaG(1),g.fine||primaG(g,1)<0,'tondo'],[String(Reg.vel).replace('.',',')+'×',0,velocita,0,'sc vel_']]},
-  spunti:()=>[],fen:()=>Gg.P.fen,fatti:async()=>`Chi impara ascolta il racconto di una partita celebre, «${Gg.s.t}».\n`+await quadroPos(Gg.P,null)};
+  spunti:()=>[],fen:()=>Gg.P.fen,fatti:async()=>`Chi impara ascolta ${Gg.s.ap?'come è nata un’apertura':'il racconto di una partita celebre'}, «${Gg.s.t}».\n`+await quadroPos(Gg.P,null)};
 // ---- chi è già stato scoperto, e che cosa ascoltare dopo
 const chiG=s=>GENTE.find(p=>p.id===s.g).n,F65=()=>prog.casa||{},sueG=g=>STORIE.filter(s=>s.g===g),primeG=()=>STORIE.filter(s=>sueG(s.g)[0]===s),noto=g=>sueG(g).length>0&&!!F65()[sueG(g)[0].id],daS=s=>!F65()[s.id];
 const dopoG=g=>(g&&noto(g)&&sueG(g).find(daS))||primeG().find(daS)||STORIE.find(daS);
