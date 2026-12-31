@@ -7,14 +7,14 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='1.4','31 dicembre 2026'
+NUMERO,DATA='1.5','31 dicembre 2026'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
 cerca="Gioco degli scacchi in italiano con un maestro che parla. Si gioca contro Claude, contro il computer o in due; le partite finite ripartono da sole dalla prima mossa e vengono commentate mossa per mossa. C'è l'analisi con Stockfish 19, con precisione, tipi di mossa e aperture, e un corso con lezioni, problemi, corsa a tempo e coordinate. Ogni partita finita ha un titolo e un disegno preso dal suo momento più importante. Lo stile è Grafite, con pezzi incisi a tratto su carta; dall'aspetto si possono mischiare sfondo, scacchiera, pezzi, caratteri e andamento di altri tre stili, Intarsio, Orizzonte e Manifesto."
 dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa.'
-js=''.join(r(f) for f in ['motore.js','lezioni.js','aperture.js','studio.js','problemi.js'])
-parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','gioca.js','analisi.js','impara.js','grafite.js','aspetto.js','avvio.js']
+js=''.join(r(f) for f in ['motore.js','lezioni.js','aperture.js','studio.js','studio2.js','problemi.js'])
+parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','gioca.js','analisi.js','impara.js','repertorio.js','grafite.js','aspetto.js','avvio.js']
 solofuori=['fuori.js','rete.js','amico.js','profilo.js','benvenuto.js']
 app=lambda fuori:''.join(r(f) for f in(parti[:-1]+solofuori+parti[-1:] if fuori else parti))
 DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i')
@@ -58,7 +58,7 @@ print('GitHub',scrivi('../index.html',pagina(True))//1024,'KB')
 scrivi('../manifest.webmanifest',json.dumps(dict(name=NOME,short_name=NOME,description=dice,lang='it',dir='ltr',start_url='./',scope='./',display='standalone',background_color='#3a3e43',theme_color='#44494f',categories=['games','education'],icons=[dict(src='icone/icona-192.png',sizes='192x192',type='image/png'),dict(src='icone/icona-512.png',sizes='512x512',type='image/png'),dict(src='icone/maschera-512.png',sizes='512x512',type='image/png',purpose='maskable')],screenshots=[dict(src=f'icone/schermo-{i}.jpg',sizes='780x1688',type='image/jpeg',form_factor='narrow',label=t) for i,t in((1,'La partita'),(2,'Com’è andata'),(3,'Il commento, mossa per mossa'),(4,'Impara')) if os.path.exists(f'../icone/schermo-{i}.jpg')]),ensure_ascii=False,indent=1)+'\n')
 # che cosa tenere sul telefono: tutto tranne Stockfish, i pezzi delle voci, le anteprime e ciò che serve solo prima di installarla
 via_=re.compile(r'^(sf/|voce/pezzi/|voce/.*\.(mp3|txt)$|font/.*\.txt$|icone/(schermo|schermate|anteprima|maschera|icona-512))')
-F={f:hashlib.sha256(open('../'+f,'rb').read()).hexdigest()[:10] for f in['index.html','manifest.webmanifest',*(f for d in('icone','img','font','voce') for f in tutti(d))] if not via_.search(f)}
+F={f:hashlib.sha256(open('../'+f,'rb').read()).hexdigest()[:10] for f in['index.html','manifest.webmanifest',*(f for d in('icone','img','font','voce','libro') for f in tutti(d))] if not via_.search(f)}
 v=hashlib.sha256(json.dumps(F,sort_keys=True).encode()).hexdigest()[:8]
 scrivi('../sw.js',r('sw_modello.js').replace('__VERSIONE__',f'{NUMERO}-{v}').replace('__FILE__',json.dumps(F,separators=(',',':'))))
 print('senza rete:',len(F),'file',round(sum(os.path.getsize('../'+k) for k in F)/1e6,1),'MB')

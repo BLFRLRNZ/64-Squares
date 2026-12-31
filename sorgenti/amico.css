@@ -31,6 +31,8 @@
 /* le partite aperte stanno sopra il primo foglio della pagina, quindi nel cielo: prendono i colori di lassù */
 .incorso{padding-bottom:20px;--k:var(--su);--k2:var(--su2);color:var(--k)}.incorso h2{font-size:27px;margin-bottom:-2px}.partita .contro.tocca{color:var(--sa);font-weight:700}.amici{padding-top:12px}.amici .partita{gap:12px}.amici .dati{flex:1}.amici .tp{font-size:22px;overflow-wrap:anywhere}.amici .panna{min-height:46px;border-radius:23px;padding:0 17px;font-size:16.5px;flex:none}.amici .partita>button:last-child{width:34px;height:44px;display:grid;place-items:center;flex:none;margin-inline-end:-10px}.amici svg{width:24px;height:24px}
 /* ---- nuova partita: la sfida a un amico sta in cima */
+/* da un'apertura si comincia solo contro il computer, o in due qui */
+#dlgda:not([hidden])~#nw-amico{display:none}
 #nw-amico{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;text-align:start;padding:9px 20px 9px 12px;margin-top:16px}#nw-amico b{display:block;font-size:19px;line-height:1.2}#nw-amico small{display:block;font-size:15px;font-weight:500;line-height:1.3;opacity:.82}#nw-amico .coppia_{height:58px}#nw-amico .coppia_ .pz{width:44px;height:58px}#nw-amico .coppia_ .pz+.pz{margin-inline-start:-15px}
 #conferma p{margin-top:10px;font-size:18px}#conferma .pieno{width:100%;margin-top:20px}
 @media(max-height:700px) and (max-width:599px){.ritaglio,.ritaglio canvas,.ritaglio .faccia{width:104px;height:104px}.modulo{gap:10px}#benvenuto .modulo{padding-top:20px}#benvenuto .modulo h1{font-size:33px}.persona{gap:4px}.campo input,.campo select{min-height:52px}}

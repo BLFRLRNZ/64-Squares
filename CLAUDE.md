@@ -11,3 +11,4 @@
 - Niente zoom: `touch-action` è in cima a `stile.css`, i gesti di Safari si fermano in `avvio.js`.
 - I margini del telefono sono `--tetto` (in alto) e `--safe` (in basso): ogni cosa nuova attaccata a un bordo deve usarli.
 - Le altre app dello stesso indirizzo condividono l'archivio del browser: le chiavi di questa cominciano con `scacchi` o `64squares-`, e si cancellano solo quelle.
+- Le aperture: `libro/aperture.json` è il catalogo completo e lo scrive `sorgenti/libro.js` (dai dati CC0 di lichess, coi nomi in italiano). Quelle spiegate a mano stanno in `studio.js` e `studio2.js`, un commento per ogni mossa; `repertorio.js` fa la ricerca, l'esplorazione, la prova a memoria e il ripasso (`prog.rip`).
