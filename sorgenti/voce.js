@@ -19,21 +19,22 @@ function esitoLib(r){if(r==='gesto'){voceNota='Il telefono fa partire la voce so
 function guastoLib(){voceNota=`La voce di ${nomeLib()} qui non parte`+(Vm.guasta==='memoria'?', perché manca memoria libera':'')+(T?': continuo con quella di Claude.':telVoci.length?': continuo con quella del '+mioTel()+'.':': il commento resta scritto.');mettiSlot();pulsantiVoce();vociScelta()}
 // quanto è svelta la voce su questo dispositivo: resta fra i dati della pagina, serve per regolarla
 function misuraLib(){if(misurata||!db||!Vm.tempi)return;misurata=true;db.doc('maestro/voce').set({ora:new Date().toISOString(),voce:chiLib(),suoni:+Vm.tempi.suoni.toFixed(2),audio:+Vm.tempi.audio.toFixed(2),esame:JSON.stringify(Vm.esame||{}),nuclei:navigator.hardwareConcurrency||0,browser:navigator.userAgent.slice(0,200)}).catch(()=>{})}
-function voceCambiata(){const k=Vm.stato+Vm.guasta+Vm.err,nuovo=k!==primaV,era=primaV;primaV=k;if($('lavoce').open)nuovo?disegnaVoci():avanzaVoci();if(!nuovo)return rigaVoce();
+function voceCambiata(){const k=Vm.stato+Vm.guasta+Vm.err,nuovo=k!==primaV,era=primaV;primaV=k;if($('lavoce').open)nuovo?disegnaVoci():avanzaVoci();else altreVoci(nuovo);if(FUORI)avvisaSF();if(!nuovo)return rigaVoce();
   if(usaLib()!==usavo){usavo=usaLib();mettiSlot()}pulsantiVoce();vociScelta();
-  if(/^scarico/.test(era)&&Vm.stato==='pronta'){if(!chiLib())S.timbro='lib:sam';voceNota='';S.parla=true;salva();vociScelta();if($('lavoce').open)di(SALUTO,{forza:true,regia:true});else Vm.apri(chiLib())}}
+  if(/^scarico/.test(era)&&Vm.stato==='pronta'){if(!chiLib())S.timbro='lib:sam';voceNota='';S.parla=true;salva();vociScelta();if($('lavoce').open)di(SALUTO,{forza:true,regia:true});else{Vm.apri(chiLib());eccomi()}}}
 // se la voce scelta è già qui, si apre poco dopo la pagina: così la prima frase non fa aspettare. Uno scaricamento interrotto riprende da solo
 function preparaLib(){if(Vm)Vm.controlla().then(()=>{if(Vm.stato==='assente'&&Vm.inSospeso())Vm.scarica();return attendiSF()}).then(()=>{if(usaLib()&&S.parla&&!document.hidden)Vm.apri(chiLib())})}
 if(Vm)document.addEventListener('click',()=>{if(usaLib()&&S.parla)Vm.sblocca()},true);
 const mb=x=>Math.ceil(x/1e6),scaricoLib=()=>`${mb(Vm.byte)} MB su ${mb(Vm.peso)}`;
 function apriVoci(){rileggiVoci();if(Reg.on&&!Reg.ferma)regiaPausa();for(const d of document.querySelectorAll('dialog[open]'))d.close();chiudiAspetto();$('ritmo').value=String(S.ritmo);if(Vm&&Vm.stato==='controllo')Vm.controlla();vociScelta();$('lavoce').showModal();$('lavoce').scrollTop=0;disegnaVoci()}
 // l'anteprima è una breve registrazione della voce: si ascolta senza scaricare niente
-function zittaProva(){if(lettoreV)lettoreV.pause();if(provaV){provaV='';if($('lavoce').open)disegnaVoci()}}
+function zittaProva(){if(lettoreV)lettoreV.pause();if(provaV){provaV='';if($('lavoce').open)disegnaVoci();altreVoci(true)}}
 function anteprima(k){if(provaV===k)return zittaProva();zittaVoce();const a=lettoreV=lettoreV||new Audio();a.onended=a.onerror=zittaProva;a.src=`voce/${k}.mp3`;provaV=k;disegnaVoci();a.play().catch(e=>{if(e.name!=='AbortError'&&provaV===k)zittaProva()})}
 function scegliVoce(k){const era=chiLib();S.timbro='lib:'+k;voceNota='';if(Vm)Vm.riprova();cambiaTimbro();disegnaVoci();if(usaLib()){zittaProva();S.parla=true;pulsantiVoce();di(SALUTO,{forza:true,regia:true})}else if(era!==k||provaV!==k){provaV='';anteprima(k)}}
 function avanzaVoci(){const p=$('vpacco').querySelector('p'),i=$('vpacco').querySelector('.avanza i');if(p&&Vm&&Vm.stato==='scarico')p.textContent=`Scarico le voci: ${scaricoLib()}. Tieni aperta la pagina: se si chiude, riparto da dove ero.`;if(i&&Vm)i.style.width=Vm.perc*100+'%'}
-function disegnaVoci(){const su=chiLib(),st=Vm?Vm.stato:'senza',n=su?nomeLib():'',q=[],testo=x=>q.push(el('p','',x)),tasto=(t,f,c)=>q.push(bott(t,f,c));
-  $('vcarte').replaceChildren(...Object.entries(CARTE).map(([k,[nome,p,d]])=>{const r=el('div','vocer'+(su===k?' su':'')),b=bott(null,()=>scegliVoce(k),'sceglie'),i=new Image,a=bott(null,()=>anteprima(k),'prova',provaV===k?'ferma':'play');i.src=`img/i-${p}.webp`;i.alt='';b.append(i,el('b','',nome),el('small','',d));b.setAttribute('role','radio');b.setAttribute('aria-checked',su===k);a.setAttribute('aria-label',provaV===k?'Ferma '+nome:'Ascolta '+nome);r.append(b,a);return r}));
+const carteVoci=()=>{const su=chiLib();return Object.entries(CARTE).map(([k,[nome,p,d]])=>{const r=el('div','vocer'+(su===k?' su':'')),b=bott(null,()=>scegliVoce(k),'sceglie'),i=new Image,a=bott(null,()=>anteprima(k),'prova',provaV===k?'ferma':'play');i.src=`img/i-${p}.webp`;i.alt='';b.append(i,el('b','',nome),el('small','',d));b.setAttribute('role','radio');b.setAttribute('aria-checked',su===k);a.setAttribute('aria-label',provaV===k?'Ferma '+nome:'Ascolta '+nome);r.append(b,a);return r})};
+function disegnaVoci(){altreVoci(true);const su=chiLib(),st=Vm?Vm.stato:'senza',n=su?nomeLib():'',q=[],testo=x=>q.push(el('p','',x)),tasto=(t,f,c)=>q.push(bott(t,f,c));
+  $('vcarte').replaceChildren(...carteVoci());
   const via=()=>Vm.cancella().then(()=>{voceNota='';mettiSlot();pulsantiVoce();vociScelta()}),scarica=()=>{Vm.sblocca();if(!chiLib()){S.timbro='lib:sam';cambiaTimbro()}Vm.scarica()},barra=()=>{const d=el('div','avanza'),i=el('i');i.style.width=Vm.perc*100+'%';d.append(i);q.push(d)};
   if(st==='senza')testo('Queste voci qui non funzionano: serve un telefono con iOS 16.4 o successivo, o un browser aggiornato.');
   else if(st==='controllo')testo('Controllo se le voci sono già qui…');

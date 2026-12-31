@@ -1,0 +1,175 @@
+// 64 Squares: l'arbitro delle partite a distanza. Gira su Supabase come funzione «gioco», con verify_jwt spento: chi chiama lo riconosce lei.
+// Ogni richiesta è un POST con un testo JSON: { io: [numero, segreto], fa: 'mossa', … }. Risponde { p: partita }, { L: partite } oppure { no: motivo }.
+// Le regole sono quelle dell'app (motore.js), prese da GitHub a un commit preciso. Le tabelle e le funzioni del database stanno in schema.sql.
+import { INIZIO, Motore } from 'https://raw.githubusercontent.com/BLFRLRNZ/64-Squares/f08568c86e4ecc7e7f41ad442064af7d3ad70e58/sorgenti/server/motore.js'
+
+const CASA = Deno.env.get('SUPABASE_URL')!
+const CHIAVE: string = (() => { try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!).default || '' } catch { return '' } })() || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const TESTE = { apikey: CHIAVE, 'Content-Type': 'application/json', ...(CHIAVE.startsWith('eyJ') ? { Authorization: 'Bearer ' + CHIAVE } : {}) }
+const M = Motore()
+const manda = (via: string, x: unknown) => fetch(CASA + via, { method: 'POST', headers: TESTE, body: JSON.stringify(x) })
+async function db(f: string, x: Record<string, unknown>) {
+  const r = await manda('/rest/v1/rpc/' + f, x)
+  if (!r.ok) throw Error(f + ' ' + r.status + ' ' + (await r.text()).slice(0, 300))
+  return r.json()
+}
+
+const esa = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+const caso = (n: number) => crypto.getRandomValues(new Uint8Array(n))
+const impronta = async (t: string) => esa(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))))
+// sei segni facili da dettare al telefono: niente 0 e O, niente 1, I e L
+const SEGNI = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const nuovoCodice = () => { let s = ''; while (s.length < 6) for (const x of caso(12)) if (x < 248 && s.length < 6) s += SEGNI[x % 31]; return s }
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
+type P = any
+const altro = (l: string) => (l === 'w' ? 'b' : 'w'), tocca = (p: P) => (p.n % 2 ? 'b' : 'w')
+const lato = (p: P, io: string) => (p.bianco === io ? 'w' : p.nero === io ? 'b' : '')
+const vinta = (l: string) => (l === 'w' ? '1-0' : '0-1')
+
+// la partita vista da uno dei due: dell'altro si dicono solo il numero, il nome, il paese e se c'è una foto
+function vista(p: P, io: string) {
+  const me = lato(p, io), lui = me ? (me === 'w' ? p.N : p.B) : p.creatore === io ? p.I : p.C
+  return {
+    id: p.id, v: p.v, stato: p.stato, me, mia: p.creatore === io, codice: p.creatore === io && p.stato === 'attesa' ? p.codice || '' : '', salone: p.salone, scelta: p.scelta, diretta: !!p.invitato,
+    lui: lui ? { id: lui.id, nome: lui.nome, paese: lui.paese, foto: lui.foto_n } : null, mosse: p.mosse, n: p.n, base: p.base, inc: p.inc, tw: p.tw, tb: p.tb, da: p.da, patta: p.patta, ris: p.ris, motivo: p.motivo,
+    seguito: p.seguito || '', nata: p.nata, finita: p.finita,
+  }
+}
+// avvisa sul loro canale quelli che non hanno fatto la richiesta. Se l'avviso si perde non succede niente: l'app rilegge la partita
+function annuncia(p: P, chi: string) {
+  const L = [p.B, p.N, p.C, p.I].filter((x, i, a) => x && x.id !== chi && a.findIndex((y) => y && y.id === x.id) === i)
+  if (L.length) EdgeRuntime.waitUntil(manda('/realtime/v1/api/broadcast', { messages: L.map((x) => ({ topic: x.campana, event: 'partita', payload: { p: vista(p, x.id) }, private: false })) }).then(async (r) => { if (!r.ok) console.error('avviso', r.status, (await r.text()).slice(0, 200)) }, (e) => console.error('avviso', String(e))))
+}
+const mosse = (p: P): string[] => (p.mosse ? p.mosse.split(' ') : [])
+// tempo finito: vince l'altro, a meno che col suo materiale non possa dare matto
+function scaduta(p: P, grazia: number) {
+  if (p.stato !== 'gioca' || !p.base || p.n < 2) return null
+  const l = tocca(p), v = altro(l)
+  if (p['t' + l] - p.da > -grazia) return null
+  const q = M.partita(INIZIO, mosse(p)), forza = q[q.length - 1].b.filter((x: string) => x && (x === x.toUpperCase()) === (v === 'w'))
+  return { stato: 'finita', ris: forza.length > 2 || forza.some((x: string) => /[pqr]/i.test(x)) ? vinta(v) : '½', motivo: 'tempo', patta: '', ['t' + l]: 0 }
+}
+// legge la partita, decide che cosa cambia e lo scrive; se intanto è cambiata, ricomincia da capo
+async function cambia(io: string, seg: string, g: string, f: (p: P, l: string) => P) {
+  for (let k = 0; k < 4; k++) {
+    const p = await db('prendi', { io, seg, g })
+    if (p.no) return p
+    const x = scaduta(p, f === solo ? 700 : 1200) || f(p, lato(p, io))
+    if (!x) return { p: vista(p, io) }
+    if (x.no) return { no: x.no, p: vista(p, io) }
+    const r = await db('scrivi', { g, da: p.v, x })
+    if (r) { annuncia(r, io); return { p: vista(r, io) } }
+  }
+  return { no: 'occupata' }
+}
+// chi chiede solo com'è la partita non cambia niente, a meno che il tempo dell'altro sia finito
+const solo = (_p: P, _l: string): P => null
+const finisce = (ris: string, motivo: string) => ({ stato: 'finita', ris, motivo, patta: '' })
+
+const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<string>) => Promise<P>> = {
+  async profilo(io, seg, x, chi) {
+    const nome = [...String(x.nome ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 24).join('').trim(), paese = /^[A-Z]{2}$/.test(x.paese) ? x.paese : ''
+    if (!nome) return { no: 'nome' }
+    const cambia = x.foto !== undefined, foto = x.foto || null
+    // solo JPEG piccoli: la foto la rimpicciolisce il telefono prima di mandarla
+    if (foto && !(typeof foto === 'string' && foto.length <= 64000 && foto.startsWith('/9j/') && /^[A-Za-z0-9+/]+={0,2}$/.test(foto))) return { no: 'foto' }
+    const r = await db('profilo', { io, seg, nome_: nome, paese_: paese, cambia, foto_: foto, campana_: 'io-' + esa(caso(20)), chi: await chi() })
+    return r.no ? r : { nome: r.nome, paese: r.paese, foto_n: r.foto_n, campana: r.campana }
+  },
+  async sfida(io, seg, x) {
+    const con = UUID.test(x.con) ? x.con : null, scelta = /^[wbr]$/.test(x.scelta) ? x.scelta : 'r', base = Math.max(0, Math.min(10800, x.base | 0)), inc = base ? Math.max(0, Math.min(180, x.inc | 0)) : 0
+    for (let k = 0; k < 5; k++) {
+      const r = await db('sfida', { io, seg, codice_: nuovoCodice(), salone_: 'sala-' + esa(caso(20)), scelta_: scelta, base_: base, inc_: inc, con_: con })
+      if (r.no === 'codice') continue
+      if (r.no) return r
+      annuncia(r, io)
+      return { p: vista(r, io) }
+    }
+    return { no: 'occupata' }
+  },
+  async leggi(io, _seg, x, chi) {
+    const codice = String(x.codice || '').toUpperCase()
+    if (!/^[A-Z2-9]{6}$/.test(codice)) return { no: 'codice' }
+    if (await db('frena', { k: 'leggi:' + (await chi()), ogni: 3600, massimo: 240 })) return { no: 'troppo' }
+    const r = await db('leggi', { codice_: codice, io: io || null })
+    return r.no ? r : { s: r }
+  },
+  async entra(io, seg, x, chi) {
+    const codice = x.codice ? String(x.codice).toUpperCase() : null
+    if (codice ? !/^[A-Z2-9]{6}$/.test(codice) : !UUID.test(x.g)) return { no: 'codice' }
+    if (codice && await db('frena', { k: 'leggi:' + (await chi()), ogni: 3600, massimo: 240 })) return { no: 'troppo' }
+    const r = await db('entra', { io, seg, codice_: codice, g: codice ? null : x.g })
+    if (r.no) return r
+    if (r.stato === 'gioca' && r.n === 0) annuncia(r, io)
+    return { p: vista(r, io) }
+  },
+  stato: (io, seg, x) => cambia(io, seg, x.g, solo),
+  mossa: (io, seg, x) => cambia(io, seg, x.g, (p, l) => {
+    if (p.stato !== 'gioca') return { no: 'finita' }
+    if (p.n !== x.n || tocca(p) !== l) return { no: 'cambiata' }
+    if (typeof x.u !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(x.u)) return { no: 'vietata' }
+    const t: P = {}
+    if (p.base && p.n > 1) {
+      // la rete non si paga: il telefono dice quanto ci ha pensato, e gli si crede fino a un secondo
+      const usato = Math.max(0, p.da - 1000, Math.min(p.da, Number.isFinite(x.ms) ? x.ms : p.da)), resta = p['t' + l] - usato
+      if (resta <= 0) return scaduta({ ...p, da: 1e9 }, 0)
+      t['t' + l] = Math.round(resta + p.inc * 1000)
+    }
+    const L = [...mosse(p), x.u], q = M.partita(INIZIO, L)
+    if (!q) return { no: 'vietata' }
+    const u = q[q.length - 1], y = { ...t, n: L.length, mosse: L.join(' '), patta: p.patta === l ? l : '' }
+    return u.fine ? { ...y, ...finisce(u.fine === 'matto' ? vinta(l) : '½', u.fine) } : y
+  }),
+  patta: (io, seg, x) => cambia(io, seg, x.g, (p, l) => p.stato !== 'gioca' ? { no: 'finita' } : x.si ? p.patta === altro(l) ? finisce('½', 'accordo') : p.patta === l ? null : { patta: l } : p.patta ? { patta: '' } : null),
+  // chi lascia prima che si cominci davvero non perde: la partita si annulla
+  abbandona: (io, seg, x) => cambia(io, seg, x.g, (p, l) => p.stato !== 'gioca' ? { no: 'finita' } : p.n < 2 ? { stato: 'annullata', motivo: 'abbandono' } : finisce(vinta(altro(l)), 'abbandono')),
+  annulla: (io, seg, x) => cambia(io, seg, x.g, (p) => p.stato === 'attesa' ? { stato: 'annullata' } : p.stato === 'annullata' ? null : { no: 'cominciata' }),
+  async rivincita(io, seg, x) {
+    let r = await db('rivincita', { io, seg, g: x.g, salone_: 'sala-' + esa(caso(20)) })
+    if (!r.no && r.stato === 'attesa' && r.creatore !== io) r = await db('entra', { io, seg, codice_: null, g: r.id })
+    if (r.no) return r
+    if (r.n === 0) annuncia(r, io)
+    return { p: vista(r, io) }
+  },
+  async mie(io, seg) {
+    const r = await db('mie', { io, seg })
+    return r.no ? r : { L: r.L.map((p: P) => vista(p, io)), A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana }
+  },
+  volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
+  dimentica: (io, seg, x) => db('dimentica', { io, seg, con_: x.con }),
+  async cancella(io, seg) {
+    const r = await db('cancella', { io, seg })
+    if (r.no) return r
+    for (const p of r.L) annuncia(p, io)
+    return { fatto: true }
+  },
+  // la chiama il database da solo, qualche volta al giorno
+  async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}) } },
+}
+const LIBERE = new Set(['leggi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica'])
+
+Deno.serve(async (req) => {
+  const o = req.headers.get('origin') || '', buona = o === 'https://blfrlrnz.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)
+  const teste = { 'Access-Control-Allow-Origin': buona ? o : 'https://blfrlrnz.github.io', Vary: 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' }
+  const dice = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: teste })
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...teste, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'content-type, apikey, authorization', 'Access-Control-Max-Age': '86400' } })
+  if (req.method !== 'POST') return dice({ no: 'metodo' }, 405)
+  if (+(req.headers.get('content-length') || 0) > 90000) return dice({ no: 'grande' }, 413)
+  try {
+    const t = await req.text()
+    if (t.length > 90000) return dice({ no: 'grande' }, 413)
+    let x: P
+    try { x = JSON.parse(t) } catch { return dice({ no: 'richiesta' }, 400) }
+    const f = x && typeof x.fa === 'string' && Object.hasOwn(AZIONI, x.fa) ? AZIONI[x.fa] : null
+    if (!f) return dice({ no: 'richiesta' }, 400)
+    const [io, segreto] = Array.isArray(x.io) ? x.io : [], noto = typeof io === 'string' && UUID.test(io) && typeof segreto === 'string' && /^[0-9a-f]{64}$/.test(segreto)
+    if (!noto && !LIBERE.has(x.fa) || CON_G.has(x.fa) && !UUID.test(x.g) || CON_AMICO.has(x.fa) && !UUID.test(x.con)) return dice({ no: 'richiesta' }, 400)
+    // chi chiama senza essere conosciuto si conta per indirizzo, ma dell'indirizzo resta solo un'impronta che cambia ogni giorno
+    const chi = async () => (await impronta(CHIAVE + new Date().toISOString().slice(0, 10) + (req.headers.get('x-forwarded-for') || '').split(',')[0].trim())).slice(0, 24)
+    return dice(await f(noto ? io : '', noto ? await impronta(segreto) : '', x, chi))
+  } catch (e) {
+    console.error('guasto', String(e))
+    return dice({ no: 'guasto' }, 500)
+  }
+})

@@ -1,7 +1,7 @@
 
 // ---------- le pagine disegnate, uguali in tutti i temi, e il titolo che ogni partita prende dal suo momento più importante
 const SEGNI={geniale:'!!',ottima:'!',impre:'?!',mancata:'?',errore:'?',grave:'??'},CHIB=m=>MOD[m]||m==='k'?'Claude':String(m)[0]==='s'?'Stockfish':'il computer';
-const breveE=(g,w)=>{const mio_=g.me===(w?'w':'b');return g.mode==='0'?(w?'il bianco':'il nero'):mio_?'tu':g.mode==='pgn'?(g[w?'bianco':'nero']||'').split(/[ ,]/)[0]||(w?'il bianco':'il nero'):CHIB(g.mode)};
+const breveE=(g,w)=>{const mio_=g.me===(w?'w':'b');return g.mode==='0'?(w?'il bianco':'il nero'):mio_?'tu':conNomi(g)?(g[w?'bianco':'nero']||'').split(/[ ,]/)[0]||(w?'il bianco':'il nero'):CHIB(g.mode)};
 const quellaDi=(g,w)=>{const n=breveE(g,w);return n==='tu'?'la tua precisione':n==='il computer'?'quella del computer':/^il /.test(n)?'quella del '+n.slice(3):/^[aeiou]/i.test(n)?'quella di '+n:'quella di '+n};
 // chi sta meglio, detto a parole
 function chiSta(v,g,fine){const a=Math.abs(v),n=breveE(g,v>0),tu=n==='tu';if(fine&&fine!=='matto')return['patta',''];if(!fine&&a<12)return[g.mode==='0'?'parità':'siete pari',''];
@@ -69,19 +69,19 @@ function pagFine(){const a=A,g=a.g,due=g.mode==='0',ok=intera(a),sx=due||g.me===
     for(const[k,x,y]of Q){const e=el('div','classe'+(STOP.test(k)?' male':'')),un=(n,c)=>{const s=el('span',c+(n?'':' z')),i=el('i');i.style.setProperty('--n',n/mx);s.append(el('b','',n),i);return s};e.append(un(x,'sx'),el('span','',TIPI[k][1]),un(y,'dx'));c.append(e)}f.append(c);
     const st=striscia(valori(a),null,i=>{a.tab='commento';vaiI(i)},sbagliE(a));f.append(st);
     const ko=g.mosse.map((_,i)=>i).filter(i=>mio(a,i)&&MALE.test(a.note[i].v)).sort((x,y)=>a.note[y].l-a.note[x].l).slice(0,4).sort((x,y)=>x-y);if(ko.length){const d=el('div','momenti');for(const i of ko){const b=bott(null,()=>{a.tab='commento';vaiI(i+1)});b.innerHTML='<svg viewBox="0 0 15 18" aria-hidden="true"><path d="M1.500 1v16.500"/><path class="tela_" d="M2 1 14 5.500 2 10z"/></svg>';b.append(el('b','',num(i)+a.pp[i+1].san),el('span','',breveR(a.note[i],due)));d.append(b)}f.append(d)}}
-  const t=el('div','tasti');t.append(bott('Riguardala',()=>{a.tab='commento';regiaParti(sceneA(a),0);scrollTo(0,0)},'pieno'),bott('Rigioca',()=>rigioca(g),'panna'));f.append(t);
+  const t=el('div','tasti');t.append(bott('Riguardala',()=>{a.tab='commento';regiaParti(sceneA(a),0);scrollTo(0,0)},'pieno'),bott(g.mode==='amico'?'Rivincita':'Rigioca',()=>rigioca(g),'panna'));f.append(t);
   const fn=ok&&daSolo()?finisci(a):null,fin=fn?fn.t:ok&&a.finale,lz=fn?fn.lez.slice(0,2):ok?a.lez:[];if(fin){const d=el('div','detto');d.append(el('h2','','Il maestro dice'),ricco(el('p'),fin));if(lz.length){const z=el('div','az');for(const id of lz)if(lezione(id))z.append(bott('Lezione: '+lezione(id).t,()=>apri(id)));d.append(z)}f.append(d)}
   const giu=el('div','infondo');giu.append(bott('Copia le mosse',e=>copiaPgn(a,e.currentTarget),'testo'));if(!g.bozza)giu.append(bott('Togli dall’archivio',e=>togliA(a,e.currentTarget),'testo'));f.append(giu);return r}
-function rigioca(g){const m=AVV[g.mode]||g.mode==='0'?g.mode:S.mode;if(S.mosse.length>1&&!PART().fine){apriDlg();$('md').value=m;testoDlg();return}S.mode=m;chiudiA();nuova(g.me)}
+function rigioca(g){if(g.mode==='amico')return rivincitaDi(g);const m=AVV[g.mode]||g.mode==='0'?g.mode:S.mode;if(S.mosse.length>1&&!PART().fine){apriDlg();$('md').value=m;testoDlg();return}S.mode=m;chiudiA();nuova(g.me)}
 
 // ---------- le tue partite: ognuna col suo titolo e il suo disegno
 const contro=g=>g.mode==='0'?'Due giocatori':({1:'Vinta',0:'Persa','½':'Patta'}[risultato(g)]?{1:'Vinta',0:'Persa','½':'Patta'}[risultato(g)]+' contro ':'Contro ')+chiE(g,g.me!=='w').split(',').reverse().join(' ').trim(),precD=g=>g.mode!=='0'&&g.prec?g.prec[g.me]:null;
-function pagPartite(){const L=[...ARCH.values()].sort((a,b)=>b.d<a.d?-1:1),T=titoli(),r=[testaP('Le tue partite')],u=L[0],apre=g=>apriAnalisi(g,{tab:'riepilogo'});
+function pagPartite(){const L=[...ARCH.values()].sort((a,b)=>b.d<a.d?-1:1),T=titoli(),r=[testaP('Le tue partite'),inCorso()],u=L[0],apre=g=>apriAnalisi(g,{tab:'riepilogo'});
   if(u){const b=T.get(u.id)||baseT(u),c=bott(null,()=>apre(u),'prima carta'),t=el('span','dati'),p=precD(u);t.append(el('span','tp',b.t),el('span','contro',contro(u)+', '+quando(u.d)));if(p!=null)t.append(el('b','',conV(p)),el('span','','la tua'),el('span','','precisione'));c.append(t,figura(b));c.setAttribute('aria-label',b.t+'. '+contro(u)+'. Apri la partita');r.push(c)}
   else{const c=el('div','prima carta vuota'),t=el('span','dati');t.append(el('span','tp','Ancora nessuna'),el('span','contro','Qui trovi tutte le partite finite: le riguardiamo insieme, mossa per mossa.'));c.append(t,figura({k:'p',w:true}));r.push(c)}
   const z=el('div','tasti');if(u)z.append(bott('Riguarda l’ultima',()=>apriAnalisi(u,{play:true}),'pieno'));z.append(bott('Incolla una partita',()=>{$('pgne').textContent='';$('pgn').showModal()},'panna'));r.push(z);
   if(L.length>1){const f=el('div','archivio');for(const g of L.slice(1)){const b=T.get(g.id)||baseT(g),x=bott(null,()=>apre(g),'partita'),k=el('span','quadretto carta'),t=el('span','dati'),p=precD(g),s=el('small');k.append(figura(b));if(p!=null)s.append(el('b','',conV(p)+' di precisione'),', ');s.append(quando(g.d));t.append(el('span','tp',b.t),el('span','contro',contro(g)),s);x.append(k,t);f.append(x)}r.push(f)}
-  if(L.length>2){const V=L.filter(x=>x.mode!=='0'&&x.ris),pr=V.map(precD).filter(x=>x!=null),c=el('div','cifre'),z=(n,t)=>{const d=el('div');d.append(el('b','',n),el('small','',t));c.append(d)};z(L.length,'partite');z(V.filter(x=>risultato(x)==='1').length,'vinte');if(pr.length)z((pr.reduce((a,b)=>a+b,0)/pr.length).toFixed(1).replace('.',','),'precisione media');r.push(c)}
+  if(L.length>2&&!FUORI){const V=L.filter(x=>x.mode!=='0'&&x.ris),pr=V.map(precD).filter(x=>x!=null),c=el('div','cifre'),z=(n,t)=>{const d=el('div');d.append(el('b','',n),el('small','',t));c.append(d)};z(L.length,'partite');z(V.filter(x=>risultato(x)==='1').length,'vinte');if(pr.length)z((pr.reduce((a,b)=>a+b,0)/pr.length).toFixed(1).replace('.',','),'precisione media');r.push(c)}
   return r}
 // ---------- impara: il cavallo, la lezione da cui ripartire, e una riga per ogni modo di allenarsi
 const FIGURE={lezioni:'wr',problemi:'bq',aperture:'wp',errori:'wb-',corsa:'bn',coordinate:'wk',libera:'bp'};

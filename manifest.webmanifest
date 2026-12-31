@@ -1,7 +1,7 @@
 {
  "name": "64 Squares",
  "short_name": "64 Squares",
- "description": "Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa.",
+ "description": "Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.",
  "lang": "it",
  "dir": "ltr",
  "start_url": "./",
