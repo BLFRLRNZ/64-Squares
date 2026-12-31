@@ -1,8 +1,7 @@
 
 // ---------- solo nella versione per GitHub: la prima volta. Il maestro dà il benvenuto e dice che cosa farà, si sceglie la sua voce, e mentre le voci si scaricano ci si presenta.
-// Finito questo, l'ultima pagina è Casa 65: una volta sola, a chi non ha ancora ascoltato una storia. Chi aveva già finito il benvenuto la trova riaprendo l'app
 // Lo stesso foglio serve a chi arriva da un invito (prima si gioca, il benvenuto viene dopo) e per modificare il profilo
-const Benv={passo:'',poi:null,invito:null,guaio:'',voluta:false,da:'',entrato:false};primaVolta=()=>!cassetto('benvenuto');
+const Benv={passo:'',poi:null,invito:null,guaio:'',voluta:false,da:'',entrato:false,annuncia:false,quota:0};primaVolta=()=>!cassetto('benvenuto');
 const PROMESSE=[['wp','Ti trovo un avversario','Dal principiante al campione: quanto è forte lo decidi tu.'],['bn','Ti seguo mentre giochi','Se una mossa ti costa cara ti fermo, e ti spiego perché.'],['wb','Riguardo la partita con te','Mossa per mossa, a voce: che cosa ha funzionato e che cosa no.'],['br','Ti alleno','Lezioni, problemi e aperture, al tuo passo.'],['wk','Ti faccio sfidare gli amici','Mandi un link, e giocate ognuno dal suo telefono.']];
 function apriBenv(p,x){if(p==='ciao')uso('benvenuto','visto');Object.assign(Benv,{passo:p,poi:typeof x==='function'?x:null,invito:p==='invito'?{codice:x,stato:'cerca'}:null,guaio:'',entrato:false});if(p==='entra'||p==='conto')prontoC(p);riempiModulo();for(const d of document.querySelectorAll('dialog[open]'))d.close();regiaFerma();zittaVoce();for(const x of $('benvenuto').getAnimations?$('benvenuto').getAnimations():[])x.cancel();$('benvenuto').hidden=false;$('benvenuto').style.backgroundImage=S.aspetto.sfondo==='grafite'?'url(img/grafite.jpg)':'';$('app').inert=true;disegnaBenv();$('benvenuto').scrollTop=0;if(Benv.invito)leggiR(x).then(i=>{if(Benv.passo==='invito'){Benv.invito=i;disegnaBenv()}})}
 function chiudiBenv(){zittaProva();const b=$('benvenuto');$('app').inert=false;Benv.passo='';if(b.animate&&!calma())b.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'}).onfinish=()=>{if(!Benv.passo)b.hidden=true};else b.hidden=true;tutto();scorri(0,0)}
@@ -10,9 +9,23 @@ const passoB=p=>{zittaProva();Benv.passo=p;Benv.guaio='';disegnaBenv();$('benven
 // finito: si torna alla scacchiera, e quello che manca continua a scaricarsi sullo sfondo
 function fineBenv(){if(!salvaModulo()){Benv.guaio='Mi serve almeno un nome.';return disegnaBenv()}const poi=Benv.poi,p=Benv.passo;const prima=p==='profilo'&&!poi;if(prima)segnaBenv();if(ctx==='gioca'&&!S.mosse.length)GN(saluto());prima?avantiB():chiudiBenv();if(p==='profilo'&&Modulo.visibile!==!!Io.visibile)fattiTrovare(Modulo.visibile).then(ok=>{if(!ok&&guaioV)notiziaR(guaioV,'Vedi',()=>vaiA('profilo'))});if(poi)poi();else if(prima&&!Benv.passo)salutaB()}
 const salutaB=()=>{if(ctx==='gioca'&&!S.mosse.length&&usaLib())di(C.gioca.N.x)};
+// ---- Casa 65 si presenta quando il maestro la può raccontare con la voce scelta: si apre da sola appena quella è arrivata, mentre si gira per l'app.
+// Se non se ne aspetta nessuna è l'ultima pagina del benvenuto. Si vede una volta sola, e chi ha già trovato le storie da sé non la vede
 const FRASE65='Ti racconto a voce le partite più celebri della storia, e nei momenti decisivi mi fermo: la mossa la trovi tu.',manca65=()=>!cassetto('casa65')&&!Object.keys(F65()).length;
-function presenta65(){cassetto('casa65',1);uso('benvenuto','casa');const dentro_=Benv.passo;dentro_?passoB('casa'):apriBenv('casa');if(dentro_&&usaLib())di(FRASE65)}
-const avantiB=()=>manca65()?presenta65():chiudiBenv();
+// la voce scelta sta arrivando: si guarda se c'è, si scarica (o riprende con la rete), si apre
+const arriva65=()=>!!Vm&&!!chiLib()&&!Vm.guasta&&(/controllo|scarico|apro/.test(Vm.stato)||Vm.stato==='assente'&&(Benv.voluta||Vm.inSospeso()));
+// a metà di qualcosa: una partita, una lezione, l'orologio che corre. Allora la pagina aspetta una pausa, e intanto si dice solo che la voce c'è
+const preso65=n=>{const D=document.documentElement.dataset;return Reg.on||ctx==='rete'||(ctx==='gioca'?S.mosse.length>0||nuovePartite!==n:D.modo!=='pagina'||D.tab==='fine')||!!S.oro&&S.mosse.length>0&&!PART().fine||inCorsoR().some(g=>g.base>0&&g.stato==='gioca')};
+let attesa65=0,tocco65=0;const basta65=()=>{clearInterval(attesa65);attesa65=0};
+for(const e of['pointerdown','pointerup','pointercancel','keydown','scroll'])addEventListener(e,()=>{tocco65=Date.now()},{capture:true,passive:true});
+function aspetta65(){if(attesa65||!manca65())return;const n=nuovePartite;tocco65=Date.now();attesa65=setInterval(()=>{if(ctx==='impara'&&casa)cassetto('casa65',1);
+  if(!manca65()){basta65();if(Benv.annuncia)avvisaV();return}
+  if(document.hidden||Benv.passo||arriva65())return;if(preso65(n)){if(Benv.annuncia)avvisaV();return}
+  // mai sotto il dito, né sopra una finestra aperta o mentre si scrive
+  if(Date.now()-tocco65<1200||document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;basta65();presenta65()},500)}
+function presenta65(){const y=quota(),b=$('benvenuto'),segue_=Benv.passo;cassetto('casa65',1);uso('benvenuto','casa');Benv.annuncia=false;if(segue_){passoB('casa');if(usaLib())di(FRASE65);return}
+  apriBenv('casa');Benv.quota=y;b.inert=true;setTimeout(()=>{b.inert=false},500);if(b.animate&&!calma())b.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'})}
+const avantiB=()=>{if(manca65()&&!arriva65())return presenta65();chiudiBenv();aspetta65()};
 // entrati nel proprio account: da un invito si torna alla sfida, la prima volta resta da scegliere la voce, altrimenti si va avanti da dove si era
 function entratoB(){const ciao=()=>notiziaR('Eccoti, '+primoR(Io.nome)+': ho ritrovato tutto');riempiModulo();if(Benv.da==='invito')return passoB('invito');if(primaVolta()&&Vm&&!/senza|pronta|apro|viva/.test(Vm.stato)){Benv.entrato=true;return passoB('voce')}segnaBenv();chiudiBenv();ciao()}
 const segnaBenv=()=>{if(primaVolta())uso('benvenuto','finito');cassetto('benvenuto',1);if(!SF.stato)iniziaSF()};
@@ -20,7 +33,7 @@ const segnaBenv=()=>{if(primaVolta())uso('benvenuto','finito');cassetto('benvenu
 function vociB(si){if(si&&Vm){Vm.sblocca();Benv.voluta=true;partiB()}if(!SF.stato)iniziaSF();const dopo=()=>{segnaBenv();if(ctx==='gioca'&&!S.mosse.length)GN(saluto());avantiB()};Io.nome&&!Benv.rifai?dopo():passoB('profilo')}
 function partiB(){if(Benv.voluta&&Vm.stato==='assente'){Benv.voluta=false;Vm.scarica()}}
 altreVoci=n=>{if(Vm)partiB();if(Benv.passo==='voce'){if(n)disegnaBenv()}else if(Benv.passo)scaricoB()};
-function scaricoB(){const e=$('scaricoB');if(!e||!Vm)return;const s=Vm.stato,n=chiLib()?nomeLib():'';e.hidden=!(s==='scarico'||s==='assente'&&(Vm.err||Benv.voluta)||n&&/pronta|apro|viva/.test(s));if(e.hidden)return;e.querySelector('p').textContent=s==='scarico'?`Scarico la voce${n?' di '+n:''}: ${scaricoLib()}${Benv.passo==='casa'?'.'+(n&&telVoci.length?' Intanto ne uso una più semplice.':''):''}`:Vm.err==='spazio'?`Per le voci servono ${mb(Vm.peso)} MB liberi: puoi riprovare dalle impostazioni.`:Vm.err?'Le voci si sono fermate: riprendono appena torna la rete.':s==='assente'?'Comincio a scaricare le voci…':`La voce di ${n} è pronta.`;e.querySelector('.avanza').hidden=s!=='scarico';e.querySelector('i').style.width=Vm.perc*100+'%'}
+function scaricoB(){const e=$('scaricoB');if(!e||!Vm)return;const s=Vm.stato,n=chiLib()?nomeLib():'';e.hidden=!(s==='scarico'||s==='assente'&&(Vm.err||Benv.voluta)||usaLib());if(e.hidden)return;e.querySelector('p').textContent=s==='scarico'?`Scarico la voce${n?' di '+n:''}: ${scaricoLib()}`:Vm.err==='spazio'?`Per le voci servono ${mb(Vm.peso)} MB liberi: puoi riprovare dalle impostazioni.`:Vm.err?'Le voci si sono fermate: riprendono appena torna la rete.':s==='assente'?'Comincio a scaricare le voci…':`La voce di ${n} è pronta.`;e.querySelector('.avanza').hidden=s!=='scarico';e.querySelector('i').style.width=Vm.perc*100+'%'}
 
 const scaricoE=()=>{const s=el('div','scarico'),a=el('div','avanza');s.id='scaricoB';s.hidden=true;a.append(el('i'));s.append(el('p'),a);return s};
 const puntini=n=>{const d=el('div','puntini');d.setAttribute('aria-label',`Passo ${n} di 3`);for(let i=1;i<4;i++)d.append(el('i',i===n?'su':''));return d};
@@ -34,7 +47,7 @@ function disegnaBenv(){const p=Benv.passo,B=$('benvenuto'),r=[],giu=el('div','pi
     q.append(v,el('p','nota_',pronta?'Le voci sono già qui.':'Intanto noi andiamo avanti. Si cambia quando vuoi, dalle impostazioni.'));const b=bott(su?'Scelgo '+nomeLib():'Tocca una voce',()=>vociB(true),'pieno');b.disabled=!su;giu.append(...(Benv.entrato?[]:[puntini(2)]),b,bott('Per ora no',()=>vociB(false),'testo'));r.push(q)}
   else if(p==='entra'||p==='conto')r.push(pagC(p,giu));
   else if(p==='casa'){const s=STORIE[0],q=el('div','modulo');q.append(el('p','frase65',FRASE65),el('p','nota_',`La prima dura ${minutiG(durataG(montaG(s).sc))}. Quando vuoi, le trovi tutte in Impara.`));
-    giu.append(scaricoE(),bott('Ascolta la prima storia',()=>{uso('benvenuto','ascolta');chiudiBenv();apriG(s.id)},'pieno'),bott('Più tardi',()=>{chiudiBenv();salutaB()},'testo'));r.push(copertinaR(SERIE,'c65 ultima',null,disegno('casa65','Una donna bianca in piedi e, ai suoi piedi, il re nero caduto')),q)}
+    giu.append(scaricoE(),bott('Ascolta la prima storia',()=>{uso('benvenuto','ascolta');chiudiBenv();apriG(s.id)},'pieno'),bott('Più tardi',()=>{const y=Benv.quota||0;chiudiBenv();scorri(0,y);salutaB()},'testo'));r.push(copertinaR(SERIE,'c65 ultima',null,disegno('casa65','Una donna bianca in piedi e, ai suoi piedi, il re nero caduto')),q)}
   else{const q=el('div','modulo'),b=bott({profilo:'Fatto',modifica:'Salva',invito:'Gioca'}[p],p==='invito'?giocaB:fineBenv,'pieno');b.disabled=!Modulo.nome.trim();
     if(p==='invito'){const i=Benv.invito,ok=i.stato==='ok';if(ok){const s=i.s,d=el('div','ospite'),t=el('span');t.append(el('b','',(s.nome||'Un amico')+' ti sfida a scacchi'),el('small','',colR(s.scelta==='r'?'':altroL(s.scelta))+' · '+orologioR(s)));d.append(facciaR(dataR(s.foto),s.nome,'media'),t);q.append(d)}
       else q.append(el('p','dice2',i.stato==='cerca'?'Cerco la sfida '+spazia(i.codice)+'…':(NIENTE[i.no]||NIENTE.codice).join('. ')));if(i.stato==='no'){b.firstChild.textContent=i.no==='rete'?'Riprova':'Apri 64 Squares';b.disabled=false;b.onclick=()=>i.no==='rete'?apriBenv('invito',i.codice):passoB('ciao');giu.append(b);r.push(q)}else{q.append(el('h1','','E tu chi sei?'),moduloR());if(ok&&mela&&!installata())q.append(el('p','nota_',`Hai già l’app sulla schermata Home? Aprila, tocca «Sfida un amico» e scrivi il codice ${spazia(i.codice)}.`));b.disabled=!ok||!Modulo.nome.trim();if(occupatoR)b.firstChild.textContent='Un attimo…';giu.append(b);if(!Io.nick)giu.append(bottC());r.push(q)}}
@@ -44,4 +57,6 @@ function disegnaBenv(){const p=Benv.passo,B=$('benvenuto'),r=[],giu=el('div','pi
 // chi arriva da un link: due parole su di sé e si gioca; il benvenuto intero aspetta la fine della partita
 async function giocaB(){if(!salvaModulo())return;const c=Benv.invito.codice;disegnaBenv();await accettaR({codice:c},()=>{Benv.poi=null;chiudiBenv()});if(guaioT&&Benv.passo){Benv.guaio=guaioT;guaioT='';disegnaBenv()}}
 // quando le voci arrivano mentre si fa altro, il maestro lo dice e aspetta un tocco: il telefono non lo lascia parlare da solo
-eccomi=()=>{if(Benv.passo||ctx==='rete'||Reg.on)return;notiziaR(nomeLib()+' adesso può parlare','Ascolta',()=>di('Eccomi'+(Io.nome?', '+primoR(Io.nome):'')+'. Da adesso mi senti. Quando vuoi, cominciamo.',{forza:true}))};
+const avvisaV=()=>{Benv.annuncia=false;if(Benv.passo||ctx==='rete'||Reg.on||!usaLib())return;notiziaR(nomeLib()+' adesso può parlare','Ascolta',()=>di('Eccomi'+(Io.nome?', '+primoR(Io.nome):'')+'. Da adesso mi senti. Quando vuoi, cominciamo.',{forza:true}))};
+// a chi non conosce ancora Casa 65 lo dice la sua pagina, appena la voce è aperta e c'è una pausa
+eccomi=()=>{if(!manca65())return avvisaV();Benv.annuncia=true;aspetta65()};
