@@ -1,0 +1,53 @@
+<p align="center"><img src="icone/icona-192.png" width="112" alt="L'icona di 64 Squares: una scacchiera con le case accese che scrivono 64"></p>
+
+# 64 Squares
+
+Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa.
+
+**[Apri 64 Squares](https://blfrlrnz.github.io/64-Squares/)** dal telefono, dal tablet o dal computer. È in italiano, non chiede di registrarsi e non ha pubblicità.
+
+![Quattro schermate: un indizio durante la partita, com'è andata, il commento a una mossa, la pagina Impara](icone/schermate.jpg)
+
+## Che cosa si può fare
+
+- **Giocare** contro il computer, da Principiante a Stockfish 19 al massimo della forza, oppure in due sullo stesso schermo. Se una mossa costa cara il maestro ti ferma prima che l'avversario risponda. Quando serve dà un indizio o dice che cosa minaccia l'altro.
+- **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno e la sua precisione. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
+- **Imparare**, con 40 lezioni, 299 problemi, 10 aperture, i propri errori da rifare, la corsa a tempo e le coordinate.
+- **Cambiare aspetto**: quattro stili, e ogni parte si può prendere da uno diverso.
+
+Le partite e i progressi restano sul dispositivo: non c'è nessun server che li raccoglie.
+
+## Metterla sul telefono
+
+- **iPhone e iPad**: aprila con Safari, tocca Condividi e poi «Aggiungi alla schermata Home».
+- **Android**: aprila con Chrome e scegli «Installa» dal menu, oppure tocca «Installa 64 Squares» nelle Impostazioni dell'app.
+
+Si apre a tutto schermo e funziona anche senza rete. La prima volta scarica Stockfish, che pesa 99 MB e poi resta lì. Le quattro voci del maestro, 400 MB in tutto, si scaricano solo se le scegli: Impostazioni, Voce.
+
+## Come è fatta
+
+L'app è una pagina sola, senza librerie e senza server. `index.html`, `manifest.webmanifest` e `sw.js` li scrive `sorgenti/monta.py`: si cambiano i sorgenti, non quei tre file.
+
+| Cartella | Che cosa contiene |
+|---|---|
+| `sorgenti/` | il codice, lo stile e lo script che monta l'app |
+| `img/`, `icone/`, `font/` | disegni, icone e caratteri |
+| `sf/` | Stockfish 19, diviso in pezzi da 8 MB |
+| `voce/` | le voci del maestro: il motore che le fa parlare, i pezzi da scaricare (li rifà `sorgenti/voci.py`) e le anteprime |
+
+Per una versione nuova: cambia i file in `sorgenti/`, alza `NUMERO` e `DATA` in cima a `monta.py`, poi
+
+```
+python3 sorgenti/monta.py
+python3 sorgenti/prove/giro.py
+```
+
+Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright).
+
+## Parti di altri
+
+- **Stockfish 19** è software libero con licenza GPL v3 (`sf/licenza-gpl.txt`). Qui ci sono i file di [stockfish.js](https://github.com/nmrugg/stockfish.js) 19.0.2 di Nathan Rugg, così come sono usciti e solo divisi in pezzi. Il codice sorgente è in quel progetto e in [Stockfish](https://github.com/official-stockfish/Stockfish).
+- **Le voci** vengono da [Libra-TTS](https://huggingface.co/Ekam/Libra-TTS) di Ekam Brar, nata da Qwen3-TTS di Alibaba, con licenza Apache 2.0 (`voce/licenza.txt`). I pesi sono stati modificati: compressi a 8 bit. Sono voci artificiali.
+- **I caratteri** Archivo, Bodoni Moda, Gabarito, Instrument Sans, Newsreader e Urbanist hanno licenza SIL Open Font License (i testi sono in `font/`).
+
+Il resto, cioè il codice, i disegni, le lezioni, i problemi e le frasi del maestro, è stato fatto per 64 Squares e per ora non ha una licenza aperta.

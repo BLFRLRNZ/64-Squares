@@ -1,0 +1,208 @@
+// Libro delle aperture: nome|mosse di quattro caratteri
+const LIBRO=`Apertura di re|e2e4
+Partita aperta|e2e4e7e5
+Partita di cavallo di re|e2e4e7e5g1f3
+Partita di cavallo di re|e2e4e7e5g1f3b8c6
+Partita italiana|e2e4e7e5g1f3b8c6f1c4
+Italiana: Giuoco Piano|e2e4e7e5g1f3b8c6f1c4f8c5
+Italiana: Giuoco Piano|e2e4e7e5g1f3b8c6f1c4f8c5c2c3g8f6
+Italiana: Giuoco Pianissimo|e2e4e7e5g1f3b8c6f1c4f8c5d2d3
+Italiana: Giuoco Pianissimo|e2e4e7e5g1f3b8c6f1c4f8c5c2c3g8f6d2d3d7d6e1g1e8g8
+Italiana: Giuoco Piano|e2e4e7e5g1f3b8c6f1c4f8c5e1g1g8f6
+Gambetto Evans|e2e4e7e5g1f3b8c6f1c4f8c5b2b4
+Gambetto Evans accettato|e2e4e7e5g1f3b8c6f1c4f8c5b2b4c5b4c2c3b4a5
+Difesa dei due cavalli|e2e4e7e5g1f3b8c6f1c4g8f6
+Due cavalli: variante chiusa|e2e4e7e5g1f3b8c6f1c4g8f6d2d3
+Due cavalli: attacco in g5|e2e4e7e5g1f3b8c6f1c4g8f6f3g5
+Due cavalli: attacco in g5|e2e4e7e5g1f3b8c6f1c4g8f6f3g5d7d5e4d5c6a5
+Attacco Fegatello|e2e4e7e5g1f3b8c6f1c4g8f6f3g5d7d5e4d5f6d5g5f7
+Contrattacco Traxler|e2e4e7e5g1f3b8c6f1c4g8f6f3g5f8c5
+Difesa ungherese|e2e4e7e5g1f3b8c6f1c4f8e7
+Gambetto Blackburne-Shilling|e2e4e7e5g1f3b8c6f1c4c6d4
+Partita spagnola|e2e4e7e5g1f3b8c6f1b5
+Spagnola: difesa Morphy|e2e4e7e5g1f3b8c6f1b5a7a6
+Spagnola: difesa Morphy|e2e4e7e5g1f3b8c6f1b5a7a6b5a4g8f6e1g1
+Spagnola: variante di cambio|e2e4e7e5g1f3b8c6f1b5a7a6b5c6
+Spagnola chiusa|e2e4e7e5g1f3b8c6f1b5a7a6b5a4g8f6e1g1f8e7
+Spagnola chiusa|e2e4e7e5g1f3b8c6f1b5a7a6b5a4g8f6e1g1f8e7f1e1b7b5a4b3d7d6c2c3e8g8
+Spagnola: attacco Marshall|e2e4e7e5g1f3b8c6f1b5a7a6b5a4g8f6e1g1f8e7f1e1b7b5a4b3e8g8c2c3d7d5
+Spagnola aperta|e2e4e7e5g1f3b8c6f1b5a7a6b5a4g8f6e1g1f6e4
+Spagnola: difesa berlinese|e2e4e7e5g1f3b8c6f1b5g8f6
+Spagnola: gambetto Schliemann|e2e4e7e5g1f3b8c6f1b5f7f5
+Spagnola: difesa Steinitz|e2e4e7e5g1f3b8c6f1b5d7d6
+Spagnola: difesa classica|e2e4e7e5g1f3b8c6f1b5f8c5
+Spagnola: difesa Bird|e2e4e7e5g1f3b8c6f1b5c6d4
+Partita scozzese|e2e4e7e5g1f3b8c6d2d4
+Partita scozzese|e2e4e7e5g1f3b8c6d2d4e5d4f3d4
+Partita scozzese|e2e4e7e5g1f3b8c6d2d4e5d4f3d4g8f6
+Partita scozzese|e2e4e7e5g1f3b8c6d2d4e5d4f3d4f8c5
+Gambetto scozzese|e2e4e7e5g1f3b8c6d2d4e5d4f1c4
+Gambetto Göring|e2e4e7e5g1f3b8c6d2d4e5d4c2c3
+Partita dei tre cavalli|e2e4e7e5g1f3b8c6b1c3
+Partita dei quattro cavalli|e2e4e7e5g1f3b8c6b1c3g8f6
+Partita Ponziani|e2e4e7e5g1f3b8c6c2c3
+Difesa russa (Petrov)|e2e4e7e5g1f3g8f6
+Difesa russa (Petrov)|e2e4e7e5g1f3g8f6f3e5d7d6e5f3f6e4
+Difesa Philidor|e2e4e7e5g1f3d7d6
+Difesa Philidor|e2e4e7e5g1f3d7d6d2d4e5d4f3d4
+Difesa Damiano|e2e4e7e5g1f3f7f6
+Gambetto lettone|e2e4e7e5g1f3f7f5
+Gambetto dell'elefante|e2e4e7e5g1f3d7d5
+Partita viennese|e2e4e7e5b1c3
+Partita viennese|e2e4e7e5b1c3g8f6
+Gambetto viennese|e2e4e7e5b1c3g8f6f2f4
+Gambetto di re|e2e4e7e5f2f4
+Gambetto di re accettato|e2e4e7e5f2f4e5f4
+Gambetto di re accettato|e2e4e7e5f2f4e5f4g1f3
+Gambetto di re rifiutato|e2e4e7e5f2f4f8c5
+Controgambetto Falkbeer|e2e4e7e5f2f4d7d5
+Partita d'alfiere|e2e4e7e5f1c4
+Partita d'alfiere|e2e4e7e5f1c4g8f6
+Partita del centro|e2e4e7e5d2d4e5d4d1d4
+Gambetto danese|e2e4e7e5d2d4e5d4c2c3
+Attacco Parham|e2e4e7e5d1h5
+Difesa siciliana|e2e4c7c5
+Difesa siciliana|e2e4c7c5g1f3
+Difesa siciliana|e2e4c7c5g1f3d7d6
+Difesa siciliana|e2e4c7c5g1f3b8c6
+Difesa siciliana|e2e4c7c5g1f3e7e6
+Siciliana: variante Alapin|e2e4c7c5c2c3
+Siciliana chiusa|e2e4c7c5b1c3
+Siciliana: attacco Grand Prix|e2e4c7c5b1c3b8c6f2f4
+Siciliana: gambetto Morra|e2e4c7c5d2d4c5d4c2c3
+Siciliana: attacco Bowdler|e2e4c7c5f1c4
+Siciliana: gambetto dell'ala|e2e4c7c5b2b4
+Siciliana: attacco Rossolimo|e2e4c7c5g1f3b8c6f1b5
+Siciliana: variante di Mosca|e2e4c7c5g1f3d7d6f1b5
+Siciliana aperta|e2e4c7c5g1f3b8c6d2d4c5d4f3d4
+Siciliana: dragone accelerato|e2e4c7c5g1f3b8c6d2d4c5d4f3d4g7g6
+Siciliana: variante Sveshnikov|e2e4c7c5g1f3b8c6d2d4c5d4f3d4g8f6b1c3e7e5
+Siciliana: variante Taimanov|e2e4c7c5g1f3e7e6d2d4c5d4f3d4b8c6
+Siciliana: variante Kan|e2e4c7c5g1f3e7e6d2d4c5d4f3d4a7a6
+Siciliana aperta|e2e4c7c5g1f3d7d6d2d4c5d4f3d4g8f6b1c3
+Siciliana: variante Najdorf|e2e4c7c5g1f3d7d6d2d4c5d4f3d4g8f6b1c3a7a6
+Siciliana: variante del dragone|e2e4c7c5g1f3d7d6d2d4c5d4f3d4g8f6b1c3g7g6
+Siciliana: variante Scheveningen|e2e4c7c5g1f3d7d6d2d4c5d4f3d4g8f6b1c3e7e6
+Siciliana classica|e2e4c7c5g1f3d7d6d2d4c5d4f3d4g8f6b1c3b8c6
+Difesa francese|e2e4e7e6
+Difesa francese|e2e4e7e6d2d4d7d5
+Francese: variante di spinta|e2e4e7e6d2d4d7d5e4e5
+Francese: variante di spinta|e2e4e7e6d2d4d7d5e4e5c7c5c2c3b8c6g1f3
+Francese: variante di cambio|e2e4e7e6d2d4d7d5e4d5e6d5
+Francese: variante Tarrasch|e2e4e7e6d2d4d7d5b1d2
+Difesa francese|e2e4e7e6d2d4d7d5b1c3
+Francese: variante Winawer|e2e4e7e6d2d4d7d5b1c3f8b4
+Francese classica|e2e4e7e6d2d4d7d5b1c3g8f6
+Francese classica|e2e4e7e6d2d4d7d5b1c3g8f6c1g5f8e7e4e5f6d7
+Francese: variante Rubinstein|e2e4e7e6d2d4d7d5b1c3d5e4c3e4
+Difesa Caro-Kann|e2e4c7c6
+Difesa Caro-Kann|e2e4c7c6d2d4d7d5
+Caro-Kann: variante di spinta|e2e4c7c6d2d4d7d5e4e5
+Caro-Kann: variante di spinta|e2e4c7c6d2d4d7d5e4e5c8f5
+Caro-Kann: variante di cambio|e2e4c7c6d2d4d7d5e4d5c6d5
+Caro-Kann: attacco Panov|e2e4c7c6d2d4d7d5e4d5c6d5c2c4
+Difesa Caro-Kann|e2e4c7c6d2d4d7d5b1c3d5e4c3e4
+Caro-Kann classica|e2e4c7c6d2d4d7d5b1c3d5e4c3e4c8f5
+Caro-Kann classica|e2e4c7c6d2d4d7d5b1c3d5e4c3e4c8f5e4g3f5g6h2h4h7h6
+Caro-Kann: variante fantasia|e2e4c7c6d2d4d7d5f2f3
+Difesa scandinava|e2e4d7d5
+Difesa scandinava|e2e4d7d5e4d5d8d5
+Scandinava: linea principale|e2e4d7d5e4d5d8d5b1c3d5a5
+Scandinava moderna|e2e4d7d5e4d5g8f6
+Difesa Pirc|e2e4d7d6
+Difesa Pirc|e2e4d7d6d2d4g8f6b1c3g7g6
+Pirc: attacco austriaco|e2e4d7d6d2d4g8f6b1c3g7g6f2f4
+Difesa moderna|e2e4g7g6
+Difesa moderna|e2e4g7g6d2d4f8g7
+Difesa Alekhine|e2e4g8f6
+Difesa Alekhine|e2e4g8f6e4e5f6d5
+Difesa Nimzowitsch|e2e4b8c6
+Difesa Owen|e2e4b7b6
+Difesa St. George|e2e4a7a6
+Difesa Borg|e2e4g7g5
+Apertura di donna|d2d4
+Partita di donna|d2d4d7d5
+Partita di donna|d2d4d7d5g1f3
+Partita di donna|d2d4d7d5g1f3g8f6
+Gambetto di donna|d2d4d7d5c2c4
+Gambetto di donna accettato|d2d4d7d5c2c4d5c4
+Gambetto di donna accettato|d2d4d7d5c2c4d5c4g1f3g8f6e2e3
+Gambetto di donna rifiutato|d2d4d7d5c2c4e7e6
+Gambetto di donna rifiutato|d2d4d7d5c2c4e7e6b1c3g8f6
+Gambetto di donna rifiutato|d2d4d7d5c2c4e7e6g1f3g8f6
+Gambetto di donna: variante ortodossa|d2d4d7d5c2c4e7e6b1c3g8f6c1g5f8e7e2e3e8g8g1f3
+Gambetto di donna: variante di cambio|d2d4d7d5c2c4e7e6b1c3g8f6c4d5e6d5
+Difesa Tarrasch|d2d4d7d5c2c4e7e6b1c3c7c5
+Difesa slava|d2d4d7d5c2c4c7c6
+Difesa slava|d2d4d7d5c2c4c7c6g1f3g8f6b1c3
+Difesa semislava|d2d4d7d5c2c4c7c6g1f3g8f6b1c3e7e6
+Controgambetto Albin|d2d4d7d5c2c4e7e5
+Difesa Cigorin|d2d4d7d5c2c4b8c6
+Sistema Londra|d2d4d7d5c1f4
+Sistema Londra|d2d4d7d5c1f4g8f6e2e3e7e6g1f3f8d6f4g3e8g8f1d3c7c5c2c3
+Sistema Londra|d2d4d7d5g1f3g8f6c1f4
+Sistema Londra|d2d4g8f6c1f4
+Sistema Londra|d2d4g8f6g1f3e7e6c1f4
+Sistema Londra|d2d4g8f6g1f3g7g6c1f4
+Sistema Colle|d2d4d7d5g1f3g8f6e2e3
+Gambetto Blackmar-Diemer|d2d4d7d5e2e4
+Gambetto Blackmar-Diemer|d2d4d7d5e2e4d5e4b1c3g8f6f2f3
+Attacco Veresov|d2d4d7d5b1c3g8f6c1g5
+Difesa indiana|d2d4g8f6
+Difesa indiana|d2d4g8f6c2c4
+Difesa indiana|d2d4g8f6g1f3
+Difesa indiana|d2d4g8f6c2c4e7e6
+Difesa est-indiana|d2d4g8f6c2c4g7g6
+Difesa est-indiana|d2d4g8f6c2c4g7g6b1c3f8g7
+Difesa est-indiana|d2d4g8f6c2c4g7g6b1c3f8g7e2e4d7d6
+Est-indiana: variante Sämisch|d2d4g8f6c2c4g7g6b1c3f8g7e2e4d7d6f2f3
+Est-indiana classica|d2d4g8f6c2c4g7g6b1c3f8g7e2e4d7d6g1f3e8g8f1e2e7e5
+Difesa Grünfeld|d2d4g8f6c2c4g7g6b1c3d7d5
+Difesa Nimzo-indiana|d2d4g8f6c2c4e7e6b1c3f8b4
+Difesa ovest-indiana|d2d4g8f6c2c4e7e6g1f3b7b6
+Difesa Bogo-indiana|d2d4g8f6c2c4e7e6g1f3f8b4
+Partita catalana|d2d4g8f6c2c4e7e6g2g3
+Difesa Benoni|d2d4g8f6c2c4c7c5
+Benoni moderna|d2d4g8f6c2c4c7c5d4d5e7e6
+Gambetto Benko|d2d4g8f6c2c4c7c5d4d5b7b5
+Gambetto di Budapest|d2d4g8f6c2c4e7e5
+Antica difesa indiana|d2d4g8f6c2c4d7d6
+Attacco Trompowsky|d2d4g8f6c1g5
+Attacco Torre|d2d4g8f6g1f3e7e6c1g5
+Difesa olandese|d2d4f7f5
+Difesa olandese|d2d4f7f5c2c4g8f6
+Olandese: gambetto Staunton|d2d4f7f5e2e4
+Olandese: muro di pietra|d2d4f7f5c2c4g8f6g2g3e7e6f1g2d7d5
+Olandese: variante di Leningrado|d2d4f7f5c2c4g8f6g2g3g7g6
+Gambetto Englund|d2d4e7e5
+Antica Benoni|d2d4c7c5
+Difesa moderna|d2d4g7g6
+Partita inglese|c2c4
+Inglese: siciliana rovesciata|c2c4e7e5
+Inglese: siciliana rovesciata|c2c4e7e5b1c3g8f6
+Inglese simmetrica|c2c4c7c5
+Inglese: anglo-indiana|c2c4g8f6
+Apertura Réti|g1f3
+Apertura Réti|g1f3d7d5
+Apertura Réti|g1f3d7d5c2c4
+Attacco est-indiano|g1f3d7d5g2g3
+Apertura Réti|g1f3g8f6
+Apertura Bird|f2f4
+Apertura Bird|f2f4d7d5
+Gambetto From|f2f4e7e5
+Apertura Larsen|b2b3
+Apertura Larsen|b2b3e7e5c1b2
+Apertura Sokolsky|b2b4
+Apertura Grob|g2g4
+Apertura ungherese|g2g3
+Apertura Van Geet|b1c3
+Apertura Anderssen|a2a3
+Apertura Van 't Kruijs|e2e3
+Apertura Saragozza|c2c3
+Apertura Mieses|d2d3
+Apertura Barnes|f2f3
+Apertura Clemenz|h2h3
+Apertura Ware|a2a4
+Apertura Kádas|h2h4
+Apertura Durkin|b1a3
+Apertura Amar|g1h3`;

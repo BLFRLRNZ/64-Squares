@@ -1,0 +1,207 @@
+Apertura di re|e4
+Partita aperta|e4 e5
+Partita di cavallo di re|e4 e5 Cf3
+Partita di cavallo di re|e4 e5 Cf3 Cc6
+Partita italiana|e4 e5 Cf3 Cc6 Ac4
+Italiana: Giuoco Piano|e4 e5 Cf3 Cc6 Ac4 Ac5
+Italiana: Giuoco Piano|e4 e5 Cf3 Cc6 Ac4 Ac5 c3 Cf6
+Italiana: Giuoco Pianissimo|e4 e5 Cf3 Cc6 Ac4 Ac5 d3
+Italiana: Giuoco Pianissimo|e4 e5 Cf3 Cc6 Ac4 Ac5 c3 Cf6 d3 d6 O-O O-O
+Italiana: Giuoco Piano|e4 e5 Cf3 Cc6 Ac4 Ac5 O-O Cf6
+Gambetto Evans|e4 e5 Cf3 Cc6 Ac4 Ac5 b4
+Gambetto Evans accettato|e4 e5 Cf3 Cc6 Ac4 Ac5 b4 Axb4 c3 Aa5
+Difesa dei due cavalli|e4 e5 Cf3 Cc6 Ac4 Cf6
+Due cavalli: variante chiusa|e4 e5 Cf3 Cc6 Ac4 Cf6 d3
+Due cavalli: attacco in g5|e4 e5 Cf3 Cc6 Ac4 Cf6 Cg5
+Due cavalli: attacco in g5|e4 e5 Cf3 Cc6 Ac4 Cf6 Cg5 d5 exd5 Ca5
+Attacco Fegatello|e4 e5 Cf3 Cc6 Ac4 Cf6 Cg5 d5 exd5 Cxd5 Cxf7
+Contrattacco Traxler|e4 e5 Cf3 Cc6 Ac4 Cf6 Cg5 Ac5
+Difesa ungherese|e4 e5 Cf3 Cc6 Ac4 Ae7
+Gambetto Blackburne-Shilling|e4 e5 Cf3 Cc6 Ac4 Cd4
+Partita spagnola|e4 e5 Cf3 Cc6 Ab5
+Spagnola: difesa Morphy|e4 e5 Cf3 Cc6 Ab5 a6
+Spagnola: difesa Morphy|e4 e5 Cf3 Cc6 Ab5 a6 Aa4 Cf6 O-O
+Spagnola: variante di cambio|e4 e5 Cf3 Cc6 Ab5 a6 Axc6
+Spagnola chiusa|e4 e5 Cf3 Cc6 Ab5 a6 Aa4 Cf6 O-O Ae7
+Spagnola chiusa|e4 e5 Cf3 Cc6 Ab5 a6 Aa4 Cf6 O-O Ae7 Te1 b5 Ab3 d6 c3 O-O
+Spagnola: attacco Marshall|e4 e5 Cf3 Cc6 Ab5 a6 Aa4 Cf6 O-O Ae7 Te1 b5 Ab3 O-O c3 d5
+Spagnola aperta|e4 e5 Cf3 Cc6 Ab5 a6 Aa4 Cf6 O-O Cxe4
+Spagnola: difesa berlinese|e4 e5 Cf3 Cc6 Ab5 Cf6
+Spagnola: gambetto Schliemann|e4 e5 Cf3 Cc6 Ab5 f5
+Spagnola: difesa Steinitz|e4 e5 Cf3 Cc6 Ab5 d6
+Spagnola: difesa classica|e4 e5 Cf3 Cc6 Ab5 Ac5
+Spagnola: difesa Bird|e4 e5 Cf3 Cc6 Ab5 Cd4
+Partita scozzese|e4 e5 Cf3 Cc6 d4
+Partita scozzese|e4 e5 Cf3 Cc6 d4 exd4 Cxd4
+Partita scozzese|e4 e5 Cf3 Cc6 d4 exd4 Cxd4 Cf6
+Partita scozzese|e4 e5 Cf3 Cc6 d4 exd4 Cxd4 Ac5
+Gambetto scozzese|e4 e5 Cf3 Cc6 d4 exd4 Ac4
+Gambetto Göring|e4 e5 Cf3 Cc6 d4 exd4 c3
+Partita dei tre cavalli|e4 e5 Cf3 Cc6 Cc3
+Partita dei quattro cavalli|e4 e5 Cf3 Cc6 Cc3 Cf6
+Partita Ponziani|e4 e5 Cf3 Cc6 c3
+Difesa russa (Petrov)|e4 e5 Cf3 Cf6
+Difesa russa (Petrov)|e4 e5 Cf3 Cf6 Cxe5 d6 Cf3 Cxe4
+Difesa Philidor|e4 e5 Cf3 d6
+Difesa Philidor|e4 e5 Cf3 d6 d4 exd4 Cxd4
+Difesa Damiano|e4 e5 Cf3 f6
+Gambetto lettone|e4 e5 Cf3 f5
+Gambetto dell'elefante|e4 e5 Cf3 d5
+Partita viennese|e4 e5 Cc3
+Partita viennese|e4 e5 Cc3 Cf6
+Gambetto viennese|e4 e5 Cc3 Cf6 f4
+Gambetto di re|e4 e5 f4
+Gambetto di re accettato|e4 e5 f4 exf4
+Gambetto di re accettato|e4 e5 f4 exf4 Cf3
+Gambetto di re rifiutato|e4 e5 f4 Ac5
+Controgambetto Falkbeer|e4 e5 f4 d5
+Partita d'alfiere|e4 e5 Ac4
+Partita d'alfiere|e4 e5 Ac4 Cf6
+Partita del centro|e4 e5 d4 exd4 Dxd4
+Gambetto danese|e4 e5 d4 exd4 c3
+Attacco Parham|e4 e5 Dh5
+Difesa siciliana|e4 c5
+Difesa siciliana|e4 c5 Cf3
+Difesa siciliana|e4 c5 Cf3 d6
+Difesa siciliana|e4 c5 Cf3 Cc6
+Difesa siciliana|e4 c5 Cf3 e6
+Siciliana: variante Alapin|e4 c5 c3
+Siciliana chiusa|e4 c5 Cc3
+Siciliana: attacco Grand Prix|e4 c5 Cc3 Cc6 f4
+Siciliana: gambetto Morra|e4 c5 d4 cxd4 c3
+Siciliana: attacco Bowdler|e4 c5 Ac4
+Siciliana: gambetto dell'ala|e4 c5 b4
+Siciliana: attacco Rossolimo|e4 c5 Cf3 Cc6 Ab5
+Siciliana: variante di Mosca|e4 c5 Cf3 d6 Ab5
+Siciliana aperta|e4 c5 Cf3 Cc6 d4 cxd4 Cxd4
+Siciliana: dragone accelerato|e4 c5 Cf3 Cc6 d4 cxd4 Cxd4 g6
+Siciliana: variante Sveshnikov|e4 c5 Cf3 Cc6 d4 cxd4 Cxd4 Cf6 Cc3 e5
+Siciliana: variante Taimanov|e4 c5 Cf3 e6 d4 cxd4 Cxd4 Cc6
+Siciliana: variante Kan|e4 c5 Cf3 e6 d4 cxd4 Cxd4 a6
+Siciliana aperta|e4 c5 Cf3 d6 d4 cxd4 Cxd4 Cf6 Cc3
+Siciliana: variante Najdorf|e4 c5 Cf3 d6 d4 cxd4 Cxd4 Cf6 Cc3 a6
+Siciliana: variante del dragone|e4 c5 Cf3 d6 d4 cxd4 Cxd4 Cf6 Cc3 g6
+Siciliana: variante Scheveningen|e4 c5 Cf3 d6 d4 cxd4 Cxd4 Cf6 Cc3 e6
+Siciliana classica|e4 c5 Cf3 d6 d4 cxd4 Cxd4 Cf6 Cc3 Cc6
+Difesa francese|e4 e6
+Difesa francese|e4 e6 d4 d5
+Francese: variante di spinta|e4 e6 d4 d5 e5
+Francese: variante di spinta|e4 e6 d4 d5 e5 c5 c3 Cc6 Cf3
+Francese: variante di cambio|e4 e6 d4 d5 exd5 exd5
+Francese: variante Tarrasch|e4 e6 d4 d5 Cd2
+Difesa francese|e4 e6 d4 d5 Cc3
+Francese: variante Winawer|e4 e6 d4 d5 Cc3 Ab4
+Francese classica|e4 e6 d4 d5 Cc3 Cf6
+Francese classica|e4 e6 d4 d5 Cc3 Cf6 Ag5 Ae7 e5 Cfd7
+Francese: variante Rubinstein|e4 e6 d4 d5 Cc3 dxe4 Cxe4
+Difesa Caro-Kann|e4 c6
+Difesa Caro-Kann|e4 c6 d4 d5
+Caro-Kann: variante di spinta|e4 c6 d4 d5 e5
+Caro-Kann: variante di spinta|e4 c6 d4 d5 e5 Af5
+Caro-Kann: variante di cambio|e4 c6 d4 d5 exd5 cxd5
+Caro-Kann: attacco Panov|e4 c6 d4 d5 exd5 cxd5 c4
+Difesa Caro-Kann|e4 c6 d4 d5 Cc3 dxe4 Cxe4
+Caro-Kann classica|e4 c6 d4 d5 Cc3 dxe4 Cxe4 Af5
+Caro-Kann classica|e4 c6 d4 d5 Cc3 dxe4 Cxe4 Af5 Cg3 Ag6 h4 h6
+Caro-Kann: variante fantasia|e4 c6 d4 d5 f3
+Difesa scandinava|e4 d5
+Difesa scandinava|e4 d5 exd5 Dxd5
+Scandinava: linea principale|e4 d5 exd5 Dxd5 Cc3 Da5
+Scandinava moderna|e4 d5 exd5 Cf6
+Difesa Pirc|e4 d6
+Difesa Pirc|e4 d6 d4 Cf6 Cc3 g6
+Pirc: attacco austriaco|e4 d6 d4 Cf6 Cc3 g6 f4
+Difesa moderna|e4 g6
+Difesa moderna|e4 g6 d4 Ag7
+Difesa Alekhine|e4 Cf6
+Difesa Alekhine|e4 Cf6 e5 Cd5
+Difesa Nimzowitsch|e4 Cc6
+Difesa Owen|e4 b6
+Difesa St. George|e4 a6
+Difesa Borg|e4 g5
+Apertura di donna|d4
+Partita di donna|d4 d5
+Partita di donna|d4 d5 Cf3
+Partita di donna|d4 d5 Cf3 Cf6
+Gambetto di donna|d4 d5 c4
+Gambetto di donna accettato|d4 d5 c4 dxc4
+Gambetto di donna accettato|d4 d5 c4 dxc4 Cf3 Cf6 e3
+Gambetto di donna rifiutato|d4 d5 c4 e6
+Gambetto di donna rifiutato|d4 d5 c4 e6 Cc3 Cf6
+Gambetto di donna rifiutato|d4 d5 c4 e6 Cf3 Cf6
+Gambetto di donna: variante ortodossa|d4 d5 c4 e6 Cc3 Cf6 Ag5 Ae7 e3 O-O Cf3
+Gambetto di donna: variante di cambio|d4 d5 c4 e6 Cc3 Cf6 cxd5 exd5
+Difesa Tarrasch|d4 d5 c4 e6 Cc3 c5
+Difesa slava|d4 d5 c4 c6
+Difesa slava|d4 d5 c4 c6 Cf3 Cf6 Cc3
+Difesa semislava|d4 d5 c4 c6 Cf3 Cf6 Cc3 e6
+Controgambetto Albin|d4 d5 c4 e5
+Difesa Cigorin|d4 d5 c4 Cc6
+Sistema Londra|d4 d5 Af4
+Sistema Londra|d4 d5 Af4 Cf6 e3 e6 Cf3 Ad6 Ag3 O-O Ad3 c5 c3
+Sistema Londra|d4 d5 Cf3 Cf6 Af4
+Sistema Londra|d4 Cf6 Af4
+Sistema Londra|d4 Cf6 Cf3 e6 Af4
+Sistema Londra|d4 Cf6 Cf3 g6 Af4
+Sistema Colle|d4 d5 Cf3 Cf6 e3
+Gambetto Blackmar-Diemer|d4 d5 e4
+Gambetto Blackmar-Diemer|d4 d5 e4 dxe4 Cc3 Cf6 f3
+Attacco Veresov|d4 d5 Cc3 Cf6 Ag5
+Difesa indiana|d4 Cf6
+Difesa indiana|d4 Cf6 c4
+Difesa indiana|d4 Cf6 Cf3
+Difesa indiana|d4 Cf6 c4 e6
+Difesa est-indiana|d4 Cf6 c4 g6
+Difesa est-indiana|d4 Cf6 c4 g6 Cc3 Ag7
+Difesa est-indiana|d4 Cf6 c4 g6 Cc3 Ag7 e4 d6
+Est-indiana: variante Sämisch|d4 Cf6 c4 g6 Cc3 Ag7 e4 d6 f3
+Est-indiana classica|d4 Cf6 c4 g6 Cc3 Ag7 e4 d6 Cf3 O-O Ae2 e5
+Difesa Grünfeld|d4 Cf6 c4 g6 Cc3 d5
+Difesa Nimzo-indiana|d4 Cf6 c4 e6 Cc3 Ab4
+Difesa ovest-indiana|d4 Cf6 c4 e6 Cf3 b6
+Difesa Bogo-indiana|d4 Cf6 c4 e6 Cf3 Ab4+
+Partita catalana|d4 Cf6 c4 e6 g3
+Difesa Benoni|d4 Cf6 c4 c5
+Benoni moderna|d4 Cf6 c4 c5 d5 e6
+Gambetto Benko|d4 Cf6 c4 c5 d5 b5
+Gambetto di Budapest|d4 Cf6 c4 e5
+Antica difesa indiana|d4 Cf6 c4 d6
+Attacco Trompowsky|d4 Cf6 Ag5
+Attacco Torre|d4 Cf6 Cf3 e6 Ag5
+Difesa olandese|d4 f5
+Difesa olandese|d4 f5 c4 Cf6
+Olandese: gambetto Staunton|d4 f5 e4
+Olandese: muro di pietra|d4 f5 c4 Cf6 g3 e6 Ag2 d5
+Olandese: variante di Leningrado|d4 f5 c4 Cf6 g3 g6
+Gambetto Englund|d4 e5
+Antica Benoni|d4 c5
+Difesa moderna|d4 g6
+Partita inglese|c4
+Inglese: siciliana rovesciata|c4 e5
+Inglese: siciliana rovesciata|c4 e5 Cc3 Cf6
+Inglese simmetrica|c4 c5
+Inglese: anglo-indiana|c4 Cf6
+Apertura Réti|Cf3
+Apertura Réti|Cf3 d5
+Apertura Réti|Cf3 d5 c4
+Attacco est-indiano|Cf3 d5 g3
+Apertura Réti|Cf3 Cf6
+Apertura Bird|f4
+Apertura Bird|f4 d5
+Gambetto From|f4 e5
+Apertura Larsen|b3
+Apertura Larsen|b3 e5 Ab2
+Apertura Sokolsky|b4
+Apertura Grob|g4
+Apertura ungherese|g3
+Apertura Van Geet|Cc3
+Apertura Anderssen|a3
+Apertura Van 't Kruijs|e3
+Apertura Saragozza|c3
+Apertura Mieses|d3
+Apertura Barnes|f3
+Apertura Clemenz|h3
+Apertura Ware|a4
+Apertura Kádas|h4
+Apertura Durkin|Ca3
+Apertura Amar|Ch3

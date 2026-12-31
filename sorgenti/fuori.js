@@ -1,0 +1,8 @@
+// ---------- solo nella versione per GitHub: installarla come un'app, aprirla senza rete, tenerla aggiornata
+let invitoApp=null;const installata=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,mela=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invitoApp=e;if(ctx==='imposta')disegnaFuori()});addEventListener('appinstalled',()=>{invitoApp=null;if(ctx==='imposta')disegnaFuori()});
+function disegnaFuori(){const si=installata(),poi=' Si apre a tutto schermo e funziona anche senza rete.';$('installa').hidden=si||!invitoApp;
+  $('dove').textContent=si?`È installata su questo ${mioTel()}: si apre anche senza rete, e le tue partite restano qui.`:invitoApp?'Mettila fra le altre app.'+poi:mela?'Per averla fra le altre app tocca Condividi, poi «Aggiungi alla schermata Home».'+poi:'Per averla fra le altre app apri il menu del browser e scegli «Installa» o «Aggiungi a schermata Home».'+poi}
+$('installa').onclick=async()=>{const e=invitoApp;if(!e)return;e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')invitoApp=null;disegnaFuori()};
+// sw.js tiene su questo dispositivo la pagina, i disegni e i caratteri. Stockfish e le voci li conserva la pagina, in un posto loro
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const passa=()=>{if(r.waiting)r.waiting.postMessage('subentra')};setTimeout(passa,6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)passa()})}).catch(()=>{});

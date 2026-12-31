@@ -1,0 +1,7 @@
+Stockfish 19 per il browser: stockfish.js 19.0.2 (pacchetto npm "stockfish"), licenza GPL v3, testo in licenza-gpl.txt.
+I file non sono stati modificati, solo rinominati e divisi in pezzi:
+  completo.js + completo-00…12.wasm uniti in fila   =  bin/stockfish-19-single.js e .wasm
+  leggero.js + leggero-00.wasm                      =  bin/stockfish-19-lite-single.js e .wasm
+Codice sorgente:
+  https://github.com/nmrugg/stockfish.js             la versione per il browser
+  https://github.com/official-stockfish/Stockfish    il motore

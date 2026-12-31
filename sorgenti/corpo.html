@@ -1,0 +1,54 @@
+<div id="app">
+<div id="scena" aria-hidden="true"><canvas id="onda" hidden></canvas></div>
+<div id="sfbarra" hidden><p><span></span></p><div class="avanza"><i></i></div><div><button id="sfsi" type="button">Scarica</button><button id="sfno" type="button">Non ora</button></div></div>
+<main id="tavolo">
+<section id="schermo">
+<div id="testa"></div>
+<div class="cornice"><div class="tela"><div id="bd" class="bd"><div id="luci" aria-hidden="true"></div></div><div id="bollo" hidden></div></div><div id="valuta" aria-hidden="true"><i></i></div></div>
+<div id="maestro"><div id="piede"></div><div id="mtesto" aria-live="polite"></div><div id="azioni"></div></div>
+<div id="andamento" role="slider" tabindex="0" aria-label="Andamento della partita" aria-valuemin="0" hidden></div>
+<div id="dialogo" hidden><div id="spunti"></div><form id="chiedi"><button id="chiudi" type="button" aria-label="Chiudi"></button><input id="domanda" type="text" maxlength="300" autocomplete="off" placeholder="Chiedi al maestro" aria-label="Chiedi al maestro"><button type="submit" aria-label="Invia"></button></form></div>
+<div id="barra"></div>
+</section>
+<section id="quadro"></section>
+<section id="pagina" hidden></section>
+<section id="imposta" aria-labelledby="impt" hidden>
+<header class="ptesta"><button id="impsu" type="button" aria-label="Indietro" hidden></button><h1 id="impt">Impostazioni</h1></header>
+<div class="foglio">
+<div class="sez"><h2>Aspetto</h2><button id="versoaspetto" class="opz" type="button"><span id="impmini" aria-hidden="true"></span><span><b id="ariga"></b><small>Sfondo, scacchiera e pezzi</small></span></button></div>
+<div class="sez"><h2>Il maestro</h2>
+<button id="versovoce" class="opz" type="button"><span><b>Voce</b><small id="vriga"></small></span></button>
+<label class="opz" for="coach"><span><b>Durante la partita</b><small></small></span><select id="coach"><option value="errori">Mi ferma quando sbaglio</option><option value="sempre">Commenta ogni mossa</option><option value="chiedo">Parla solo se chiedo</option><option value="no">Resta in silenzio</option></select></label>
+<!--dentro--><label class="opz" for="voce"><span><b>Chi scrive le spiegazioni</b><small></small></span><select id="voce"><option value="claude-fable-5-2">Claude Fable 5.2</option><option value="claude-opus-5-6">Claude Opus 5.6</option><option value="claude-sonnet-5-6">Claude Sonnet 5.6</option><option value="claude-haiku-5-5">Claude Haiku 5.5</option><option value="motore">Il maestro, senza Claude</option></select></label>
+<p class="nota">Le spiegazioni e le mosse di Claude usano il tuo limite di utilizzo. Il maestro senza Claude è gratis.</p><!--/--></div>
+<div class="sez"><h2>La scacchiera</h2><label class="opz" for="barval"><span><b>Chi sta meglio</b><small>Una barra sul bordo, mentre giochi</small></span><input id="barval" type="checkbox" role="switch"></label></div>
+<div class="sez"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
+<p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
+<!--fuori--><div class="sez"><h2>L’app</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
+<!--/--><div class="firma"><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione {versione}</small></p></div>
+</div>
+</section>
+</main>
+<nav id="nav" aria-label="Sezioni"></nav>
+<div id="suono"><button id="altop" type="button" hidden></button></div>
+</div>
+<div id="fuori" hidden></div>
+<section id="aspetto" role="dialog" aria-labelledby="aspt" hidden><header><h2 id="aspt">Aspetto</h2><button id="aspok" type="button">Fatto</button></header><div id="asparti" role="tablist" aria-label="Parti"></div><div id="aspscelte"></div></section>
+<dialog id="menu" aria-label="Altro"><div id="voci"></div></dialog>
+<dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt">Nuova partita</h2>
+<label for="md">Avversario</label>
+<select id="md"><!--dentro--><optgroup label="Claude"><option value="claude-fable-5-2">Claude Fable 5.2</option><option value="claude-opus-5-6">Claude Opus 5.6</option><option value="claude-sonnet-5-6">Claude Sonnet 5.6</option><option value="claude-haiku-5-5">Claude Haiku 5.5</option><option value="k">Claude dalla chat</option></optgroup><!--/--><optgroup label="Computer"><option value="p">Principiante</option><option value="1">Facile</option><option value="2">Medio</option><option value="3">Difficile</option><option value="4">Esperto</option></optgroup><optgroup label="Stockfish 19"><option value="s1500">Stockfish, forza 1500</option><option value="s2000">Stockfish, forza 2000</option><option value="s2500">Stockfish, forza 2500</option><option value="smax">Stockfish al massimo</option></optgroup><optgroup label="Insieme"><option value="0">Due giocatori</option></optgroup></select>
+<p class="et">Comincia</p><div class="due"><button id="nw-w" type="button"><i class="pz wk" aria-hidden="true"></i>Col bianco</button><button id="nw-b" type="button"><i class="pz bk" aria-hidden="true"></i>Col nero</button></div>
+<button id="nw-no" class="testo" type="button">Annulla</button></dialog>
+<dialog id="lavoce" aria-labelledby="lavocet"><h2 id="lavocet">La voce del maestro</h2>
+<div id="vcarte" role="radiogroup" aria-labelledby="lavocet"></div>
+<div id="vpacco"></div>
+<div id="vopz"><label for="timbro">Oppure un’altra voce</label><select id="timbro"></select><label for="ritmo">Ritmo</label><select id="ritmo"><option value="0.82">Molto calmo</option><option value="0.9">Calmo</option><option value="1">Normale</option><option value="1.15">Svelto</option></select><button id="provavoce" class="tenue" type="button">Ascolta una prova</button></div>
+<p id="vstato" class="nota"></p>
+<p id="vcrediti" class="nota">Le quattro voci sono artificiali: <a href="https://huggingface.co/Ekam/Libra-TTS" target="_blank" rel="noopener">Libra-TTS</a> di Ekam Brar, nata da Qwen3-TTS di Alibaba, con <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">licenza Apache 2.0</a>. Qui sono compresse.</p>
+<button class="pieno chiudi" type="button">Fatto</button></dialog>
+<dialog id="pgn" aria-labelledby="pgnt"><h2 id="pgnt">Incolla una partita</h2>
+<label for="pgnx">Mosse o PGN, per esempio copiato da chess.com</label><textarea id="pgnx" rows="6" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea><p id="pgne" class="nota"></p>
+<div class="due"><button id="pg-w" type="button">Avevo il bianco</button><button id="pg-b" type="button">Avevo il nero</button></div><button class="testo chiudi" type="button">Annulla</button></dialog>
+<dialog id="prm" aria-label="Scegli il pezzo"><p>Il pedone diventa</p><div id="prs"></div></dialog>
+<script src="voce/voce.js"></script>
