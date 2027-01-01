@@ -4,7 +4,7 @@ from comune import *
 porta=arbitro_finto();IO={'nome':'Prova Anna','paese':'IT','foto':'','dal':'2026-12-31T00:00:00Z'}
 M=Lui(porta,'Prova Marco',visibile=True);B=Lui(porta,'Prova Bea',visibile=True);mie=lambda x:x.fa('mie')
 def amici(g):
-    g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())");g.click('#nav [data-c=gioca]');g.click('#nav [data-c=profilo]');g.wait_for_timeout(300)
+    parte(g,'Amici')
 def cerca(g,q):g.fill('#cercar',q);return attendi(g,lambda:g.locator('#trovati .partita').count()>0,8)
 riga=lambda g,n,dove='.amici':g.locator(f'{dove} .partita',has_text=n).first
 with sync_playwright() as p:

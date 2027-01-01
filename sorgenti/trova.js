@@ -29,7 +29,7 @@ const siamoA=p=>{Rete.quando=0;Rete.I=Rete.I.filter(x=>x!==p.id);allineaR().then
 // dal filo: qualcuno me la chiede, oppure ha accettato la mia
 function arrivaA(da,amici){if(amici)return siamoA(da);Rete.quando=0;allineaR().then(ridisegnaA);if(!Rete.R.some(x=>x.id===da.id))Rete.R=[da,...Rete.R];ridisegnaA();tocR();notiziaR(primoR(da.nome)+' ti chiede l’amicizia','Vedi',vaiAmiciR)}
 // il Profilo, aperto sugli amici
-function vaiAmiciR(){if(ctx!=='profilo')vaiA('profilo');requestAnimationFrame(()=>{const e=$('amici');if(e)scorri({top:e.getBoundingClientRect().top+quota()-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tetto')||0)-14})})}
+function vaiAmiciR(){vaiParteP('amici')}
 const cercaAmicoR=()=>conProfiloR(()=>{Object.assign(Trova,{q:'',di:'-',L:null,guaio:'',riga:!Io.visibile,avvisi:false});guaioV='';vaiR({nuova:'amico'})});
 function pagAmicoR(){const q=el('div','modulo');q.append(...cercaR('Come si chiama?'),el('p','nota_','Si trova per nome chi ha acceso «Fatti trovare» nelle sue Impostazioni. Gli altri diventano amici giocando: mandagli un link.'),bott('Sfida con un link',()=>sfidaR(),'panna'));return[copertinaR('Nuovo amico','duello bassa',()=>{lasciaR();vaiAmiciR()},disegno('d-wk-su'),disegno('d-bk-su')),q]}
 function riempiT(z=$('trovati')){if(!z)return;const q=Trova.q.trim(),L=Trova.di===q?Trova.L:null,r=[];if(Trova.guaio)r.push(el('p','guaio',Trova.guaio));

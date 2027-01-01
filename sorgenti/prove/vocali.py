@@ -19,7 +19,7 @@ mic=lambda g:g.locator('#postas [type=submit]');icona=lambda g:mic(g).get_attrib
 def chat(g):
     g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     if g.is_visible('#postasu'):g.click('#postasu')
-    g.click('#nav [data-c=gioca]');g.click('#nav [data-c=profilo]');attendi(g,lambda:g.locator('.amico_').count()>0,8);g.click('.amico_');g.wait_for_timeout(300)
+    parte(g,'Amici');attendi(g,lambda:g.locator('.amico_').count()>0,8);g.click('.amico_');g.wait_for_timeout(300)
 def tieni(g,ms,dx=0):
     b=mic(g).bounding_box();x,y=b['x']+24,b['y']+24;g.mouse.move(x,y);g.mouse.down();r=attendi(g,lambda:barra(g).startswith('registra'),8);g.wait_for_timeout(ms);s=(barra(g),T(g,'#postav'),round(g.locator('#postav').bounding_box()['width']))
     if dx:g.mouse.move(x-dx/2,y);g.mouse.move(x-dx,y)

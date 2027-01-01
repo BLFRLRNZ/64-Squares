@@ -1,25 +1,26 @@
 // ---------- solo nella versione per GitHub: che cosa dicono le partite di chi gioca. Il registro, i numeri del Profilo, e il ritratto che ne fa il maestro
-// L'archivio tiene solo le ultime 25 partite; il registro tiene una riga per ognuna, anche dopo: [quando in minuti, bianco, avversario, 2 vinta 1 patta 0 persa, mezze mosse, precisione x10, apertura, come si è giocato, quanto era analizzata]
+// L'archivio tiene solo le ultime 25 partite; il registro tiene una riga per ognuna, anche dopo: [quando in minuti, bianco, avversario, 2 vinta 1 patta 0 persa, mezze mosse, precisione x10, apertura, come si è giocato, quanto era analizzata, le imprese riuscite (traguardi.js)]
 // Viaggia nello zaino (account.js): due copie si uniscono riga per riga, e resta la più analizzata
-const Segnate=cassetto('registro')||{},valeT=g=>g.mode!=='0'&&!g.bozza&&!!g.ris&&g.mosse.length>=10&&(g.me==='w'||g.me==='b');
+const Segnate=cassetto('registro')||{},valeT=g=>g.mode!=='0'&&!g.bozza&&!!g.ris&&g.mosse.length>=4&&(g.me==='w'||g.me==='b');
 // come si è giocato, in numeri piccoli, sempre dal lato di chi usa l'app: a che mossa ha arroccato, ha mosso la donna, sono sparite le donne (0 mai); scacchi dati, catture, matto; quante mosse con ogni pezzo; pezzi leggeri usciti entro la decima;
-// la precisione in apertura, a metà e nel finale (0 non si sa); errori, occasioni mancate, mosse belle; 2 una partita rimessa in piedi, 1 una sfuggita di mano
-const STT='ar qu dq sc ca mt n b r q k le f1 f2 f3 er mi be ri'.split(' ');
-function stileT(g){const w=g.me==='w',pp=M.partita(INIZIO,g.mosse),s=Object.fromEntries(STT.map(k=>[k,0])),usciti=new Set,peso=p=>p.b.reduce((a,x)=>a+(x&&PUNTI[x.toLowerCase()]>1?PUNTI[x.toLowerCase()]:0),0);if(!pp)return null;
+// la precisione in apertura, a metà e nel finale (0 non si sa); errori, occasioni mancate, mosse belle; 2 una partita rimessa in piedi, 1 una sfuggita di mano; quanti di quegli errori erano gravi. Una cosa nuova va in fondo: le righe già scritte non si spostano
+const STT='ar qu dq sc ca mt n b r q k le f1 f2 f3 er mi be ri gr'.split(' ');
+function stileT(g,pp){const w=g.me==='w',s=Object.fromEntries(STT.map(k=>[k,0])),usciti=new Set,peso=p=>p.b.reduce((a,x)=>a+(x&&PUNTI[x.toLowerCase()]>1?PUNTI[x.toLowerCase()]:0),0);
   for(let i=w?0:1;i<g.mosse.length;i+=2){const a=pp[i],u=g.mosse[i],k=a.b[ic(u)].toLowerCase(),m=1+(i>>1);if(k==='k'&&Math.abs(u.charCodeAt(0)-u.charCodeAt(2))===2)s.ar=m;if(k==='q'&&!s.qu)s.qu=m;if(k!=='p')s[k]++;if(pp[i+1].sc)s.sc++;if(a.b[ic(u.slice(2))]||k==='p'&&u[0]!==u[2])s.ca++;if(m<=10&&/[nb]/.test(k)&&/[18]/.test(u[1]))usciti.add(u.slice(0,2));
-    const v=((g.note||{})[i]||{}).v;if(/^(errore|grave)$/.test(v))s.er++;else if(v==='mancata')s.mi++;else if(/^(geniale|ottima)$/.test(v))s.be++}
+    const v=((g.note||{})[i]||{}).v;if(/^(errore|grave)$/.test(v)){s.er++;if(v==='grave')s.gr++}else if(v==='mancata')s.mi++;else if(/^(geniale|ottima)$/.test(v))s.be++}
   const d=pp.findIndex(p=>!p.b.includes('q')&&!p.b.includes('Q')),fin=pp.findIndex((p,i)=>i>=20&&peso(p)<=26),f=fin<0?g.mosse.length:fin,r=risultato(g);s.dq=d<0?0:1+(d>>1);s.le=usciti.size;s.mt=pp[pp.length-1].fine==='matto'&&r==='1'?1:0;
   if(g.val&&g.val.length>g.mosse.length){const q=(a,b)=>{const n=Math.floor((Math.min(b,g.mosse.length)-a)/2);return n<4?0:Math.round(precisione(g.val,w,a,b)||0)},mie=g.val.slice(10).map(v=>50+(w?1:-1)*v/2);s.f1=q(0,20);s.f2=q(20,f);s.f3=q(f,999);if(mie.length)s.ri=r!=='0'&&Math.min(...mie)<=15?2:r!=='1'&&Math.max(...mie)>=88?1:0}
-  return STT.map(k=>s[k])}
-const firmaT=g=>Object.keys(g.note||{}).length+(g.prec?1000:0),perData=()=>Object.entries(Segnate).sort((a,b)=>b[1][0]-a[1][0]);
+  return s}
+// quanto era analizzata: il numero delle note, e mille se c'era la precisione. Le decine di migliaia dicono com'è fatta la riga: se cambia si alzano, e le partite che ci sono ancora si rileggono
+const firmaT=g=>10000+Object.keys(g.note||{}).length+(g.prec?1000:0),perData=()=>Object.entries(Segnate).sort((a,b)=>b[1][0]-a[1][0]);
 // il modo di giocare si guarda solo nelle ultime quaranta: delle altre basta com'è andata
 function salvaT(){perData().forEach(([id,x],i)=>{if(i>=600)delete Segnate[id];else if(i>=40)x[7]=0});cassetto('registro',Segnate)}
-function aggiornaT(){let n=0;for(const g of ARCH.values()){if(!valeT(g))continue;const x=Segnate[g.id],k=firmaT(g);if(x&&x[8]>=k)continue;let s=null;try{s=stileT(g)}catch(e){console.warn('ritratto',e)}const p=precD(g);n++;
-    Segnate[g.id]=[Math.round(Date.parse(g.d)/6e4)||0,g.me==='w'?1:0,g.mode,{1:2,'½':1,0:0}[risultato(g)],g.mosse.length,p==null?0:Math.round(p*10),String(g.ap||'').split(/[:,(]/)[0].trim(),s||0,k]}
+function aggiornaT(){let n=0;for(const g of ARCH.values()){if(!valeT(g))continue;const x=Segnate[g.id],k=firmaT(g);if(x&&x[8]>=k)continue;let s=null,i=0;try{const pp=M.partita(INIZIO,g.mosse);if(pp&&g.mosse.length>=10)s=stileT(g,pp);if(pp&&g.mode!=='pgn')i=impreseDi(g,pp,s)}catch(e){console.warn('ritratto',e)}const p=precD(g);n++;
+    Segnate[g.id]=[Math.round(Date.parse(g.d)/6e4)||0,g.me==='w'?1:0,g.mode,{1:2,'½':1,0:0}[risultato(g)],g.mosse.length,p==null?0:Math.round(p*10),String(g.ap||'').split(/[:,(]/)[0].trim(),s?STT.map(k=>s[k]):0,k,i]}
   if(n)salvaT()}
 let traT=0;segnaScheda=()=>{clearTimeout(traT);traT=setTimeout(aggiornaT,2500)};setTimeout(aggiornaT,6000);
 const registroZ=()=>Object.fromEntries(perData().slice(0,250).reverse()),unisciT=z=>{for(const k in z||{})if(Array.isArray(z[k])&&!(Segnate[k]&&Segnate[k][8]>=z[k][8]))Segnate[k]=z[k];salvaT()},svuotaT=()=>{for(const k in Segnate)delete Segnate[k];cassetto('registro',null)};
-const mieT=()=>perData().map(([id,x])=>({id,w:!!x[1],m:x[2],r:x[3],n:x[4],p:x[5]/10,a:x[6],s:x[7]?Object.fromEntries(STT.map((k,i)=>[k,x[7][i]])):null}));
+const mieT=()=>perData().map(([id,x])=>({id,t:x[0],k:x[8],w:!!x[1],m:x[2],r:x[3],n:x[4],p:x[5]/10,a:x[6],s:x[7]?Object.fromEntries(STT.map((k,i)=>[k,x[7][i]])):null}));
 
 // ---------- il ritratto. Ogni frase dice una cosa contata davvero, e si dice solo se il numero si stacca da quello che fa di solito chi gioca a questo livello: il metro viene da 49 partite vere, guardate da tutti e due i lati
 // (scacchi ogni venti mosse 1,7, catture 5, errori 2,4; si arrocca sette volte su dieci; la donna esce verso la decima; precisione 72 in apertura, 63 a metà, 80 nel finale)

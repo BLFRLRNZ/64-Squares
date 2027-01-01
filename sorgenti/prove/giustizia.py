@@ -14,7 +14,7 @@ def premi(g,l):
     b=l.bounding_box();g.mouse.move(b['x']+24,b['y']+12);g.mouse.down();g.wait_for_timeout(600);g.mouse.up();g.wait_for_timeout(250)
 def chat(g,nome):
     if not g.evaluate("document.querySelector('#posta').hidden"):return
-    g.evaluate("document.querySelector('#nav [data-c=profilo]').click()");attendi(g,lambda:g.locator('.amico_',has_text=nome).count()>0,8);g.locator('.amico_',has_text=nome).click();g.wait_for_timeout(350)
+    parte(g,'Amici');attendi(g,lambda:g.locator('.amico_',has_text=nome).count()>0,8);g.locator('.amico_',has_text=nome).click();g.wait_for_timeout(350)
 # la pagina delle statistiche: i numeri sono finti, il giudice è quello vero
 def scrivania(p,lavoratore=False,w=440,h=956,iphone=False):
     c=getattr(p,MOT).launch_persistent_context(tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=2,locale='it-IT',timezone_id='Europe/Rome',has_touch=True,is_mobile=True,accept_downloads=True,**({} if lavoratore else {'service_workers':'block'}),**({'permissions':['notifications']} if lavoratore else {}),**({'user_agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'} if iphone else {}))
