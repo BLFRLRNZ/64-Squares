@@ -136,9 +136,11 @@ create table public.account (
   chi uuid primary key references public.giocatori(id) on delete cascade,
   nick text not null check (nick ~ '^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$'),
   chiave text not null check (chiave ~ '^[0-9a-f]{64}$'),
-  nato timestamptz not null default now()
+  nato timestamptz not null default now(),
+  posta text check (posta ~ '^[0-9a-f]{64}$')          -- l'impronta dell'email per il recupero, per chi l'ha messa
 );
 create unique index account_nick on public.account (lower(nick));
+create unique index account_posta on public.account (posta) where posta is not null;
 -- i telefoni entrati con la password: ognuno ha il suo segreto. Quello del primo sta in giocatori
 create table public.telefoni (
   chi uuid not null references public.giocatori(id) on delete cascade,
@@ -571,6 +573,88 @@ begin
   return jsonb_build_object('v', coalesce(z.v, 0), 'd', z.d) || case when d_ is null then '{}'::jsonb else '{"no":"vecchio"}'::jsonb end;
 end $$;
 
+-- ---- l'email per recuperare la password. È facoltativa, e qui non c'è: se ne conserva un'impronta, fatta con una chiave del server. Quando serve, l'indirizzo lo riscrive chi vuole il codice
+-- un codice per volta, per ogni persona e per ogni scopo: metti (l'email nell'account), recupera (la password), rimetti (il gettone di chi il codice l'ha già scritto giusto). Valgono un quarto d'ora, e cinque tentativi
+create table public.codici (
+  chi uuid not null references public.giocatori(id) on delete cascade,
+  che text not null check (che in ('metti', 'recupera', 'rimetti')),
+  posta text not null check (posta ~ '^[0-9a-f]{64}$'),
+  codice text not null check (codice ~ '^[0-9a-f]{64}$'),
+  prove smallint not null default 0,
+  nato timestamptz not null default now(),
+  primary key (chi, che)
+);
+alter table public.codici enable row level security;
+revoke all on public.codici from public, anon, authenticated;
+
+create function public.ha_posta(io uuid, seg text) returns boolean language sql stable set search_path = '' as $$
+  select public.riconosci(io, seg) and exists (select 1 from public.account where chi = io and posta is not null);
+$$;
+-- io c'è quando si mette l'email nel proprio account, manca quando la si usa per rientrare. Le email si contano per indirizzo, per rete e in tutto: chi le manda ne concede trecento al giorno
+create function public.nuovo_codice(io uuid, seg text, posta_ text, codice_ text, ind text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare a public.account;
+begin
+  if io is not null and not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if public.frena('posta-i:' || ind, 3600, 12) or public.frena('posta:' || posta_, 3600, 3) or public.frena('posta-g:' || posta_, 86400, 6) then return '{"no":"troppo"}'; end if;
+  if io is null then select * into a from public.account where posta = posta_; else select * into a from public.account where chi = io; end if;
+  if not found then return case when io is null then '{"niente":true}'::jsonb else '{"no":"account"}'::jsonb end; end if;
+  if public.frena('posta-t', 86400, 250) then return '{"no":"troppo"}'; end if;
+  delete from public.codici where nato < now() - interval '1 day';
+  insert into public.codici (chi, che, posta, codice) values (a.chi, case when io is null then 'recupera' else 'metti' end, posta_, codice_)
+    on conflict (chi, che) do update set posta = excluded.posta, codice = excluded.codice, prove = 0, nato = now();
+  return jsonb_build_object('nick', a.nick);
+end $$;
+-- giusto una volta sola, e poi non vale più
+create function public.codice_giusto(c uuid, che_ text, posta_ text, codice_ text) returns boolean language plpgsql volatile set search_path = '' as $$
+declare r public.codici;
+begin
+  update public.codici set prove = prove + 1 where chi = c and che = che_ and posta = posta_ and prove < 5 and nato > now() - interval '15 minutes' returning * into r;
+  if not found or r.codice <> codice_ then return false; end if;
+  delete from public.codici where chi = c and che = che_;
+  return true;
+end $$;
+-- mette l'email nell'account, o la toglie se posta_ è nullo. Ogni email sta in un account solo: a chi ha dimostrato che è sua si può dire quale
+create function public.metti_posta(io uuid, seg text, posta_ text, codice_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare n text;
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if posta_ is null then
+    update public.account set posta = null where chi = io;
+    delete from public.codici where chi = io;
+    return '{"fatto":true}';
+  end if;
+  if not public.codice_giusto(io, 'metti', posta_, codice_) then return '{"no":"codice"}'; end if;
+  select nick into n from public.account where posta = posta_ and chi <> io;
+  if found then return jsonb_build_object('no', 'usata', 'nick', n); end if;
+  update public.account set posta = posta_ where chi = io;
+  return '{"fatto":true}';
+end $$;
+-- il codice è quello giusto: si dice il nickname, che serve al telefono per ricavare la chiave dalla password nuova, e si dà un gettone per cambiarla
+create function public.apri_codice(posta_ text, codice_ text, gettone_ text, ind text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare a public.account;
+begin
+  if public.frena('codice-i:' || ind, 3600, 30) then return '{"no":"troppo"}'; end if;
+  select * into a from public.account where posta = posta_;
+  if not found or not public.codice_giusto(a.chi, 'recupera', posta_, codice_) then return '{"no":"codice"}'; end if;
+  insert into public.codici (chi, che, posta, codice) values (a.chi, 'rimetti', posta_, gettone_)
+    on conflict (chi, che) do update set posta = excluded.posta, codice = excluded.codice, prove = 0, nato = now();
+  return jsonb_build_object('nick', a.nick);
+end $$;
+-- la password nuova: gli altri telefoni escono, come quando la si cambia, e questo è dentro. Torna quello che torna a chi entra
+create function public.rimetti_account(gettone_ text, chiave_ text, seg_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare c uuid; a public.account; g public.giocatori; z public.zaini;
+begin
+  delete from public.codici where che = 'rimetti' and codice = gettone_ and nato > now() - interval '15 minutes' returning chi into c;
+  if c is null then return '{"no":"codice"}'; end if;
+  update public.account set chiave = chiave_ where chi = c returning * into a;
+  if not found then return '{"no":"codice"}'; end if;
+  update public.giocatori set segreto = seg_, visto = now() where id = c returning * into g;
+  delete from public.telefoni where chi = c;
+  delete from public.avvisi where chi = c;
+  select * into z from public.zaini x where x.chi = c;
+  return jsonb_build_object('id', g.id, 'nick', a.nick, 'nome', g.nome, 'paese', g.paese, 'foto', g.foto, 'foto_n', case when g.foto is null then 0 else g.foto_n end, 'campana', g.campana, 'visibile', g.visibile, 'chat', g.chat, 'livello', g.livello, 'v', coalesce(z.v, 0), 'd', z.d);
+end $$;
+
 -- cancella tutto quello che c'è di una persona. Le partite aperte le vince l'altro: tornano indietro per avvisarlo
 create function public.cancella(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
 declare r jsonb;
@@ -977,7 +1061,7 @@ begin
 end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','raggio','cerca','smetti','messaggio','scrive','vocale','senti','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche','ms','fermo','ritratto','segnala','prova','reperto','giustizia','saputo','cartella','caso','provvedi','giudice','campana_di','giudice_morto','scadute') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','raggio','cerca','smetti','messaggio','scrive','vocale','senti','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','ha_posta','nuovo_codice','codice_giusto','metti_posta','apri_codice','rimetti_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche','ms','fermo','ritratto','segnala','prova','reperto','giustizia','saputo','cartella','caso','provvedi','giudice','campana_di','giudice_morto','scadute') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

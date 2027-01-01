@@ -9,10 +9,6 @@ on:
     paths: ['sorgenti/telefono/**', '.github/workflows/app.yml']
   workflow_dispatch:
 
-concurrency:
-  group: app
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -20,6 +16,7 @@ jobs:
   android:
     name: Android
     runs-on: ubuntu-latest
+    concurrency: { group: app-android, cancel-in-progress: true }
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v5
@@ -75,6 +72,7 @@ jobs:
   iphone:
     name: iPhone
     runs-on: macos-latest
+    concurrency: { group: app-iphone, cancel-in-progress: false }
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5

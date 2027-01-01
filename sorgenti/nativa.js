@@ -21,11 +21,11 @@ const MIEI_N=/^(scacchi|64squares-)/,NO_N=/^scacchi-(sf|sfno|voce-.*)$/,CASSE=['
 let turnoN=0,firmaN='',firmaM='',occupatoN=false;
 async function copiaN(){if(occupatoN)return;const l={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MIEI_N.test(k)&&!NO_N.test(k))l[k]=localStorage.getItem(k)}if(!l.scacchi)return;occupatoN=true;
   try{const f=impronta(JSON.stringify(l));if(f!==firmaN){await salvaFN(CASSE[turnoN%2],{v:1,q:Date.now(),l});turnoN++;firmaN=f}
-    const M_=(await conM(s=>s.getAll(),'readonly','messaggi').catch(()=>null))||[],g=M_.length+'|'+M_.reduce((a,m)=>Math.max(a,m.id),0)+'|'+M_.filter(m=>m.letto).length;if(g!==firmaM&&(M_.length||firmaM)){await salvaFN('posta.json',{v:1,m:M_},'LIBRARY_NO_CLOUD');firmaM=g}}catch(e){}occupatoN=false}
+    const M_=(await conM(s=>s.getAll(),'readonly','messaggi').catch(()=>null))||[],g=M_.length+'|'+M_.reduce((a,m)=>Math.max(a,m.id),0)+'|'+M_.filter(m=>m.letto).length;if(g!==firmaM&&(M_.length||firmaM)){await salvaFN('posta.json',{v:1,m:M_},'LIBRARY_NO_CLOUD');firmaM=g}}catch(e){console.warn('copia di riserva',e&&(e.message||e))}occupatoN=false}
 // all'apertura, se qui non c'è niente e nei file sì: si rimette a posto e si ricomincia
 async function ritrovaN(){const L=(await Promise.all(CASSE.map(f=>leggiFN(f)))).filter(x=>x&&x.v===1&&x.l&&x.l.scacchi).sort((a,b)=>b.q-a.q);if(!L.length)return false;for(const k in L[0].l)if(MIEI_N.test(k))localStorage.setItem(k,L[0].l[k]);
   const p=await leggiFN('posta.json','LIBRARY_NO_CLOUD');if(p&&Array.isArray(p.m))await Promise.all(p.m.map(m=>conM(s=>s.put(m),'readwrite','messaggi').catch(()=>{})));location.reload();return true}
 
 if(NATIVA){let vuoto=false;try{vuoto=!localStorage.getItem('scacchi')&&!localStorage.getItem('64squares-io')&&!sessionStorage.getItem('64squares-ripreso');sessionStorage.setItem('64squares-ripreso','1')}catch(e){}
   ascoltaN('App','backButton',()=>prova(indietroN));if(vuoto)ritrovaN().catch(()=>{});setTimeout(barreN);new MutationObserver(barreN).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-scena']});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)copiaN()});setInterval(()=>{if(!document.hidden)copiaN()},90000)}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)copiaN()});ascoltaN('App','pause',()=>copiaN());setInterval(()=>{if(!document.hidden)copiaN()},90000)}

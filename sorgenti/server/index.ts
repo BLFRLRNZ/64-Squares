@@ -3,6 +3,7 @@
 // Le regole sono quelle dell'app (motore.js), prese da GitHub a un commit preciso. Le tabelle e le funzioni del database stanno in schema.sql.
 import { INIZIO, Motore } from 'https://raw.githubusercontent.com/BLFRLRNZ/64-Squares/f08568c86e4ecc7e7f41ad442064af7d3ad70e58/sorgenti/server/motore.js'
 import { bussa, buono, nuovaChiave } from './bussa.ts'
+import { daChi, indirizzo, spedisci } from './posta.ts'
 
 const CASA = Deno.env.get('SUPABASE_URL')!
 const CHIAVE: string = (() => { try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!).default || '' } catch { return '' } })() || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -74,6 +75,13 @@ async function sigilla(m: P, da: string, a: string) {
   chiaveSigillo ||= await crypto.subtle.importKey('raw', new TextEncoder().encode('sigillo:' + (await chiaveAvvisi())!.s), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   return esa(new Uint8Array(await crypto.subtle.sign('HMAC', chiaveSigillo, new TextEncoder().encode(JSON.stringify([m.id, da, a, m.quando, m.testo, m.voce ? [m.voce.s, m.voce.o, m.voce.h || ''] : 0]))))).slice(0, 40)
 }
+// un'impronta che sa rifare solo il server: dell'email di recupero, e dei codici che ci si mandano, nel database resta questa
+let chiavePosta: CryptoKey | null = null
+async function segno(che: string, t: string) {
+  chiavePosta ||= await crypto.subtle.importKey('raw', new TextEncoder().encode('posta:' + (await chiaveAvvisi())!.s), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  return esa(new Uint8Array(await crypto.subtle.sign('HMAC', chiavePosta, new TextEncoder().encode(che + ':' + t))))
+}
+const seiCifre = () => { const n = new Uint32Array(1); do crypto.getRandomValues(n); while (n[0] >= 4294000000); return String(n[0] % 1000000).padStart(6, '0') }
 // un testo scritto da una persona: senza segni invisibili, e non più lungo di n
 const pulisci = (t: unknown, n: number) => [...String(t ?? '').normalize('NFC').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (c) => c === '\n' ? c : '').replace(/\n{3,}/g, '\n\n').trim()].slice(0, n).join('').trim()
 // perché si segnala qualcuno. Nei casi gravi si può mandare la chat intera, e chi giudica la può portare alla polizia. Le stesse parole stanno nell'app (giustizia.js) e nelle statistiche
@@ -248,6 +256,32 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     return db('entra_account', { nick_: x.nick, chiave_: await impronta('account:' + x.chiave), seg_: await impronta(x.segreto), ind: await chi() })
   },
   esci: (io, seg) => db('esci_account', { io, seg }),
+  // ---- l'email per recuperare la password, facoltativa. L'indirizzo qui non resta: lo riscrive chi ha bisogno del codice, e si confronta l'impronta
+  // senza che: si può usare? e questo account ne ha già una? metti e conferma: la si aggiunge; togli; recupera, codice e rimetti: una password nuova, da un telefono qualsiasi
+  async posta(io, seg, x, chi) {
+    const accesa = !!(await daChi())
+    if (!x.che) return { accesa, ...(io ? { messa: await db('ha_posta', { io, seg }) } : {}) }
+    if (/^(metti|conferma|togli)$/.test(x.che) && !io) return { no: 'richiesta' }
+    if (x.che === 'togli') return db('metti_posta', { io, seg, posta_: null, codice_: null })
+    if (x.che === 'rimetti') return ESA64.test(x.gettone) && ESA64.test(x.chiave) && ESA64.test(x.segreto) ? db('rimetti_account', { gettone_: await impronta(x.gettone), chiave_: await impronta('account:' + x.chiave), seg_: await impronta(x.segreto) }) : { no: 'richiesta' }
+    const e = indirizzo(x.email)
+    if (!e) return { no: 'email' }
+    const p = await segno('posta', e)
+    if (x.che === 'metti' || x.che === 'recupera') {
+      if (!accesa) return { no: 'spenta' }
+      const c = seiCifre(), r = await db('nuovo_codice', { io: x.che === 'metti' ? io : null, seg, posta_: p, codice_: await segno('codice', p + c), ind: await chi() })
+      if (r.no) return r
+      if (x.che === 'metti') return await spedisci(e, c, r.nick, false) ? { mandato: true } : { no: 'posta' }
+      // se con quell'indirizzo non c'è nessun account non lo si dice: la risposta è la stessa
+      if (r.nick) EdgeRuntime.waitUntil(spedisci(e, c, r.nick, true))
+      return { mandato: true }
+    }
+    if (!/^\d{6}$/.test(x.codice)) return { no: 'codice' }
+    const c = await segno('codice', p + x.codice)
+    if (x.che === 'conferma') return db('metti_posta', { io, seg, posta_: p, codice_: c })
+    if (x.che === 'codice') { const g = esa(caso(32)), r = await db('apri_codice', { posta_: p, codice_: c, gettone_: await impronta(g), ind: await chi() }); return r.no ? r : { nick: r.nick, gettone: g } }
+    return { no: 'richiesta' }
+  },
   // lo zaino: senza d si legge, con d si scrive. Che cosa c'è dentro lo sa solo il telefono
   async zaino(io, seg, x) {
     if (x.d !== undefined && !(typeof x.d === 'string' && /^[gj][\x20-\x7e]*$/.test(x.d) && x.d.length <= ZAINO)) return { no: 'grande' }
@@ -322,7 +356,7 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   // la chiama il database da solo, qualche volta al giorno
   async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}), scadute: await db('scadute', {}) } },
 }
-const LIBERE = new Set(['leggi', 'trova', 'accedi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'amicizia', 'scrivi', 'vocale', 'segnala', 'prove'])
+const LIBERE = new Set(['leggi', 'trova', 'accedi', 'posta', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'amicizia', 'scrivi', 'vocale', 'segnala', 'prove'])
 // che cosa non può fare chi ha un provvedimento addosso: senza chat non scrive, sospeso non comincia niente con nessuno. Le partite già aperte le finisce, per rispetto dell'altro
 const FERMI: P = { scrivi: 'chat', vocale: 'chat', sfida: 'online', entra: 'online', cerca: 'online', rivincita: 'online', amicizia: 'online' }
 // le richieste che possono pesare di più

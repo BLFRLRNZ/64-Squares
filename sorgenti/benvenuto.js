@@ -45,7 +45,7 @@ function disegnaBenv(){const p=Benv.passo,B=$('benvenuto'),r=[],giu=el('div','pi
     // sull'iPhone il browser e l'app sulla schermata Home hanno due archivi separati: va detto prima di scaricare
     if(!pronta&&mela&&!installata())q.append(el('p','consiglio carta','Se la vuoi fra le app mettila adesso: tocca Condividi, poi «Aggiungi alla schermata Home», e aprila da lì. Quello che scarichi qui, nel browser, non passa di là.'));
     q.append(v,el('p','nota_',pronta?'Le voci sono già qui.':'Intanto noi andiamo avanti. Si cambia quando vuoi, dalle impostazioni.'));const b=bott(su?'Scelgo '+nomeLib():'Tocca una voce',()=>vociB(true),'pieno');b.disabled=!su;giu.append(...(Benv.entrato?[]:[puntini(2)]),b,bott('Per ora no',()=>vociB(false),'testo'));r.push(q)}
-  else if(p==='entra'||p==='conto')r.push(pagC(p,giu));
+  else if(/^(entra|conto|posta|codice)$/.test(p))r.push(pagC(p,giu));
   else if(p==='casa'){const s=STORIE[0],q=el('div','modulo');q.append(el('p','frase65',FRASE65),el('p','nota_',`La prima dura ${minutiG(durataG(montaG(s).sc))}. Quando vuoi, le trovi tutte in Impara.`));
     giu.append(scaricoE(),bott('Ascolta la prima storia',()=>{uso('benvenuto','ascolta');chiudiBenv();apriG(s.id)},'pieno'),bott('Più tardi',()=>{const y=Benv.quota||0;chiudiBenv();scorri(0,y);salutaB()},'testo'));r.push(copertinaR(SERIE,'c65 ultima',null,disegno('casa65','Una donna bianca in piedi e, ai suoi piedi, il re nero caduto')),q)}
   else{const q=el('div','modulo'),b=bott({profilo:'Fatto',modifica:'Salva',invito:'Gioca'}[p],p==='invito'?giocaB:fineBenv,'pieno');b.disabled=!Modulo.nome.trim();
