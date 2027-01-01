@@ -8,7 +8,7 @@ const el=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;for(c
 // l'archivio di questa app: il nome non comincia con «64squares-», che è di 64 Squares
 const cassetto=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('64statistiche-'+k));v===null?localStorage.removeItem('64statistiche-'+k):localStorage.setItem('64statistiche-'+k,JSON.stringify(v))}catch(e){}return null};
 const mela=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1,installata=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
-const ICONE={insieme:'<path d="M4 17l5-6 4 3.500L20 6M15.500 6H20v4.500"/>',partite:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/><path d="M4.500 4.500h7v7h-7zM12.500 12.500h7v7h-7z" fill="currentColor" stroke="none"/>',impara:'<path d="M12 7c-1.800-1.500-4.300-2-8-2v13c3.700 0 6.200.5 8 2 1.800-1.500 4.300-2 8-2V5c-3.700 0-6.200.5-8 2zM12 7v13"/>',storie:'<circle cx="12" cy="12" r="8.500"/><path d="m10.200 8.600 5.300 3.400-5.300 3.400Z" fill="currentColor"/>',persone:'<circle cx="12" cy="8.300" r="3.900"/><path d="M4.500 20.200c.7-4.100 3.700-6.200 7.500-6.200s6.800 2.100 7.500 6.200"/>',rifai:'<path d="M20 11a8 8 0 1 0-2.300 6.200M20 5v6h-6"/>'};
+const ICONE={casi:'<path d="M6 21V4.500c4-2.200 7.500 2.200 12.500 0V14c-5 2.200-8.500-2.200-12.500 0"/>',insieme:'<path d="M4 17l5-6 4 3.500L20 6M15.500 6H20v4.500"/>',partite:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/><path d="M4.500 4.500h7v7h-7zM12.500 12.500h7v7h-7z" fill="currentColor" stroke="none"/>',impara:'<path d="M12 7c-1.800-1.500-4.300-2-8-2v13c3.700 0 6.200.5 8 2 1.800-1.500 4.300-2 8-2V5c-3.700 0-6.200.5-8 2zM12 7v13"/>',storie:'<circle cx="12" cy="12" r="8.500"/><path d="m10.200 8.600 5.300 3.400-5.300 3.400Z" fill="currentColor"/>',persone:'<circle cx="12" cy="8.300" r="3.900"/><path d="M4.500 20.200c.7-4.100 3.700-6.200 7.500-6.200s6.800 2.100 7.500 6.200"/>',rifai:'<path d="M20 11a8 8 0 1 0-2.300 6.200M20 5v6h-6"/>'};
 const svg=i=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[i]}</svg>`;return t.content.firstChild};
 const bott=(t,f,c,...x)=>{const b=el('button',c,t,...x);b.type='button';b.onclick=f;return b},disegno=(n,alt='')=>{const i=new Image;i.decoding='async';i.src=`../img/${n}.webp`;i.alt=alt;return i},quadretto=n=>el('span','quadretto carta',disegno('d-'+n));
 
@@ -25,7 +25,7 @@ const num=n=>Number(n).toLocaleString('it',{maximumFractionDigits:1}),quanti=(n,
 const nel=()=>per===0?'Oggi':per===3?'Dal '+dataDi(D.dal,{day:'numeric',month:'long'}):`Negli ultimi ${GG[per]} giorni`,genteDi=n=>quanti(n,'una persona','persone');
 const partite=(f=volte)=>f('partita')+f('online')+f('due'),partiteDi=x=>[x.online,x.partita,x.due].reduce((n,y)=>n+(y?y[0]:0),0);
 
-// ---------- i pezzi di una pagina
+// ---------- i pezzi di una pagina. Le segnalazioni stanno in casi.js
 const copertina=(t,frase,img,c,...x)=>{const d=el('header','copertina carta'+(c?' '+c:''),el('h1','',t),frase&&el('p','frase',frase),...x),r=bott(svg('rifai'),()=>leggi(),'rifai');if(img)d.append(disegno(img));r.setAttribute('aria-label','Aggiorna i numeri');d.append(r);return d};
 function periodo(){const d=el('div','periodo');d.setAttribute('role','group');d.setAttribute('aria-label','Periodo');['Oggi','7 giorni','30 giorni','Sempre'].forEach((t,i)=>{const b=bott(t,()=>{per=i;cassetto('periodo',i);disegna(true)});b.setAttribute('aria-pressed',i===per);d.append(b)});return d}
 const foglio=(t,...x)=>el('section','',el('h2','',t),...x);
@@ -130,21 +130,23 @@ function pagPorta(){const f=el('form'),i=el('input'),b=el('button','pieno',caric
   f.append(l,i);if(guaio)f.append(el('p','guaio',guaio));f.append(b);f.onsubmit=e=>{e.preventDefault();const x=pulito(i.value);if(!buono(x)){guaio='Il codice ha dodici segni, lettere e numeri: controllalo.';codice=x;return disegna()}codice=x;guaio='';leggi()};return[el('div','porta',c,f)]}
 
 // ---------- disegnare, leggere, muoversi
-const PAGINE={insieme:['Insieme',pagInsieme],partite:['Partite',pagPartite],impara:['Impara',pagImpara],storie:['Storie',pagStorie],persone:['Persone',pagPersone]};
+const PAGINE={insieme:['Insieme',pagInsieme],partite:['Partite',pagPartite],impara:['Impara',pagImpara],storie:['Storie',pagStorie],persone:['Persone',pagPersone],casi:['Casi',pagCasi]};
 function disegna(ferma){const M=$('pagina'),dentro=D&&N&&codice,y=scrollY,a=document.activeElement,k=a&&a.closest&&a.closest('.periodo')?[...a.parentNode.children].indexOf(a):-1;$('nav').hidden=!dentro;if(!dentro)return M.replaceChildren(...(codice&&carico&&!guaio?[el('div','porta',copertina('Statistiche','Leggo i numeri…','d-wk-su'))]:pagPorta()));
   let r;try{r=PAGINE[sez][1]()}catch(e){console.error(e);r=[copertina(PAGINE[sez][0],'Questa pagina non si è disegnata: prova ad aggiornare.','d-bk-giu'),periodo()]}if(guaio)r.splice(1,0,el('p','avviso',guaio));M.replaceChildren(...r);
   for(const b of $('nav').children)b.dataset.k===sez?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(ferma)scrollTo(0,y);if(k>=0)M.querySelector('.periodo').children[k].focus({preventScroll:true});velo()}
 const velo=()=>{const p=document.querySelector('.periodo');if(p)p.classList.toggle('fermo',p.getBoundingClientRect().top<=0&&scrollY>40)};addEventListener('scroll',velo,{passive:true});
-function vai(s){sez=s;disegna();scrollTo(0,0)}
+function vai(s){if(s==='casi')Object.assign(Casi,{vista:'',detto:'',guaio:''});sez=s;disegna();scrollTo(0,0);if(s==='casi')leggiCasi()}
 for(const k in PAGINE){const b=bott(svg(k),()=>vai(k),'',el('span','',PAGINE[k][0]));b.dataset.k=k;$('nav').append(b)}
-async function leggi(){if(carico||!buono(codice))return;carico=true;document.documentElement.classList.add('gira');if(!D)disegna();const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+async function leggi(){if(carico||!buono(codice))return;const nuovo=!D;carico=true;document.documentElement.classList.add('gira');if(!D)disegna();const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
   try{const nomi=fetch('nomi.json',{cache:'no-cache'}).then(r=>r.json()).then(n=>{N=n;cassetto('nomi',n)}).catch(()=>{}),r=await(await fetch(CONTI,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({fa:'leggi',codice}),signal:c.signal})).json();await nomi;
     if(r.no==='codice'){D=null;cassetto('ultimi',null);cassetto('codice',null);guaio='Questo codice non è giusto: controllalo e riprova.'}else if(r.no==='troppo')guaio='Troppi tentativi: riprova fra un’ora.';else if(r.no||!r.C)throw Error(r.no);
     else{cassetto('ultimi',r);cassetto('codice',codice);D=prepara(r);guaio='';letto=Date.now();if(mela&&!installata()&&!location.hash)history.replaceState(null,'','#codice-'+codice)}}
   catch(e){guaio=D?`Non riesco ad aggiornare: questi sono i numeri delle ${new Date(D.quando).toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'})}.`:'Non arrivo al server: controlla la rete e riprova.'}
-  clearTimeout(t);carico=false;document.documentElement.classList.remove('gira');disegna(true)}
+  clearTimeout(t);carico=false;document.documentElement.classList.remove('gira');if(D)leggiCasi();if(nuovo||!fermoC())disegna(true)}
+// una notifica toccata apre il suo caso
+const chiamato=casoDa(location.hash);
 // il codice può arrivare nel link. Su iPhone resta nell'indirizzo finché non si aggiunge alla schermata Home, altrove si toglie subito
 {const c=location.hash?pulito(location.hash.slice(1)):'';if(buono(c))codice=c;if(location.hash&&!(mela&&buono(c)))history.replaceState(null,'',location.pathname);const u=cassetto('ultimi');if(u&&u.C&&codice&&codice===cassetto('codice'))D=prepara(u)}
-addEventListener('hashchange',()=>{const c=pulito(location.hash.slice(1));if(buono(c)&&c!==codice){codice=c;D=null;leggi()}});
-disegna();leggi();setInterval(()=>{if(!document.hidden&&Date.now()-letto>55000)leggi()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-letto>15000)leggi()});
+addEventListener('hashchange',()=>{const k=casoDa(location.hash);if(k){history.replaceState(null,'',location.pathname);return apriCaso(k)}const c=pulito(location.hash.slice(1));if(buono(c)&&c!==codice){codice=c;D=null;leggi()}});
+disegna();leggi();if(chiamato&&buono(codice))apriCaso(chiamato);setInterval(()=>{if(!document.hidden&&Date.now()-letto>55000)leggi()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-letto>15000)leggi()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});

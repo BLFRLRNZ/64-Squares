@@ -33,7 +33,7 @@ def inoltra(r,porta,ip='1.1.1.1'):
     import urllib.request,urllib.error
     q=r.request
     try:
-        try:x=urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(f'http://127.0.0.1:{porta}/functions/v1/gioco',data=(q.post_data or '').encode() or None,method=q.method,headers={'origin':q.headers.get('origin',''),'x-forwarded-for':ip}),timeout=20)
+        try:x=urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(f'http://127.0.0.1:{porta}'+re.search(r'/functions/v1/\w+',q.url)[0],data=(q.post_data or '').encode() or None,method=q.method,headers={'origin':q.headers.get('origin',''),'x-forwarded-for':ip}),timeout=20)
         except urllib.error.HTTPError as e:x=e
         r.fulfill(status=x.status if hasattr(x,'status') else x.code,headers=dict(x.headers),body=x.read())
     except Exception as e:
@@ -61,7 +61,7 @@ def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',as
     # di solito il server delle partite a distanza non si tocca: lo prova amico.py
     if not rete:c.route(re.compile(r'supabase\.co/'),lambda r:r.abort());c.add_init_script('window.WebSocket=class{constructor(){setTimeout(()=>this.onclose&&this.onclose(),50)}close(){}send(){}}')
     # o si passa da quello in memoria, che fa partire arbitro_finto()
-    if arbitro:c.route(re.compile(r'functions/v1/gioco'),lambda r:inoltra(r,arbitro))
+    if arbitro:c.route(re.compile(r'functions/v1/(gioco|giudice)'),lambda r:inoltra(r,arbitro))
     if not benvenuto:c.add_init_script("localStorage.setItem('64squares-benvenuto',1);localStorage.setItem('64squares-casa65',1)")
     if avvio:c.add_init_script(avvio)
     if dati:c.add_init_script("if(!localStorage.getItem('scacchi')){const d=%s;for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))}"%json.dumps(dati))
