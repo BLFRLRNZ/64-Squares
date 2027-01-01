@@ -26,7 +26,9 @@ public class AvvisiPlugin extends Plugin {
     /** l'app, finché è davanti a chi gioca */
     static volatile AvvisiPlugin davanti;
 
-    private volatile String vai = "";
+    // dove andare appena la pagina è pronta, e se la pagina l'ha già chiesto
+    private String vai = "";
+    private boolean chiesto;
 
     @Override
     public void load() {
@@ -36,13 +38,18 @@ public class AvvisiPlugin extends Plugin {
             new Object() {
                 @JavascriptInterface
                 public String vai() {
-                    String u = vai;
-                    vai = "";
-                    return u;
+                    return chiede();
                 }
             },
             "AvvisoN"
         );
+    }
+
+    private synchronized String chiede() {
+        String u = vai;
+        vai = "";
+        chiesto = true;
+        return u;
     }
 
     // dove porta la notifica toccata: solo i posti dell'app. Chi la riapre dalle app recenti non ci torna un'altra volta
@@ -60,6 +67,13 @@ public class AvvisiPlugin extends Plugin {
         super.handleOnNewIntent(i);
         String u = posto(i);
         if (u.isEmpty()) return;
+        // se l'app era stata chiusa dal telefono, Android la riapre com'era e poi dice della notifica: la pagina non è ancora partita, e lo chiederà lei
+        synchronized (this) {
+            if (!chiesto) {
+                vai = u;
+                return;
+            }
+        }
         JSObject x = new JSObject();
         x.put("u", u);
         notifyListeners("vai", x, true);

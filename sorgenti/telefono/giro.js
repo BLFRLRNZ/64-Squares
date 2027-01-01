@@ -37,7 +37,7 @@
     if (await finche(() => vede($('benvenuto')), 9000)) {
       await aspetta(900); await foto('benvenuto'); await premi('Cominciamo'); if (await finche(() => tasti('Per ora no')[0], 5000)) { await aspetta(1200); await foto('voci'); await premi('Per ora no'); }
       const n = await finche(() => $('nomeio'), 6000); if (n) { n.value = 'Prova telefono'; n.dispatchEvent(new Event('input', { bubbles: true })); await aspetta(300);
-        if (android) { const [x, y] = punto(n); dice('TOCCA', x, y); await aspetta(3500); dillo(innerHeight < screen.height * .75, `tastiera: la pagina si stringe (${innerHeight} di ${screen.height})`); await foto('tastiera'); dice('INDIETRO'); await aspetta(1800); dillo(vede($('benvenuto')), 'indietro chiude solo la tastiera'); }
+        if (android) { const [x, y] = punto(n); dice('TOCCA', x, y); await aspetta(3500); if (innerHeight > screen.height * .75) { dice('TOCCA', x, y); await aspetta(3500); } /* la prima volta il telefono simulato a volte non la mostra */ dillo(innerHeight < screen.height * .75, `tastiera: la pagina si stringe (${innerHeight} di ${screen.height})`); await foto('tastiera'); dice('INDIETRO'); await aspetta(1800); dillo(vede($('benvenuto')), 'indietro chiude solo la tastiera'); }
         await premi('Fatto'); }
       if (await finche(() => tasti('Più tardi')[0], 5000)) { await foto('casa65'); await premi('Più tardi'); } }
     // il motore sta nel pacchetto: dev'essere pronto senza scaricare niente
