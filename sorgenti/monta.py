@@ -7,11 +7,11 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib,subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='3.38','1 gennaio 2027'
+NUMERO,DATA='3.39','1 gennaio 2027'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
-cerca="Gioco degli scacchi in italiano con un maestro che parla. Si gioca contro Claude, contro il computer o in due; le partite finite ripartono da sole dalla prima mossa e vengono commentate mossa per mossa. C'è l'analisi con Stockfish 19, con precisione, tipi di mossa e aperture, e un corso con lezioni, problemi, corsa a tempo e coordinate. In Casa 65 le partite più celebri della storia sono raccontate a voce, mossa per mossa, e ogni giocatore ha il suo dossier. Le aperture raccontano come sono nate, e poi si giocano una mossa alla volta. Ogni partita finita ha un titolo e un disegno preso dal suo momento più importante. Lo stile è Grafite, con pezzi incisi a tratto su una scacchiera di vetro; dall'aspetto si possono mischiare sfondo, colori dei menu, scacchiera, pezzi, caratteri e andamento di dieci stili, dal marmo del Museo ai pixel della Sala giochi."
+cerca="Gioco degli scacchi in italiano con un maestro che parla. Si gioca contro Claude, contro il computer o in due; le partite finite ripartono da sole dalla prima mossa e vengono commentate mossa per mossa. C'è l'analisi con Stockfish 19, con precisione, tipi di mossa e aperture, e un corso con lezioni, problemi, corsa a tempo e coordinate. In Casa 65 le partite più celebri della storia sono raccontate a voce, mossa per mossa, e ogni giocatore ha il suo dossier. Le aperture raccontano come sono nate, e poi si giocano una mossa alla volta. Ogni partita finita ha un titolo e un disegno preso dal suo momento più importante. Lo stile è Grafite, con pezzi incisi a tratto su una scacchiera di vetro; dall'aspetto si possono mischiare sfondo, colori dei menu, scacchiera, pezzi, caratteri e andamento di undici stili, dal marmo del Museo ai pixel della Sala giochi."
 dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.'
 QUANTIP=f"{r('problemi.js').count(chr(10))-1+(len(json.load(open('../libro/problemi.json'))['righe']) if os.path.exists('../libro/problemi.json') else 0):,}".replace(',','.')
 js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js','storie.js','gente.js','origini.js','varianti.js'])
@@ -23,7 +23,7 @@ def nomidoppi(t):
     g=subprocess.run(['node','-e',"const t=require('fs').readFileSync(0,'utf8');try{new Function('\"use strict\";{'+t+'\\n}')}catch(e){console.log(e.message)}"],input=t,capture_output=True,text=True)
     if g.stdout.strip() or g.returncode:raise SystemExit('Non monto niente: '+(g.stdout.strip() or g.stderr)+' (se dice «already been declared», due file usano lo stesso nome)')
 for fuori in(True,False):nomidoppi(js+'\n'+app(fuori))
-DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i',marmo='m',metallo='t',argilla='a',geometrici='g',neon='n',pixel='x')
+DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i',marmo='m',metallo='t',argilla='a',geometrici='g',neon='n',pixel='x',grazie='o')
 pz=''.join('[data-pezzi='+s+']{'+''.join(f'--{c}{k}:url(img/{DIS[s]}-{c}{k}.webp);' for c in'wb' for k in'kqrbnp')+'}' if s!='primi' else '[data-pezzi=primi]{'+''.join(f'--{c}{k}:var(--primi-{c}{k});' for c in'wb' for k in'kqrbnp')+'}' for s in [*DIS,'primi'])+''.join(f'.pz.{c}{k}{{background-image:var(--{c}{k})}}' for c in'wb' for k in'kqrbnp')
 css=lambda fuori:(r('stile.css')+r('grafite.css')+(r('amico.css') if fuori else '')+r('colori.css')).replace('/*PEZZI*/',pz)
 def taglia(t,fuori):

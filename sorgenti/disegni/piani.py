@@ -1,4 +1,4 @@
-# i pezzi disegnati piatti: geometrici, neon, pixel. Escono in f/ come gli altri, quadrati da 360.   python3 piani.py g n x
+# i pezzi disegnati piatti: geometrici, neon, sagome con le grazie, pixel. Escono in f/ come gli altri, quadrati da 360.   python3 piani.py g n o x
 import sys,os,io,base64
 from PIL import Image
 import numpy as np
@@ -72,11 +72,54 @@ def pixel(k,nero):
 def alone_(I,col,r,f):
     from scipy.ndimage import distance_transform_edt as edt
     a=I[...,3]/255.;d=edt(a<.5);h=np.clip((r-d)/2+.5,0,1)*f;c=np.array(col,float);A=a+h*(1-a);R=(I[...,:3]*a[...,None]+c*(h*(1-a))[...,None])/np.maximum(A,1e-3)[...,None];return np.dstack([R,A*255]).clip(0,255).astype('uint8')
+# ---------- le sagome con le grazie: piedi a ricciolo, palline in punta, croci come lettere di un Bodoni
+# ogni pezzo è un insieme di forme piene (p), cerchi (c) e tratti (s); il contorno gira intorno a tutte insieme, e sopra ci vanno gli ornamenti
+def grazie(k,nero):
+    F,B,w=('#ffffff','#22090f',2.5) if not nero else ('#22090f','#ffcbd6',1.5);P,O=[],[]
+    sp=lambda g:g+f'<g transform="matrix(-1 0 0 1 100 0)">{g}</g>'
+    p=lambda d,due=0:P.append(('p',d,0,due));c=lambda x,y,r,due=0:P.append(('c',(x,y,r),0,due));s=lambda d,l,due=0:P.append(('s',d,l,due))
+    l=lambda d,g=1.5,due=0:O.append((f'<path d="{d}" fill="none" stroke="{B}" stroke-width="{g}" stroke-linecap="round" stroke-linejoin="round"/>',due));o=lambda x,y,r,due=0:O.append((f'<circle cx="{x}" cy="{y}" r="{r}" fill="{B}"/>',due));f=lambda d,due=0:O.append((f'<path d="{d}" fill="{B}"/>',due))
+    def piede(a):
+        p(f'M{50-a} 90V88.2C{50-a+6.5} 87.6 {50-a+9} 86 {50-a+9.5} 82H{50+a-9.5}C{50+a-9} 86 {50+a-6.5} 87.6 {50+a} 88.2V90Z');p(f'M{50-a+8} 77.2H{50+a-8}A2.9 2.9 0 0 1 {50+a-8} 83H{50-a+8}A2.9 2.9 0 0 1 {50-a+8} 77.2Z')
+        s(f'M{50+a-2} 88.900C{50+a+4.2} 88.900 {50+a+5} 84 {50+a+1.4} 83.700',2.2,1);c(50+a+1.1,84.3,1.75,1);n=int((a-9)/5.2)
+        for i in range(-n,n+1):o(50+i*5.2,80.1,1.15)
+    def collare(y,a):
+        p(f'M{50-a} {y}C{50-a*.6:.1f} {y-3.1} {50+a*.6:.1f} {y-3.1} {50+a} {y}C{50+a*.6:.1f} {y+3.1} {50-a*.6:.1f} {y+3.1} {50-a} {y}Z');c(50+a,y,1.9,1)
+    def foglia(y,h):f(f'M50 {y}C{50+h*.26:.1f} {y+h*.38:.1f} {50+h*.24:.1f} {y+h*.72:.1f} 50 {y+h}C{50-h*.24:.1f} {y+h*.72:.1f} {50-h*.26:.1f} {y+h*.38:.1f} 50 {y}Z')
+    if k=='p':
+        p('M43 54C43.500 64 39 71 33.500 78H66.500C61 71 56.500 64 57 54Z');c(50,40,11.8);collare(54,14);piede(25);foglia(60,13);l('M43.600 37.400A7.200 7.200 0 0 1 49.200 32.900',1.6)
+    elif k=='r':
+        p('M37.500 50C38.200 62 37 70 33 78H67C63 70 61.800 62 62.500 50Z');p('M37 51C32.500 48.500 29.500 45 29 39.500V34H71V39.500C70.500 45 67.500 48.500 63 51Z')
+        for x in(28.6,44.3,60):p(f'M{x} 36V18.500C{x+1.2} 21.700 {x+3.2} 23.800 {x+5.7} 25.800C{x+8.2} 23.800 {x+10.2} 21.700 {x+11.4} 18.500V36Z')
+        collare(51.5,17);piede(29);f('M46 73V64A4 4 0 0 1 54 64V73Z');l('M32.500 39.500H67.500',1.5);[o(x,44.2,1.15) for x in(39.5,46.5,53.5,60.5)]
+    elif k=='b':
+        p('M43 58C43.500 67 39 72 33.500 78H66.500C61 72 56.500 67 57 58Z');p('M50 13C59 20.500 68 32 66.500 43.500C65.500 50 60.500 54 57 57H43C39.500 54 34.500 50 33.500 43.500C32 32 41 20.500 50 13Z');c(50,10.3,3);s('M57 56.500C66 57.500 72.600 53 71.400 48C70.600 44.800 66.400 45.200 67 48',2.1,1);c(67.3,47.9,1.5,1);collare(58.5,14.5);piede(27);foglia(63.5,11.5)
+        l('M50 25.500V47',3);l('M41.800 34H58.200',3);l('M46.900 24.900H53.100',1.7);l('M47.200 47.600H52.800',1.7);l('M41 31V37',1.7,1);l('M39 52C45 54.400 55 54.400 61 52',1.4)
+    elif k=='q':
+        p('M36.500 55C42.500 62 41 70 33.500 78H66.500C59 70 57.500 62 63.500 55Z');p('M24 31.500C29 38 33 41.500 36.200 41.500C38.800 38 38.800 31 37.200 24.500C41 31.500 44 36.500 46.400 38C48.800 33.500 49.600 27 50 20C50.400 27 51.200 33.500 53.600 38C56 36.500 59 31.500 62.800 24.500C61.200 31 61.200 38 63.800 41.500C67 41.500 71 38 76 31.500L66.500 54H33.500Z');c(50,17,3.4);c(63.6,21.4,2.8,1);c(77.2,28.6,2.8,1)
+        p('M33 51.800H67A3 3 0 0 1 67 57.800H33A3 3 0 0 1 33 51.800Z');s('M67.500 57C73 58.500 77 54.500 75 51.200C73.500 48.800 70.600 50.300 71.700 52.400',2,1);c(72,52.3,1.4,1);piede(29);foglia(62,13);[o(x,54.8,1.15) for x in(37,43.5,50,56.5,63)]
+        f('M50 39.500C52.300 43 52.300 46.400 50 49.600C47.700 46.400 47.700 43 50 39.500Z');f('M59 42.600C61.200 44.600 61.400 47.200 60 49.600C57.700 48 57.200 45 59 42.600Z',1)
+    elif k=='k':
+        p('M36.500 57C42.500 63 41 70.500 33.500 78H66.500C59 70.500 57.500 63 63.500 57Z');p('M50 33C55.500 23.500 76.500 24 76.500 38.800C76.500 47 68.500 50.500 66 55.500H34C31.500 50.500 23.500 47 23.500 38.800C23.500 24 44.500 23.500 50 33Z');s('M50 8.500V30',3.6);s('M43 15.400H57',3.6);s('M46.800 7.600H53.200',2.4);s('M42.300 12.200V18.600',2.4,1);c(50,28,3)
+        p('M33 53.800H67A3 3 0 0 1 67 59.800H33A3 3 0 0 1 33 53.800Z');s('M67.500 59C73 60.500 77 56.500 75 53.200C73.500 50.800 70.600 52.300 71.700 54.400',2,1);c(72,54.3,1.4,1);piede(29);foglia(63.5,11.5);[o(x,56.8,1.15) for x in(37,43.5,50,56.5,63)]
+        l('M50 38.500C55 31 69.500 31 69.500 39.500C69.500 44.500 64.500 46.500 62.500 50',1.6,1);f('M50 41C52.100 44 52.100 47.600 50 50.800C47.900 47.600 47.900 44 50 41Z')
+    else:
+        p('M34 78C33.500 64 51 59.500 49.500 46.800C44.500 53 37 52.400 31 57C26.300 60.400 18.600 55.800 19.200 49.600C21.500 41 31.500 31.400 37.200 25L37.400 11.500C42 13.800 45.800 17 48 20.400C54.500 17.600 61.500 19.200 64.500 25C62.600 24.800 61.200 25.300 60.400 26.300C67.500 26.800 72.800 32.200 73.600 39.200C71.800 37.800 70 37.600 68.800 38.300C75 42.200 78 48.600 76.800 56.200C75.200 54.400 73.600 53.700 72 54.100C75.800 60.500 75.600 69 71.500 78Z');s('M37 75.500C30.500 74.500 27.500 69 30.500 66.400C33 64.400 36 66.800 34.200 69',2);c(33.9,68.700,1.4);piede(27.5)
+        f('M37.600 34.600C39.600 32.300 43 32 45 33.400C43.400 36 40.200 36.800 37.600 34.600Z');o(23.6,49.3,1.1);l('M25.800 55C28.600 54 30.800 52.200 32 50.200',1.3);l('M52.500 25.500C58.500 29.500 61 35.500 59.500 42',1.5);l('M60.500 33C66.500 38.500 68.500 45.500 66.500 52.500',1.5);l('M57 46.500C63.500 53 65.500 62 62.500 72',1.5);l('M49.500 62C53 65.500 54 69.500 52.800 73.500',1.5);l('M33 41.500C36.500 44.300 40.500 45.300 45 44.300',1.3)
+    def strato(col,sm,piu):
+        r=''
+        for t_,d,lar,due in P:
+            if t_=='p':g=f'<path d="{d}" fill="{col}"'+(f' stroke="{col}" stroke-width="{piu*2}" stroke-linejoin="round"' if piu else '')+'/>'
+            elif t_=='c':g=f'<circle cx="{d[0]}" cy="{d[1]}" r="{d[2]+piu}" fill="{col}"/>'
+            else:g=f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{lar+piu*2}" stroke-linecap="round" stroke-linejoin="round"/>'
+            r+=sp(g) if due else g
+        return r
+    return strato(B,0,w)+strato(F,0,0)+''.join(sp(g) if due else g for g,due in O)
 if __name__=='__main__':
-    che=sys.argv[1:] or ['g','n','x']
+    che=sys.argv[1:] or ['g','n','o','x']
     with sync_playwright() as p:
         b=p.chromium.launch();g=b.new_page(viewport={'width':1080,'height':1080})
-        for s,f in(('g',geo),('n',neon)):
+        for s,f in(('g',geo),('n',neon),('o',grazie)):
             if s not in che:continue
             for c in 'wb':
                 for k in 'kqrbnp':

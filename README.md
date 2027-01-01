@@ -11,7 +11,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 ## Che cosa si può fare
 
 - **Giocare** contro il computer, da Principiante a Stockfish 19 al massimo della forza, oppure in due sullo stesso schermo. Se una mossa costa cara il maestro ti ferma prima che l'avversario risponda. Quando serve dà un indizio o dice che cosa minaccia l'altro.
-- **Scegliere come appare**: dieci temi pronti, e da mischiare dieci colori per i menu e lo sfondo, otto scacchiere e undici stili di pezzi, dagli incisi al marmo, al neon e ai pixel.
+- **Scegliere come appare**: undici temi pronti, e da mischiare dieci colori per i menu e lo sfondo, otto scacchiere e dodici stili di pezzi, dagli incisi al marmo, alle sagome con le grazie, al neon e ai pixel.
 - **Muovere come si preferisce**, trascinando i pezzi o con due tocchi: le case dove un pezzo può andare si accendono. Mentre tocca all'altro si può preparare la mossa, che poi parte da sola. Ogni mossa ha il suo suono, che si può spegnere.
 - **Giocare a tempo**, contro il computer, in due o con gli amici: Bullet, Blitz, Rapida e Classica, da 1 minuto a 3 ore a testa, con o senza secondi in più a ogni mossa. Con gli amici anche a giorni, da 1 a 14 per ogni mossa.
 - **Un punteggio Elo**, uno per ogni tipo di partita e col metodo Glicko, come su chess.com. Cambia solo con le partite contro persone vere.
