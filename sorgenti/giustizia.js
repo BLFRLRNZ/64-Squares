@@ -9,9 +9,9 @@ const finoG=t=>{if(!t||t>=8e15)return'';const d=new Date(t),g=d.getDate();return
 const diceFermoG=(che,t)=>che==='chat'?t>=8e15?'Non puoi più usare la chat.':`La tua chat è spenta ${finoG(t)}.`:t>=8e15?'Non puoi più giocare con altre persone, né scrivere. Contro il computer giochi come prima.':`Sei sospeso ${finoG(t)}: non puoi cominciare partite con altre persone, né scrivere. Contro il computer giochi come prima.`;
 
 // ---- tenere premuto. Col mouse basta il tasto destro. Il tocco che ha aperto il menu, quando finisce, non deve fare altro
-let saltaP=false;document.addEventListener('pointerdown',()=>{saltaP=false},true);
+let saltaP=false;document.addEventListener('pointerdown',()=>{saltaP=false},true);document.addEventListener('click',e=>{if(saltaP&&e.detail){saltaP=false;e.preventDefault();e.stopPropagation()}},true);
 function premiG(b,f){let t=0,x=0,y=0;const via=()=>{clearTimeout(t);t=0};b.addEventListener('pointerdown',e=>{if(e.button)return;x=e.clientX;y=e.clientY;via();t=setTimeout(()=>{t=0;saltaP=true;vibraR();f()},430)});b.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x,e.clientY-y)>10)via()});
-  for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,via);b.addEventListener('contextmenu',e=>{e.preventDefault();if(saltaP)return;via();f()});b.addEventListener('click',e=>{if(saltaP){saltaP=false;e.preventDefault();e.stopPropagation()}},true);return b}
+  for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,via);b.addEventListener('contextmenu',e=>{e.preventDefault();if(saltaP)return;via();f()});return b}
 function menuMess(a,m){const v=[m.voce?null:['Copia','copia',()=>navigator.clipboard.writeText(m.testo).then(()=>notiziaR('Copiato'),()=>{})],m.mia||m.id<0?null:['Segnala','segnala',()=>segnalaG(a,m)]].filter(Boolean);if(v.length)menu(v)}
 const voceSeg=p=>['Segnala '+primoR(p.nome),'segnala',()=>segnalaG(p)];
 
