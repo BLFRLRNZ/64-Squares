@@ -17,7 +17,7 @@ function indietroN(){const q=s=>[...document.querySelectorAll(s)].filter(e=>!e.d
 
 // ---------- la copia di riserva. Quando manca spazio il telefono può svuotare l'archivio delle pagine: partite, profilo e progressi stanno anche in un file dell'app, e tornano da lì
 // I file sono due, scritti a turno: se uno resta a metà c'è l'altro. Entrano nel backup del telefono, così chi lo cambia ritrova tutto. La chat ha un file suo, che nel backup non va: deve restare solo qui
-const MIEI_N=/^(scacchi|64squares-)/,NO_N=/^scacchi-(sf|sfno|voce-.*)$/,CASSE=['copia-a.json','copia-b.json'],salvaFN=(path,x,directory='LIBRARY')=>ponte('Filesystem','writeFile',{path,directory,data:JSON.stringify(x),encoding:'utf8'}),leggiFN=async(path,directory='LIBRARY')=>{try{const r=await ponte('Filesystem','readFile',{path,directory,encoding:'utf8'});return JSON.parse(r.data)}catch(e){return null}};
+const MIEI_N=/^(scacchi|64squares-)/,NO_N=/^scacchi-(sf|sfno|voce-.*)$/,CASSE=['copia-a.json','copia-b.json'],salvaFN=(path,x,directory='LIBRARY')=>ponte('Filesystem','writeFile',{path,directory,data:JSON.stringify(x),encoding:'utf8',recursive:true}),leggiFN=async(path,directory='LIBRARY')=>{try{const r=await ponte('Filesystem','readFile',{path,directory,encoding:'utf8'});return JSON.parse(r.data)}catch(e){return null}};
 let turnoN=0,firmaN='',firmaM='',occupatoN=false;
 async function copiaN(){if(occupatoN)return;const l={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MIEI_N.test(k)&&!NO_N.test(k))l[k]=localStorage.getItem(k)}if(!l.scacchi)return;occupatoN=true;
   try{const f=impronta(JSON.stringify(l));if(f!==firmaN){await salvaFN(CASSE[turnoN%2],{v:1,q:Date.now(),l});turnoN++;firmaN=f}
