@@ -4,10 +4,11 @@
 @font-face{font-family:"Instrument Sans";src:url(font/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Urbanist;src:url(font/urbanist.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:Archivo;src:url(font/archivo.woff2) format("woff2");font-weight:400 850;font-stretch:100% 125%;font-display:swap}
-/* ---- caratteri: si scelgono a parte, un tema non li cambia. Quelli dell'interfaccia (stampa) sono in grafite.css */
+/* ---- caratteri: si scelgono a parte, un tema non li cambia. Si parte dai classici; quelli da libro (stampa) sono in grafite.css */
 [data-caratteri=classici]{--tit:Newsreader,Georgia,serif;--ui:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--g-tit:500;--g-for:600;--g-med:500;--g-nor:400;--ls:-.02em;--stira:100%;--h1:44px;--h2:32px;--h3:23px;--fz:17px;--pic:15px}
 [data-caratteri=morbidi]{--tit:Urbanist,"Avenir Next","Century Gothic",sans-serif;--ui:Urbanist,"Avenir Next","Century Gothic",sans-serif;--g-tit:700;--g-for:700;--g-med:600;--g-nor:500;--ls:-.018em;--stira:100%;--h1:38px;--h2:30px;--h3:22px;--fz:17.5px;--pic:15.5px}
 [data-caratteri=forti]{--tit:Archivo,"Arial Black",Arial,sans-serif;--ui:Archivo,Arial,sans-serif;--g-tit:800;--g-for:700;--g-med:600;--g-nor:500;--ls:-.045em;--stira:118%;--h1:52px;--h2:31px;--h3:22px;--fz:16.5px;--pic:15px}
+[data-caratteri=classici] .classe{letter-spacing:-.012em}
 /* ---- chi prende quale inchiostro */
 :root,#maestro,#dialogo,#barra,#quadro,.invito{--k:var(--giu);--k2:var(--giu2);--a:var(--ga);--acc:var(--gacc);--acct:var(--gacct);--pil:var(--gpil);--pilt:var(--gpilt);--t:var(--gt);--si:var(--gsi);--no:var(--gno);--me:var(--gme)}
 #testa,.ptesta,.ptesta+.invito{--k:var(--su);--k2:var(--su2);--a:var(--su)}
