@@ -34,8 +34,10 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
 // su iPhone, chiusa la tastiera, lo schermo dell'app può restare spostato o più corto di prima: lo si rimette a posto. Più corto resta finché qualcosa di grande quanto lo schermo non si spegne e riaccende
 let altoMax=0,largoMax=0;const staScrivendo=()=>{const e=document.activeElement;return!!e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)};
 function riaggancia(){const v=window.visualViewport;if(innerWidth!==largoMax){largoMax=innerWidth;altoMax=0}altoMax=Math.max(altoMax,innerHeight);if(staScrivendo())return;if(window.scrollY||v&&v.offsetTop>0)window.scrollTo(0,0);
-  if(navigator.standalone===true&&innerHeight<altoMax-4){const a=$('app'),y=a.scrollTop;a.style.display='none';void a.offsetHeight;a.style.display='';a.scrollTop=y;rimisura()}}
-riaggancia();for(const e of['focusout','visibilitychange','pageshow'])addEventListener(e,()=>{for(const t of[80,400,900])setTimeout(riaggancia,t)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(riaggancia,120));
+  if(navigator.standalone===true&&innerHeight<altoMax-4){const a=$('app'),y=a.scrollTop;a.style.display='none';void a.offsetHeight;a.style.display='';a.scrollTop=y;rimisura()}fasciaVuota()}
+// se l'app installata crede ancora lo schermo più corto di quello che è (stile.css, in cima), sotto c'è già una fascia vuota: non se ne aggiunge un'altra
+function fasciaVuota(){if(navigator.standalone!==true||staScrivendo())return;const[a,b]=[screen.width,screen.height].sort((x,y)=>x-y),k=(innerWidth>innerHeight?a:b)-innerHeight,z=document.body.style;if(k>8&&k<90)z.setProperty('--safe',`max(0px,env(safe-area-inset-bottom,0px) - ${k}px)`);else z.removeProperty('--safe')}
+riaggancia();addEventListener('resize',fasciaVuota);for(const e of['focusout','visibilitychange','pageshow'])addEventListener(e,()=>{for(const t of[80,400,900])setTimeout(riaggancia,t)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(riaggancia,120));
 for(const e of['gesturestart','gesturechange'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 
 // ---------- salvare e riprendere

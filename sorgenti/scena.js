@@ -30,7 +30,7 @@ setTimeout(()=>{if(S.aspetto.sfondo==='mare'&&S.aspetto.mare==='auto')for(const 
 // misure che lo stile da solo non sa: quanto è larga la scacchiera, e dove il cielo incontra il mare o un colore l'altro
 let misTok=0;const largo=()=>innerWidth>=860||innerWidth>=640&&innerWidth>innerHeight;
 // posizione nella pagina, anche quando la pagina è rimpicciolita nell'anteprima
-const bordi=()=>{const s=getComputedStyle(document.body),n=k=>parseFloat(s.getPropertyValue(k))||0;return n('--tetto')+n('--safe')};
+const bordi=()=>{const s=getComputedStyle(document.body),n=k=>parseFloat(s.getPropertyValue(k))||0;return n('--tetto')+Math.max(0,n('--safe')-23)};
 const cima=e=>{let y=0;for(;e&&e!==$('app');e=e.offsetParent)y+=e.offsetTop;return y};
 // la scacchiera è larga quanto lo schermo. Quanto spazio serve a tutto il resto: per stare comodi, e al minimo. Se lo schermo è basso si stringono
 // la testata, i tasti e la barra in fondo (la classe «basso»); solo se non basta neanche così si stringe anche la scacchiera
@@ -92,7 +92,7 @@ const verso=g=>S.aspetto.andamento==='monti'&&g.me==='b'&&g.mode!=='0'?-1:1,valo
 // al tramonto e di notte in fondo allo schermo c'è il mare: sta fermo mentre la pagina scorre, dietro ai tasti. Dove in fondo non ci sono tasti
 // ma scritte, resta più basso
 function mareggia(){const c=$('onda'),r=document.documentElement,s=r.dataset.scena,notte=s==='notte';c.hidden=!notte&&s!=='tramonto';if(c.hidden)return;
-  const W=r.clientWidth,riva=(r.dataset.tab==='fine'||largo()&&/replay|esercizio/.test(r.dataset.modo)?28:RIVA)+(parseFloat(getComputedStyle(document.body).getPropertyValue('--sotto'))||0),H=riva+210;c.style.height=H+'px';r.style.setProperty('--riva',riva+'px');Onde.dipingi({c,W,H,v:[0,0],stile:'acqua',ora:s,aperto:true,x0:0,x1:W,y0:210,y1:210,fondo:notte?Math.max(120,riva*1.7):riva*6,nudo:notte,calmo:true,posto:notte?.74:.70})}
+  const W=r.clientWidth,riva=(r.dataset.tab==='fine'||largo()&&/replay|esercizio/.test(r.dataset.modo)?28:RIVA)+Math.max(0,(parseFloat(getComputedStyle(document.body).getPropertyValue('--sotto'))||0)-23),H=riva+210;c.style.height=H+'px';r.style.setProperty('--riva',riva+'px');Onde.dipingi({c,W,H,v:[0,0],stile:'acqua',ora:s,aperto:true,x0:0,x1:W,y0:210,y1:210,fondo:notte?Math.max(120,riva*1.7):riva*6,nudo:notte,calmo:true,posto:notte?.74:.70})}
 const RIVA=84;
 // il grafico nella pagina: una striscia sopra i tasti
 function andamento(){const b=$('andamento'),si=conGraf();b.hidden=!si;if(!si)return;const a=S.aspetto,n=A.pp.length,k=Math.min(A.i,n-1);b.setAttribute('aria-valuemax',n-1);b.setAttribute('aria-valuenow',k);b.setAttribute('aria-valuetext',k?num(k-1)+A.pp[k].san+', '+(F.analisi.val()?.t||''):'inizio della partita');
