@@ -27,12 +27,12 @@
   const io_ = () => [chiSono().id, chiSono().seg], via = async () => { if (chiSono().campana) { await server({ io: io_(), fa: 'cancella' }); dice('NOTA', 'giocatore di prova cancellato'); } };
   addEventListener('load', async () => {
     const C = self.Capacitor, android = C && C.getPlatform() === 'android'; dice('INIZIO', C ? C.getPlatform() : 'browser', innerWidth + 'x' + innerHeight, 'dpr', devicePixelRatio, navigator.userAgent.replace(/.*(Chrome\/[\d.]+|Version\/[\d.]+).*/, '$1'));
+    // da una notifica toccata con l'app chiusa del tutto: niente apertura, e si va dritti al posto giusto
+    if (localStorage.getItem('giro') === 'vera') { localStorage.removeItem('giro'); try { dillo(await finche(() => vede($('posta')) && /Cominci tu/.test($('posta').textContent), 15000), 'notifica vera: apre la chat, col messaggio'); await foto('notifica-vera-aperta'); } finally { await via(); } dice('FINE'); return; }
+    if (localStorage.getItem('giro') === 'avviso') { localStorage.removeItem('giro'); dillo(!document.documentElement.classList.contains('apre'), 'da una notifica non c’è l’apertura'); dillo(await agliAmici(), 'la notifica porta al suo posto anche ad app chiusa'); await foto('da-chiusa'); await notificheVere().catch(e => dillo(false, 'notifiche vere: ' + e.message)); dice('FINE'); return; }
     // la seconda volta: l'archivio è stato svuotato da fuori, e dev'essere tornato tutto dalla copia di riserva
     const io = JSON.parse(localStorage.getItem('64squares-io') || 'null');
     if (sessionStorage.getItem('64squares-ripreso') && io && io.nome === 'Prova telefono') { dillo(true, 'copia di riserva: profilo ritrovato'); await finche(() => !$('apre'), 12000); await aspetta(1500); await foto('ripreso'); dice('FINE'); return; }
-    // la seconda volta, da una notifica toccata con l'app chiusa del tutto: niente apertura, e si va dritti al posto giusto
-    if (localStorage.getItem('giro') === 'vera') { localStorage.removeItem('giro'); try { dillo(await finche(() => vede($('posta')) && /Cominci tu/.test($('posta').textContent), 15000), 'notifica vera: apre la chat, col messaggio'); await foto('notifica-vera-aperta'); } finally { await via(); } dice('FINE'); return; }
-    if (localStorage.getItem('giro') === 'avviso') { localStorage.removeItem('giro'); dillo(!document.documentElement.classList.contains('apre'), 'da una notifica non c’è l’apertura'); dillo(await agliAmici(), 'la notifica porta al suo posto anche ad app chiusa'); await foto('da-chiusa'); await notificheVere().catch(e => dillo(false, 'notifiche vere: ' + e.message)); dice('FINE'); return; }
     await aspetta(900); if ($('apre')) await foto('apertura', 900); await finche(() => !$('apre'), 12000); dillo(!document.documentElement.classList.contains('apre'), 'apertura finita');
     if (await finche(() => vede($('benvenuto')), 9000)) {
       await aspetta(900); await foto('benvenuto'); await premi('Cominciamo'); if (await finche(() => tasti('Per ora no')[0], 5000)) { await aspetta(1200); await foto('voci'); await premi('Per ora no'); }
