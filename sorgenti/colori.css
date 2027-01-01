@@ -17,6 +17,25 @@
 [data-scena=grafite]{--fondo:#3a3e43;--su:#f6f0e3;--su2:#c6cfd4;--sa:#e6b751;--giu:#f6f0e3;--giu2:#c6cfd4;--ga:#e6b751;--at:#23272a;--gaz:#b7ccd6;--gt:#f6f0e31f;--gsi:#e6b751;--gno:#ff9779;--gme:#ffb694;
   --gacc:#e6b751;--gacct:#23272a;--gpil:#f6f0e3;--gpilt:#23272a;--spe:#575e64;--spet:#aab3b8;--rig:#555c62;--rigt:#f6f0e3;--rign:#ff9779;--nav:#24282b;--navt:#c6cfd4;--navs:#f6f0e3;--navst:#23272a;--vel:52,56,60;
   --carta:#b7c2c9;--dlg:#b3bec4;--fk:#23272a;--fk2:#343c42;--ft:#23272a1a;--fa:#23272a;--facc:#e6b751;--facct:#23272a;--fsi:#23272a;--fno:#7c240c;--fme:#6b2f08;--om:0,0,0;--omf:.62;--filo:.1;--vc:#dfe7ead9;--vs:#5f717bc7;--cvc:#23272a;--cvs:#fff}
+/* gli altri colori di Grafite: la stessa pagina, con un altro inchiostro. --fusione tinge la fotografia della lavagna col colore del fondo */
+[data-scena=nero]{--fondo:#000;--su:#f4f1ea;--su2:#bac1c5;--sa:#e6b751;--giu:#f4f1ea;--giu2:#bac1c5;--ga:#e6b751;--at:#17191b;--gaz:#b7ccd6;--gt:#f4f1ea1f;--gsi:#e6b751;--gno:#ff9779;--gme:#ffb694;
+  --gacc:#e6b751;--gacct:#17191b;--gpil:#f4f1ea;--gpilt:#17191b;--spe:#2f3437;--spet:#90989d;--rig:#272b2e;--rigt:#f4f1ea;--rign:#ff9779;--nav:#1a1d1f;--navt:#bac1c5;--navs:#f4f1ea;--navst:#17191b;--vel:0,0,0;
+  --carta:#c6cbce;--dlg:#c2c7ca;--fk:#15181a;--fk2:#2f363b;--ft:#15181a1a;--fa:#15181a;--facc:#e6b751;--facct:#17191b;--fsi:#15181a;--fno:#7c240c;--fme:#6b2f08;--om:0,0,0;--omf:.8;--filo:.12;--vc:#dce1e4e6;--vs:#566168d9;--cvc:#15181a;--cvs:#fff}
+[data-scena=abisso]{--fusione:luminosity;--fondo:#1f3254;--su:#f3f1e8;--su2:#c3d1e4;--sa:#ffc55c;--giu:#f3f1e8;--giu2:#c3d1e4;--ga:#ffc55c;--at:#12213a;--gaz:#a9cdf2;--gt:#f3f1e81f;--gsi:#ffc55c;--gno:#ff9f85;--gme:#ffbf9c;
+  --gacc:#ffc55c;--gacct:#12213a;--gpil:#f3f1e8;--gpilt:#12213a;--spe:#425a7e;--spet:#aebfd6;--rig:#3a5276;--rigt:#f3f1e8;--rign:#ffa48b;--nav:#0f1b30;--navt:#c0cee2;--navs:#f3f1e8;--navst:#12213a;--vel:28,46,78;
+  --carta:#bfcde3;--dlg:#bbc9df;--fk:#12213a;--fk2:#2c3f5e;--ft:#12213a1a;--fa:#12213a;--facc:#ffc55c;--facct:#12213a;--fsi:#12213a;--fno:#7c240c;--fme:#6b2f08;--om:0,4,14;--omf:.62;--filo:.1;--vc:#e2eaf5db;--vs:#4f6d99cc;--cvc:#12213a;--cvs:#fff}
+[data-scena=bosco]{--fusione:luminosity;--fondo:#243d31;--su:#f5f0e1;--su2:#c8d6c9;--sa:#ecbd57;--giu:#f5f0e1;--giu2:#c8d6c9;--ga:#ecbd57;--at:#14241c;--gaz:#b5d8c0;--gt:#f5f0e11f;--gsi:#ecbd57;--gno:#ffa188;--gme:#ffc09e;
+  --gacc:#ecbd57;--gacct:#14241c;--gpil:#f5f0e1;--gpilt:#14241c;--spe:#4b6456;--spet:#afc2b4;--rig:#435d4f;--rigt:#f5f0e1;--rign:#ffa48b;--nav:#12211a;--navt:#c5d3c6;--navs:#f5f0e1;--navst:#14241c;--vel:32,55,44;
+  --carta:#c0cebd;--dlg:#bccab9;--fk:#14241c;--fk2:#2d4236;--ft:#14241c1a;--fa:#14241c;--facc:#ecbd57;--facct:#14241c;--fsi:#14241c;--fno:#7c240c;--fme:#6b2f08;--om:0,8,4;--omf:.6;--filo:.1;--vc:#e6ecdfdb;--vs:#557a63cc;--cvc:#14241c;--cvs:#fff}
+[data-scena=vino]{--fusione:luminosity;--fondo:#4b2230;--su:#f9eee4;--su2:#e3cbcb;--sa:#f3b968;--giu:#f9eee4;--giu2:#e3cbcb;--ga:#f3b968;--at:#2a0f17;--gaz:#f0c3bc;--gt:#f9eee41f;--gsi:#f3b968;--gno:#ffab94;--gme:#ffc7a6;
+  --gacc:#f3b968;--gacct:#2a0f17;--gpil:#f9eee4;--gpilt:#2a0f17;--spe:#6f4450;--spet:#d6b4b9;--rig:#693c49;--rigt:#f9eee4;--rign:#ffb09b;--nav:#220c13;--navt:#dfc7c8;--navs:#f9eee4;--navst:#2a0f17;--vel:68,31,44;
+  --carta:#e0c9c5;--dlg:#dcc5c1;--fk:#2a0f17;--fk2:#4e2a33;--ft:#2a0f171a;--fa:#2a0f17;--facc:#f3b968;--facct:#2a0f17;--fsi:#2a0f17;--fno:#8c1c10;--fme:#6b2f08;--om:16,0,4;--omf:.6;--filo:.1;--vc:#f6e9e4db;--vs:#8a4f5ecc;--cvc:#2a0f17;--cvs:#fff}
+[data-scena=prugna]{--fusione:luminosity;--fondo:#2e2452;--su:#f3f0ff;--su2:#cdc6ec;--sa:#6fe9d3;--giu:#f3f0ff;--giu2:#cdc6ec;--ga:#6fe9d3;--at:#181030;--gaz:#ffb0dc;--gt:#f3f0ff1f;--gsi:#6fe9d3;--gno:#ff9db5;--gme:#ffc59e;
+  --gacc:#6fe9d3;--gacct:#181030;--gpil:#f3f0ff;--gpilt:#181030;--spe:#50457c;--spet:#bab0de;--rig:#483d74;--rigt:#f3f0ff;--rign:#ffa6bc;--nav:#140e28;--navt:#c9c1ea;--navs:#f3f0ff;--navst:#181030;--vel:42,33,76;
+  --carta:#cec7e8;--dlg:#cac3e4;--fk:#181030;--fk2:#38305a;--ft:#1810301a;--fa:#181030;--facc:#6fe9d3;--facct:#181030;--fsi:#181030;--fno:#8a1238;--fme:#6b2f08;--om:6,0,20;--omf:.62;--filo:.1;--vc:#ece8fadb;--vs:#6a5ba3cc;--cvc:#181030;--cvs:#fff}
+[data-scena=neve]{--fondo:#e4eaed;--su:#1d2529;--su2:#46525a;--sa:#764c00;--giu:#1d2529;--giu2:#46525a;--ga:#764c00;--at:#fff;--gaz:#1f5f7a;--gt:#1d252914;--gsi:#1b5a3a;--gno:#a32312;--gme:#6b4700;
+  --gacc:#e6b751;--gacct:#23272a;--gpil:#fff;--gpilt:#1d2529;--spe:#ccd5d9;--spet:#5f6c74;--rig:#d3dce0;--rigt:#1d2529;--rign:#a93220;--nav:#2a3135;--navt:#c6cfd4;--navs:#fff;--navst:#1d2529;--vel:228,234,237;
+  --carta:#fcfdfd;--dlg:#f6f8f9;--fk:#1d2529;--fk2:#46525a;--ft:#1d252914;--fa:#1d2529;--facc:#e6b751;--facct:#23272a;--fsi:#1f5a45;--fno:#96291a;--fme:#6b4700;--om:40,54,62;--omf:.4;--filo:.7;--vc:#f4f8f9e0;--vs:#7e929ccc;--cvc:#2c3a42;--cvs:#fff}
 [data-scena=giorno]{--fondo:#e9eae4;--su:#2a201a;--su2:#4d443e;--sa:#7a4d0c;--giu:#2a201a;--giu2:#4d443e;--ga:#1f5a45;--at:#fff;--gaz:#86491c;--gt:#2a201a14;--gsi:#1b5a3a;--gno:#a32312;--gme:#6b4700;
   --gacc:#2b5a4a;--gacct:#fff;--gpil:#fffdf8;--gpilt:#2a201a;--spe:#d3d1c8;--spet:#7a7168;--rig:#dad7cd;--rigt:#2a201a;--rign:#b3341f;--nav:#3a2b20;--navt:#dccfbd;--navs:#fbf4e6;--navst:#2a201a;--vel:230,231,225;
   --carta:#f6ecdb;--dlg:#f0e6d5;--fk:#2a201a;--fk2:#564a40;--ft:#2a201a14;--fa:#2b5a4a;--facc:#2b5a4a;--facct:#fff;--fsi:#1f5a45;--fno:#96291a;--fme:#6b4700;--om:58,38,24;--omf:.42;--filo:.6;--vc:#e3efeed9;--vs:#1d6b7da6;--cvc:#12495a;--cvs:#fff}
@@ -32,35 +51,44 @@
 [data-scena=notte]{--fondo:#0a2536;--su:#fff;--su2:#cfe0e5;--sa:#ffe39c;--giu:#fff;--giu2:#dfecf0;--ga:#ffe39c;--at:#0b2a3c;--gaz:#9fd6e2;--gt:#ffffff1a;--gsi:#aeeabf;--gno:#ffab9c;--gme:#ffd98a;
   --gacc:#ffdc8a;--gacct:#0b2a3c;--gpil:#dfebed;--gpilt:#0b2a3c;--spe:#1f4255;--spet:#8fb0bd;--rig:#1c4558;--rigt:#fff;--rign:#ffab9c;--nav:#031019;--navt:#b9d0d8;--navs:#dfebed;--navst:#0b2a3c;--vel:8,30,44;
   --carta:#c1d5d9;--dlg:#bcd0d4;--fk:#0b2433;--fk2:#2f4a58;--ft:#0b243317;--fa:#0f4a60;--facc:#ffdc8a;--facct:#0b2a3c;--fsi:#164b30;--fno:#86220e;--fme:#5f3b00;--om:0,6,14;--omf:.66;--filo:.08;--vc:#e6f1f0d1;--vs:#5f9aa8b8;--cvc:#0d3b4e;--cvs:#fff}
-:is([data-scena=rosso],[data-scena=blu],[data-scena=verde]){--fondo:#ffcbd6;--su:#22090f;--su2:#2a0810;--sa:#22090f;--giu:#22090f;--giu2:#5a2434;--ga:#22090f;--at:#ffcbd6;--gaz:#8c3c52;--gt:#22090f17;--gsi:#0b5a37;--gno:#b3102c;--gme:#6b4100;
+:is([data-scena=rosso],[data-scena=blu],[data-scena=verde],[data-scena=arancio],[data-scena=viola]){--fondo:#ffcbd6;--su:#22090f;--su2:#2a0810;--sa:#22090f;--giu:#22090f;--giu2:#5a2434;--ga:#22090f;--at:#ffcbd6;--gaz:#8c3c52;--gt:#22090f17;--gsi:#0b5a37;--gno:#b3102c;--gme:#6b4100;
   --gacc:#22090f;--gacct:#ffcbd6;--gpil:#fff;--gpilt:#22090f;--spe:#f0aebc;--spet:#8a4c5c;--rig:#ffe6eb;--rigt:#22090f;--rign:#b3102c;--nav:#22090f;--navt:#f5bccb;--navs:#ffcbd6;--navst:#22090f;--vel:255,203,214;
   --carta:#fff0f3;--dlg:#f9eaed;--fk:#22090f;--fk2:#5d2a38;--ft:#22090f14;--fa:#22090f;--facc:#22090f;--facct:#ffcbd6;--fsi:#0b5a37;--fno:#9c0f28;--fme:#6b4100;--om:70,12,28;--omf:.36;--filo:.4;--vc:#ffffff94;--vs:#22090f3b;--cvc:#22090f;--cvs:#fff}
 /* su uno schermo largo il maestro sta di fianco alla scacchiera: lì il mare del mattino scende in fondo, e le sue parole si leggono sul cielo */
 @media(min-width:860px),(min-width:640px) and (orientation:landscape){[data-scena=mattina]:not([data-modo=pagina]){--giu:#0c3547;--giu2:#1a4759;--ga:#0a5468;--at:#fff;--gaz:#8a4413;--gt:#0c354714;--gsi:#14573a;--gno:#a0281a;--gme:#6b4700;--spe:#c3d9da;--spet:#5a7984}}
 /* le case della scacchiera piatta sono un poco diverse dai colori dello sfondo, così il bordo e gli angoli si vedono anche lì */
-[data-tinta=rosso]{--tin:#e24120}[data-tinta=blu]{--tin:#4861ee}[data-tinta=verde]{--tin:#0c8e60}
-:is([data-scena=grafite],[data-scena=sera],[data-scena=notte]){color-scheme:dark}
+[data-tinta=rosso]{--tin:#e24120}[data-tinta=blu]{--tin:#4861ee}[data-tinta=verde]{--tin:#0c8e60}[data-tinta=arancio]{--tin:#e0811a}[data-tinta=viola]{--tin:#835de6}
+:is([data-scena=grafite],[data-scena=nero],[data-scena=abisso],[data-scena=bosco],[data-scena=vino],[data-scena=prugna],[data-scena=sera],[data-scena=notte]){color-scheme:dark}
 /* ---- gli sfondi: di solito stanno fermi e la pagina ci scorre sopra. Quando i colori sono due (il cielo e il mare del mattino, un campo pieno
    e il rosa) lo sfondo scorre con la pagina, così ogni scritta resta sul colore giusto: --confine lo misura scena.js */
-.cielo[data-s=grafite]{background-image:url(img/grafite.jpg);background-position:50% 0}
+.cielo:is([data-s=grafite],[data-s=abisso],[data-s=bosco],[data-s=vino],[data-s=prugna]){background:var(--fondo) url(img/grafite.jpg) 50% 0/cover;background-blend-mode:var(--fusione,normal)}.cielo[data-s=nero]{background:#000}.cielo[data-s=neve]{background:#e4eaed var(--grana) 50% 0/390px;background-blend-mode:multiply}
 .cielo[data-s=giorno]{background-image:url(img/giorno.jpg)}.cielo[data-s=sera]{background-image:url(img/sera.jpg)}
 .cielo:is([data-s=tramonto],[data-s=notte]){background-size:100% 100%;bottom:var(--riva,58px)}.cielo[data-s=tramonto]{background-image:url(img/tramonto.jpg)}.cielo[data-s=notte]{background-image:url(img/notte.jpg)}
-:is([data-scena=mattina],[data-scena=rosso],[data-scena=blu],[data-scena=verde]) #scena{position:absolute;inset:0 0 auto;height:var(--alto,100dvh)}
+:is([data-scena=mattina],[data-scena=rosso],[data-scena=blu],[data-scena=verde],[data-scena=arancio],[data-scena=viola]) #scena{position:absolute;inset:0 0 auto;height:var(--alto,100dvh)}
 @media(min-width:860px),(min-width:640px) and (orientation:landscape){[data-scena=mattina]:not([data-modo=pagina]) #scena{position:fixed;inset:0;height:auto}}
 /* l'orizzonte della fotografia sta a 0,359 della sua altezza */
 .cielo[data-s=mattina]{--foto:max(216.4vw,var(--confine,300px)/.359);background:linear-gradient(#0c3d5100,#0c3d51) 0 calc(var(--confine,300px) + var(--foto)*.341)/100% calc(var(--foto)*.3) no-repeat,url(img/mattina.jpg) 50% calc(var(--confine,300px) - var(--foto)*.359)/auto var(--foto) no-repeat #0c3d51}
 .cielo[data-s=mattina]::after{content:"";position:absolute;left:0;right:0;top:calc(var(--confine,300px) + var(--lato,390px)/2 - 30px);height:320px;background:linear-gradient(#07354800,#07354866 40px,#07354800)}[data-modo=pagina] .cielo[data-s=mattina]::after{top:var(--confine,300px);height:330px;background:linear-gradient(#073548c7,#073548a1 45%,#07354800)}
-.cielo[data-s=rosso]{--campo:#f2502f}.cielo[data-s=blu]{--campo:#5b74ff}.cielo[data-s=verde]{--campo:#17a06f}
-.cielo:is([data-s=rosso],[data-s=blu],[data-s=verde]){background:linear-gradient(var(--campo),var(--campo)) 0 0/100% var(--confine,40%) no-repeat #ffcbd6}
+.cielo[data-s=rosso]{--campo:#f2502f}.cielo[data-s=blu]{--campo:#5b74ff}.cielo[data-s=verde]{--campo:#17a06f}.cielo[data-s=arancio]{--campo:#f0922b}.cielo[data-s=viola]{--campo:#9370f2}
+.cielo:is([data-s=rosso],[data-s=blu],[data-s=verde],[data-s=arancio],[data-s=viola]){background:linear-gradient(var(--campo),var(--campo)) 0 0/100% var(--confine,40%) no-repeat #ffcbd6}
 /* ---- le scacchiere: colori delle case, delle lettere, dell'ultima mossa, della casa scelta, della mossa pronta, e il buio che fa risaltare le case accese */
 :root{--neon:255,255,255;--neon2:158,196,255}
 [data-tavola=legno]{--qc:#e4c592;--qs:#8f5f3c;--cl:#6d4327;--cd:#f6e2bd;--ultima:#ffcd5480;--scelta:#2b5a4a99;--pronta:#3f6fd0a8;--buio:44,22,8;--segno:#a5301f}
 [data-tavola=vetro]{--qc:var(--vc);--qs:var(--vs);--cl:var(--cvc);--cd:var(--cvs);--ultima:#ffcf7ac7;--scelta:#ffffffb3;--pronta:#5a7bf0b3;--buio:8,18,26;--segno:#8f1f3f}
 [data-tavola=colore]{--qc:#ffdde4;--qs:var(--tin);--cl:#22090f;--cd:#22090f;--ultima:#ffe14d;--scelta:#fff;--pronta:#5b74ff;--buio:34,9,15;--segno:#22090f}
 [data-tavola=carta]{--qc:#b3bec4;--qs:#8f9ca3;--cl:#23272a;--cd:#23272a;--ultima:transparent;--scelta:#e6b751d1;--pronta:transparent;--buio:20,24,28;--segno:#84280f}
+/* la classica ha due colori soli, a scelta */
+[data-panno=verde]{--pc:#eeeed6;--ps:#6f9a55;--pl:#33502a}[data-panno=blu]{--pc:#e4eaef;--ps:#5f88ab;--pl:#23435e}[data-panno=marrone]{--pc:#f1deba;--ps:#b1845d;--pl:#5c3b1f}[data-panno=grigio]{--pc:#dde0e2;--ps:#878f95;--pl:#2f363a}[data-panno=viola]{--pc:#ece5f5;--ps:#8a73b6;--pl:#3f2b66}[data-panno=corallo]{--pc:#fce8dc;--ps:#e07c5d;--pl:#742c17}
+[data-tavola=classica]{--qc:var(--pc);--qs:var(--ps);--cl:var(--pl);--cd:#fff;--ultima:#ffd84aa6;--scelta:#ffffffb3;--pronta:#4f6bf0a8;--buio:16,20,22;--segno:#9c2214}
+[data-tavola=marmo]{--qc:#e5dac6;--qs:#4c7868;--cl:#24463b;--cd:#f8f3e7;--ultima:#ffc83d8c;--scelta:#fff3cfb8;--pronta:#4f77e0a8;--buio:12,28,22;--segno:#9c2214}
+[data-tavola=neon]{--qc:#33296b;--qs:#181236;--cl:#cdbfff;--cd:#cdbfff;--ultima:#ffe45c70;--scelta:#6fe9d38c;--pronta:#5a7bf0b3;--buio:5,2,18;--segno:#ff5fa8}
+[data-tavola=prato]{--qc:#bfd98c;--qs:#6f9f50;--cl:#2c4d1e;--cd:#f6fde6;--ultima:#ffe14d9e;--scelta:#fffde0b8;--pronta:#4f77e0a8;--buio:14,30,8;--segno:#a5301f}
 [data-tavola=legno] .bd,.bd[data-tavola=legno]{background:#b98a5c url(img/legno.jpg) 0 0/100% 100%}
-[data-tavola=vetro] .bd,[data-tavola=colore] .bd{background:conic-gradient(var(--qs) 25%,var(--qc) 0 50%,var(--qs) 0 75%,var(--qc) 0) 0 0/25% 25%}
+:is([data-tavola=vetro],[data-tavola=colore],[data-tavola=classica]) .bd{background:conic-gradient(var(--qs) 25%,var(--qc) 0 50%,var(--qs) 0 75%,var(--qc) 0) 0 0/25% 25%}
 [data-tavola=carta] .bd,.bd[data-tavola=carta]{background:#b3bec4 url(img/incisa.jpg) 0 0/100% 100%}
+[data-tavola=marmo] .bd{background:#93a79b url(img/marmo.jpg) 0 0/100% 100%}
+[data-tavola=neon] .bd{background:linear-gradient(#a98bff73 1px,#0000 0) 0 0/12.5% 12.5%,linear-gradient(90deg,#a98bff73 1px,#0000 0) 0 0/12.5% 12.5%,conic-gradient(var(--qs) 25%,var(--qc) 0 50%,var(--qs) 0 75%,var(--qc) 0) 0 0/25% 25%}
+[data-tavola=prato] .bd{background:#8fb866 url(img/prato.png) 0 0/25% 25%;image-rendering:pixelated}[data-tavola=prato] .bd *{image-rendering:auto}
 /* la carta segna le mosse a inchiostro, come nei vecchi libri */
 [data-tavola=carta] .last::before{background:none;box-shadow:inset 0 0 0 1.5px #23272a}[data-tavola=carta] .last:has(.pz)::before{box-shadow:inset 0 0 0 2.5px #23272a}[data-tavola=carta] .sbaglio .last::before{box-shadow:inset 0 0 0 2.5px #84280f}
 [data-tavola=carta] .sel::before{background:var(--scelta)}[data-tavola=carta] .segno::before{background:#e6b75194;box-shadow:inset 0 0 0 2.5px #23272a}[data-tavola=carta] .chk::before{background:radial-gradient(circle,#c2461fd9 16%,#c2461f8c 46%,transparent 73%)}
@@ -68,8 +96,11 @@
 [data-tavola=carta] .tela .co{text-shadow:0 0 2px #b3bec4,0 0 2px #b3bec4,0 0 3px #b3bec4,0 0 4px #b3bec4}[data-tavola=carta] .stella{text-shadow:0 0 4px #b3bec4,0 0 4px #b3bec4}
 [data-tavola=carta] #bollo{background:#23272a;color:#f6f0e3;box-shadow:0 0 0 2px #b3bec4}[data-tavola=carta] #bollo:is([data-v=no],[data-v=me]){background:#84280f}[data-tavola=carta] #bollo[data-v=bella]{background:#e6b751;color:#23272a}
 /* le luci si devono staccare da ogni scacchiera */
-[data-tavola=legno] #luci{--l-si:86,206,140;--l-no:240,58,30}[data-tavola=vetro] #luci{--l-si:92,226,170;--l-no:226,48,92}[data-tavola=colore] #luci{--l-si:255,255,255;--l-no:34,9,15;--l-az:255,225,77;--l-eco:255,225,77}
+[data-tavola=legno] #luci{--l-si:86,206,140;--l-no:240,58,30}[data-tavola=vetro] #luci{--l-si:92,226,170;--l-no:226,48,92}[data-tavola=colore] #luci{--l-si:255,255,255;--l-no:34,9,15;--l-az:255,225,77;--l-eco:255,225,77}:is([data-tavola=marmo],[data-tavola=prato],[data-tavola=classica][data-panno=verde]) #luci{--l-si:255,240,130;--l-no:214,38,46}[data-tavola=classica]:is([data-panno=blu],[data-panno=marrone],[data-panno=grigio],[data-panno=viola]) #luci{--l-si:120,240,160;--l-no:222,36,60}[data-tavola=classica][data-panno=corallo] #luci{--l-si:150,255,190;--l-no:140,8,40}[data-tavola=neon] #luci{--l-si:92,255,196;--l-no:255,70,120}
 /* ---- le figurine della schermata Aspetto */
 .mini[data-f=grafite]{background-image:url(img/mini-grafite.jpg)}.mini[data-f=giorno]{background-image:url(img/mini-giorno.jpg)}.mini[data-f=sera]{background-image:url(img/mini-sera.jpg)}.mini[data-f=mattina]{background-image:url(img/mini-mattina.jpg)}.mini[data-f=tramonto]{background-image:url(img/mini-tramonto.jpg)}.mini[data-f=notte]{background-image:url(img/mini-notte.jpg)}
-.mini[data-f=rosso]{background:linear-gradient(#f2502f 50%,#ffcbd6 0)}.mini[data-f=blu]{background:linear-gradient(#5b74ff 50%,#ffcbd6 0)}.mini[data-f=verde]{background:linear-gradient(#17a06f 50%,#ffcbd6 0)}
-.mbd[data-tavola=legno]{background:url(img/legno.jpg) 0 0/266.7%}.mbd[data-tavola=carta]{background:url(img/incisa.jpg) 0 0/266.7%}.mbd:is([data-tavola=vetro],[data-tavola=colore]){background:conic-gradient(var(--qs) 25%,var(--qc) 0 50%,var(--qs) 0 75%,var(--qc) 0) 0 0/66.67% 66.67%}
+.mini:is([data-f=abisso],[data-f=bosco],[data-f=vino],[data-f=prugna]){background:var(--c_) url(img/mini-grafite.jpg) 50%/cover;background-blend-mode:luminosity}.mini[data-f=abisso]{--c_:#1f3254}.mini[data-f=bosco]{--c_:#243d31}.mini[data-f=vino]{--c_:#4b2230}.mini[data-f=prugna]{--c_:#2e2452}.mini[data-f=nero]{background:#000}.mini[data-f=neve]{background:#e4eaed}
+.mini[data-f=arancio]{background:linear-gradient(#f0922b 50%,#ffcbd6 0)}.mini[data-f=viola]{background:linear-gradient(#9370f2 50%,#ffcbd6 0)}.mini[data-f=rosso]{background:linear-gradient(#f2502f 50%,#ffcbd6 0)}.mini[data-f=blu]{background:linear-gradient(#5b74ff 50%,#ffcbd6 0)}.mini[data-f=verde]{background:linear-gradient(#17a06f 50%,#ffcbd6 0)}
+.mbd[data-tavola=legno]{background:url(img/legno.jpg) 0 0/266.7%}.mbd[data-tavola=carta]{background:url(img/incisa.jpg) 0 0/266.7%}.mbd[data-tavola=marmo]{background:url(img/marmo.jpg) 0 0/266.7%}.mbd[data-tavola=prato]{background:url(img/prato.png) 0 0/66.67%;image-rendering:pixelated}.mbd[data-tavola=prato] *{image-rendering:auto}.mbd:is([data-tavola=vetro],[data-tavola=colore],[data-tavola=classica],[data-tavola=neon]){background:conic-gradient(var(--qs) 25%,var(--qc) 0 50%,var(--qs) 0 75%,var(--qc) 0) 0 0/66.67% 66.67%}
+/* il colore accanto al suo nome, nei tasti che lo scelgono */
+.colore_::before{content:"";display:inline-block;width:16px;height:16px;border-radius:5px;margin-inline-end:8px;vertical-align:-2.5px;background:linear-gradient(135deg,var(--pc,#ffdde4) 50%,var(--ps,var(--tin)) 0);box-shadow:0 0 0 1px #0003}.colore_[data-tinta]::before{background:var(--tin)}

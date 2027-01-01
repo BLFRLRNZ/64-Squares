@@ -11,8 +11,8 @@
 .carta{color:var(--fk);--k:var(--fk);--k2:var(--fk2)}
 :root :is(dialog,#aspetto,#sfbarra){color-scheme:light;--pil:var(--gpil);--pilt:var(--gpilt)}
 :root #quadro{--k:var(--giu);--k2:var(--giu2);--a:var(--ga);--acc:var(--gacc);--acct:var(--gacct);--pil:var(--gpil);--pilt:var(--gpilt);--t:var(--gt);--si:var(--gsi);--no:var(--gno);--me:var(--gme)}
-/* ---- i pezzi incisi escono un poco dalla casa, come sulla carta */
-[data-pezzi=incisi] .pz{background-size:contain;background-position:50% 100%}[data-pezzi=incisi] .q .pz{inset:auto 7% 3.5%;height:101.3%}
+/* ---- i pezzi incisi, e quelli modellati, escono un poco dalla casa, come sulla carta */
+:is([data-pezzi=incisi],[data-pezzi=marmo],[data-pezzi=metallo],[data-pezzi=argilla]) .pz{background-size:contain;background-position:50% 100%}:is([data-pezzi=incisi],[data-pezzi=marmo],[data-pezzi=metallo],[data-pezzi=argilla]) .q .pz{inset:auto 7% 3.5%;height:101.3%}
 /* ---- gli originali tengono le proporzioni di allora; gli altri disegni hanno già la misura giusta dentro la casa */
 [data-pezzi=primi] .q .pz,.mbd[data-pezzi=primi] .pz{inset:auto;left:10.5%;top:13.1%;width:79%;height:79%}
 /* ---- i tasti */
@@ -105,7 +105,7 @@
 :root :is(#pagina,#imposta) .foglio{padding:8px 0 14px;box-shadow:var(--letto)}:root :is(#pagina,#imposta) .tassello{background:none!important;box-shadow:none!important;border-radius:0;width:44px;height:50px;overflow:visible;color:var(--fk)}:root :is(#pagina,#imposta) .riga{border-radius:0;min-height:62px}:root :is(#pagina,#imposta) .riga b{font-weight:700}
 /* ---- finestre e aspetto */
 :root #aspetto{--acc:var(--fk);--acct:var(--gpil)}:root :is(dialog .due button,.gettoni button){background:var(--gpil);color:var(--gpilt)}:root .gettoni{padding-block:2px 14px}:root .gettoni button[aria-pressed=true]{background:var(--fk);color:var(--gpil)}:root dialog .due button{border-radius:28px;min-height:56px}:root #dlg .due button{min-height:128px;padding:10px}#dlg .due .pz{width:66px;height:78px}:root #sfbarra #sfsi{background:var(--facc);color:var(--facct)}:root #sfbarra{box-shadow:var(--ril)}:root #prs button{background:var(--qc);box-shadow:inset 0 0 0 1.5px var(--fk)}
-.mbd[data-pezzi=incisi]{overflow:visible}
+.mbd:is([data-pezzi=incisi],[data-pezzi=marmo],[data-pezzi=metallo],[data-pezzi=argilla]){overflow:visible}
 /* quattro tasti su un telefono stretto */
 @media(max-width:430px){:root #barra.stipata{gap:7px}:root #barra.stipata button{height:56px}:root #barra.stipata .tondo{width:56px}:root #barra.stipata :is(.pr,.sc){padding-inline:11px;font-size:16.5px;white-space:nowrap}.basso #barra.stipata button{height:52px}.basso #barra.stipata .tondo{width:52px}}
 @media(max-width:374px){:root #barra{padding-inline:16px;gap:7px}:root #barra button{font-size:17.5px}:root #barra :is(.pr,.sc){padding-inline:13px}:root #barra :is(.tondo,.solo,.gira,.vel){width:56px;height:56px}:root #barra :is(.pr,.sc){height:56px}:root #maestro{padding-inline:18px}.classe{grid-template-columns:1fr 130px 1fr;column-gap:5px}.fine h1{font-size:35px}}
@@ -125,7 +125,7 @@
 /* ---- la stellina della mossa migliore: verde neon, accesa come le case */
 #bollo[data-t=migliore][data-t]{background:radial-gradient(circle at 50% 42%,#f0fff5 0,#93ffb8 24%,#2dff7d 56%,#0cd159 100%);color:#04391a;box-shadow:0 0 0 1.5px #e2ffec,0 0 7px 2px #3dff8a,0 0 20px 6px #1aff6fb8,0 0 40px 13px #12ff6a57}
 /* ---- i pezzi mangiati: ognuno si vede intero, senza coprire il vicino; se sono tanti si stringono tutti insieme */
-.presi{--l:34px;--p:17px;--alt:1;padding-inline-start:calc((var(--l) - var(--p))/2)}[data-pezzi=primi] .presi{--l:27px;--p:18.5px}[data-pezzi=incisi] .presi{--l:26px;--p:15.5px;--alt:1.177}
+.presi{--l:34px;--p:17px;--alt:1;padding-inline-start:calc((var(--l) - var(--p))/2)}[data-pezzi=primi] .presi{--l:27px;--p:18.5px}:is([data-pezzi=incisi],[data-pezzi=marmo],[data-pezzi=metallo],[data-pezzi=argilla]) .presi{--l:26px;--p:15.5px;--alt:1.177}
 .presi .pz{width:var(--l);height:calc(var(--l)*var(--alt));margin:calc((21px - var(--l)*var(--alt))/2) 0 calc((21px - var(--l)*var(--alt))/2) calc(var(--p) - var(--l))}
 .bottini .presi{--k:var(--stretta,1);--lk:calc(var(--l)*var(--piccola,1));padding:0}
 .bottini .presi .pz{width:var(--lk);height:calc(var(--lk)*var(--alt));margin:calc((26px - var(--lk)*var(--alt))/2) 0 calc((26px - var(--lk)*var(--alt))/2) calc(var(--p)*var(--k) - var(--lk))}

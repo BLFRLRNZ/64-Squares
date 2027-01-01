@@ -7,8 +7,8 @@ from comune import *
 import io
 import numpy as np
 from PIL import Image
-TEMI={'grafite':('grafite',{}),'giorno':('luce',{'luce':'giorno'}),'sera':('luce',{'luce':'sera'}),'mattina':('mare',{'mare':'mattina'}),'tramonto':('mare',{'mare':'tramonto'}),'notte':('mare',{'mare':'notte'}),'rosso':('colore',{'tinta':'rosso'}),'blu':('colore',{'tinta':'blu'}),'verde':('colore',{'tinta':'verde'})}
-PORTA={'grafite':('vetro','incisi'),'luce':('legno','bosso'),'mare':('vetro','porcellana'),'colore':('colore','sagome')}
+TEMI={'grafite':('grafite',{}),**{s:(s,{}) for s in('nero','abisso','bosco','vino','prugna','neve')},'arancio':('colore',{'tinta':'arancio'}),'viola':('colore',{'tinta':'viola'}),'giorno':('luce',{'luce':'giorno'}),'sera':('luce',{'luce':'sera'}),'mattina':('mare',{'mare':'mattina'}),'tramonto':('mare',{'mare':'tramonto'}),'notte':('mare',{'mare':'notte'}),'rosso':('colore',{'tinta':'rosso'}),'blu':('colore',{'tinta':'blu'}),'verde':('colore',{'tinta':'verde'})}
+PORTA={'grafite':('vetro','incisi'),'nero':('classica','metallo'),'abisso':('prato','pixel'),'bosco':('classica','argilla'),'vino':('classica','geometrici'),'prugna':('neon','neon'),'neve':('marmo','marmo'),'luce':('legno','bosso'),'mare':('vetro','porcellana'),'colore':('colore','sagome')}
 def aspetto(t,**altro):s,v=TEMI[t];return {'sfondo':s,'tavola':PORTA[s][0],'pezzi':PORTA[s][1],'caratteri':'stampa','andamento':'monti',**v,**altro}
 # il caso e l'ora fermi, così il maestro dice sempre le stesse cose
 FERMO="let s_=7;Math.random=()=>(s_=(s_*16807)%2147483647)/2147483647;const D_=Date,n_=D_.UTC(2027,0,15,10);Date=class extends D_{constructor(...a){a.length?super(...a):super(n_)}static now(){return n_}};"
@@ -109,7 +109,7 @@ if __name__=='__main__':
         print('le scacchiere')
         LATO="(()=>{const b=document.querySelector('#bd').getBoundingClientRect(),c=getComputedStyle(document.querySelector('#bd'));return[Math.round(b.width),Math.round(b.height),c.borderTopLeftRadius,c.borderBottomRightRadius,document.documentElement.scrollWidth]})()"
         for w,h in((390,844),(390,664),(375,647),(360,640),(412,785),(430,839)):
-            for tav,pez in(('carta','incisi'),('legno','bosso'),('vetro','porcellana'),('colore','sagome')):
+            for tav,pez in(('carta','incisi'),('legno','bosso'),('vetro','porcellana'),('colore','sagome'),('classica','metallo'),('marmo','marmo'),('neon','neon'),('prato','pixel')):
                 c,g=apri(p,{'scacchi':partita(aspetto=aspetto('grafite',tavola=tav,pezzi=pez),barra=True),'scacchi-partite':ARCH},w=w,h=h,stockfish=False,scala=1,aspetta=700);x=[g.evaluate(LATO)];g.click('#nav [data-c=impara]');g.locator('.invito .pieno').click();g.wait_for_timeout(300);x.append(g.evaluate(LATO))
                 ok(f'{tav} su {w}×{h}: larga quanto lo schermo, angoli stondati',all(y==[w,w,'14px','14px',w] for y in x),x);c.close()
     fine()

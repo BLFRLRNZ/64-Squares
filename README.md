@@ -11,6 +11,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 ## Che cosa si può fare
 
 - **Giocare** contro il computer, da Principiante a Stockfish 19 al massimo della forza, oppure in due sullo stesso schermo. Se una mossa costa cara il maestro ti ferma prima che l'avversario risponda. Quando serve dà un indizio o dice che cosa minaccia l'altro.
+- **Scegliere come appare**: dieci temi pronti, e da mischiare dieci colori per i menu e lo sfondo, otto scacchiere e undici stili di pezzi, dagli incisi al marmo, al neon e ai pixel.
 - **Muovere come si preferisce**, trascinando i pezzi o con due tocchi: le case dove un pezzo può andare si accendono. Mentre tocca all'altro si può preparare la mossa, che poi parte da sola. Ogni mossa ha il suo suono, che si può spegnere.
 - **Giocare a tempo**, contro il computer, in due o con gli amici: Bullet, Blitz, Rapida e Classica, da 1 minuto a 3 ore a testa, con o senza secondi in più a ogni mossa. Con gli amici anche a giorni, da 1 a 14 per ogni mossa.
 - **Un punteggio Elo**, uno per ogni tipo di partita e col metodo Glicko, come su chess.com. Cambia solo con le partite contro persone vere.
@@ -52,6 +53,7 @@ L'app è una pagina sola, senza librerie, a parte Stockfish, le voci e i due com
 | Cartella | Che cosa contiene |
 |---|---|
 | `sorgenti/` | il codice, lo stile e lo script che monta l'app |
+| `sorgenti/disegni/` | i programmi con cui sono disegnati i pezzi e due scacchiere ([come si usano](sorgenti/disegni/LEGGIMI.md)) |
 | `sorgenti/server/` | il database e l'arbitro delle partite a distanza ([come sono fatti](sorgenti/server/LEGGIMI.md)) |
 | `libro/` | il catalogo delle aperture |
 | `img/`, `icone/`, `font/` | disegni, icone e caratteri |

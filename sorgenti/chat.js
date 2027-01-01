@@ -18,7 +18,7 @@ async function arrivanoM(L_,da,zitto_){await Chat.letta;const nuovi=[];for(const
 
 // ---- la conversazione: un foglio sopra a tutto, che si stringe quando esce la tastiera
 const FRASIM=['Buona partita!','Bella mossa!','Un attimo…','Ops!','Ci sei?','Grazie della partita!'];
-function apriChat(a){if(!a)return;for(const d of document.querySelectorAll('dialog[open]'))d.close();chiudiAspetto();notiziaR();buttaMic();fermaA();Chat.con=a;const p=$('posta');p.hidden=false;p.style.backgroundImage=S.aspetto.sfondo==='grafite'?'url(img/grafite.jpg)':'';$('app').inert=true;$('postax').value='';disegnaMic();scaldaV();Chat.letta.then(()=>{disegnaChat();giuC()});misuraC();if(Io.campana)allineaR()}
+function apriChat(a){if(!a)return;for(const d of document.querySelectorAll('dialog[open]'))d.close();chiudiAspetto();notiziaR();buttaMic();fermaA();Chat.con=a;const p=$('posta');p.hidden=false;p.style.backgroundImage=LAVAGNE.test(S.aspetto.sfondo)?'url(img/grafite.jpg)':'';$('app').inert=true;$('postax').value='';disegnaMic();scaldaV();Chat.letta.then(()=>{disegnaChat();giuC()});misuraC();if(Io.campana)allineaR()}
 function chiudiChat(){buttaMic();fermaA();Chat.con=null;$('postax').blur();$('posta').hidden=true;$('app').inert=false;tutto();titoloR();mostraNovi()}
 const quandoM=t=>{const d=new Date(t),o=new Date,g=x=>new Date(x).setHours(0,0,0,0),n=Math.round((g(o)-g(d))/864e5);return n===0?'Oggi':n===1?'Ieri':d.toLocaleDateString('it',{day:'numeric',month:'long',...(d.getFullYear()!==o.getFullYear()?{year:'numeric'}:{})})},oraM=t=>new Date(t).toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'});
 const giuC=()=>{const l=$('postal');l.scrollTop=l.scrollHeight};
