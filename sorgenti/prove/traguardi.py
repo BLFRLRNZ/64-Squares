@@ -18,7 +18,7 @@ def finita(E,g):
 def detto(g,E):
     g.wait_for_timeout(2100)
     for _ in range(20):
-        if not E("Detti.length") and E("$('notizia').hidden"):break
+        if not E("Detti.length+traC") and E("$('notizia').hidden"):break
         E("$('notizia').hidden=true");g.wait_for_timeout(1150)
     return E("window.__n.splice(0)")
 CORTE=[('il matto del barbiere','w','e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7','1-0','lampo'),

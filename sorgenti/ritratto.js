@@ -1,5 +1,5 @@
 // ---------- solo nella versione per GitHub: che cosa dicono le partite di chi gioca. Il registro, i numeri del Profilo, e il ritratto che ne fa il maestro
-// L'archivio tiene solo le ultime 25 partite; il registro tiene una riga per ognuna, anche dopo: [quando in minuti, bianco, avversario, 2 vinta 1 patta 0 persa, mezze mosse, precisione x10, apertura, come si è giocato, quanto era analizzata, le imprese riuscite (traguardi.js)]
+// L'archivio tiene solo le ultime 25 partite; il registro tiene una riga per ognuna, anche dopo: [quando in minuti, bianco, avversario, 2 vinta 1 patta 0 persa, mezze mosse, precisione x10, apertura, come si è giocato, quanto era analizzata, le imprese riuscite (traguardi.js), e poi la lettura per la scheda (scheda.js)]
 // Viaggia nello zaino (account.js): due copie si uniscono riga per riga, e resta la più analizzata
 const Segnate=cassetto('registro')||{},valeT=g=>g.mode!=='0'&&!g.bozza&&!!g.ris&&g.mosse.length>=4&&(g.me==='w'||g.me==='b');
 // come si è giocato, in numeri piccoli, sempre dal lato di chi usa l'app: a che mossa ha arroccato, ha mosso la donna, sono sparite le donne (0 mai); scacchi dati, catture, matto; quante mosse con ogni pezzo; pezzi leggeri usciti entro la decima;
@@ -7,29 +7,29 @@ const Segnate=cassetto('registro')||{},valeT=g=>g.mode!=='0'&&!g.bozza&&!!g.ris&
 const STT='ar qu dq sc ca mt n b r q k le f1 f2 f3 er mi be ri gr'.split(' ');
 function stileT(g,pp){const w=g.me==='w',s=Object.fromEntries(STT.map(k=>[k,0])),usciti=new Set,peso=p=>p.b.reduce((a,x)=>a+(x&&PUNTI[x.toLowerCase()]>1?PUNTI[x.toLowerCase()]:0),0);
   for(let i=w?0:1;i<g.mosse.length;i+=2){const a=pp[i],u=g.mosse[i],k=a.b[ic(u)].toLowerCase(),m=1+(i>>1);if(k==='k'&&Math.abs(u.charCodeAt(0)-u.charCodeAt(2))===2)s.ar=m;if(k==='q'&&!s.qu)s.qu=m;if(k!=='p')s[k]++;if(pp[i+1].sc)s.sc++;if(a.b[ic(u.slice(2))]||k==='p'&&u[0]!==u[2])s.ca++;if(m<=10&&/[nb]/.test(k)&&/[18]/.test(u[1]))usciti.add(u.slice(0,2));
-    const v=((g.note||{})[i]||{}).v;if(/^(errore|grave)$/.test(v)){s.er++;if(v==='grave')s.gr++}else if(v==='mancata')s.mi++;else if(/^(geniale|ottima)$/.test(v))s.be++}
+    const v=(g.rip&&g.rip[i]||(g.note||{})[i]||{}).v;if(/^(errore|grave)$/.test(v)){s.er++;if(v==='grave')s.gr++}else if(v==='mancata')s.mi++;else if(/^(geniale|ottima)$/.test(v))s.be++}
   const d=pp.findIndex(p=>!p.b.includes('q')&&!p.b.includes('Q')),fin=pp.findIndex((p,i)=>i>=20&&peso(p)<=26),f=fin<0?g.mosse.length:fin,r=risultato(g);s.dq=d<0?0:1+(d>>1);s.le=usciti.size;s.mt=pp[pp.length-1].fine==='matto'&&r==='1'?1:0;
-  if(g.val&&g.val.length>g.mosse.length){const q=(a,b)=>{const n=Math.floor((Math.min(b,g.mosse.length)-a)/2);return n<4?0:Math.round(precisione(g.val,w,a,b)||0)},mie=g.val.slice(10).map(v=>50+(w?1:-1)*v/2);s.f1=q(0,20);s.f2=q(20,f);s.f3=q(f,999);if(mie.length)s.ri=r!=='0'&&Math.min(...mie)<=15?2:r!=='1'&&Math.max(...mie)>=88?1:0}
+  if(g.val&&g.val.length>g.mosse.length){const q=(a,b)=>{const n=Math.floor((Math.min(b,g.mosse.length)-a)/2);return n<4?0:Math.round(precisione(valPrima(g,g.val,w),w,a,b)||0)},mie=g.val.slice(10).map(v=>50+(w?1:-1)*v/2);s.f1=q(0,20);s.f2=q(20,f);s.f3=q(f,999);if(mie.length)s.ri=r!=='0'&&Math.min(...mie)<=15?2:r!=='1'&&Math.max(...mie)>=88?1:0}
   return s}
 // quanto era analizzata: il numero delle note, e mille se c'era la precisione. Le decine di migliaia dicono com'è fatta la riga: se cambia si alzano, e le partite che ci sono ancora si rileggono
 const firmaT=g=>10000+Object.keys(g.note||{}).length+(g.prec?1000:0),perData=()=>Object.entries(Segnate).sort((a,b)=>b[1][0]-a[1][0]);
 // il modo di giocare si guarda solo nelle ultime quaranta: delle altre basta com'è andata
-function salvaT(){perData().forEach(([id,x],i)=>{if(i>=600)delete Segnate[id];else if(i>=40)x[7]=0});cassetto('registro',Segnate)}
+function salvaT(){perData().forEach(([id,x],i)=>{if(i>=600)delete Segnate[id];else{if(i>=40)x[7]=0;if(i>=60&&x[10])x.length=10}});cassetto('registro',Segnate)}
 function aggiornaT(){let n=0;for(const g of ARCH.values()){if(!valeT(g))continue;const x=Segnate[g.id],k=firmaT(g);if(x&&x[8]>=k)continue;let s=null,i=0;try{const pp=M.partita(INIZIO,g.mosse);if(pp&&g.mosse.length>=10)s=stileT(g,pp);if(pp&&g.mode!=='pgn')i=impreseDi(g,pp,s)}catch(e){console.warn('ritratto',e)}const p=precD(g);n++;
-    Segnate[g.id]=[Math.round(Date.parse(g.d)/6e4)||0,g.me==='w'?1:0,g.mode,{1:2,'½':1,0:0}[risultato(g)],g.mosse.length,p==null?0:Math.round(p*10),String(g.ap||'').split(/[:,(]/)[0].trim(),s?STT.map(k=>s[k]):0,k,i]}
+    Segnate[g.id]=[Math.round(Date.parse(g.d)/6e4)||0,g.me==='w'?1:0,g.mode,{1:2,'½':1,0:0}[risultato(g)],g.mosse.length,p==null?0:Math.round(p*10),String(g.ap||'').split(/[:,(]/)[0].trim(),s?STT.map(k=>s[k]):0,k,i,...(x?x.slice(10):[])]}
   if(n)salvaT()}
 let traT=0;segnaScheda=()=>{clearTimeout(traT);traT=setTimeout(aggiornaT,2500)};setTimeout(aggiornaT,6000);
-const registroZ=()=>Object.fromEntries(perData().slice(0,250).reverse()),unisciT=z=>{for(const k in z||{})if(Array.isArray(z[k])&&!(Segnate[k]&&Segnate[k][8]>=z[k][8]))Segnate[k]=z[k];salvaT()},svuotaT=()=>{for(const k in Segnate)delete Segnate[k];cassetto('registro',null)};
-const mieT=()=>perData().map(([id,x])=>({id,t:x[0],k:x[8],w:!!x[1],m:x[2],r:x[3],n:x[4],p:x[5]/10,a:x[6],s:x[7]?Object.fromEntries(STT.map((k,i)=>[k,x[7][i]])):null}));
+const registroZ=()=>Object.fromEntries(perData().slice(0,250).reverse()),unisciT=z=>{for(const k in z||{})if(Array.isArray(z[k])){const a=Segnate[k],b=z[k];if(!a||b[8]>a[8]||b[8]===a[8]&&b[10]&&!a[10])Segnate[k]=b}salvaT()},svuotaT=()=>{for(const k in Segnate)delete Segnate[k];cassetto('registro',null)};
+const mieT=()=>perData().map(([id,x])=>({id,t:x[0],k:x[8],w:!!x[1],m:x[2],r:x[3],n:x[4],p:x[5]/10,a:x[6],s:x[7]?Object.fromEntries(STT.map((k,i)=>[k,x[7][i]])):null,L:x[10]&&x[10].length===LET.length?Object.fromEntries(LET.map((k,i)=>[k,x[10][i]])):null}));
 
 // ---------- il ritratto. Ogni frase dice una cosa contata davvero, e si dice solo se il numero si stacca da quello che fa di solito chi gioca a questo livello: il metro viene da 49 partite vere, guardate da tutti e due i lati
-// (scacchi ogni venti mosse 1,7, catture 5, errori 2,4; si arrocca sette volte su dieci; la donna esce verso la decima; precisione 72 in apertura, 63 a metà, 80 nel finale)
+// (scacchi ogni venti mosse 1,7, catture 5, errori 2,4; si arrocca sette volte su dieci; la donna esce verso la decima)
 const PAROLE='zero uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove venti ventuno ventidue ventitré ventiquattro venticinque'.split(' '),inP=n=>PAROLE[n]||String(n),unaP=n=>n===1?'una':inP(n),media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,mezzo=a=>[...a].sort((x,y)=>x-y)[a.length>>1]||0;
 function ritrattoT(L,vizio){const G=L.filter(x=>x.s).slice(0,25),N=G.length;if(N<3)return null;
   const mosse=x=>Math.ceil(x.n/2),viste=G.filter(x=>x.s.f1),V=viste.length,ogni20=(k,Q=G)=>media(Q.map(x=>x.s[k]/mosse(x)*20)),somma=k=>G.reduce((a,x)=>a+x.s[k],0),con=f=>G.filter(f).length,suN=(n,t='partite')=>n===N?`in tutte le ultime ${inP(N)} ${t}`:`in ${unaP(n)} ${n===1?'partita':t} su ${inP(N)}`;
   const scacchi=ogni20('sc'),cat=ogni20('ca'),lunghe=Math.round(media(G.map(mosse))),arr=con(x=>x.s.ar),arM=mezzo(G.filter(x=>x.s.ar).map(x=>x.s.ar)),quM=mezzo(G.filter(x=>x.s.qu).map(x=>x.s.qu)),via=con(x=>x.s.dq&&x.s.dq<=20),vinte=con(x=>x.r===2),matti=somma('mt'),su=viste.filter(x=>x.s.ri===2).length,giu=viste.filter(x=>x.s.ri===1).length,err=V?ogni20('er',viste):2.4,manc=V?media(viste.map(x=>x.s.mi)):.44;
-  // le tre parti della partita, ognuna contro il suo metro, e poi contro la media delle altre
-  const fasi=[['f1',71.6],['f2',63.2],['f3',80.3]].map(([k,m])=>{const a=viste.filter(x=>x.s[k]).map(x=>x.s[k]);return a.length>2?{k,d:media(a)-m,v:media(a)}:null}).filter(Boolean),mf=media(fasi.map(f=>f.d));for(const f of fasi)f.d-=mf;fasi.sort((a,b)=>b.d-a.d);const forte=fasi.length>1&&fasi[0].d>=4?fasi[0]:null,debole=fasi.length>1&&fasi[fasi.length-1].d<=-4?fasi[fasi.length-1]:null;
+  // che cosa riesce meglio e peggio lo dice la scheda (scheda.js), che conta le occasioni. I finali no: su poche partite la precisione nel finale non distingue nemmeno chi è più forte
+  const Sk=schedaL(),{su:alto,giu:basso}=estremiL(Sk);
   // che tipo è: vince il tratto che si stacca di più dal solito, misurato in scarti tipici; se non si stacca niente non si inventa
   const Q_=via/N,S_=Math.round(somma('sc')/N),TIPI_=[
     [su>=2?(su/V-.11)/.09:0,{t:'Mai al tappeto',k:'n'},`Non molli: ${inP(su)} partite le hai rimesse in piedi quando sembravano perse.`],
@@ -43,25 +43,25 @@ function ritrattoT(L,vizio){const G=L.filter(x=>x.s).slice(0,25),N=G.length;if(N
   // che cosa riesce bene, dalla più netta
   const B=[],D=[],re=T.k==='k',dopo5=viste.slice(0,5),prima5=viste.slice(5,15),sale=dopo5.length===5&&prima5.length>=5?media(dopo5.map(x=>x.p))-media(prima5.map(x=>x.p)):0;
   if(sale>=5)B.push([sale/4,`Nelle ultime cinque partite la tua precisione è salita da ${Math.round(media(prima5.map(x=>x.p)))} a ${Math.round(media(dopo5.map(x=>x.p)))}: stai migliorando, e si vede.`]);
-  if(forte)B.push([forte.d/5,{f1:'Le aperture le giochi bene: è la parte della partita dove perdi meno.',f2:'Dai il meglio a metà partita, quando i pezzi si incrociano e bisogna fare i conti.',f3:forte.v>=92?'Nei finali non sbagli quasi niente, e non è da tutti.':'Nei finali te la cavi meglio che nel resto della partita.'}[forte.k]]);
+  if(alto)B.push([alto.su/80,DICE_L[alto.k].su(alto,Sk.n)]);
   if(!re&&N>3&&arr>=N*.8)B.push([1.1,`Il re lo metti presto al sicuro: arrocchi ${suN(arr)}, di solito alla mossa ${inP(arM)}.`]);
   if(media(G.map(x=>x.s.le))>=3.4)B.push([1,'Cavalli e alfieri li fai uscire subito, come si deve.']);
-  if(!re&&V>3&&err<=1.3)B.push([1.4,'Errori grossi ne fai pochi: è la cosa che conta di più.']);
-  if(V>4&&manc<=.15&&err>1.3)B.push([1.2,'Quando l’altro sbaglia te ne accorgi quasi sempre.']);
+  if(!re&&V>3&&err<=1.3&&!alto)B.push([1.4,'Errori grossi ne fai pochi: è la cosa che conta di più.']);
+  if(V>4&&manc<=.15&&err>1.3&&!alto)B.push([1.2,'Quando l’altro sbaglia te ne accorgi quasi sempre.']);
   if(T.k!=='q'&&matti>=3)B.push([.9,`Il matto lo sai chiudere: l’hai dato ${inP(matti)} volte nelle ultime ${inP(N)} partite.`]);
   if(!B.length&&vinte>=N*.5)B.push([.1,vinte===N?`E intanto vinci: tutte le ultime ${inP(N)}.`:`E intanto vinci: ${inP(vinte)} partite su ${inP(N)}.`]);
   // e che cosa no
-  if(giu>=2&&giu>=V*.16)D.push([1+giu/2,`Quando hai quasi vinto ti rilassi: ${inP(giu)} volte avevi la partita in mano, e ti è sfuggita.`]);
+  if(giu>=2&&giu>=V*.16&&!(basso&&basso.k==='va'))D.push([1+giu/2,`Quando hai quasi vinto ti rilassi: ${inP(giu)} volte avevi la partita in mano, e ti è sfuggita.`]);
   if(N>3&&arr<=N*.45)D.push([2,(arr?`Ti dimentichi spesso dell’arrocco: l’hai fatto ${suN(arr)}.`:`Nelle ultime ${inP(N)} partite non hai mai arroccato.`)+' È la prima cosa che cambierei.']);
-  if(debole)D.push([-debole.d/5,{f1:'Il punto debole è l’inizio: nelle prime dieci mosse lasci già qualcosa.',f2:'I guai arrivano a metà partita, quando i pezzi si incrociano: lì rallenta.',f3:'I finali ti scappano di mano: vale la pena di allenarli.'}[debole.k]]);
+  if(basso)D.push([-basso.su/70,DICE_L[basso.k].giu(basso,Sk.n)]);
   // di questi due si parla solo se non c'è già un errore che torna (vizioR), che dice la stessa cosa e meglio
-  if(!vizio&&V>3&&manc>=.8)D.push([1.3+manc/3,'Ogni tanto l’altro ti fa un regalo, e tu passi oltre: prima di muovere guarda sempre che cosa ha lasciato.']);
-  if(!vizio&&V>3&&err>=3.2)D.push([err/2.2,'Lasci ancora qualche pezzo per strada: prima di muovere conta chi attacca e chi difende.']);
+  if(!vizio&&!basso&&V>3&&manc>=.8)D.push([1.3+manc/3,'Ogni tanto l’altro ti fa un regalo, e tu passi oltre: prima di muovere guarda sempre che cosa ha lasciato.']);
+  if(!vizio&&!basso&&V>3&&err>=3.2)D.push([err/2.2,'Lasci ancora qualche pezzo per strada: prima di muovere conta chi attacca e chi difende.']);
   if(T.t!=='Donna avanti'&&quM&&quM<=4)D.push([1.2,'La donna la fai uscire molto presto: da sola la inseguono, e intanto gli altri pezzi restano a casa.']);
   const scegli1=a=>(a.sort((x,y)=>y[0]-x[0])[0]||[])[1];
   // una curiosità: il pezzo che si muove più volentieri, contro quello che fanno tutti
   const tot=somma('n')+somma('b')+somma('r')+somma('q')+somma('k')||1,[pk,pr]=[['n',25.2],['b',24.1],['r',18.5],['q',19.2]].map(([k,m])=>[k,100*somma(k)/tot/m]).sort((a,b)=>b[1]-a[1])[0],pezzo_=pr>=1.3&&pk!==T.k?`Il pezzo che muovi più volentieri è ${{n:'il cavallo',b:'l’alfiere',r:'la torre',q:'la donna'}[pk]}.`:'';
-  return{...T,n:N,x:[come,scegli1(B),pezzo_,scegli1(D)].filter(Boolean)}}
+  return{...T,n:N,x:[come,Sk.v&&Sk.n>=8?Sk.L0<300?'In tutto giochi come chi ha meno di 300 punti: è l’inizio, e si sale in fretta.':`In tutto giochi come chi ha ${Sk.L0} punti.`:'',scegli1(B),pezzo_,scegli1(D)].filter(Boolean)}}
 
 // ---------- le parti della pagina. Dove i numeri sono pochi si dice, invece di mostrare un grafico vuoto
 const titT=(t,...x)=>{const d=el('div','modulo');d.append(el('h2','',t),...x.filter(Boolean));return d},Ritr={parla:false},vaiImpara=d=>{vaiA('impara');entraIn(d)};

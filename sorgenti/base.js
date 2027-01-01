@@ -18,7 +18,7 @@ const bott=(t,f,c,ic)=>{const b=el('button',c||'');b.type='button';if(ic)b.inner
 const M=Motore();
 
 // ---------- stato
-const NUOVO={nv:3,id:'',mosse:[],mode:FUORI?'1':'claude-sonnet-5-6',me:'w',flip:false,say:'',who:'',note:{},coach:'errori',voce:FUORI?'motore':'claude-sonnet-5-6',aspetto:null,parla:true,tel:false,timbro:'',ritmo:.9,barra:false,tempo:[0,0],conferma:'giorni',suoni:true,anticipo:true,oro:null,finita:null,stile:3};
+const NUOVO={nv:3,id:'',mosse:[],mode:FUORI?'1':'claude-sonnet-5-6',me:'w',flip:false,say:'',who:'',note:{},rip:null,tmp:null,coach:'errori',voce:FUORI?'motore':'claude-sonnet-5-6',aspetto:null,parla:true,tel:false,timbro:'',ritmo:.9,barra:false,tempo:[0,0],conferma:'giorni',suoni:true,anticipo:true,oro:null,finita:null,stile:3};
 const PREF=['mode','coach','voce','aspetto','parla','tel','timbro','ritmo','barra','tempo','conferma','suoni','anticipo','stile'];
 let S={...NUOVO},P=M.partita(INIZIO,[]),ctx='gioca',sel=-1,pronto=false,sample=null,db=null,attrezzi=false;
 let vista=null,pausa=false,guarda=false,pensa=null,rotto=false,avviso='',passoAiuto=0,giro=0;                       // la partita in corso
@@ -27,7 +27,7 @@ const zeroP=()=>({fatte:{},pr:800,visti:[],corsa:0,coord:{},studi:{},rip:{},ripr
 const C={gioca:{N:{},frecce:[],segni:[],chat:[]},analisi:{N:{},frecce:[],segni:[],chat:[]},impara:{N:{},frecce:[],segni:[],chat:[]},imposta:{N:{},frecce:[],segni:[],chat:[]}},X=()=>C[ctx],F={};
 const vedi=(c,anima)=>{if(ctx===c)tutto(anima);else salva()};
 // i posti dove la versione per GitHub aggiunge il profilo, l'account, il benvenuto, le partite a distanza, il registro delle partite, i traguardi e i conti per le statistiche (rete, amico, profilo, ritratto, benvenuto, account, conta, traguardi). Dentro Claude restano così, e non fanno niente
-let uso=()=>{},devia=c=>c,inCorso=()=>null,primaVolta=()=>false,perNome=()=>'',segnaConto=()=>{},segnaScheda=()=>{},impreseDi=()=>0,ricordaMeta=()=>'',segnaTolta=()=>{},altreVoci=()=>{},eccomi=()=>{},eloMio=()=>null,nuovePartite=0;
+let uso=()=>{},devia=c=>c,inCorso=()=>null,primaVolta=()=>false,perNome=()=>'',segnaConto=()=>{},segnaScheda=()=>{},impreseDi=()=>0,ricordaMeta=()=>'',letturaP=()=>null,segnaTolta=()=>{},altreVoci=()=>{},eccomi=()=>{},eloMio=()=>null,nuovePartite=0;
 // le partite dove l'avversario ha un nome suo: quelle incollate e quelle con un amico
 const conNomi=g=>g.mode==='pgn'||g.mode==='amico';
 const nuovoId=()=>'p'+Date.now().toString(36),impronta=t=>{let h=0;for(const c of t)h=Math.imul(h,31)+c.charCodeAt(0)|0;return'g'+(h>>>0).toString(36)};
