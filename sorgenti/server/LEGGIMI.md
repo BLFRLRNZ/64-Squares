@@ -1,10 +1,11 @@
 # Le partite a distanza: il server
 
-Sta su Supabase, nel progetto `64-squares` (piano gratuito, Francoforte). È fatto di sei pezzi:
+Sta su Supabase, nel progetto `64-squares` (piano gratuito, Francoforte). È fatto di sette pezzi:
 
 - `schema.sql`: le tabelle e le funzioni del database. Da fuori non le può leggere né scrivere nessuno: le usa solo l'arbitro.
 - `index.ts`: l'arbitro, la funzione `gioco`. Riconosce chi chiama, controlla che ogni mossa sia permessa e che tocchi a lui, tiene il tempo e avvisa l'altro.
 - `bussa.ts`: le notifiche. Le cifra e le firma come vogliono gli standard del web, e le manda ai servizi di Apple, Google, Mozilla e Microsoft. La chiave per firmare se l'è fatta il server da solo la prima volta e sta nella tabella `chiavi`: se si perde, tutti devono riaccendere le notifiche.
+- `posta.ts`: le email. Ne parte una sola, quella col codice per recuperare la password, e la manda Brevo.
 - `motore.js`: le regole, le stesse dell'app. Lo scrive `monta.py` da `sorgenti/motore.js`, non si tocca a mano.
 - `conti.ts`: la funzione `conti`, per le statistiche. È separata dall'arbitro: se si rompe una, l'altra va avanti.
 - `giudice.ts`: la funzione `giudice`, da cui passa chi giudica le segnalazioni, nell'app delle statistiche.
@@ -35,13 +36,16 @@ Le segnalazioni chiuse si cancellano dopo sei mesi con le loro prove (`scadute`)
 
 La funzione `giudice` si aggiorna come l'arbitro, con una riga sola e `verify_jwt` spento.
 
-L'account (`sorgenti/account.js`) è un nickname e una password messi sopra a un profilo che c'è già. Il telefono ricava dalla password una chiave (PBKDF2, 600.000 giri, col nickname come sale) e manda solo quella; qui se ne conserva l'impronta, nella tabella `account`. Non c'è modo di recuperarla. Chi entra porta un segreto nuovo, e la sua impronta va in `telefoni` (al massimo otto): `riconosci` accetta quello e quello del primo telefono, che sta in `giocatori`. Cambiare la password toglie tutti gli altri telefoni. I tentativi sbagliati li ferma `frena`, per nickname e per indirizzo.
+L'account (`sorgenti/account.js`) è un nickname e una password messi sopra a un profilo che c'è già. Il telefono ricava dalla password una chiave (PBKDF2, 600.000 giri, col nickname come sale) e manda solo quella; qui se ne conserva l'impronta, nella tabella `account`. Nessuno la può leggere: se si dimentica se ne sceglie una nuova, da un telefono dove si è dentro o con l'email. Chi entra porta un segreto nuovo, e la sua impronta va in `telefoni` (al massimo otto): `riconosci` accetta quello e quello del primo telefono, che sta in `giocatori`. Cambiare la password toglie tutti gli altri telefoni. I tentativi sbagliati li ferma `frena`, per nickname e per indirizzo.
 
 Nella tabella `zaini` c'è quello che segue l'account: lezioni, problemi, conti e ultime partite, in un testo compresso che il server non apre. Ha un numero di versione: chi scrive partendo da una vecchia riceve quella nuova, le unisce e riprova. In `ieri` resta com'era l'ultima volta del giorno prima, per rimediare a un errore.
 
+L'email per recuperare la password è facoltativa (azione `posta`). L'indirizzo non si conserva: in `account.posta` c'è un'impronta fatta con una chiave del server, e quando serve l'indirizzo lo riscrive chi vuole il codice. Il codice ha sei cifre, vale un quarto d'ora e cinque tentativi, e sta in `codici`, anche lui come impronta. Chi lo scrive giusto riceve il nickname, che al telefono serve per ricavare la chiave, e un gettone per mettere la password nuova; gli altri telefoni escono. Se un'email non è in nessun account non lo si dice. Partono al massimo tre codici all'ora per indirizzo, e 250 al giorno in tutto: il piano gratuito di Brevo si ferma a 300.
+Tutto questo si accende da solo, nell'app già installata, quando ci sono due cose: nei segreti delle funzioni di Supabase la chiave API di Brevo, col nome `BREVO`, e su Brevo un mittente attivo che si chiami «64 Squares». Se la chiave manca, l'app non mostra niente. Le funzioni di Supabase non chiamano sempre dallo stesso indirizzo: su Brevo va spento il blocco degli indirizzi sconosciuti (Security, Authorized IPs).
+
 Il punteggio Elo lo tiene il database da solo (la funzione `conta`, che scatta quando una partita comincia o finisce): uno per ogni tipo di partita, col metodo Glicko, come su chess.com. Non serve chiamarlo dall'arbitro, che si limita a farlo vedere.
 
-Quello che resta sul server: nome, foto e paese di chi gioca a distanza o si fa trovare, i suoi punteggi Elo e il livello da cui è partito, quando ha avuto l'app aperta l'ultima volta, chi ha bloccato, con che tempo sta cercando un avversario, l'indirizzo delle sue notifiche, e le mosse delle sue partite. Per chi ha un account, anche il nickname, l'impronta della chiave e lo zaino. Le partite finite si cancellano dopo un mese, i profili dopo sei mesi che nessuno li usa (due anni se hanno un account), e chiunque può cancellare il suo dall'app.
+Quello che resta sul server: nome, foto e paese di chi gioca a distanza o si fa trovare, i suoi punteggi Elo e il livello da cui è partito, quando ha avuto l'app aperta l'ultima volta, chi ha bloccato, con che tempo sta cercando un avversario, l'indirizzo delle sue notifiche, e le mosse delle sue partite. Per chi ha un account, anche il nickname, l'impronta della chiave, quella dell'email se l'ha messa, e lo zaino. Le partite finite si cancellano dopo un mese, i profili dopo sei mesi che nessuno li usa (due anni se hanno un account), e chiunque può cancellare il suo dall'app.
 
 ## Le statistiche
 

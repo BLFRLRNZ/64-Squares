@@ -34,7 +34,7 @@ Senza un account il profilo, i progressi e le partite contro il computer restano
 
 Chi cerca un avversario resta in fila finché aspetta, col suo punteggio e il tempo che ha scelto; chi trova vede il suo nome, il paese e l'Elo. La foto e la chat restano fra amici.
 
-Chi crea un account lascia sul server anche i progressi, le ultime partite, i numeri e i traguardi del Profilo, per ritrovarli su un altro telefono. La password non parte mai dal telefono: ne esce una chiave ricavata da lei, e il server ne conserva solo un'impronta. Per questo nessuno la può leggere, e nemmeno recuperare: si cambia da un telefono dove si è già dentro. Le chat non seguono l'account.
+Chi crea un account lascia sul server anche i progressi, le ultime partite, i numeri e i traguardi del Profilo, per ritrovarli su un altro telefono. La password non parte mai dal telefono: ne esce una chiave ricavata da lei, e il server ne conserva solo un'impronta. Per questo nessuno la può leggere. Se si dimentica se ne sceglie una nuova da un telefono dove si è già dentro oppure, per chi ha messo un'email, con un codice che arriva lì: dell'email il server conserva solo un'impronta, e il codice lo spedisce Brevo. Le chat non seguono l'account.
 
 Le chat stanno sui telefoni: il server passa i messaggi e li cancella appena consegnati. L'unica eccezione è una segnalazione: allora il telefono di chi segnala manda i messaggi che ha scelto, e nei casi gravi, se vuole, la chat intera, che può servire a una denuncia. Li legge solo chi si occupa dell'app. Si cancellano sei mesi dopo la decisione, a meno che non servano alla polizia.
 
@@ -43,7 +43,7 @@ Per sapere che cosa piace, l'app conta quante volte si aprono lezioni, storie, a
 ## Metterla sul telefono
 
 - **iPhone e iPad**: aprila con Safari, tocca Condividi e poi «Aggiungi alla schermata Home».
-- **Android**: aprila con Chrome e scegli «Installa» dal menu, oppure tocca «Installa 64 Squares» nelle Impostazioni dell'app.
+- **Android**: aprila con Chrome e scegli «Installa» dal menu, oppure tocca «Installa 64 Squares» nelle Impostazioni dell'app. C'è anche l'app vera e propria, ancora in prova, [fra i rilasci](https://github.com/BLFRLRNZ/64-Squares/releases/tag/prova).
 
 Si apre a tutto schermo e funziona anche senza rete. La prima volta scarica Stockfish, che pesa 99 MB e poi resta lì. Le quattro voci del maestro, 400 MB in tutto, si scaricano solo se ne scegli una: al primo avvio, o più tardi da Impostazioni, Voce.
 
@@ -55,6 +55,7 @@ L'app è una pagina sola, senza librerie, a parte Stockfish, le voci e i due com
 |---|---|
 | `sorgenti/` | il codice, lo stile e lo script che monta l'app |
 | `sorgenti/disegni/` | i programmi con cui sono disegnati i pezzi e due scacchiere ([come si usano](sorgenti/disegni/LEGGIMI.md)) |
+| `sorgenti/telefono/` | l'app vera e propria per Android e iPhone, ancora in prova: lo stesso sito dentro Capacitor ([come nasce](sorgenti/telefono/LEGGIMI.md)) |
 | `sorgenti/server/` | il database e l'arbitro delle partite a distanza ([come sono fatti](sorgenti/server/LEGGIMI.md)) |
 | `libro/` | il catalogo delle aperture |
 | `img/`, `icone/`, `font/` | disegni, icone e caratteri |
