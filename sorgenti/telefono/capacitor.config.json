@@ -1,0 +1,12 @@
+{
+  "appId": "app.squares64",
+  "appName": "64 Squares",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "zoomEnabled": false,
+  "server": { "androidScheme": "https", "hostname": "localhost" },
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "insetsHandling": "native", "initialViewportFitValueHint": "cover" }
+  }
+}

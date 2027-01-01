@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- lo stesso, per i telefoni fino ad Android 11 -->
+<full-backup-content>
+    <include domain="file" path="copia-a.json" />
+    <include domain="file" path="copia-b.json" />
+</full-backup-content>

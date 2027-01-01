@@ -7,7 +7,7 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib,subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='3.45','1 gennaio 2027'
+NUMERO,DATA='3.46','1 gennaio 2027'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
@@ -16,7 +16,7 @@ dice='Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perch�
 QUANTIP=f"{r('problemi.js').count(chr(10))-1+(len(json.load(open('../libro/problemi.json'))['righe']) if os.path.exists('../libro/problemi.json') else 0):,}".replace(',','.')
 js=''.join(r(f) for f in ['motore.js','lezioni.js','lezioni2.js','aperture.js','studio.js','studio2.js','problemi.js','storie.js','gente.js','origini.js','varianti.js'])
 parti=['racconto.js','base.js','stockfish.js','voce.js','pezzi.js','scena.js','tavola.js','suoni.js','mano.js','orologio.js','gioca.js','analisi.js','impara.js','allenati.js','repertorio.js','casa65.js','grafite.js','aspetto.js','avvio.js']
-solofuori=['fuori.js','rete.js','amico.js','banco.js','trova.js','punti.js','coda.js','chat.js','vocali.js','giustizia.js','avvisi.js','ritratto.js','scheda.js','profilo.js','benvenuto.js','account.js','conta.js','traguardi.js','annuncio.js']
+solofuori=['fuori.js','nativa.js','rete.js','amico.js','banco.js','trova.js','punti.js','coda.js','chat.js','vocali.js','giustizia.js','avvisi.js','ritratto.js','scheda.js','profilo.js','benvenuto.js','account.js','conta.js','traguardi.js','annuncio.js']
 app=lambda fuori:''.join(r(f) for f in(parti[:-1]+solofuori+parti[-1:] if fuori else parti)).replace('%QUANTIP%',QUANTIP)
 # i file finiscono tutti in un solo script: due funzioni con lo stesso nome si cancellano in silenzio, e vince l'ultima. Dentro un blocco severo, invece, node se ne accorge
 def nomidoppi(t):
@@ -49,7 +49,7 @@ pagina=lambda fuori:f'''<!DOCTYPE html>
 <style>
 {css(fuori)}</style></head><body>
 {taglia(r('corpo.html'),fuori)}<script>
-const FUORI={'true' if fuori else 'false'};
+const FUORI={'true' if fuori else 'false'},SITO='{CASA}',NATIVA=FUORI&&!!(self.Capacitor&&self.Capacitor.isNativePlatform&&self.Capacitor.isNativePlatform());
 {js}{{
 {app(fuori)}}}
 </script></body></html>

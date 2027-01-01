@@ -5,3 +5,9 @@ __pycache__/
 node_modules/
 sorgenti/disegni/mesh/
 sorgenti/disegni/f/
+sorgenti/telefono/www/
+sorgenti/telefono/android/
+sorgenti/telefono/ios/
+sorgenti/telefono/build/
+sorgenti/telefono/foto/
+*.apk

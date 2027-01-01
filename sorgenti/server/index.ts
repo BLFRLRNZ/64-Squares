@@ -329,7 +329,7 @@ const FERMI: P = { scrivi: 'chat', vocale: 'chat', sfida: 'online', entra: 'onli
 const GRANDI: P = { zaino: ZAINO, vocale: VOCE, prove: VOCE, reperto: VOCE }
 
 Deno.serve(async (req) => {
-  const o = req.headers.get('origin') || '', buona = o === 'https://blfrlrnz.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)
+  const o = req.headers.get('origin') || '', buona = /^(https:\/\/blfrlrnz\.github\.io|https:\/\/localhost|capacitor:\/\/localhost|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/.test(o) // il sito, l'app per Android, quella per iPhone, e le prove
   const teste = { 'Access-Control-Allow-Origin': buona ? o : 'https://blfrlrnz.github.io', Vary: 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' }
   const dice = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: teste })
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...teste, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'content-type, apikey, authorization', 'Access-Control-Max-Age': '86400' } })

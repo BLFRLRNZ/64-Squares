@@ -8,7 +8,8 @@ const Magazzino={db:null,apri(){return this.db||(this.db=new Promise((ok,no)=>{c
   async fai(modo,f){const d=await this.apri();return new Promise((ok,no)=>{const t=d.transaction('file',modo),r=f(t.objectStore('file'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})},
   leggi(k){return this.fai('readonly',s=>s.get(k)).catch(()=>null)},metti(k,v){return this.fai('readwrite',s=>s.put(v,k))},chiavi(){return this.fai('readonly',s=>s.getAllKeys()).catch(()=>[])}};
 const filesSF=q=>[q+'.js',...Array.from({length:SFV[q].pezzi},(_,i)=>`${q}-${String(i).padStart(2,'0')}.wasm`)],chiaveSF=f=>'19.0.2/'+f;
-async function prendiSF(q){const L=filesSF(q),gia=new Set(await Magazzino.chiavi()),manca=L.filter(f=>!gia.has(chiaveSF(f))),out=[];let fatto=SFV[q].peso*(1-manca.filter(f=>/wasm$/.test(f)).length/SFV[q].pezzi);
+// nell'app vera i file sono già dentro il pacchetto: si leggono da lì, senza farne un'altra copia
+async function prendiSF(q){if(NATIVA)return Promise.all(filesSF(q).map(async f=>{const r=await fetch('sf/'+f);if(!r.ok)throw Error('file '+r.status);return r.arrayBuffer()}));const L=filesSF(q),gia=new Set(await Magazzino.chiavi()),manca=L.filter(f=>!gia.has(chiaveSF(f))),out=[];let fatto=SFV[q].peso*(1-manca.filter(f=>/wasm$/.test(f)).length/SFV[q].pezzi);
   if(manca.length){SF.stato='scarico';SF.perc=fatto/SFV[q].peso;avvisaSF()}
   for(const f of L){let b=gia.has(chiaveSF(f))?await Magazzino.leggi(chiaveSF(f)):null;
     if(!b){const c=SF.via=new AbortController(),r=await fetch('sf/'+f,{signal:c.signal});if(!r.ok)throw Error('file '+r.status);const parti=[];if(r.body&&r.body.getReader){const l=r.body.getReader();for(;;){const{done,value}=await l.read();if(done)break;parti.push(value);if(/wasm$/.test(f)){fatto+=value.length;SF.perc=Math.min(1,fatto/SFV[q].peso);avvisaSF()}}}else parti.push(await r.arrayBuffer());
@@ -22,7 +23,7 @@ const provaSF=v=>{try{if(v===undefined)return+localStorage.getItem('scacchi-sf')
 addEventListener('pagehide',()=>{if(SF.stato==='avvio'&&SF.conta){SF.conta=false;provaSF(Math.max(0,provaSF()-1))}});
 const ricordaNo=v=>{try{if(v===undefined)return!!localStorage.getItem('scacchi-sfno');v?localStorage.setItem('scacchi-sfno',1):localStorage.removeItem('scacchi-sfno')}catch(e){}return false};
 // alla prima apertura si scarica da solo; con la rete mobile, quando il browser lo dice, prima chiede
-async function iniziaSF(){const q=provaSF()>1?'leggero':'completo',k=new Set(await Magazzino.chiavi().catch(()=>[])),manca=filesSF(q).some(f=>!k.has(chiaveSF(f))),c=navigator.connection;
+async function iniziaSF(){const q=provaSF()>1?'leggero':'completo';if(NATIVA)return avviaSF(q);const k=new Set(await Magazzino.chiavi().catch(()=>[])),manca=filesSF(q).some(f=>!k.has(chiaveSF(f))),c=navigator.connection;
   if(manca&&ricordaNo()){SF.stato='fermo';return avvisaSF()}if(manca&&q==='completo'&&c&&(c.saveData||c.type==='cellular')){SF.stato='chiede';return avvisaSF()}avviaSF(q)}
 async function avviaSF(q){if(SF.stato&&!/fermo|errore/.test(SF.stato))return;
   // se due volte di fila la pagina è morta mentre partiva la versione completa, il telefono non la regge: si passa alla leggera
@@ -50,7 +51,7 @@ function collegaSF(w,q){let coda=[],ora=null,guardia=0;SF.W=w;SF.quale=q;SF.stat
 // per chi aspetta: se è già sul dispositivo bastano pochi secondi, se si sta scaricando non si aspetta
 const attendiSF=()=>finche(()=>!/controllo|avvio/.test(SF.stato),12000);
 const senzaRete=()=>/fetch|network|load failed|rete/i.test(SF.err);
-function testoSF(corto){const q=SFV.completo,mb=Math.round(q.peso/1e6);if(corto)return SF.stato==='chiede'?`Sembra che tu sia in rete mobile: scarico Stockfish, ${mb} MB?`:`Scarico Stockfish, ${Math.round(SF.perc*mb)} MB su ${mb}. Succede una volta sola.`;return SF.stato==='scarico'?`Scarico Stockfish completo: ${Math.round(SF.perc*mb)} MB su ${mb}. Succede solo questa volta, poi resta su questo dispositivo.`:SF.stato==='pronto'?(SF.quale==='completo'?'Stockfish 19 completo è pronto'+(SF.nonResta?', ma qui non c’è spazio per conservarlo: alla prossima apertura si scarica di nuovo.':' e salvato su questo dispositivo.'):'Questo dispositivo non regge la versione completa: sto usando Stockfish 19 leggero.')
+function testoSF(corto){const q=SFV.completo,mb=Math.round(q.peso/1e6);if(corto)return SF.stato==='chiede'?`Sembra che tu sia in rete mobile: scarico Stockfish, ${mb} MB?`:`Scarico Stockfish, ${Math.round(SF.perc*mb)} MB su ${mb}. Succede una volta sola.`;return SF.stato==='scarico'?`Scarico Stockfish completo: ${Math.round(SF.perc*mb)} MB su ${mb}. Succede solo questa volta, poi resta su questo dispositivo.`:SF.stato==='pronto'?(SF.quale==='completo'?'Stockfish 19 completo è pronto'+(NATIVA?', e sta già nell’app.':SF.nonResta?', ma qui non c’è spazio per conservarlo: alla prossima apertura si scarica di nuovo.':' e salvato su questo dispositivo.'):'Questo dispositivo non regge la versione completa: sto usando Stockfish 19 leggero.')
   :SF.stato==='chiede'?`Stockfish completo pesa ${mb} MB e sembra che tu sia in rete mobile. Lo scarico adesso? Succede una volta sola.`:SF.stato==='fermo'?'Stockfish non è ancora scaricato: per ora uso il motore di riserva.':SF.stato==='errore'?(senzaRete()?'Per scaricare Stockfish serve la rete: intanto uso il motore di riserva.':'Stockfish non è partito ('+SF.err+'): uso il motore di riserva.'):'Preparo Stockfish…'}
 let sfDetto={};
 // in cima alla pagina, finché c'è qualcosa che si scarica: prima Stockfish, poi le voci del maestro. Dopo qualche secondo l'avviso diventa un filo

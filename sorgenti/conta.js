@@ -4,7 +4,7 @@
 // Per sapere quante persone sono, senza riconoscerle, il telefono ricorda solo per sé l'ultimo giorno in cui ha fatto ogni cosa; la prima volta di oggi dice da quanti giorni mancava: 0 vuol dire mai prima, 31 più di un mese.
 // Chi non vuole essere contato lo spegne dalle Impostazioni, in Privacy e dati (Io.conta). Le prove automatiche non contano. Una cosa nuova da contare va aggiunta anche all'elenco in conti.ts
 // Nell'archivio «uso»: q quello che c'è da mandare, l il pacco in viaggio, v l'ultimo giorno di ogni cosa, u l'ultima partita già contata, dal il primo giorno
-const contaQui=()=>Io.conta!==false&&!navigator.webdriver&&location.hostname.endsWith('github.io'),leggiU=()=>Object.assign({q:{},l:null,v:{},u:{},dal:0},cassetto('uso'));
+const contaQui=()=>Io.conta!==false&&!navigator.webdriver&&(NATIVA?!APP_.prova:location.hostname.endsWith('github.io')),leggiU=()=>Object.assign({q:{},l:null,v:{},u:{},dal:0},cassetto('uso'));
 // che la famiglia, cosa quale; con id si conta una volta sola di fila per la stessa partita. Ogni cosa conta anche nel totale della sua famiglia, «*»
 uso=(che,cosa='*',n=1,id)=>{if(!contaQui())return;const U=leggiU(),g=oggi(),G=new Date(g*864e5).toISOString().slice(0,10);if(id!=null){if(U.u[che]===id)return;U.u[che]=id}
   for(const k of cosa==='*'?['*']:['*',String(cosa)]){const c=che+'|'+k,r=U.q[G+'|'+c]||(U.q[G+'|'+c]=[0,null]),p=U.v[c];r[0]+=n;if(p!==g){r[1]=p==null?0:Math.max(1,Math.min(31,g-p));U.v[c]=g}}cassetto('uso',U)};

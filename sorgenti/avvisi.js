@@ -12,7 +12,7 @@ async function accendiAvvisi(si){if(occupatoA)return;guaioA='';
   // il permesso va chiesto subito, dentro il tocco: dopo un'attesa Safari non lo mostra più
   const chiede_=Notification.requestPermission();occupatoA=true;tutto();try{const p=await chiede_;if(p!=='granted')throw{no:'permesso'};if(!Io.nome)throw{no:'nome'};await iscriviR();await abbonaA();presenteR(true)}
   catch(e){guaioA=e&&e.no==='permesso'?Notification.permission==='denied'?`Le notifiche sono bloccate: riaccendile dalle impostazioni del ${mela?'telefono, in Notifiche, 64 Squares':'browser, per questo sito'}.`:'':e&&e.no||e instanceof TypeError||/arbitro/.test(e&&e.message)?guaioR(e):'Non riesco ad accendere le notifiche su questo dispositivo.'}occupatoA=false;filoR();tutto()}
-const rigaA=()=>rigaV(!!Io.avvisi,accendiAvvisi,'Notifiche','Quando ti sfidano, ti scrivono, ti chiedono l’amicizia o tocca a te, anche con l’app chiusa',occupatoA),avvisoA=()=>guaioA?el('p','guaio',guaioA):null;
+const rigaA=()=>NATIVA?null:rigaV(!!Io.avvisi,accendiAvvisi,'Notifiche','Quando ti sfidano, ti scrivono, ti chiedono l’amicizia o tocca a te, anche con l’app chiusa',occupatoA),avvisoA=()=>NATIVA?el('p','nota_','Nell’app le notifiche non ci sono ancora: le sfide e i messaggi li trovi aprendola.'):guaioA?el('p','guaio',guaioA):null;
 // l'iscrizione ogni tanto scade, o il permesso viene tolto: all'avvio si controlla
 async function controllaA(){segnaSw();if(!Io.avvisi||!Io.campana||!avvisiCi())return;if(Notification.permission!=='granted'){Io.avvisi=false;return salvaIo()}try{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(!s||s.endpoint!==Io.avvisiD||Date.now()-(Io.avvisiQ||0)>3*864e5)await abbonaA()}catch(e){}}
 // una notifica toccata: apre la partita o la chat

@@ -1,0 +1,129 @@
+# 64 Squares come app per Android e iPhone. I progetti nascono ogni volta dal modello di Capacitor: tutto quello che è nostro sta in sorgenti/telefono, e LEGGIMI.md lo spiega.
+# Parte quando cambia quella cartella, oppure a mano da Actions. Le foto e l'app si trovano fra gli Artifacts dell'esecuzione.
+# Con [consegna] nel messaggio del commit (o a mano) l'app di prova per Android va anche fra i rilasci, dove la si può scaricare dal telefono.
+name: App per Android e iPhone
+
+on:
+  push:
+    branches: [main, telefono]
+    paths: ['sorgenti/telefono/**', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: app
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Capacitor
+        working-directory: sorgenti/telefono
+        run: npm ci --no-audit --no-fund
+      - name: L'app di prova
+        working-directory: sorgenti/telefono
+        run: |
+          node prepara.mjs --prova
+          npx cap add android
+          node adatta.mjs
+          cd android && ./gradlew --no-daemon -q assembleProva
+          cp app/build/outputs/apk/prova/*.apk ../64-squares-prova.apk && ls -la ../64-squares-prova.apk
+      - name: Quella che gira da sola, per le foto
+        working-directory: sorgenti/telefono
+        run: |
+          node prepara.mjs --prova --giro
+          npx cap copy android
+          cd android && ./gradlew --no-daemon -q assembleDebug
+          cp app/build/outputs/apk/debug/*.apk ../giro.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-android-prova
+          path: sorgenti/telefono/64-squares-prova.apk
+          compression-level: 0
+      - name: Il telefono simulato va più svelto con KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Foto e prove
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
+          script: bash sorgenti/telefono/foto-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-android
+          path: sorgenti/telefono/foto
+          if-no-files-found: ignore
+
+  iphone:
+    name: iPhone
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Xcode 26 o più recente
+        run: |
+          XC=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+      - name: Capacitor
+        working-directory: sorgenti/telefono
+        run: npm ci --no-audit --no-fund
+      - name: L'app che gira da sola, per il simulatore
+        working-directory: sorgenti/telefono
+        run: |
+          set -o pipefail
+          node prepara.mjs --prova --giro
+          npx cap add ios
+          node adatta.mjs
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -30
+      - name: Foto e prove
+        continue-on-error: true
+        working-directory: sorgenti/telefono
+        run: bash foto-iphone.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-iphone
+          path: sorgenti/telefono/foto
+          if-no-files-found: ignore
+
+  consegna:
+    name: Consegna
+    needs: android
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[consegna]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: sorgenti/telefono }
+      - uses: actions/download-artifact@v4
+        with: { name: app-android-prova }
+      - name: Fra i rilasci, al posto di quella di prima
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view prova >/dev/null 2>&1 || gh release create prova --prerelease --title "App di prova per Android" --notes-file sorgenti/telefono/prova.md --target "$GITHUB_SHA"
+          gh release edit prova --prerelease --notes-file sorgenti/telefono/prova.md
+          gh release upload prova 64-squares-prova.apk --clobber

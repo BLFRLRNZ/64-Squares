@@ -1,6 +1,6 @@
 // La voce del maestro, dalla parte della pagina: scaricarla, tenerla, farla parlare. Il lavoro pesante lo fa lavoro.js, in tre lavoratori.
 // Non dipende da Scacchi né da Claude: in un'altra pagina basta la cartella «voce» e, in indice.json, gli indirizzi dei pezzi.
-//   const v = VoceMaestro({ base: 'voce/', cambia() { … } });
+//   const v = VoceMaestro({ base: 'voce/', cambia() { … } });   (con «lontano» i pezzi, che pesano, si prendono da un altro indirizzo)
 //   await v.controlla(); v.scarica(); const f = v.prepara('Buongiorno.', 'sam'); await v.suona(f);
 'use strict';
 self.VoceMaestro = function (op = {}) {
@@ -20,7 +20,7 @@ self.VoceMaestro = function (op = {}) {
   let db = null;
   const apriDb = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open('scacchi-voce', 1); r.onupgradeneeded = () => r.result.createObjectStore('pezzi'); r.onsuccess = () => { r.result.onclose = () => { db = null; }; ok(r.result); }; r.onerror = () => { db = null; no(r.error); }; }));
   const archivio = async (modo, f) => { const d = await apriDb(); return new Promise((ok, no) => { const t = d.transaction('pezzi', modo), r = f(t.objectStore('pezzi')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); };
-  const pezzi = () => ['suoni', 'audio'].flatMap(n => I[n].pezzi.map((p, k) => ({ ...p, k: n + '-' + String(k).padStart(2, '0'), u: new URL(p.u, base).href })));
+  const pezzi = () => ['suoni', 'audio'].flatMap(n => I[n].pezzi.map((p, k) => ({ ...p, k: n + '-' + String(k).padStart(2, '0'), u: new URL(p.u, op.lontano || base).href })));
   async function mancano() { const c = new Set(await archivio('readonly', s => s.getAllKeys())); return pezzi().filter(p => !c.has(I.tag + p.k)); }
   const conta = m => { const t = pezzi().reduce((a, p) => a + p.testo, 0); V.byte = V.peso * (V.perc = 1 - m.reduce((a, p) => a + p.testo, 0) / t); };
 

@@ -33,7 +33,7 @@ setTimeout(()=>{if(S.aspetto.sfondo==='mare'&&S.aspetto.mare==='auto')for(const 
 // misure che lo stile da solo non sa: quanto è larga la scacchiera, e dove il cielo incontra il mare o un colore l'altro
 let misTok=0;const largo=()=>innerWidth>=860||innerWidth>=640&&innerWidth>innerHeight;
 // posizione nella pagina, anche quando la pagina è rimpicciolita nell'anteprima
-const bordi=()=>{const s=getComputedStyle(document.body),n=k=>parseFloat(s.getPropertyValue(k))||0;return n('--tetto')+Math.max(0,n('--safe')-23)};
+const bordi=()=>{const s=getComputedStyle(document.body),n=k=>parseFloat(s.getPropertyValue(k))||0;return n('--tetto')+Math.max(0,n('--safe')-(document.documentElement.dataset.app==='android'?4:23))};
 const cima=e=>{let y=0;for(;e&&e!==$('app');e=e.offsetParent)y+=e.offsetTop;return y};
 // la scacchiera è larga quanto lo schermo. Quanto spazio serve a tutto il resto: per stare comodi, e al minimo. Se lo schermo è basso si stringono
 // la testata, i tasti e la barra in fondo (la classe «basso»); solo se non basta neanche così si stringe anche la scacchiera

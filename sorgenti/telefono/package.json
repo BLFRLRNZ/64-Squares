@@ -1,0 +1,17 @@
+{
+  "name": "64-squares-telefono",
+  "private": true,
+  "version": "1.0.0",
+  "description": "64 Squares come app per Android e iPhone: lo stesso sito dentro Capacitor",
+  "type": "module",
+  "scripts": { "prepara": "node prepara.mjs" },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/share": "9.0.3"
+  },
+  "devDependencies": { "@capacitor/cli": "9.2.1" }
+}

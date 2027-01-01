@@ -22,6 +22,8 @@ html{background:var(--fondo);-webkit-text-size-adjust:100%;overscroll-behavior:n
 /* --base è quanto stanno staccati dal fondo la barra e i tasti: appena sopra la lineetta dell'iPhone, non sopra tutta la fascia che le è riservata */
 body{--sotto:var(--safe);--safe:env(safe-area-inset-bottom,0px);--base:max(10px,calc(var(--safe) - 13px));--tetto:env(safe-area-inset-top,0px);color:var(--k);font:var(--g-nor) var(--fz)/1.42 var(--ui);font-variant-numeric:lining-nums;overflow:hidden;position:relative;height:100%;-webkit-font-smoothing:antialiased}
 #schermo,:is(#pagina,#imposta),#quadro,#nav,dialog,#aspetto,.foglio,.ptesta,.invito,#testa,#maestro,#dialogo,#barra,#sfbarra{color:var(--k)}
+/* nell'app per Android la fascia in basso è la barra del telefono, coi suoi tasti: lì sopra non ci si appoggia */
+[data-app=android] body{--base:max(10px,calc(var(--safe) + 6px))}
 button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent;font-stretch:inherit}
 /* il contorno di dove si è serve a chi usa la tastiera (data-tasti, in avvio.js): Safari altrimenti lo mette da solo sul primo tasto di ogni finestra che si apre */
 :focus-visible{outline:0}:is([data-tasti] *,input,textarea):focus-visible{outline:3px solid var(--a);outline-offset:2px}

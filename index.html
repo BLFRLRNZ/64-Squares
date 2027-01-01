@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 64 Squares 3.45, 1 gennaio 2027. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 3.46, 1 gennaio 2027. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-panno="verde" data-pezzi="incisi" data-tinta="rosso" data-caratteri="classici" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
@@ -36,6 +36,8 @@ html{background:var(--fondo);-webkit-text-size-adjust:100%;overscroll-behavior:n
 /* --base è quanto stanno staccati dal fondo la barra e i tasti: appena sopra la lineetta dell'iPhone, non sopra tutta la fascia che le è riservata */
 body{--sotto:var(--safe);--safe:env(safe-area-inset-bottom,0px);--base:max(10px,calc(var(--safe) - 13px));--tetto:env(safe-area-inset-top,0px);color:var(--k);font:var(--g-nor) var(--fz)/1.42 var(--ui);font-variant-numeric:lining-nums;overflow:hidden;position:relative;height:100%;-webkit-font-smoothing:antialiased}
 #schermo,:is(#pagina,#imposta),#quadro,#nav,dialog,#aspetto,.foglio,.ptesta,.invito,#testa,#maestro,#dialogo,#barra,#sfbarra{color:var(--k)}
+/* nell'app per Android la fascia in basso è la barra del telefono, coi suoi tasti: lì sopra non ci si appoggia */
+[data-app=android] body{--base:max(10px,calc(var(--safe) + 6px))}
 button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent;font-stretch:inherit}
 /* il contorno di dove si è serve a chi usa la tastiera (data-tasti, in avvio.js): Safari altrimenti lo mette da solo sul primo tasto di ogni finestra che si apre */
 :focus-visible{outline:0}:is([data-tasti] *,input,textarea):focus-visible{outline:3px solid var(--a);outline-offset:2px}
@@ -614,7 +616,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez" data-g="app"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez" data-g="app"><h2>Sulla schermata Home</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma" data-g=""><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.45, 1 gennaio 2027</small></p></div>
+<div class="firma" data-g=""><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.46, 1 gennaio 2027</small></p></div>
 </div>
 </section>
 </main>
@@ -651,7 +653,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <input id="filefoto" type="file" accept="image/*" hidden>
 <script src="voce/voce.js"></script>
 <script>
-const FUORI=true;
+const FUORI=true,SITO='https://blfrlrnz.github.io/64-Squares/',NATIVA=FUORI&&!!(self.Capacitor&&self.Capacitor.isNativePlatform&&self.Capacitor.isNativePlatform());
 // Il motore: regole, ricerca e fatti. La pagina ne tiene uno per le regole, il worker uno per pensare.
 function Motore(){
 const INF=32000,MATTO=31000,MAXP=96,VAL=[0,100,320,330,500,950,20000,0];
@@ -5419,7 +5421,8 @@ const Magazzino={db:null,apri(){return this.db||(this.db=new Promise((ok,no)=>{c
   async fai(modo,f){const d=await this.apri();return new Promise((ok,no)=>{const t=d.transaction('file',modo),r=f(t.objectStore('file'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})},
   leggi(k){return this.fai('readonly',s=>s.get(k)).catch(()=>null)},metti(k,v){return this.fai('readwrite',s=>s.put(v,k))},chiavi(){return this.fai('readonly',s=>s.getAllKeys()).catch(()=>[])}};
 const filesSF=q=>[q+'.js',...Array.from({length:SFV[q].pezzi},(_,i)=>`${q}-${String(i).padStart(2,'0')}.wasm`)],chiaveSF=f=>'19.0.2/'+f;
-async function prendiSF(q){const L=filesSF(q),gia=new Set(await Magazzino.chiavi()),manca=L.filter(f=>!gia.has(chiaveSF(f))),out=[];let fatto=SFV[q].peso*(1-manca.filter(f=>/wasm$/.test(f)).length/SFV[q].pezzi);
+// nell'app vera i file sono già dentro il pacchetto: si leggono da lì, senza farne un'altra copia
+async function prendiSF(q){if(NATIVA)return Promise.all(filesSF(q).map(async f=>{const r=await fetch('sf/'+f);if(!r.ok)throw Error('file '+r.status);return r.arrayBuffer()}));const L=filesSF(q),gia=new Set(await Magazzino.chiavi()),manca=L.filter(f=>!gia.has(chiaveSF(f))),out=[];let fatto=SFV[q].peso*(1-manca.filter(f=>/wasm$/.test(f)).length/SFV[q].pezzi);
   if(manca.length){SF.stato='scarico';SF.perc=fatto/SFV[q].peso;avvisaSF()}
   for(const f of L){let b=gia.has(chiaveSF(f))?await Magazzino.leggi(chiaveSF(f)):null;
     if(!b){const c=SF.via=new AbortController(),r=await fetch('sf/'+f,{signal:c.signal});if(!r.ok)throw Error('file '+r.status);const parti=[];if(r.body&&r.body.getReader){const l=r.body.getReader();for(;;){const{done,value}=await l.read();if(done)break;parti.push(value);if(/wasm$/.test(f)){fatto+=value.length;SF.perc=Math.min(1,fatto/SFV[q].peso);avvisaSF()}}}else parti.push(await r.arrayBuffer());
@@ -5433,7 +5436,7 @@ const provaSF=v=>{try{if(v===undefined)return+localStorage.getItem('scacchi-sf')
 addEventListener('pagehide',()=>{if(SF.stato==='avvio'&&SF.conta){SF.conta=false;provaSF(Math.max(0,provaSF()-1))}});
 const ricordaNo=v=>{try{if(v===undefined)return!!localStorage.getItem('scacchi-sfno');v?localStorage.setItem('scacchi-sfno',1):localStorage.removeItem('scacchi-sfno')}catch(e){}return false};
 // alla prima apertura si scarica da solo; con la rete mobile, quando il browser lo dice, prima chiede
-async function iniziaSF(){const q=provaSF()>1?'leggero':'completo',k=new Set(await Magazzino.chiavi().catch(()=>[])),manca=filesSF(q).some(f=>!k.has(chiaveSF(f))),c=navigator.connection;
+async function iniziaSF(){const q=provaSF()>1?'leggero':'completo';if(NATIVA)return avviaSF(q);const k=new Set(await Magazzino.chiavi().catch(()=>[])),manca=filesSF(q).some(f=>!k.has(chiaveSF(f))),c=navigator.connection;
   if(manca&&ricordaNo()){SF.stato='fermo';return avvisaSF()}if(manca&&q==='completo'&&c&&(c.saveData||c.type==='cellular')){SF.stato='chiede';return avvisaSF()}avviaSF(q)}
 async function avviaSF(q){if(SF.stato&&!/fermo|errore/.test(SF.stato))return;
   // se due volte di fila la pagina è morta mentre partiva la versione completa, il telefono non la regge: si passa alla leggera
@@ -5461,7 +5464,7 @@ function collegaSF(w,q){let coda=[],ora=null,guardia=0;SF.W=w;SF.quale=q;SF.stat
 // per chi aspetta: se è già sul dispositivo bastano pochi secondi, se si sta scaricando non si aspetta
 const attendiSF=()=>finche(()=>!/controllo|avvio/.test(SF.stato),12000);
 const senzaRete=()=>/fetch|network|load failed|rete/i.test(SF.err);
-function testoSF(corto){const q=SFV.completo,mb=Math.round(q.peso/1e6);if(corto)return SF.stato==='chiede'?`Sembra che tu sia in rete mobile: scarico Stockfish, ${mb} MB?`:`Scarico Stockfish, ${Math.round(SF.perc*mb)} MB su ${mb}. Succede una volta sola.`;return SF.stato==='scarico'?`Scarico Stockfish completo: ${Math.round(SF.perc*mb)} MB su ${mb}. Succede solo questa volta, poi resta su questo dispositivo.`:SF.stato==='pronto'?(SF.quale==='completo'?'Stockfish 19 completo è pronto'+(SF.nonResta?', ma qui non c’è spazio per conservarlo: alla prossima apertura si scarica di nuovo.':' e salvato su questo dispositivo.'):'Questo dispositivo non regge la versione completa: sto usando Stockfish 19 leggero.')
+function testoSF(corto){const q=SFV.completo,mb=Math.round(q.peso/1e6);if(corto)return SF.stato==='chiede'?`Sembra che tu sia in rete mobile: scarico Stockfish, ${mb} MB?`:`Scarico Stockfish, ${Math.round(SF.perc*mb)} MB su ${mb}. Succede una volta sola.`;return SF.stato==='scarico'?`Scarico Stockfish completo: ${Math.round(SF.perc*mb)} MB su ${mb}. Succede solo questa volta, poi resta su questo dispositivo.`:SF.stato==='pronto'?(SF.quale==='completo'?'Stockfish 19 completo è pronto'+(NATIVA?', e sta già nell’app.':SF.nonResta?', ma qui non c’è spazio per conservarlo: alla prossima apertura si scarica di nuovo.':' e salvato su questo dispositivo.'):'Questo dispositivo non regge la versione completa: sto usando Stockfish 19 leggero.')
   :SF.stato==='chiede'?`Stockfish completo pesa ${mb} MB e sembra che tu sia in rete mobile. Lo scarico adesso? Succede una volta sola.`:SF.stato==='fermo'?'Stockfish non è ancora scaricato: per ora uso il motore di riserva.':SF.stato==='errore'?(senzaRete()?'Per scaricare Stockfish serve la rete: intanto uso il motore di riserva.':'Stockfish non è partito ('+SF.err+'): uso il motore di riserva.'):'Preparo Stockfish…'}
 let sfDetto={};
 // in cima alla pagina, finché c'è qualcosa che si scarica: prima Stockfish, poi le voci del maestro. Dopo qualche secondo l'avviso diventa un filo
@@ -5480,7 +5483,7 @@ function parlato(t){const q=(a,b)=>LETT[a]+' '+NUM[b],fin=(pr,s)=>(pr?', promuov
   .replace(/\b(pedone|colonna) ([bcdfgh])\b/g,(_,x,a)=>x+' '+LETT[a]).replace(/(\d)\.(\d)(?= pedon)/g,'$1,$2').replace(/[★✓✕→]/g,'').replace(/\s+/g,' ').trim()}
 // ---------- le voci che si scaricano: parlano su questo dispositivo, senza Claude e senza rete. Il lavoro lo fa la cartella voce/, che non dipende da questa pagina
 const CARTE={sam:['Sam','wk','Voce maschile, calma'],maya:['Maya','wq','Voce femminile, calma'],omar:['Omar','bk','Voce maschile, profonda e lenta'],aliya:['Aliya','bq','Voce femminile, più lenta']},SALUTO='Ciao, sono il tuo maestro di scacchi. Prendiamoci il tempo che serve: guardiamo la posizione con calma, una mossa alla volta.';
-const Vm=self.VoceMaestro?VoceMaestro({base:'voce/',cambia:()=>voceCambiata(),interrotta(){if(Reg.on&&Reg.modo==='lib'&&!Reg.ferma)regiaPausa();else zittaVoce()}}):null;let preparo=false,primaV='',usavo=false,provaV='',lettoreV=null,misurata=false;
+const Vm=self.VoceMaestro?VoceMaestro({base:'voce/',lontano:NATIVA?SITO+'voce/':'',cambia:()=>voceCambiata(),interrotta(){if(Reg.on&&Reg.modo==='lib'&&!Reg.ferma)regiaPausa();else zittaVoce()}}):null;let preparo=false,primaV='',usavo=false,provaV='',lettoreV=null,misurata=false;
 // chiLib è la voce scelta fra quelle scaricabili, usaLib dice se qui è pronta a parlare. «Calmo» è il passo naturale di queste voci
 const chiLib=()=>{const k=String(S.timbro||'');return k.startsWith('lib:')&&CARTE[k.slice(4)]?k.slice(4):''},usaLib=()=>!!Vm&&!!chiLib()&&Vm.sa(),ritmoLib=()=>Math.max(.7,Math.min(1.8,S.ritmo/.9*(Reg.on?Reg.vel:1))),nomeLib=()=>(CARTE[chiLib()]||['La voce'])[0];
 function staPreparando(s){preparo=s;document.documentElement.classList.toggle('prepara',s)}
@@ -5629,7 +5632,7 @@ setTimeout(()=>{if(S.aspetto.sfondo==='mare'&&S.aspetto.mare==='auto')for(const 
 // misure che lo stile da solo non sa: quanto è larga la scacchiera, e dove il cielo incontra il mare o un colore l'altro
 let misTok=0;const largo=()=>innerWidth>=860||innerWidth>=640&&innerWidth>innerHeight;
 // posizione nella pagina, anche quando la pagina è rimpicciolita nell'anteprima
-const bordi=()=>{const s=getComputedStyle(document.body),n=k=>parseFloat(s.getPropertyValue(k))||0;return n('--tetto')+Math.max(0,n('--safe')-23)};
+const bordi=()=>{const s=getComputedStyle(document.body),n=k=>parseFloat(s.getPropertyValue(k))||0;return n('--tetto')+Math.max(0,n('--safe')-(document.documentElement.dataset.app==='android'?4:23))};
 const cima=e=>{let y=0;for(;e&&e!==$('app');e=e.offsetParent)y+=e.offsetTop;return y};
 // la scacchiera è larga quanto lo schermo. Quanto spazio serve a tutto il resto: per stare comodi, e al minimo. Se lo schermo è basso si stringono
 // la testata, i tasti e la barra in fondo (la classe «basso»); solo se non basta neanche così si stringe anche la scacchiera
@@ -6761,13 +6764,44 @@ function chiudiAspetto(){if($('aspetto').hidden)return;$('aspetto').hidden=$('fu
 $('aspok').onclick=$('fuori').onclick=chiudiAspetto;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aspetto').hidden){e.preventDefault();chiudiAspetto()}});
 // ---------- solo nella versione per GitHub: installarla come un'app, aprirla senza rete, tenerla aggiornata
-let invitoApp=null;const installata=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,mela=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
+let invitoApp=null;const installata=()=>NATIVA||matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,mela=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invitoApp=e;if(ctx==='imposta')disegnaFuori()});addEventListener('appinstalled',()=>{invitoApp=null;if(ctx==='imposta')disegnaFuori()});
 function disegnaFuori(){const si=installata(),poi=' Si apre a tutto schermo e funziona anche senza rete.';$('installa').hidden=si||!invitoApp;
-  $('dove').textContent=si?`È installata su questo ${mioTel()}: si apre anche senza rete, e le tue partite restano qui.`:invitoApp?'Mettila fra le altre app.'+poi:mela?'Per averla fra le altre app tocca Condividi, poi «Aggiungi alla schermata Home».'+poi:'Per averla fra le altre app apri il menu del browser e scegli «Installa» o «Aggiungi a schermata Home».'+poi}
+  if(NATIVA)$('dove').previousElementSibling.textContent='L’app';$('dove').textContent=NATIVA?`È l’app per questo ${mioTel()}${APP_.prova?', in prova':''}: si apre anche senza rete, Stockfish è già dentro, e le tue partite restano qui.`:si?`È installata su questo ${mioTel()}: si apre anche senza rete, e le tue partite restano qui.`:invitoApp?'Mettila fra le altre app.'+poi:mela?'Per averla fra le altre app tocca Condividi, poi «Aggiungi alla schermata Home».'+poi:'Per averla fra le altre app apri il menu del browser e scegli «Installa» o «Aggiungi a schermata Home».'+poi}
 $('installa').onclick=async()=>{const e=invitoApp;if(!e)return;e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')invitoApp=null;disegnaFuori()};
 // sw.js tiene su questo dispositivo la pagina, i disegni e i caratteri. Stockfish e le voci li conserva la pagina, in un posto loro
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{if(!r)return;const passa=()=>{if(r.waiting)r.waiting.postMessage('subentra')};setTimeout(passa,6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)passa()})}).catch(()=>{});
+if(!NATIVA&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{if(!r)return;const passa=()=>{if(r.waiting)r.waiting.postMessage('subentra')};setTimeout(passa,6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)passa()})}).catch(()=>{});
+
+// ---------- solo dentro l'app vera (sorgenti/telefono): quello che lì fa il telefono, e nel browser il browser. Nel browser questo file non fa niente
+// Il ponte col telefono lo mette Capacitor prima di tutto il resto: NATIVA, in cima alla pagina (monta.py), dice se c'è. SITO è l'indirizzo vero: i link da mandare e le voci stanno là
+const ponte=(p,f,x={})=>self.Capacitor.nativePromise(p,f,x),ascoltaN=(p,e,f)=>self.Capacitor.nativeCallback(p,'addListener',{eventName:e},f),APP_=self.APP64||{};
+if(NATIVA)document.documentElement.dataset.app=self.Capacitor.getPlatform();
+// Android non ha il foglio per condividere nelle sue pagine: lo apre l'app
+if(NATIVA&&!navigator.share)Object.defineProperty(navigator,'share',{configurable:true,value:x=>ponte('Share','share',{title:x.title,text:x.text,url:x.url,dialogTitle:x.title}).catch(e=>{throw Object.assign(Error(String(e&&e.message||e)),{name:/cancel/i.test(e&&e.message)?'AbortError':'Error'})})});
+// l'ora e la batteria, in cima: chiare sugli sfondi scuri, e durante l'apertura, che comincia dal nero
+let barraN='';function barreN(){const s=document.documentElement.classList.contains('apre')||scuroSu()?'DARK':'LIGHT';if(s===barraN)return;barraN=s;ponte('SystemBars','setStyle',{style:s}).catch(()=>{})}
+
+// ---------- il tasto indietro di Android: chiude quello che è aperto, poi torna alla pagina di prima, e dalla scacchiera mette via l'app
+const viaN=()=>ponte('App','minimizeApp').catch(()=>{});
+function indietroN(){const q=s=>[...document.querySelectorAll(s)].filter(e=>!e.disabled&&e.getClientRects().length),D=q('dialog[open]');if($('apre'))return;const an=q('#annuncio button');if(an.length)return an[an.length-1].click();
+  if(D.length)return D[D.length-1].close();if(!$('aspetto').hidden)return chiudiAspetto();if(Chat.con)return chiudiChat();
+  if(Benv.passo){const b=q('#benvenuto .piede_ button').find(b=>/^(Indietro|Annulla|Più tardi)$/.test(b.textContent));if(b)return b.click();return Benv.passo==='voce'&&!Benv.entrato?passoB('ciao'):Benv.passo==='profilo'&&primaVolta()?passoB(Vm&&Vm.stato!=='senza'?'voce':'ciao'):viaN()}
+  if(sospesa)return annullaS();const su=q('[aria-label=Indietro],#impsu');if(su.length)return su[su.length-1].click();if(ctx!=='gioca')return vaiA('gioca');viaN()}
+
+// ---------- la copia di riserva. Quando manca spazio il telefono può svuotare l'archivio delle pagine: partite, profilo e progressi stanno anche in un file dell'app, e tornano da lì
+// I file sono due, scritti a turno: se uno resta a metà c'è l'altro. Entrano nel backup del telefono, così chi lo cambia ritrova tutto. La chat ha un file suo, che nel backup non va: deve restare solo qui
+const MIEI_N=/^(scacchi|64squares-)/,NO_N=/^scacchi-(sf|sfno|voce-.*)$/,CASSE=['copia-a.json','copia-b.json'],salvaFN=(path,x,directory='LIBRARY')=>ponte('Filesystem','writeFile',{path,directory,data:JSON.stringify(x),encoding:'utf8'}),leggiFN=async(path,directory='LIBRARY')=>{try{const r=await ponte('Filesystem','readFile',{path,directory,encoding:'utf8'});return JSON.parse(r.data)}catch(e){return null}};
+let turnoN=0,firmaN='',firmaM='',occupatoN=false;
+async function copiaN(){if(occupatoN)return;const l={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MIEI_N.test(k)&&!NO_N.test(k))l[k]=localStorage.getItem(k)}if(!l.scacchi)return;occupatoN=true;
+  try{const f=impronta(JSON.stringify(l));if(f!==firmaN){await salvaFN(CASSE[turnoN%2],{v:1,q:Date.now(),l});turnoN++;firmaN=f}
+    const M_=(await conM(s=>s.getAll(),'readonly','messaggi').catch(()=>null))||[],g=M_.length+'|'+M_.reduce((a,m)=>Math.max(a,m.id),0)+'|'+M_.filter(m=>m.letto).length;if(g!==firmaM&&(M_.length||firmaM)){await salvaFN('posta.json',{v:1,m:M_},'LIBRARY_NO_CLOUD');firmaM=g}}catch(e){}occupatoN=false}
+// all'apertura, se qui non c'è niente e nei file sì: si rimette a posto e si ricomincia
+async function ritrovaN(){const L=(await Promise.all(CASSE.map(f=>leggiFN(f)))).filter(x=>x&&x.v===1&&x.l&&x.l.scacchi).sort((a,b)=>b.q-a.q);if(!L.length)return false;for(const k in L[0].l)if(MIEI_N.test(k))localStorage.setItem(k,L[0].l[k]);
+  const p=await leggiFN('posta.json','LIBRARY_NO_CLOUD');if(p&&Array.isArray(p.m))await Promise.all(p.m.map(m=>conM(s=>s.put(m),'readwrite','messaggi').catch(()=>{})));location.reload();return true}
+
+if(NATIVA){let vuoto=false;try{vuoto=!localStorage.getItem('scacchi')&&!localStorage.getItem('64squares-io')&&!sessionStorage.getItem('64squares-ripreso');sessionStorage.setItem('64squares-ripreso','1')}catch(e){}
+  ascoltaN('App','backButton',()=>prova(indietroN));if(vuoto)ritrovaN().catch(()=>{});setTimeout(barreN);new MutationObserver(barreN).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-scena']});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)copiaN()});setInterval(()=>{if(!document.hidden)copiaN()},90000)}
 
 // ---------- solo nella versione per GitHub: le partite a distanza. Qui sta quello che non si vede: chi sono io, l'arbitro, il filo degli avvisi, le partite aperte
 // L'arbitro e il database stanno in sorgenti/server/. La chiave è quella pubblica, fatta per stare nelle pagine: da sola non apre niente
@@ -6894,7 +6928,7 @@ const creaR=()=>occupa('crea',async()=>{await iscriviR();const[base,inc]=sceltaR
 const accettaR=(x,poi)=>occupa('accetta',async()=>{await iscriviR();const r=await chiamaR('entra',x);if(r.no)throw r;arrivaR(r.p,{io:true});if(poi)poi();apriR(r.p.id)});
 async function azioneR(g,fa,x={}){try{const r=await chiamaR(fa,{g:g.id,...x});if(r.p)arrivaR(r.p,{io:true});else if(r.no==='partita')persaR(g)}catch(e){notiziaR(guaioR(e))}}
 // il codice si può dettare, scrivere, o incollare con tutto il link
-const codiceR=t=>{const x=String(t||'').toUpperCase(),m=/#SFIDA-([A-Z2-9]{6})/.exec(x),y=m?m[1]:x.replace(/[^A-Z0-9]/g,'');return/^[A-HJKMNP-Z2-9]{6}$/.test(y)?y:''},spazia=c=>c.slice(0,3)+' '+c.slice(3),linkR=g=>location.origin+location.pathname+'#sfida-'+g.codice;
+const codiceR=t=>{const x=String(t||'').toUpperCase(),m=/#SFIDA-([A-Z2-9]{6})/.exec(x),y=m?m[1]:x.replace(/[^A-Z0-9]/g,'');return/^[A-HJKMNP-Z2-9]{6}$/.test(y)?y:''},spazia=c=>c.slice(0,3)+' '+c.slice(3),linkR=g=>(NATIVA?SITO:location.origin+location.pathname)+'#sfida-'+g.codice;
 async function leggiR(codice){const i={codice,stato:'cerca'};try{const r=await chiamaR('leggi',{codice});if(r.no)Object.assign(i,{stato:'no',no:r.no});else if(!r.s.mia&&r.s.stato!=='attesa')Object.assign(i,{stato:'no',no:r.s.stato==='annullata'?'codice':'presa'});else Object.assign(i,{stato:'ok',s:r.s})}catch(e){Object.assign(i,{stato:'no',no:'rete'})}return i}
 async function invitoR(codice){vaiR({invito:{codice,stato:'cerca'}});const i=await leggiR(codice);if(!Rete.invito||Rete.invito.codice!==codice)return;if(i.s&&i.s.mia){await allineaR();if(Rete.L.has(i.s.id))return apriR(i.s.id)}Rete.invito=i;tutto()}
 
@@ -7318,7 +7352,7 @@ async function accendiAvvisi(si){if(occupatoA)return;guaioA='';
   // il permesso va chiesto subito, dentro il tocco: dopo un'attesa Safari non lo mostra più
   const chiede_=Notification.requestPermission();occupatoA=true;tutto();try{const p=await chiede_;if(p!=='granted')throw{no:'permesso'};if(!Io.nome)throw{no:'nome'};await iscriviR();await abbonaA();presenteR(true)}
   catch(e){guaioA=e&&e.no==='permesso'?Notification.permission==='denied'?`Le notifiche sono bloccate: riaccendile dalle impostazioni del ${mela?'telefono, in Notifiche, 64 Squares':'browser, per questo sito'}.`:'':e&&e.no||e instanceof TypeError||/arbitro/.test(e&&e.message)?guaioR(e):'Non riesco ad accendere le notifiche su questo dispositivo.'}occupatoA=false;filoR();tutto()}
-const rigaA=()=>rigaV(!!Io.avvisi,accendiAvvisi,'Notifiche','Quando ti sfidano, ti scrivono, ti chiedono l’amicizia o tocca a te, anche con l’app chiusa',occupatoA),avvisoA=()=>guaioA?el('p','guaio',guaioA):null;
+const rigaA=()=>NATIVA?null:rigaV(!!Io.avvisi,accendiAvvisi,'Notifiche','Quando ti sfidano, ti scrivono, ti chiedono l’amicizia o tocca a te, anche con l’app chiusa',occupatoA),avvisoA=()=>NATIVA?el('p','nota_','Nell’app le notifiche non ci sono ancora: le sfide e i messaggi li trovi aprendola.'):guaioA?el('p','guaio',guaioA):null;
 // l'iscrizione ogni tanto scade, o il permesso viene tolto: all'avvio si controlla
 async function controllaA(){segnaSw();if(!Io.avvisi||!Io.campana||!avvisiCi())return;if(Notification.permission!=='granted'){Io.avvisi=false;return salvaIo()}try{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(!s||s.endpoint!==Io.avvisiD||Date.now()-(Io.avvisiQ||0)>3*864e5)await abbonaA()}catch(e){}}
 // una notifica toccata: apre la partita o la chat
@@ -7730,7 +7764,7 @@ function sezC(){const crea=(t,c)=>bott(t,()=>conProfiloR(()=>apriBenv('conto')),
 // Per sapere quante persone sono, senza riconoscerle, il telefono ricorda solo per sé l'ultimo giorno in cui ha fatto ogni cosa; la prima volta di oggi dice da quanti giorni mancava: 0 vuol dire mai prima, 31 più di un mese.
 // Chi non vuole essere contato lo spegne dalle Impostazioni, in Privacy e dati (Io.conta). Le prove automatiche non contano. Una cosa nuova da contare va aggiunta anche all'elenco in conti.ts
 // Nell'archivio «uso»: q quello che c'è da mandare, l il pacco in viaggio, v l'ultimo giorno di ogni cosa, u l'ultima partita già contata, dal il primo giorno
-const contaQui=()=>Io.conta!==false&&!navigator.webdriver&&location.hostname.endsWith('github.io'),leggiU=()=>Object.assign({q:{},l:null,v:{},u:{},dal:0},cassetto('uso'));
+const contaQui=()=>Io.conta!==false&&!navigator.webdriver&&(NATIVA?!APP_.prova:location.hostname.endsWith('github.io')),leggiU=()=>Object.assign({q:{},l:null,v:{},u:{},dal:0},cassetto('uso'));
 // che la famiglia, cosa quale; con id si conta una volta sola di fila per la stessa partita. Ogni cosa conta anche nel totale della sua famiglia, «*»
 uso=(che,cosa='*',n=1,id)=>{if(!contaQui())return;const U=leggiU(),g=oggi(),G=new Date(g*864e5).toISOString().slice(0,10);if(id!=null){if(U.u[che]===id)return;U.u[che]=id}
   for(const k of cosa==='*'?['*']:['*',String(cosa)]){const c=che+'|'+k,r=U.q[G+'|'+c]||(U.q[G+'|'+c]=[0,null]),p=U.v[c];r[0]+=n;if(p!==g){r[1]=p==null?0:Math.max(1,Math.min(31,g-p));U.v[c]=g}}cassetto('uso',U)};
@@ -7957,7 +7991,7 @@ for(const[c,t,i,f]of[['gioca','Gioca','gioca',()=>vaiA('gioca')],['analisi','Par
 // la prima pagina è un indice: ogni gruppo ha la sua (gruppoI). In corpo.html data-g dice dove sta ogni cosa; quelli online (GRUPPI_F, in profilo.js) si scrivono qui dentro ogni volta
 let gruppoI='';F.imposta={pagina:()=>true,elenco:()=>[],chiudi(){gruppoI=''},entra(){gruppoI='';if(FUORI&&Io.campana&&Date.now()-Rete.quando>15000)allineaR()},spunti:()=>[]};
 let daDove='';function apriImp(g){const c=ctx;if(c!=='imposta')vaiA('imposta');daDove=c==='imposta'?daDove:c;if(typeof g==='string')apriGruppo(g);else tutto()}
-const apriGruppo=g=>{gruppoI=g;tutto();scorri(0,0)},GRUPPI_I=[['maestro','Il maestro','voce',()=>(chiLib()?nomeLib():usaTel()?'Voce del '+mioTel():T?'Voce di Claude':'Senza voce')+', '+({errori:'ti ferma se sbagli',sempre:'commenta tutto',chiedo:'parla se chiedi',no:'in silenzio'}[S.coach]||'')],['scacchiera','La scacchiera','partite',()=>'Conferma, mossa in anticipo, suoni'],['app',FUORI?'L’app':'Il motore','telefono',()=>FUORI?'Motore, schermata Home, licenze':'Stockfish, e la sua licenza']];
+const apriGruppo=g=>{gruppoI=g;tutto();scorri(0,0)},GRUPPI_I=[['maestro','Il maestro','voce',()=>(chiLib()?nomeLib():usaTel()?'Voce del '+mioTel():T?'Voce di Claude':'Senza voce')+', '+({errori:'ti ferma se sbagli',sempre:'commenta tutto',chiedo:'parla se chiedi',no:'in silenzio'}[S.coach]||'')],['scacchiera','La scacchiera','partite',()=>'Conferma, mossa in anticipo, suoni'],['app',FUORI?'L’app':'Il motore','telefono',()=>NATIVA?'Motore, licenze':FUORI?'Motore, schermata Home, licenze':'Stockfish, e la sua licenza']];
 function disegnaImposta(){const a=S.aspetto,val=(i,v=S[i])=>{const s=$(i);s.value=v;s.parentNode.querySelector('small').textContent=s.selectedOptions[0]?s.selectedOptions[0].textContent:''};const G_=[...GRUPPI_I.slice(0,2),...(FUORI?GRUPPI_F:[]),GRUPPI_I[2]],g_=G_.find(g=>g[0]===gruppoI),fuori_=FUORI&&GRUPPI_F.find(g=>g[0]===gruppoI);$('impsu').hidden=!daDove&&!g_;$('impsu').parentNode.classList.toggle('dentro',!!daDove||!!g_);$('impt').textContent=g_?g_[1]:'Impostazioni';for(const e of $('imposta').querySelectorAll('[data-g]'))e.hidden=e.dataset.g!==(fuori_?'fuori':gruppoI);
   
   $('ariga').textContent='Menu, scacchiera, pezzi, caratteri';$('impmini').replaceChildren(mini(scenaDi(a,'gioca'),minitav(a,'gioca')));val('coach');$('impind').replaceChildren(...G_.map(([k,t,i,x])=>{const b=bott(null,()=>apriGruppo(k),'opz'),s=el('span');b.innerHTML=svg(i);s.append(el('b','',t),el('small','',x()));b.append(s);b.insertAdjacentHTML('beforeend',svg('giu'));b.dataset.k=k;return b}));if(FUORI)$('impfuori').replaceChildren(...(fuori_?fuori_[4]().filter(Boolean):[]));val('conferma_',FUORI||S.conferma==='si'?S.conferma:'no');if(!FUORI)val('voce');$('barval').checked=S.barra;for(const k of['suoni','anticipo'])$(k).checked=S[k]!==false;rigaVoce();if(FUORI)disegnaFuori()}
@@ -8015,7 +8049,7 @@ const ricca=g=>Object.keys(g.comm||{}).length*100+Object.keys(g.note||{}).length
 function leggiArch(L){for(const g of L)if(g&&g.id&&Array.isArray(g.mosse)){const h=ARCH.get(g.id);if(!h||ricca(g)>ricca(h)&&!(A&&A.g===h))ARCH.set(g.id,JSON.parse(JSON.stringify(g)))}}
 function start(d){let x=d&&(d.S||d.moves)?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('scacchi'))}catch(e){}try{leggiArch(JSON.parse(localStorage.getItem('scacchi-partite'))||[])}catch(e){}
   if(x){if(x.prog)prog=unisci(prog,x.v===3?x.prog:{fatte:x.prog});if(x.S||x.moves)carica(x.S||x)}S.aspetto=buono(S.aspetto);vesti();GN(S.mosse.length?{}:saluto());
-  if(x&&x.ctx==='impara'&&x.l&&lezione(x.l[0])){ctx='impara';L={l:lezione(x.l[0])};passo(Math.min(x.l[1],L.l.p.length-1))}else if(x&&x.ctx==='analisi'&&x.a&&ARCH.has(x.a[0])){apriAnalisi(ARCH.get(x.a[0]));vaiI(x.a[1])}else if(x&&F[x.ctx])ctx=x.ctx;ctx=devia(ctx);pulsantiVoce();tutto();collega();if(!primaVolta())iniziaSF();preparaLib();if(FUORI){avviaR();apriApp()}}
+  if(x&&x.ctx==='impara'&&x.l&&lezione(x.l[0])){ctx='impara';L={l:lezione(x.l[0])};passo(Math.min(x.l[1],L.l.p.length-1))}else if(x&&x.ctx==='analisi'&&x.a&&ARCH.has(x.a[0])){apriAnalisi(ARCH.get(x.a[0]));vaiI(x.a[1])}else if(x&&F[x.ctx])ctx=x.ctx;ctx=devia(ctx);pulsantiVoce();tutto();collega();if(NATIVA||!primaVolta())iniziaSF();preparaLib();if(FUORI){avviaR();apriApp()}}
 function collega(){const usa=n=>!FUORI&&window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   const via=()=>{if(pronto)return;pronto=true;if(!S.mosse.length)GN(saluto());else if(/^(Gioca pure|Buona partita)/.test(C.gioca.N.x||''))GN({});avanti(true);tutto()};let sm=null,arrivato=false;setTimeout(via,8000);
   usa('sample').then(async s=>{sample=s;arrivato=true;if(!s&&MOD[S.mode]&&!S.mosse.length)S.mode='2';if(s)attrezzi=!!(await s.limits().catch(()=>null))?.tools;if(sm)sm();else if(pronto){if(rotto&&s){S.say='';avanti(true)}if(A&&A.g.mosse.length)commentaTutta(A);tutto()}});

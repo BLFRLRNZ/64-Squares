@@ -11,7 +11,7 @@ function parlato(t){const q=(a,b)=>LETT[a]+' '+NUM[b],fin=(pr,s)=>(pr?', promuov
   .replace(/\b(pedone|colonna) ([bcdfgh])\b/g,(_,x,a)=>x+' '+LETT[a]).replace(/(\d)\.(\d)(?= pedon)/g,'$1,$2').replace(/[★✓✕→]/g,'').replace(/\s+/g,' ').trim()}
 // ---------- le voci che si scaricano: parlano su questo dispositivo, senza Claude e senza rete. Il lavoro lo fa la cartella voce/, che non dipende da questa pagina
 const CARTE={sam:['Sam','wk','Voce maschile, calma'],maya:['Maya','wq','Voce femminile, calma'],omar:['Omar','bk','Voce maschile, profonda e lenta'],aliya:['Aliya','bq','Voce femminile, più lenta']},SALUTO='Ciao, sono il tuo maestro di scacchi. Prendiamoci il tempo che serve: guardiamo la posizione con calma, una mossa alla volta.';
-const Vm=self.VoceMaestro?VoceMaestro({base:'voce/',cambia:()=>voceCambiata(),interrotta(){if(Reg.on&&Reg.modo==='lib'&&!Reg.ferma)regiaPausa();else zittaVoce()}}):null;let preparo=false,primaV='',usavo=false,provaV='',lettoreV=null,misurata=false;
+const Vm=self.VoceMaestro?VoceMaestro({base:'voce/',lontano:NATIVA?SITO+'voce/':'',cambia:()=>voceCambiata(),interrotta(){if(Reg.on&&Reg.modo==='lib'&&!Reg.ferma)regiaPausa();else zittaVoce()}}):null;let preparo=false,primaV='',usavo=false,provaV='',lettoreV=null,misurata=false;
 // chiLib è la voce scelta fra quelle scaricabili, usaLib dice se qui è pronta a parlare. «Calmo» è il passo naturale di queste voci
 const chiLib=()=>{const k=String(S.timbro||'');return k.startsWith('lib:')&&CARTE[k.slice(4)]?k.slice(4):''},usaLib=()=>!!Vm&&!!chiLib()&&Vm.sa(),ritmoLib=()=>Math.max(.7,Math.min(1.8,S.ritmo/.9*(Reg.on?Reg.vel:1))),nomeLib=()=>(CARTE[chiLib()]||['La voce'])[0];
 function staPreparando(s){preparo=s;document.documentElement.classList.toggle('prepara',s)}

@@ -29,7 +29,7 @@ const creaR=()=>occupa('crea',async()=>{await iscriviR();const[base,inc]=sceltaR
 const accettaR=(x,poi)=>occupa('accetta',async()=>{await iscriviR();const r=await chiamaR('entra',x);if(r.no)throw r;arrivaR(r.p,{io:true});if(poi)poi();apriR(r.p.id)});
 async function azioneR(g,fa,x={}){try{const r=await chiamaR(fa,{g:g.id,...x});if(r.p)arrivaR(r.p,{io:true});else if(r.no==='partita')persaR(g)}catch(e){notiziaR(guaioR(e))}}
 // il codice si può dettare, scrivere, o incollare con tutto il link
-const codiceR=t=>{const x=String(t||'').toUpperCase(),m=/#SFIDA-([A-Z2-9]{6})/.exec(x),y=m?m[1]:x.replace(/[^A-Z0-9]/g,'');return/^[A-HJKMNP-Z2-9]{6}$/.test(y)?y:''},spazia=c=>c.slice(0,3)+' '+c.slice(3),linkR=g=>location.origin+location.pathname+'#sfida-'+g.codice;
+const codiceR=t=>{const x=String(t||'').toUpperCase(),m=/#SFIDA-([A-Z2-9]{6})/.exec(x),y=m?m[1]:x.replace(/[^A-Z0-9]/g,'');return/^[A-HJKMNP-Z2-9]{6}$/.test(y)?y:''},spazia=c=>c.slice(0,3)+' '+c.slice(3),linkR=g=>(NATIVA?SITO:location.origin+location.pathname)+'#sfida-'+g.codice;
 async function leggiR(codice){const i={codice,stato:'cerca'};try{const r=await chiamaR('leggi',{codice});if(r.no)Object.assign(i,{stato:'no',no:r.no});else if(!r.s.mia&&r.s.stato!=='attesa')Object.assign(i,{stato:'no',no:r.s.stato==='annullata'?'codice':'presa'});else Object.assign(i,{stato:'ok',s:r.s})}catch(e){Object.assign(i,{stato:'no',no:'rete'})}return i}
 async function invitoR(codice){vaiR({invito:{codice,stato:'cerca'}});const i=await leggiR(codice);if(!Rete.invito||Rete.invito.codice!==codice)return;if(i.s&&i.s.mia){await allineaR();if(Rete.L.has(i.s.id))return apriR(i.s.id)}Rete.invito=i;tutto()}
 
