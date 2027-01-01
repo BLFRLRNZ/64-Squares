@@ -2,7 +2,7 @@
 // ---------- solo nella versione per GitHub: l'account. Con un nickname e una password si ritrova tutto su un altro telefono
 // Profilo, amici, Elo e partite a distanza stanno già sul server. Quello che starebbe solo qui (lezioni, problemi, partite giocate, aspetto) viaggia nello «zaino»: un testo compresso, che il server conserva senza guardarci dentro. La chat resta fuori: sta solo sui telefoni
 // La password non esce mai da qui: al server va una chiave ricavata da lei e dal nickname con tanti giri, così provarne tante costa caro. I giri e il modo non si cambiano più, altrimenti chi ha già un account resta fuori. Come password va bene qualunque testo
-const GIRI=600000,TETTOZ=58000,PORTA=['mode','coach','aspetto','mix','ritmo','barra','tempo','conferma','suoni','anticipo','stile'];
+const GIRI=600000,TETTOZ=58000,PORTA=['mode','coach','aspetto','ritmo','barra','tempo','conferma','suoni','anticipo','stile'];
 async function chiaveC(nick,pw){const b=t=>new TextEncoder().encode(t),k=await crypto.subtle.importKey('raw',b(pw.normalize('NFKC')),'PBKDF2',false,['deriveBits']);return Array.from(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b('64squares '+nick.toLowerCase()),iterations:GIRI},k,256)),x=>x.toString(16).padStart(2,'0')).join('')}
 
 // ---------- lo zaino. v è la versione che c'è anche sul server, f com'era fatto allora, via le partite cancellate
@@ -62,7 +62,7 @@ function accediC(sicuro){const n=Conto.nick=Conto.nick.trim(),p=Conto.pw;if(!n||
   if(Io.campana&&(Rete.A.length||inCorsoR().length||Punti.E.length)&&sicuro!==true)return confermaR('Lasciare questo profilo?','Su questo telefono c’è già un profilo online senza account. Entrando nel tuo si cancella, coi suoi amici e il suo Elo'+(inCorsoR().some(g=>g.stato==='gioca')?', e le partite aperte le vince l’altro':'')+'. Le partite finite e le lezioni fatte qui si aggiungono alle tue.','Entra lo stesso',()=>accediC(true));
   return provaC(async()=>{const seg=esaR(32),r=await chiamaR('accedi',{nick:n,chiave:await chiaveC(n,p),segreto:seg});if(r.no)throw r;const z=await apriZ(r.d),miei=!Io.era||Io.era[0]===r.id,tel=Io.era&&miei&&Io.tel||esaR(5);
     if(Rete.allineo)await Rete.allineo;if(Io.campana)await chiamaR('cancella').catch(()=>{});await staccaC();if(!miei)await svuotaC();contiR();reteZ();Io.tel=tel;vuotaZ(z,true);
-    if(z){for(const k of PORTA)if(z.pref&&z.pref[k]!==undefined&&(!S.mosse.length||k!=='mode'&&k!=='tempo'))S[k]=z.pref[k];if(!AVV[S.mode]&&S.mode!=='0')S.mode='1';S.aspetto=buono(S.aspetto);S.mix=S.mix?buono(S.mix):null;if(z.conta===false)Io.conta=false}
+    if(z){for(const k of PORTA)if(z.pref&&z.pref[k]!==undefined&&(!S.mosse.length||k!=='mode'&&k!=='tempo'))S[k]=z.pref[k];if(!AVV[S.mode]&&S.mode!=='0')S.mode='1';S.aspetto=buono(S.aspetto);if(z.conta===false)Io.conta=false}
     Object.assign(Io,{id:r.id,seg,nick:r.nick,tel,nome:r.nome,paese:r.paese,foto:r.foto||'',fn:r.foto_n,campana:r.campana,visibile:!!r.visibile,chat:r.chat!==false,...(r.livello?{livello:r.livello}:{})});delete Io.era;Object.assign(Zaino,{v:r.v,f:''});salvaIo();salvaZ();salva();vesti();segnaSw();facciaNav();Conto.pw='';if(!S.mosse.length)GN(saluto());allineaR();entratoB()})}
 // qui torna tutto come la prima volta, tranne l'aspetto e quello che si è scaricato
 function svuotaC(){ARCH.clear();svuotaT();prog=zeroP();conti={n:0,v:0,p:0,x:0};S={...NUOVO,...Object.fromEntries(PREF.map(k=>[k,S[k]]))};P=M.partita(INIZIO,[]);A=L=Z=K=O=null;Object.assign(Zaino,{v:0,f:'',quando:0,conti:{},rete:{t:0,n:0,v:0,p:0,x:0,m:{}},via:[]});

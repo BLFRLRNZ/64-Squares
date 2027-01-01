@@ -17,7 +17,7 @@ const doveU=()=>/iPhone|iPod/.test(navigator.userAgent)?'iphone':/iPad/.test(nav
 let viaU=0,giriU=0;function apreU(){if(!contaQui()||document.hidden)return;const U=leggiU(),g=oggi(),n=U.dal?g-U.dal:0,mai=k=>U.v['torna|'+k]==null;if(!U.dal){U.dal=g;cassetto('uso',U)}
   uso('app');uso('ora',String(new Date().getHours()));if(U.v['app|*']!==g){uso('dove',doveU());uso('come',installata()?'installata':'browser');if(n===1)uso('torna','g1');if(n>=7&&mai('s1'))uso('torna','s1');if(n>=30&&mai('m1'))uso('torna','m1')}mandaU()}
 // una volta al giorno, quando si lascia l'app: con quali scelte la si usa
-function scelteU(){if(!contaQui()||leggiU().v['maestro|*']===oggi())return;uso('voce',S.parla?chiLib()||'telefono':'spenta');uso('maestro',S.coach);uso('stile',puro(S.aspetto)||'mix')}
+function scelteU(){if(!contaQui()||leggiU().v['maestro|*']===oggi())return;uso('voce',S.parla?chiLib()||'telefono':'spenta');uso('maestro',S.coach);uso('stile',S.aspetto.sfondo)}
 if(!document.hidden)setTimeout(apreU,1500);setInterval(()=>{if(document.hidden)return;uso('minuti');if(++giriU%3===0){scelteU();mandaU()}},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){viaU=Date.now();scelteU();mandaU()}else if(Date.now()-viaU>18e5||contaQui()&&leggiU().v['app|*']!==oggi())apreU()});
 // una partita finita. Quelle con un amico le conta il server
