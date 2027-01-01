@@ -27,7 +27,7 @@ def tieni(g,ms,dx=0):
 with sync_playwright() as p:
     c,g=apri(p,{'64squares-io':IO},stockfish=False,arbitro=porta,args=ARGS,avvio=FINTO);print('il microfono')
     if MOT=='chromium':c.grant_permissions(['microphone'],origin=CASA.split('/64')[0])
-    amica=g.evaluate("JSON.parse(localStorage.getItem('64squares-io'))");g.click('#nav [data-c=profilo]');g.click('text=Fatti trovare');attendi(g,lambda:g.evaluate("JSON.parse(localStorage.getItem('64squares-io')).visibile"),8);amica=g.evaluate("JSON.parse(localStorage.getItem('64squares-io'))")
+    amica=g.evaluate("JSON.parse(localStorage.getItem('64squares-io'))");gruppo(g,'online');g.click('text=Fatti trovare');attendi(g,lambda:g.evaluate("JSON.parse(localStorage.getItem('64squares-io')).visibile"),8);amica=g.evaluate("JSON.parse(localStorage.getItem('64squares-io'))")
     A=Lui.__new__(Lui);A.porta=porta;A.io=[amica['id'],amica['seg']];M.fa('amicizia',con=A.io[0]);A.fa('amicizia',con=M.io[0],si=True);ricarica(g);g.wait_for_timeout(1200);chat(g)
     ok('al posto di «invia» c’è il microfono',icona(g)=='microfono',icona(g));g.fill('#postax','ciao');ok('se si scrive torna «invia»',icona(g)=='invia');g.fill('#postax','');ok('e poi di nuovo il microfono',icona(g)=='microfono')
     print('a mani libere');mic(g).click();ok('un tocco e si registra',attendi(g,lambda:barra(g)=='registra',8),barra(g));ok('con cestino e invio',icona(g)=='invia' and g.is_visible('#postav button'),icona(g));g.wait_for_timeout(2600)

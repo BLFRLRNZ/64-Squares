@@ -82,7 +82,9 @@ def giro(g,vedi):
         g.locator('.modi button',has_text=x).first.click();ferma(600);vedi(x.lower())
         if x=='Lezioni':giu(9999);vedi('lezioni, in fondo');giu(0);g.locator('#pagina .riga:visible').first.click();ferma(700);vedi('una lezione');g.locator('[aria-label=Indietro]:visible').first.click();ferma(300)
         while not g.locator('.modi button',has_text='Corsa a tempo').count():g.locator('[aria-label=Indietro]:visible').first.click();ferma(300)
-    N('imposta');vedi('impostazioni');giu(9999);vedi('impostazioni, in fondo');giu(0);g.click('#versovoce');ferma(600);vedi('la voce');g.click('#lavoce .chiudi');ferma(200);g.click('#versoaspetto');ferma(900);vedi('aspetto')
+    N('imposta');vedi('impostazioni');giu(9999);vedi('impostazioni, in fondo');giu(0)
+    for k in('scacchiera','online','account','privacy','app','maestro'):g.click(f'#impind [data-k={k}]');ferma(350);vedi('impostazioni: '+k);k!='maestro' and(g.click('#impsu'),ferma(150))
+    g.click('#versovoce');ferma(600);vedi('la voce');g.click('#lavoce .chiudi');ferma(200);g.click('#impsu');ferma(150);g.click('#versoaspetto');ferma(900);vedi('aspetto')
 if __name__=='__main__':
     quali=[x for x in sys.argv[1:] if x in TEMI] or list(TEMI);solo=[x[2:] for x in sys.argv[1:] if x.startswith('--')];print('i fogli di stile');fogli()
     with sync_playwright() as p:

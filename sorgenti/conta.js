@@ -2,7 +2,7 @@
 // ---------- solo nella versione per GitHub: i conti per le statistiche. Li riceve sorgenti/server/conti.ts e li mostra la cartella statistiche/
 // Il telefono conta da sé e manda solo somme: «il 3 gennaio la lezione sulla forchetta è stata aperta due volte». Non c'è un nome, né un numero che dica chi è stato, e non ci deve mai essere.
 // Per sapere quante persone sono, senza riconoscerle, il telefono ricorda solo per sé l'ultimo giorno in cui ha fatto ogni cosa; la prima volta di oggi dice da quanti giorni mancava: 0 vuol dire mai prima, 31 più di un mese.
-// Chi non vuole essere contato lo spegne dal Profilo (Io.conta). Le prove automatiche non contano. Una cosa nuova da contare va aggiunta anche all'elenco in conti.ts
+// Chi non vuole essere contato lo spegne dalle Impostazioni, in Privacy e dati (Io.conta). Le prove automatiche non contano. Una cosa nuova da contare va aggiunta anche all'elenco in conti.ts
 // Nell'archivio «uso»: q quello che c'è da mandare, l il pacco in viaggio, v l'ultimo giorno di ogni cosa, u l'ultima partita già contata, dal il primo giorno
 const contaQui=()=>Io.conta!==false&&!navigator.webdriver&&location.hostname.endsWith('github.io'),leggiU=()=>Object.assign({q:{},l:null,v:{},u:{},dal:0},cassetto('uso'));
 // che la famiglia, cosa quale; con id si conta una volta sola di fila per la stessa partita. Ogni cosa conta anche nel totale della sua famiglia, «*»
@@ -22,6 +22,6 @@ if(!document.hidden)setTimeout(apreU,1500);setInterval(()=>{if(document.hidden)r
 document.addEventListener('visibilitychange',()=>{if(document.hidden){viaU=Date.now();scelteU();mandaU()}else if(Date.now()-viaU>18e5||contaQui()&&leggiU().v['app|*']!==oggi())apreU()});
 // una partita finita. Quelle con un amico le conta il server
 {const prima=segnaConto;segnaConto=g=>{prima(g);if(g.mode==='pgn')return uso('incollata');if(g.mode==='amico'||g.bozza||!g.ris)return;if(g.mode==='0')return uso('due');uso('partita',g.mode);uso({1:'partita-vinta',0:'partita-persa'}[risultato(g)]||'partita-patta',g.mode);uso('tempo',(g.oro?tipoC(g.oro):'Libera').toLowerCase())}}
-// l'interruttore, nel Profilo
+// l'interruttore, nelle Impostazioni
 function contami(si){Io.conta=si;salvaIo();if(si)apreU();else cassetto('uso',null);tutto()}
 const rigaU=()=>rigaV(Io.conta!==false,contami,'Statistiche anonime','Quante volte si aprono lezioni, storie e partite: solo numeri, senza nome',false);
