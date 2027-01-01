@@ -22,7 +22,7 @@ function aspetta65(){if(attesa65||!manca65())return;const n=nuovePartite;tocco65
   if(!manca65()){basta65();if(Benv.annuncia)avvisaV();return}
   if(document.hidden||Benv.passo||arriva65())return;if(preso65(n)){if(Benv.annuncia)avvisaV();return}
   // mai sotto il dito, né sopra una finestra aperta o mentre si scrive
-  if(Date.now()-tocco65<1200||document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;basta65();presenta65()},500)}
+  if(Date.now()-tocco65<1200||document.querySelector('dialog[open],#apre,#annuncio')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;basta65();presenta65()},500)}
 function presenta65(){const y=quota(),b=$('benvenuto'),segue_=Benv.passo;cassetto('casa65',1);uso('benvenuto','casa');Benv.annuncia=false;if(segue_){passoB('casa');if(usaLib())di(FRASE65);return}
   apriBenv('casa');Benv.quota=y;b.inert=true;setTimeout(()=>{b.inert=false},500);if(b.animate&&!calma())b.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'})}
 const avantiB=()=>{if(manca65()&&!arriva65())return presenta65();chiudiBenv();aspetta65()};

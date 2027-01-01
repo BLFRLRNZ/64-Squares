@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<!-- 64 Squares 3.43, 1 gennaio 2027. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
+<!-- 64 Squares 3.44, 1 gennaio 2027. I sorgenti sono nella cartella sorgenti/, e questo file lo scrive monta.py. Per chi la modifica: lo stile è Grafite (grafite: pagine disegnate, titoli delle partite, tasti tondi); con lui stanno insieme l'aspetto a scelta (scena, pezzi, aspetto) e il maestro senza Claude (racconto). Il blocco «la voce» e la regia gestiscono anche l'altoparlante spento del telefono (chiama, regiaParti, guardia): vanno tenuti insieme. Nella regia ogni scena dà una battuta: testo (vuoto = la mossa si gioca in silenzio), silenzio prima, respiro dopo. Le mosse da mostrare (frecce) non sono più frecce: il blocco «le luci» accende le case dal pezzo all'arrivo, a tempo con la voce. L'ordine: in fondo ci sono quattro posti, Gioca, Partite (ctx analisi), Impara e Impostazioni, e il nome del tasto è il nome della pagina. Tutte le scelte stanno solo nella pagina Impostazioni (sezione #imposta); nei menu ⋯ c'è solo ciò che riguarda la schermata aperta. Nella partita riguardata il quarto tasto (quartoA) sta sempre nello stesso posto. Una cosa nuova si aggiunge in un posto solo. -->
 <html lang="it" data-scena="grafite" data-tavola="vetro" data-panno="verde" data-pezzi="incisi" data-tinta="rosso" data-caratteri="stampa" data-andamento="monti" data-modo="gioca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>64 Squares</title>
 <meta name="description" content="Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e poi rivede con te la partita, mossa per mossa. E si sfidano gli amici, ognuno dal suo telefono.">
 <meta name="theme-color" content="#44494f">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="font/bodoni.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="icone/favicon-32.png" sizes="32x32"><link rel="icon" href="icone/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="64 Squares"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -436,6 +437,23 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 /* ---- i gruppi delle Impostazioni che stanno solo qui */
 #impfuori{--gt:var(--ft);--gno:var(--fno)}#impfuori .nota_{margin:2px 0 14px}#impfuori .opz>.faccia{flex:none;margin:0 2px}#impfuori .guaio{font-size:17.5px}#impfuori .faccia{width:50px;height:50px}#impfuori .faccia b{font-size:26px!important}#impfuori>p:not(.nota_,.guaio){color:var(--fk);font-size:17.5px;line-height:1.42;margin:14px 0 4px}#impfuori :is(.panna,.pieno,.tenue){display:block;width:100%;margin:12px 0 4px}#impfuori>.testo{display:block;margin:6px auto 0;min-height:46px}#impfuori .az{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .privacy_ h3{font:700 18px/1.3 var(--ui);letter-spacing:0;margin:14px 0 2px}.privacy_ h3:first-child{margin-top:4px}.privacy_ p{font-size:17px;line-height:1.45;color:var(--k2);text-wrap:pretty}.privacy_{margin-bottom:14px}
+/* ---- l'apertura (apertura.js): nel nero nasce la scacchiera dell'icona. --casa è il lato di una casa, e lo usa anche l'annuncio, così le due scacchiere combaciano */
+:root{--casa:min(12.5vw,57.5px,7.2vh)}
+#apre{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;cursor:pointer}#apre>s{position:absolute;inset:0;background:#000}html.apre,html.apre body{background:#000!important}
+.tav64{position:relative;display:grid;grid-template-columns:repeat(8,var(--casa));border-radius:14px;will-change:transform}
+.tav64>i{position:relative;width:var(--casa);height:var(--casa);background:#33383c}.tav64>i.c{background:#4b5157}
+.tav64 b,.tav64 u{position:absolute;inset:0;text-decoration:none}.tav64 b{display:grid;place-items:center;background:radial-gradient(#ebbd58,#e0aa3d);color:#23272a;font:800 calc(var(--casa)*.7)/1 "Bodoni Moda",Didot,serif}.tav64 .c b{background:radial-gradient(#f8d98b,#f0c866)}.tav64 .su{z-index:1}.tav64 .su b{box-shadow:0 0 calc(var(--casa)*.46) 2px #f0c86663}.tav64 u{background:#fff}
+:is(.tav64,.an-tav)>i:nth-child(1),.tav64>i:nth-child(1) *{border-top-left-radius:14px}:is(.tav64,.an-tav)>i:nth-child(8),.tav64>i:nth-child(8) *{border-top-right-radius:14px}:is(.tav64,.an-tav)>i:nth-child(57),.tav64>i:nth-child(57) *{border-bottom-left-radius:14px}:is(.tav64,.an-tav)>i:nth-child(64),.tav64>i:nth-child(64) *{border-bottom-right-radius:14px}
+/* ---- l'annuncio delle novità (annuncio.js): la scacchiera dell'apertura le scrive una alla volta, e poi ognuna scende nell'elenco */
+#annuncio{position:fixed;inset:0;z-index:21;overflow:hidden;background:var(--fondo) 50% 0/cover;background-blend-mode:var(--fusione,normal);color:var(--k);padding-top:var(--tetto);display:flex;flex-direction:column}#annuncio>*{margin-inline:auto;flex:none}
+.an-tav{position:relative;z-index:2;display:grid;grid-template-columns:repeat(8,var(--casa));width:max-content;border-radius:14px;box-shadow:var(--letto);cursor:pointer}
+.an-tav i{position:relative;width:var(--casa);height:var(--casa);display:grid;place-items:center;background:#33383c;color:#23272a;font:800 calc(var(--casa)*.7)/1 var(--tit);font-style:normal;user-select:none;-webkit-user-select:none}.an-tav i.c{background:#4b5157}
+.an-tav i.su,.an-volo i{background:radial-gradient(#ebbd58,#e0aa3d)}.an-tav i.c.su,.an-volo i.c{background:radial-gradient(#f8d98b,#f0c866)}.an-tav i.su{box-shadow:0 0 calc(var(--casa)*.46) 2px #f0c86663;z-index:1}
+.an-sotto{width:100%;flex:1 1 0!important;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 22px;-webkit-mask:linear-gradient(#0000,#000 16px,#000 calc(100% - 26px),#0000);mask:linear-gradient(#0000,#000 16px,#000 calc(100% - 26px),#0000)}.an-sotto::-webkit-scrollbar{display:none}
+.an-sotto>div{max-width:460px;margin:auto;padding:20px 0 26px}.an-sotto h1{font:700 min(5.62vw,25px)/1.15 var(--tit)!important;letter-spacing:-.005em;margin:0;white-space:nowrap}
+.an-sotto h3{font:700 20px/1.2 var(--ui);color:var(--ga);margin:15px 0 3px}.an-sotto p{display:flex;gap:11px;margin:0;padding:4.5px 0;font-size:17.4px;line-height:1.28}.an-sotto p i{flex:none;width:11px;height:11px;margin-top:5.5px;border-radius:2px;background:var(--ga,#e6b751)}
+.an-volo{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}.an-volo i{position:absolute;display:grid;place-items:center;color:#23272a;font-style:normal;will-change:transform}
+#annuncio .piede_{position:relative;width:100%;max-width:504px;padding-top:8px;margin-top:0!important}#annuncio .piede_::before{display:none}
 /* ================= i colori: tutto quello che un tema può cambiare sta qui, e solo qui
    Un tema dà uno sfondo, dei colori, una scacchiera e dei pezzi. Non sposta e non ridimensiona niente: in questo file non si scrivono
    misure, caratteri, margini o posizioni dell'interfaccia (lo controlla prove/temi.py), e negli altri due non si nomina nessun tema.
@@ -543,6 +561,27 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 /* il colore accanto al suo nome, nei tasti che lo scelgono */
 .colore_::before{content:"";display:inline-block;width:16px;height:16px;border-radius:5px;margin-inline-end:8px;vertical-align:-2.5px;background:linear-gradient(135deg,var(--pc,#ffdde4) 50%,var(--ps,var(--tin)) 0);box-shadow:0 0 0 1px #0003}.colore_[data-tinta]::before{background:var(--tin)}
 </style></head><body>
+<div id="apre" aria-hidden="true"></div><script>// ---------- l'apertura, solo nella versione per GitHub: nel nero nasce la scacchiera, si accendono tutte le case, e restano il 64 e la scritta. Poi la scacchiera va al suo posto e scopre quella vera, oppure l'annuncio delle novità
+// È la prima cosa della pagina, prima dello script dell'app, e copre il suo caricamento: gira da sola mentre il telefono legge il resto. Per questo usa solo opacità e spostamenti, e le attese stanno dentro l'animazione: quelle vere Safari le conta sul filo principale, che in quel momento è occupato
+(()=>{const E=document.documentElement,B=document.getElementById('apre'),A=self.Apre={link:/^#(sfida|partita|chat|amici|avvisi)/i.test(location.hash),su:false,pronta:f=>f(),scopri:()=>Promise.resolve()};
+  const leggi=(d,k)=>{try{return d.getItem('64squares-'+k)}catch(e){return null}},gia=leggi(sessionStorage,'aperta');let corre=false;try{sessionStorage.setItem('64squares-aperta','1');corre=(JSON.parse(leggi(localStorage,'partite'))||[]).some(g=>g&&g.stato==='gioca'&&g.base>0)}catch(e){}
+  // non c'è se la pagina si ricarica, se si arriva da un avviso o da un invito, se c'è una partita con l'orologio che corre, e per chi non vuole animazioni
+  if(gia||corre||A.link||!B.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return B.remove();
+  const LOGO='xxx.x.x.x...x.x.x...x.x.xxx.xxxxx.x...x.xxx...x.........SQUARESx',D=1100;let H='';for(let i=0;i<64;i++){const x=LOGO[i];H+=`<i class="${((i>>3)+(i&7))%2?'':'c'}${x==='.'?'':' su'}"><b><span>${/[A-Z]/.test(x)?x:''}</span></b><u></u></i>`}
+  // qualunque cosa vada storta, l'apertura non deve restare davanti all'app
+  const togli=()=>{A.su=false;E.classList.remove('apre');B.remove()};setTimeout(()=>{if(B.isConnected)togli()},9000);
+  try{E.classList.add('apre');B.innerHTML='<s></s><div class="tav64">'+H+'</div>';const[fondo,T]=B.children,C=[...T.children],o={duration:D,fill:'both'},caso=n=>Math.random()*n;
+  // la stessa onda dell'annuncio, tre volte: le case nascono, si accendono tutte, e si spengono quelle che non servono
+  const tutte=C.flatMap((c,i)=>{const d=(i>>3)+(i&7),[b,u]=c.children,su=LOGO[i]!=='.',n=(30+d*23+caso(36))/D,g=(410+d*21+caso(36))/D,v=(770+d*15+caso(30))/D,p=x=>x/D;
+    return[c.animate([{opacity:0},{opacity:0,offset:n},{opacity:1,offset:n+p(30)},{opacity:1}],o),b.animate([{opacity:0},{opacity:0,offset:g},{opacity:1,offset:g+p(36)},{opacity:1,offset:v},{opacity:su?1:0,offset:v+p(50)},{opacity:su?1:0}],o),b.firstChild.animate([{opacity:0},{opacity:0,offset:v},{opacity:1,offset:v+p(60)},{opacity:1}],o),
+      u.animate([{opacity:0},{opacity:0,offset:n},{opacity:.42,offset:n+p(24)},{opacity:0,offset:n+p(250)},{opacity:0,offset:g},{opacity:.85,offset:g+p(28)},{opacity:0,offset:g+p(300)},{opacity:0}],o)]});
+  let pronto=null,saltata=false;A.su=true;const finita=Promise.all(tutte.map(a=>a.finished)).catch(()=>{}),via=()=>{if(pronto){const f=pronto;pronto=null;f()}};
+  A.pronta=f=>{pronto=f;finita.then(()=>setTimeout(via,saltata?0:470))};B.onclick=()=>{saltata=true;for(const a of tutte)a.finish();via()};
+  // dove va a finire: sopra la scacchiera data, che si scopre casa per casa. Con resta la scacchiera sotto è già uguale a questa, e basta toglierla
+  A.scopri=(meta,resta)=>new Promise(fatto=>{const q=T.getBoundingClientRect(),r=meta&&meta.getBoundingClientRect(),va=!!r&&r.width>150&&r.top>-40&&r.bottom<innerHeight+40,M=va?360:0;B.style.pointerEvents='none';setTimeout(()=>E.classList.remove('apre'),150);fondo.animate([{opacity:1},{opacity:0}],{duration:340,easing:'ease-in',fill:'forwards'});
+    if(va)T.animate([{transform:'none'},{transform:`translate(${r.left+r.width/2-q.left-q.width/2}px,${r.top+r.height/2-q.top-q.height/2}px) scale(${r.width/q.width})`}],{duration:M,easing:'cubic-bezier(.45,0,.15,1)',fill:'forwards'});
+    if(resta)return setTimeout(()=>{B.remove();fatto()},M+30);C.forEach((c,i)=>{const d=Math.max(0,M-90)+((i>>3)+(i&7))*17+caso(30);c.lastChild.animate([{opacity:0},{opacity:.8},{opacity:.5}],{duration:130,delay:d,fill:'forwards'});c.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:230,delay:d,fill:'forwards'})});setTimeout(()=>{B.remove();fatto()},M+14*17+190)});
+  }catch(e){togli()}})();</script>
 <div id="app">
 <div id="scena" aria-hidden="true"><canvas id="onda" hidden></canvas></div>
 <div id="notizia" role="status" hidden><p></p><button type="button"></button></div>
@@ -574,7 +613,7 @@ dialog label,.et{display:block;font-weight:var(--g-for);padding:18px 0 6px}dialo
 <div class="sez" data-g="app"><h2>Il motore</h2><p id="sfstato"></p><button id="sfrifai" class="tenue" type="button" hidden></button>
 <p class="nota">Stockfish è software libero con licenza GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">il suo codice</a> e <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">la versione per il web</a>.</p></div>
 <div class="sez" data-g="app"><h2>Sulla schermata Home</h2><p id="dove"></p><button id="installa" class="tenue" type="button" hidden>Installa 64 Squares</button></div>
-<div class="firma" data-g=""><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.43, 1 gennaio 2027</small></p></div>
+<div class="firma" data-g=""><img src="img/icona.webp" alt=""><p><b>64 Squares</b><small>Versione 3.44, 1 gennaio 2027</small></p></div>
 </div>
 </section>
 </main>
@@ -7560,7 +7599,7 @@ function aspetta65(){if(attesa65||!manca65())return;const n=nuovePartite;tocco65
   if(!manca65()){basta65();if(Benv.annuncia)avvisaV();return}
   if(document.hidden||Benv.passo||arriva65())return;if(preso65(n)){if(Benv.annuncia)avvisaV();return}
   // mai sotto il dito, né sopra una finestra aperta o mentre si scrive
-  if(Date.now()-tocco65<1200||document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;basta65();presenta65()},500)}
+  if(Date.now()-tocco65<1200||document.querySelector('dialog[open],#apre,#annuncio')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;basta65();presenta65()},500)}
 function presenta65(){const y=quota(),b=$('benvenuto'),segue_=Benv.passo;cassetto('casa65',1);uso('benvenuto','casa');Benv.annuncia=false;if(segue_){passoB('casa');if(usaLib())di(FRASE65);return}
   apriBenv('casa');Benv.quota=y;b.inert=true;setTimeout(()=>{b.inert=false},500);if(b.animate&&!calma())b.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'})}
 const avantiB=()=>{if(manca65()&&!arriva65())return presenta65();chiudiBenv();aspetta65()};
@@ -7867,6 +7906,47 @@ function controllaT(){clearTimeout(traC);traC=setTimeout(()=>{traC=0;const primo
   const v=Trag.o,n_=v&&METET[v.id]&&restanoG(v)<0?contaM(v):0,o=metaT(),n=contaM(o),k=o.da+chiaveM(o);if(v&&o!==v&&!v.fatto&&n_)annunciaT(`La settimana è finita: «${METET[v.id].t}», ${suM(v.id,n_,v.q)}. C’è un obiettivo nuovo`,'Vedi',vedi_);
   if(n>=o.q&&!o.fatto){o.fatto=oggi();serbaT();annunciaT(`Obiettivo raggiunto: «${METET[o.id].t}»`,'Vedi',vedi_);controllaT()}else if(ultimaM&&ultimaM[0]===k&&n>ultimaM[1]&&n<o.q&&!/^(tema|puniti)$/.test(o.id))annunciaT(`«${METET[o.id].t}»: ${suM(o.id,n,o.q)}`,'Vedi',vedi_);ultimaM=[k,n];if(ctx==='profilo')tutto()},1700)}
 {const prima=segnaScheda;segnaScheda=g=>{prima(g);controllaT()}}setTimeout(controllaT,5500);
+// ---------- solo nella versione per GitHub: l'annuncio delle novità di Capodanno 2027. Si vede una volta sola, da chi l'app la usava già, e dal 16 gennaio non si vede più: allora questo file, annuncio.css e le righe che li chiamano si possono togliere
+// Comincia dove finisce l'apertura, sulla stessa scacchiera: lei scrive una novità alla volta, una lettera per casa (otto per riga), e poi ognuna scende nell'elenco
+const ANNUNCIO=[['In partita',[['TRASCINA|I PEZZI','I pezzi si trascinano'],['MUOVI IN|ANTICIPO','Prepari la mossa mentre tocca all’altro'],['CONFERMA|LA MOSSA','Confermi la mossa prima di giocarla'],['RIVEDI|LE MOSSE','Riguardi le mosse già fatte'],['NON SOLO|LA DONNA','Alla promozione scegli tu il pezzo'],['CASE|ACCESE','Si accendono le case dove puoi andare'],['SENTI|LE MOSSE','Ogni mossa ha il suo suono']]],
+['Con gli altri',[['TROVA UN|TUO PARI','Un avversario del tuo livello'],['CHIEDI|AMICIZIA','Le richieste di amicizia'],['VOCALI|IN CHAT','I vocali nella chat'],['PROVA LE|MOSSE','Una scacchiera per provare le mosse'],['SEGNALA|CHI|OFFENDE','Segnali chi si comporta male']]],
+['Impara',[['OTTO|APERTURE','Otto aperture, raccontate e poi giocate'],['SEDICI|VARIANTI','Sedici varianti, ognuna con la sua storia'],['NOVE|STORIE','Nove partite celebri in più in Casa 65'],['NUOVI|CAMPIONI','Arrivano Judit Polgár, Capablanca e Alekhine']]],
+['Il tuo profilo',[['IL TUO|RITRATTO','Il maestro racconta come giochi'],['OGNI 7|GIORNI|UNA META','Un obiettivo ogni settimana'],['LA TUA|SCHEDA','La tua scheda: un livello per sei cose'],['LE|MEDAGLIE','Le medaglie, da pedone a re'],['I TUOI|GIORNI','Il calendario dei giorni in cui giochi'],['MAESTRO|SEVERO','Giudizi più severi sulle mosse']]],
+['L’aspetto',[['NOVE|STILI DI|PEZZI','Nove modi nuovi di disegnare i pezzi'],['64 CASE|NUOVE','Quattro scacchiere in più'],['SEI|COLORI','Sei colori nuovi per i menu'],['ALFIERE|CON LA|CROCE','L’alfiere non si confonde più col pedone'],['TUTTO IN|ORDINE','Le Impostazioni in ordine']]]];
+const CIFRE_N={logo:['xxx.x.x.','x...x.x.','x...x.x.','xxx.xxxx','x.x...x.','xxx...x.','........','SQUARESx'],27:['........','xxx.xxxx','..x....x','..x...x.','xxx...x.','x....x..','xxx..x..','........']};
+// una scritta diventa sessantaquattro posti: la lettera, uno spazio acceso per le cifre, o niente. Fra una riga e l'altra resta una fila spenta
+const inCaseN=s=>{if(CIFRE_N[s])return CIFRE_N[s].join('').split('').map(x=>x==='x'?' ':x==='.'?'':x);const R=s.split('|'),su=R.length>2?1:R.length>1?2:3,P=Array(64).fill('');R.forEach((r,n)=>[...r].forEach((x,i)=>{if(x!==' ')P[(su+n*2)*8+((8-[...r].length)>>1)+i]=x}));return P};
+function scriviN(B,fine){const quieto=calma(),N=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const T=N('div','an-tav'),S=N('div','an-sotto'),L=N('div'),P=N('div','piede_'),K=N('button','pieno'),V=N('div','an-volo'),C=[];let tm=[],via=false,mano=false,finito=false;
+  for(let i=0;i<64;i++){const e=N('i',((i>>3)+(i&7))%2?'':'c');C.push(e);T.append(e)}T.setAttribute('aria-hidden','true');L.append(N('h1','','Nuovo anno, nuovi aggiornamenti'));S.append(L);K.type='button';K.append(N('span','','Giochiamo'));P.append(K);B.replaceChildren(T,S,P,V);
+  const fra=(ms,f)=>tm.push(setTimeout(()=>{if(!via)f()},ms)),metti=(e,x)=>{e.classList.toggle('su',!!x);e.textContent=x.trim()};
+  // l'onda: le case lampeggiano una diagonale dopo l'altra, e dove passa il lampo resta la scritta
+  function scrivi(s,passo,lampo){const Q=inCaseN(s);C.forEach((e,i)=>fra(((i>>3)+(i&7))*passo+Math.random()*passo*1.5,()=>{metti(e,Q[i]);e.animate([{filter:'brightness(2.1)'},{filter:'none'}],{duration:lampo,easing:'ease-out'})}));return 14*passo+passo*1.5}
+  const riga=(g,x)=>{if(x===0)L.append(N('h3','',g[0]));const p=N('p'),b=N('i');p.append(b,N('span','',g[1][x][1]));L.append(p);return p};
+  // la scritta scende: le sue case volano nel quadratino della riga, che resta acceso, e la riga si legge
+  function scendi(g,x){const acc=C.filter(e=>e.classList.contains('su')),da=acc.map(e=>e.getBoundingClientRect()),p=riga(g,x),y=S.scrollTop;if(!mano)S.scrollTop=1e6;const d=S.scrollTop-y,b=p.firstChild,a=b.getBoundingClientRect(),F=getComputedStyle(C[0]).font;
+    if(d)L.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'});if(x===0)p.previousSibling.animate([{opacity:0},{opacity:1}],{duration:380});
+    acc.forEach((e,i)=>{const r=da[i],c=N('i',e.classList.contains('c')?'c':'',e.textContent),k=a.width/r.width;c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;font:${F}`;V.append(c);metti(e,'');
+      c.animate([{transform:'none',opacity:1},{opacity:1,offset:.8},{transform:`translate(${a.left+a.width/2-r.left-r.width/2}px,${a.top+a.height/2-r.top-r.height/2}px) scale(${k})`,opacity:.9}],{duration:400,delay:(r.left+r.top-da[0].left-da[0].top)*.12+10,easing:'cubic-bezier(.55,0,.35,1)',fill:'both'}).onfinish=()=>c.remove()});
+    b.animate([{transform:'scale(0)'},{transform:'scale(0)',offset:.6},{transform:'scale(2)',filter:'brightness(1.5)',offset:.78},{transform:'none',filter:'none'}],{duration:640});p.lastChild.animate([{opacity:0,transform:'translateX(-8px)'},{opacity:0,transform:'translateX(-8px)',offset:.45},{opacity:1,transform:'none'}],{duration:660,easing:'ease-out'})}
+  const TUTTE_=ANNUNCIO.flatMap(g=>g[1].map((_,x)=>[g,x]));let n=0;
+  const brilla=()=>{for(let i=0;i<14;i++)fra(i*80,()=>{const e=C[Math.random()*64|0];if(!e.classList.contains('su'))e.animate([{background:'#f0c866'},{background:e.classList.contains('c')?'#4b5157':'#33383c'}],{duration:520,easing:'ease-out'})});fra(5200,brilla)};
+  function ultima(){finito=true;fra(scrivi('27',34,420)+300,brilla);if(!mano)fra(700,()=>S.scrollTo({top:0,behavior:'smooth'}))}
+  // il ritmo: le prime con calma, poi sempre più svelte
+  function prossima(){if(finito)return;if(n>=TUTTE_.length)return ultima();const[g,x]=TUTTE_[n],r=Math.max(0,1-n/7),t=scrivi(g[1][x][0],18+10*r,360),tre=g[1][x][0].split('|').length>2?130:0;n++;fra(t+540+tre+420*r,()=>{scendi(g,x);fra(210,prossima)})}
+  function tutte(){if(finito)return;tm.forEach(clearTimeout);tm=[];V.replaceChildren();for(;n<TUTTE_.length;n++)riga(...TUTTE_[n]);if(L.querySelectorAll('p').length<TUTTE_.length){L.replaceChildren(L.firstChild);for(const q of TUTTE_)riga(...q)}mano=true;S.scrollTop=0;ultima()}
+  for(const e of['touchmove','wheel'])S.addEventListener(e,()=>{mano=true},{passive:true});T.onclick=tutte;
+  const nasconde=()=>{if(document.hidden)tutte()};document.addEventListener('visibilitychange',nasconde);
+  const chiudi=()=>{via=true;tm.forEach(clearTimeout);document.removeEventListener('visibilitychange',nasconde);fine()};K.onclick=chiudi;
+  if(quieto){const Q=inCaseN('27');C.forEach((e,i)=>metti(e,Q[i]));for(const q of TUTTE_)riga(...q);finito=true}else{const Q=inCaseN('logo');C.forEach((e,i)=>metti(e,Q[i]))}
+  return{T,K,stato:()=>({n,finito}),parte(){if(!quieto)fra(260,()=>{const t=scrivi('27',52,420);fra(t+1000,()=>{C.forEach(e=>metti(e,''));prossima()})})}}}
+// quando: a un'apertura normale, mai se si arriva da un avviso o da un invito o con una partita a orologio in corso. Chi lo chiude a metà lo ritrova la volta dopo
+const daAnnunciare=()=>!primaVolta()&&!Benv.passo&&!(self.Apre&&Apre.link)&&cassetto('annuncio')!=='2027'&&Date.now()<new Date(2027,0,16).getTime()&&!inCorsoR().some(g=>g.base>0&&g.stato==='gioca');
+function annunciaN(){const s=el('section');s.id='annuncio';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-label','Nuovo anno, nuovi aggiornamenti');s.style.backgroundImage=LAVAGNE.test(S.aspetto.sfondo)?'url(img/grafite.jpg)':'';regiaFerma();document.body.append(s);$('app').inert=true;
+  const n=scriviN(s,()=>{cassetto('annuncio','2027');$('app').inert=false;const via=()=>s.remove();s.animate&&!calma()?s.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'}).onfinish=via:via()});
+  if(self.Apre&&Apre.su)Apre.scopri(n.T,true).then(n.parte);else{if(!calma())s.animate([{opacity:0},{opacity:1}],{duration:280});n.parte()}}
+// l'apertura è sullo schermo da quando la pagina ha cominciato a caricarsi: qui l'app è pronta, e si decide dove va a finire
+function apriApp(){const f=()=>{if(daAnnunciare())annunciaN();else if(Apre.su)Apre.scopri(Benv.passo?null:$('bd'))};self.Apre&&Apre.su?Apre.pronta(f):f()}
 
 // ---------- navigazione e impostazioni
 for(const[c,t,i,f]of[['gioca','Gioca','gioca',()=>vaiA('gioca')],['analisi','Partite','partite',()=>vaiA('analisi')],['impara','Impara','impara',()=>vaiA('impara')],...(FUORI?[['profilo','Profilo','io',()=>vaiA('profilo')]]:[]),['imposta','Impostazioni','imposta',()=>{if(ctx!=='imposta')daDove='';vaiA('imposta')}]]){const b=bott(t,f,'',i);b.dataset.c=c;$('nav').append(b)}
@@ -7932,7 +8012,7 @@ const ricca=g=>Object.keys(g.comm||{}).length*100+Object.keys(g.note||{}).length
 function leggiArch(L){for(const g of L)if(g&&g.id&&Array.isArray(g.mosse)){const h=ARCH.get(g.id);if(!h||ricca(g)>ricca(h)&&!(A&&A.g===h))ARCH.set(g.id,JSON.parse(JSON.stringify(g)))}}
 function start(d){let x=d&&(d.S||d.moves)?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('scacchi'))}catch(e){}try{leggiArch(JSON.parse(localStorage.getItem('scacchi-partite'))||[])}catch(e){}
   if(x){if(x.prog)prog=unisci(prog,x.v===3?x.prog:{fatte:x.prog});if(x.S||x.moves)carica(x.S||x)}S.aspetto=buono(S.aspetto);vesti();GN(S.mosse.length?{}:saluto());
-  if(x&&x.ctx==='impara'&&x.l&&lezione(x.l[0])){ctx='impara';L={l:lezione(x.l[0])};passo(Math.min(x.l[1],L.l.p.length-1))}else if(x&&x.ctx==='analisi'&&x.a&&ARCH.has(x.a[0])){apriAnalisi(ARCH.get(x.a[0]));vaiI(x.a[1])}else if(x&&F[x.ctx])ctx=x.ctx;ctx=devia(ctx);pulsantiVoce();tutto();collega();if(!primaVolta())iniziaSF();preparaLib();if(FUORI)avviaR()}
+  if(x&&x.ctx==='impara'&&x.l&&lezione(x.l[0])){ctx='impara';L={l:lezione(x.l[0])};passo(Math.min(x.l[1],L.l.p.length-1))}else if(x&&x.ctx==='analisi'&&x.a&&ARCH.has(x.a[0])){apriAnalisi(ARCH.get(x.a[0]));vaiI(x.a[1])}else if(x&&F[x.ctx])ctx=x.ctx;ctx=devia(ctx);pulsantiVoce();tutto();collega();if(!primaVolta())iniziaSF();preparaLib();if(FUORI){avviaR();apriApp()}}
 function collega(){const usa=n=>!FUORI&&window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   const via=()=>{if(pronto)return;pronto=true;if(!S.mosse.length)GN(saluto());else if(/^(Gioca pure|Buona partita)/.test(C.gioca.N.x||''))GN({});avanti(true);tutto()};let sm=null,arrivato=false;setTimeout(via,8000);
   usa('sample').then(async s=>{sample=s;arrivato=true;if(!s&&MOD[S.mode]&&!S.mosse.length)S.mode='2';if(s)attrezzi=!!(await s.limits().catch(()=>null))?.tools;if(sm)sm();else if(pronto){if(rotto&&s){S.say='';avanti(true)}if(A&&A.g.mosse.length)commentaTutta(A);tutto()}});

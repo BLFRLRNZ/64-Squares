@@ -57,7 +57,7 @@ def gruppo(g,k):g.evaluate("k=>{for(const d of document.querySelectorAll('dialog
 # una parte del Profilo: Gioco, Traguardi, Amici
 def parte(g,k):g.evaluate("k=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#nav [data-c=gioca]').click();document.querySelector('#nav [data-c=profilo]').click();[...document.querySelectorAll('#partiP button')].find(b=>b.textContent===k).click()}",k);g.wait_for_timeout(250)
 # un telefono; «dati» sono le cose salvate la volta prima: {'scacchi':{...},'scacchi-partite':[...]}
-def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500,benvenuto=False,rete=False,arbitro=0,args=None):
+def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500,benvenuto=False,rete=False,arbitro=0,args=None,apertura=False):
     # con WebKit quello che passa dal lavoratore (sw.js) non si può fermare qui: senza rete si toglie il proxy, e con l'arbitro in memoria il lavoratore non c'è. Altrimenti una prova finirebbe sul server vero
     c=getattr(p,MOT).launch_persistent_context(profilo or tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=scala,locale='it-IT',has_touch=True,is_mobile=True,**({'args':args} if args else {}),**({} if rete else {'env':{k:v for k,v in os.environ.items() if 'proxy' not in k.lower()}}),**({'service_workers':'block'} if arbitro and MOT=='webkit' else {}),**({'proxy':{'server':os.environ['HTTPS_PROXY'],'bypass':'localhost,127.0.0.1'}} if rete and os.environ.get('HTTPS_PROXY') else {}));c.set_default_timeout(9000);g=c.new_page();g.err=[]
     g.on('pageerror',lambda e:g.err.append(str(e)));g.on('console',lambda m:m.type=='error' and not H.giu and not(MOT=='webkit' and CADUTA.search(m.text)) and(stockfish or '/sf/' not in str((m.location or {}).get('url'))) and(rete or 'supabase.co' not in str((m.location or {}).get('url'))) and g.err.append(m.text+' '+str((m.location or {}).get('url'))[-50:]))
@@ -67,6 +67,8 @@ def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',as
     # o si passa da quello in memoria, che fa partire arbitro_finto()
     if arbitro:c.route(re.compile(r'functions/v1/(gioco|giudice)'),lambda r:inoltra(r,arbitro))
     if not benvenuto:c.add_init_script("localStorage.setItem('64squares-benvenuto',1);localStorage.setItem('64squares-casa65',1)")
+    # l'apertura e l'annuncio delle novità li prova apertura.py: le altre cominciano con l'app già aperta
+    if not apertura:c.add_init_script("sessionStorage.setItem('64squares-aperta','1');localStorage.setItem('64squares-annuncio','\"2027\"')")
     if avvio:c.add_init_script(avvio)
     if dati:c.add_init_script("if(!localStorage.getItem('scacchi')){const d=%s;for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))}"%json.dumps(dati))
     g.goto(CASA);g.wait_for_timeout(aspetta);return c,g

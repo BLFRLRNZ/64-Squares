@@ -11,7 +11,7 @@ def telefono(p,dati={},robot=False):
     def conti(r):
         c.arrivi.append(json.loads(r.request.post_data));r.fulfill(json=c.risposta) if c.risposta else r.abort()
     c.route(re.compile('supabase'),lambda r:r.abort());c.route(re.compile('functions/v1/conti'),conti);c.route(GH+'**',pagina)
-    c.add_init_script(('' if robot else "Object.defineProperty(navigator,'webdriver',{get:()=>false});")+"window.WebSocket=class{close(){}send(){}};if(!localStorage.getItem('64squares-benvenuto')){localStorage.setItem('64squares-benvenuto',1);localStorage.setItem('64squares-casa65',1);const d=%s;for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))}"%json.dumps(dati))
+    c.add_init_script(('' if robot else "Object.defineProperty(navigator,'webdriver',{get:()=>false});")+"window.WebSocket=class{close(){}send(){}};sessionStorage.setItem('64squares-aperta','1');localStorage.setItem('64squares-annuncio','\"2027\"');if(!localStorage.getItem('64squares-benvenuto')){localStorage.setItem('64squares-benvenuto',1);localStorage.setItem('64squares-casa65',1);const d=%s;for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))}"%json.dumps(dati))
     g=c.new_page();g.err=[];g.on('pageerror',lambda e:g.err.append(str(e)));g.goto(GH);g.wait_for_timeout(2600);return c,g
 # tutto quello che è arrivato, sommato: {'lezione|torre':[volte,[da quanti giorni mancava]]}
 def somma(c):

@@ -1,0 +1,10 @@
+/* ---- l'annuncio delle novità (annuncio.js): la scacchiera dell'apertura le scrive una alla volta, e poi ognuna scende nell'elenco */
+#annuncio{position:fixed;inset:0;z-index:21;overflow:hidden;background:var(--fondo) 50% 0/cover;background-blend-mode:var(--fusione,normal);color:var(--k);padding-top:var(--tetto);display:flex;flex-direction:column}#annuncio>*{margin-inline:auto;flex:none}
+.an-tav{position:relative;z-index:2;display:grid;grid-template-columns:repeat(8,var(--casa));width:max-content;border-radius:14px;box-shadow:var(--letto);cursor:pointer}
+.an-tav i{position:relative;width:var(--casa);height:var(--casa);display:grid;place-items:center;background:#33383c;color:#23272a;font:800 calc(var(--casa)*.7)/1 var(--tit);font-style:normal;user-select:none;-webkit-user-select:none}.an-tav i.c{background:#4b5157}
+.an-tav i.su,.an-volo i{background:radial-gradient(#ebbd58,#e0aa3d)}.an-tav i.c.su,.an-volo i.c{background:radial-gradient(#f8d98b,#f0c866)}.an-tav i.su{box-shadow:0 0 calc(var(--casa)*.46) 2px #f0c86663;z-index:1}
+.an-sotto{width:100%;flex:1 1 0!important;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 22px;-webkit-mask:linear-gradient(#0000,#000 16px,#000 calc(100% - 26px),#0000);mask:linear-gradient(#0000,#000 16px,#000 calc(100% - 26px),#0000)}.an-sotto::-webkit-scrollbar{display:none}
+.an-sotto>div{max-width:460px;margin:auto;padding:20px 0 26px}.an-sotto h1{font:700 min(5.62vw,25px)/1.15 var(--tit)!important;letter-spacing:-.005em;margin:0;white-space:nowrap}
+.an-sotto h3{font:700 20px/1.2 var(--ui);color:var(--ga);margin:15px 0 3px}.an-sotto p{display:flex;gap:11px;margin:0;padding:4.5px 0;font-size:17.4px;line-height:1.28}.an-sotto p i{flex:none;width:11px;height:11px;margin-top:5.5px;border-radius:2px;background:var(--ga,#e6b751)}
+.an-volo{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}.an-volo i{position:absolute;display:grid;place-items:center;color:#23272a;font-style:normal;will-change:transform}
+#annuncio .piede_{position:relative;width:100%;max-width:504px;padding-top:8px;margin-top:0!important}#annuncio .piede_::before{display:none}

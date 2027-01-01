@@ -70,7 +70,7 @@ python3 sorgenti/monta.py
 python3 sorgenti/prove/giro.py
 ```
 
-Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, `prove/amicizia.py`, le richieste di amicizia, `prove/mosse.py`, la conferma e le mosse già fatte, `prove/account.py`, lo stesso account su più telefoni, `prove/traguardi.py`, le medaglie, il calendario e gli obiettivi, `prove/scheda.py`, la scheda di chi gioca, `prove/giustizia.py`, le segnalazioni da chi le manda a chi le riceve, e `prove/server.mjs`, che controlla l'arbitro. Per i conti ci sono `prove/conta.py` (il telefono) e `prove/conti.mjs` (il server).
+Il secondo comando gira l'app con un browser vero e controlla anche che funzioni senza rete e che si aggiorni (serve Playwright). Per le partite a distanza ci sono `prove/amico.py`, due telefoni che giocano fra loro, `prove/amicizia.py`, le richieste di amicizia, `prove/mosse.py`, la conferma e le mosse già fatte, `prove/account.py`, lo stesso account su più telefoni, `prove/traguardi.py`, le medaglie, il calendario e gli obiettivi, `prove/apertura.py`, l’apertura, `prove/scheda.py`, la scheda di chi gioca, `prove/giustizia.py`, le segnalazioni da chi le manda a chi le riceve, e `prove/server.mjs`, che controlla l'arbitro. Per i conti ci sono `prove/conta.py` (il telefono) e `prove/conti.mjs` (il server).
 
 ## Parti di altri
 
