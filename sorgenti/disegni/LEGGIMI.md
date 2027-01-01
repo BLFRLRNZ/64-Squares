@@ -11,6 +11,7 @@ Tutto quello che sta in `img/` per i pezzi e per due scacchiere nasce da questi 
 | `disegni.py A B` | i disegni grandi, in piedi e caduti | `d-*`, `r-*` |
 | `tre_d.py marmo`, `metallo`, `argilla` | i pezzi modellati | `m-*`, `t-*`, `a-*` |
 | `piani.py g n o x` | le figure, il neon, le sagome con le grazie, i pixel | `g-*`, `n-*`, `o-*`, `x-*` |
+| `eleganti.py b e` | le sagome Bodoni e Déco | `b-*`, `e-*` |
 | `tavole.py` | il marmo e il prato | `marmo.jpg`, `prato.png` |
 | `foglio.py m foglio.png` | mette insieme uno stile per guardarlo, grande e a grandezza vera | |
 

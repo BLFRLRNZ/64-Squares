@@ -7,7 +7,7 @@
 # Nei file HTML <!--dentro-->…<!--/--> resta solo su Claude, <!--fuori-->…<!--/--> solo su GitHub.
 import json,re,os,hashlib,subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-NUMERO,DATA='3.40','1 gennaio 2027'
+NUMERO,DATA='3.41','1 gennaio 2027'
 VERSIONE=f'{NUMERO}, {DATA}'
 NOME,CASA='64 Squares','https://blfrlrnz.github.io/64-Squares/'
 r=lambda f:open(f,encoding='utf-8').read()
@@ -23,7 +23,7 @@ def nomidoppi(t):
     g=subprocess.run(['node','-e',"const t=require('fs').readFileSync(0,'utf8');try{new Function('\"use strict\";{'+t+'\\n}')}catch(e){console.log(e.message)}"],input=t,capture_output=True,text=True)
     if g.stdout.strip() or g.returncode:raise SystemExit('Non monto niente: '+(g.stdout.strip() or g.stderr)+' (se dice «already been declared», due file usano lo stesso nome)')
 for fuori in(True,False):nomidoppi(js+'\n'+app(fuori))
-DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i',marmo='m',metallo='t',argilla='a',geometrici='g',neon='n',pixel='x',grazie='o')
+DIS=dict(bosso='l',porcellana='p',sagome='s',incisi='i',marmo='m',metallo='t',argilla='a',geometrici='g',neon='n',pixel='x',grazie='o',bodoni='b',deco='e')
 pz=''.join('[data-pezzi='+s+']{'+''.join(f'--{c}{k}:url(img/{DIS[s]}-{c}{k}.webp);' for c in'wb' for k in'kqrbnp')+'}' if s!='primi' else '[data-pezzi=primi]{'+''.join(f'--{c}{k}:var(--primi-{c}{k});' for c in'wb' for k in'kqrbnp')+'}' for s in [*DIS,'primi'])+''.join(f'.pz.{c}{k}{{background-image:var(--{c}{k})}}' for c in'wb' for k in'kqrbnp')
 css=lambda fuori:(r('stile.css')+r('grafite.css')+(r('amico.css') if fuori else '')+r('colori.css')).replace('/*PEZZI*/',pz)
 def taglia(t,fuori):
