@@ -66,7 +66,8 @@ async function cifra(t: string, v: V) {
 }
 // torna il numero della risposta: 404 o 410 vuol dire che quel telefono non c'è più
 export async function bussa(v: V, k: K, x: unknown, durata: number) {
-  if (diApp(v.indirizzo)) return spingi(v, x, durata)
+  // se Google non risponde o la chiave non va, gli altri telefoni ricevono lo stesso
+  if (diApp(v.indirizzo)) return spingi(v, x, durata).catch((e) => { console.error('bussa', 'app', String(e).slice(0, 200)); return 500 })
   const r = await fetch(v.indirizzo, { method: 'POST', headers: { TTL: String(durata), Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: `vapid t=${await firma(new URL(v.indirizzo).origin, k)}, k=${k.p}` }, body: await cifra(JSON.stringify(x), v) })
   if (r.status >= 400 && r.status !== 404 && r.status !== 410) console.error('bussa', new URL(v.indirizzo).host, r.status, (await r.text()).slice(0, 200))
   return r.status

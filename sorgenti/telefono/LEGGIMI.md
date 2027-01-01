@@ -8,9 +8,20 @@ Che cosa cambia rispetto al sito:
 - Partite, profilo e progressi stanno nell'archivio dell'app, che il browser non può svuotare. In più `nativa.js` ne tiene una copia in due file (`copia-a.json` e `copia-b.json`), che entrano nel backup del telefono, Google o iCloud: chi cambia telefono ritrova tutto. La chat ha un file suo, `posta.json`, che nel backup non va.
 - Il tasto indietro di Android chiude quello che è aperto e torna indietro di una pagina; dalla scacchiera mette via l'app.
 - Niente `sw.js`: l'app è già tutta nel telefono. Per questo una versione nuova arriva con un pacchetto nuovo, non da sola.
-- **Mancano ancora le notifiche.** Nelle app non passano dal browser: per Android serve un progetto Firebase, per iPhone l'account sviluppatore di Apple. Finché non ci sono, `rigaA` e `avvisoA` (`avvisi.js`) lo dicono.
+- Le notifiche, su Android, non passano dal browser ma da Firebase: qui sotto c'è come. Su iPhone mancano ancora: serve l'account sviluppatore di Apple. Finché non ci sono, `rigaA` e `avvisoA` (`avvisi.js`) lo dicono.
 
 Gli inviti portano al sito (`SITO`, in cima alla pagina): chi li riceve gioca da lì, o scrive il codice nell'app. Per farli aprire nell'app serve un file nella radice di blfrlrnz.github.io, cioè un altro repository.
+
+## Le notifiche su Android
+
+Il server le prepara e le cifra come quelle del sito, e invece che al browser le dà a Firebase (`server/bussa.ts`). Dentro c'è solo una busta: Google la porta e non la può leggere. Sul telefono:
+
+- `Busta.java` la apre, con le chiavi che stanno solo lì. Non ha niente di Android, così si prova su un computer: `node sorgenti/prove/busta.mjs`.
+- `Avvisi.java` la riceve, anche con l'app chiusa, e mostra la notifica. Con l'app davanti non mostra niente: avvisa la pagina, che va a vedere.
+- `AvvisiPlugin.java` è il ponte con `avvisi.js`: chiede il permesso, dà l'indirizzo di questo telefono, e dice dove portare chi tocca una notifica. Ad app chiusa il posto arriva dopo il cancelletto, come nel browser (`prepara.mjs`), e l'apertura non c'è.
+- `Casa.java` accende Firebase prima di tutto il resto, ma solo per chi ha acceso le notifiche.
+
+I numeri del progetto Firebase non stanno nell'app: li dà il server la prima volta che uno accende le notifiche (`chiavi.android`, in `server/LEGGIMI.md`). Così l'app si compila senza, e il file di Google non finisce nel repository. Le app registrate in Firebase sono due, `app.squares64` e `app.squares64.prova`.
 
 ## Come nasce
 
@@ -29,4 +40,4 @@ Le versioni Android sono tre, e convivono sullo stesso telefono: `prova` (quella
 
 ## Le prove
 
-`giro.js` entra nell'app solo per le foto: la fa girare da sola, tocca i tasti e dice nel registro che cosa va e che cosa no. `foto.mjs` lo ascolta, fotografa e fa quello che una pagina non può fare: toccare lo schermo, premere indietro, mettere via l'app, svuotarle l'archivio per vedere se la copia di riserva torna. Foto ed esito (`esito.txt`) sono fra gli Artifacts dell'esecuzione.
+`giro.js` entra nell'app solo per le foto: la fa girare da sola, tocca i tasti e dice nel registro che cosa va e che cosa no. `foto.mjs` lo ascolta, fotografa e fa quello che una pagina non può fare: toccare lo schermo, premere indietro, mettere via l'app, aprire la tendina e toccare una notifica, svuotarle l'archivio per vedere se la copia di riserva torna. Le notifiche si provano due volte: una finta, con una busta chiusa dalla pagina, e una vera, se il server ha Firebase. Lì `foto.mjs` fa la parte di un amico che scrive ad app chiusa: passa dal server vero, e i due giocatori di prova alla fine si cancellano. Foto ed esito (`esito.txt`) sono fra gli Artifacts dell'esecuzione.

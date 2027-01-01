@@ -4,7 +4,7 @@ Sta su Supabase, nel progetto `64-squares` (piano gratuito, Francoforte). È fat
 
 - `schema.sql`: le tabelle e le funzioni del database. Da fuori non le può leggere né scrivere nessuno: le usa solo l'arbitro.
 - `index.ts`: l'arbitro, la funzione `gioco`. Riconosce chi chiama, controlla che ogni mossa sia permessa e che tocchi a lui, tiene il tempo e avvisa l'altro.
-- `bussa.ts`: le notifiche. Le cifra e le firma come vogliono gli standard del web, e le manda ai servizi di Apple, Google, Mozilla e Microsoft. La chiave per firmare se l'è fatta il server da solo la prima volta e sta nella tabella `chiavi`: se si perde, tutti devono riaccendere le notifiche.
+- `bussa.ts`: le notifiche. Le cifra e le firma come vogliono gli standard del web, e le manda ai servizi di Apple, Google, Mozilla e Microsoft. La chiave per firmare se l'è fatta il server da solo la prima volta e sta nella tabella `chiavi`: se si perde, tutti devono riaccendere le notifiche. Quelle dell'app per Android le dà a Firebase.
 - `posta.ts`: le email. Ne parte una sola, quella col codice per recuperare la password, e la manda Brevo.
 - `motore.js`: le regole, le stesse dell'app. Lo scrive `monta.py` da `sorgenti/motore.js`, non si tocca a mano.
 - `conti.ts`: la funzione `conti`, per le statistiche. È separata dall'arbitro: se si rompe una, l'altra va avanti.
@@ -17,6 +17,13 @@ Per cambiare il database si aggiunge una migrazione e si riporta qui la modifica
 `node sorgenti/prove/server.mjs` prova l'arbitro per intero su un database in memoria (serve `npm i --no-save @electric-sql/pglite`). `python3 sorgenti/prove/account.py` usa lo stesso arbitro in memoria per provare un account su più telefoni. `python3 sorgenti/prove/amico.py` fa giocare due telefoni passando dal server vero, e alla fine cancella i due giocatori.
 
 La chat sta sui telefoni. Nella tabella `messaggi` ci sono solo quelli in viaggio: quando il telefono di chi riceve li ha salvati (l'app aperta, o `sw.js` se arrivano con la notifica) chiama `ricevuti`, e si cancellano. Una notifica parte solo se nei cinque secondi dopo il fatto il telefono non ha risposto di avere l'app aperta (`qui`).
+
+Nell'app per Android le notifiche le porta Firebase: l'indirizzo comincia con `fcm:`, e dentro al messaggio c'è la stessa busta cifrata, senza il testo della chat per intero, che l'app prende quando si apre. Si accendono da sole, nell'app già installata, quando ci sono due cose:
+
+- nei segreti delle funzioni di Supabase, col nome `FIREBASE`, il file JSON dell'account di servizio (console di Firebase, Impostazioni progetto, Account di servizio, Genera nuova chiave privata). È la chiave per mandare, ed è segreta;
+- in `chiavi.android` i numeri che servono ai telefoni per iscriversi, presi da `google-services.json`: `{"progetto": project_id, "numero": project_number, "chiave": current_key, "app": {"app.squares64": mobilesdk_app_id, "app.squares64.prova": …}}`. Non sono segreti, ma stanno lì e non nel codice, che è pubblico.
+
+`bussa.ts` lo usano `gioco` e `giudice`: se cambia, si aggiornano tutte e due.
 
 I vocali fanno la stessa strada, con l'audio a parte. `vocale` mette in `messaggi` quanto dura e com'è fatta l'onda, e in `vocali` l'audio (Opus dentro Ogg, in base64, al massimo un minuto: circa 200 KB). L'avviso dice solo che c'è: il telefono lo prende con `senti`, lo salva, e solo allora chiama `ricevuti`, che li cancella tutti e due. Per questo `mie` li consegna solo a chi manda `voci`: un'app rimasta a una versione di prima direbbe di averli ricevuti senza saperli ascoltare. In viaggio ce ne possono essere venti da un amico a un altro e mille in tutto.
 
