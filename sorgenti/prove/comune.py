@@ -52,6 +52,8 @@ class Lui:
 # la casa c della scacchiera, e una mossa fatta con due tocchi
 casa=lambda g,c:g.locator(f'#bd .q[aria-label^="{c}"]').first
 def tocca2(g,u):casa(g,u[:2]).click();casa(g,u[2:4]).click()
+# un gruppo delle Impostazioni: maestro, scacchiera, online, account, privacy, app
+def gruppo(g,k):g.evaluate("k=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();const b=x=>document.querySelector(x).click();b('#nav [data-c=gioca]');b('#nav [data-c=imposta]');b(`#impind [data-k=${k}]`)}",k);g.wait_for_timeout(250)
 # un telefono; «dati» sono le cose salvate la volta prima: {'scacchi':{...},'scacchi-partite':[...]}
 def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500,benvenuto=False,rete=False,arbitro=0,args=None):
     # con WebKit quello che passa dal lavoratore (sw.js) non si può fermare qui: senza rete si toglie il proxy, e con l'arbitro in memoria il lavoratore non c'è. Altrimenti una prova finirebbe sul server vero

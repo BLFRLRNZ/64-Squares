@@ -86,7 +86,7 @@ const cercati=new Set(),fogliR=new Map();
 // la stessa foto ha sempre lo stesso indirizzo: così non lampeggia ogni volta che la schermata si ridisegna
 function dataR(d){if(!d)return'';let u=fogliR.get(d);if(!u){try{u=URL.createObjectURL(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))],{type:'image/jpeg'}))}catch(e){u=''}fogliR.set(d,u)}return u}
 // le pagine che parlano di amici e partite aperte si rifanno quando arriva una novità, ma non mentre si sta scrivendo
-const ridisegnaR=()=>{const e=document.activeElement;if((ctx==='profilo'||ctx==='analisi'&&!A||ctx==='rete'&&F.rete.pagina())&&!(e&&/INPUT|SELECT/.test(e.tagName)))tutto()};
+const ridisegnaR=()=>{const e=document.activeElement;if((ctx==='profilo'||ctx==='imposta'||ctx==='analisi'&&!A||ctx==='rete'&&F.rete.pagina())&&!(e&&/INPUT|SELECT/.test(e.tagName)))tutto()};
 function voltoR(l){if(!l||!l.foto)return'';const v=Rete.volti[l.id];if((!v||v.n!==l.foto)&&!cercati.has(l.id)){cercati.add(l.id);setTimeout(()=>cercati.delete(l.id),30000);chiamaR('volto',{con:l.id}).then(r=>{if(r.no)return;Rete.volti[l.id]={n:r.foto_n,d:r.foto||''};const T_=Object.keys(Rete.volti);if(T_.length>60)delete Rete.volti[T_[0]];cassetto('volti',Rete.volti);if(ctx==='rete'&&!F.rete.pagina())tutto();else ridisegnaR()}).catch(()=>{})}return dataR(v&&v.d)}
 function facciaR(src,nome,c){const e=el('span','faccia'+(c?' '+c:''));e.setAttribute('aria-hidden','true');if(src){const i=new Image;i.alt='';i.decoding='sync';i.src=src;e.append(i)}else e.append(el('b','',([...String(nome||'').trim()][0]||'?').toUpperCase()));return e}
 const bandieraR=p=>/^[A-Z]{2}$/.test(p||'')?String.fromCodePoint(...[...p].map(c=>127397+c.charCodeAt(0))):'';let nomiP=null;

@@ -58,7 +58,7 @@ const tastoPlay=avvia=>[Reg.on&&!Reg.ferma?'Pausa':'Riproduci',Reg.on&&!Reg.ferm
 // ---------- l'archivio
 const ARCH=new Map(),chiE=(g,w)=>conNomi(g)?(g.me===(w?'w':'b')?'Tu':g[w?'bianco':'nero']||(w?'Bianco':'Nero')):g.mode==='0'?(w?'Bianco':'Nero'):g.me===(w?'w':'b')?'Tu':AVV[g.mode]||'Avversario';
 const risultato=g=>g.ris==='½'?'½':!g.ris?'…':g.mode==='0'?g.ris:(g.ris==='1-0')===(g.me==='w')?'1':'0';
-function salvaPartita(g){if(!ARCH.has(g.id))segnaConto(g);ARCH.set(g.id,g);try{localStorage.setItem('scacchi-partite',JSON.stringify([...ARCH.values()].sort((a,b)=>b.d<a.d?-1:1).slice(0,25)))}catch(e){}if(db&&pronto)db.doc('partite/'+g.id).set(JSON.parse(JSON.stringify(g))).catch(()=>{})}
+function salvaPartita(g){if(!ARCH.has(g.id))segnaConto(g);ARCH.set(g.id,g);segnaScheda(g);try{localStorage.setItem('scacchi-partite',JSON.stringify([...ARCH.values()].sort((a,b)=>b.d<a.d?-1:1).slice(0,25)))}catch(e){}if(db&&pronto)db.doc('partite/'+g.id).set(JSON.parse(JSON.stringify(g))).catch(()=>{})}
 // si archivia solo una partita che non c'è già: prima si aspetta di aver letto l'archivio, poi si guarda anche il documento, così un'analisi già fatta non viene mai coperta
 let archLetto=false,archPoi=false;
 async function archivia(){const p=PART();if(!p.fine||S.mosse.length<4)return;if(db&&!archLetto){archPoi=true;return}if(!S.id)S.id=impronta(S.mosse.join('')+S.mode);if(ARCH.has(S.id)||[...ARCH.values()].some(g=>g.mode===S.mode&&g.mosse.join()===S.mosse.join()))return;const g=daPartita();if(db){const s=await db.doc('partite/'+g.id).get().catch(()=>null);if(!s)return;if(s.exists)return leggiArch([s.data()])}salvaPartita(g)}
@@ -66,7 +66,7 @@ const daPartita=()=>({id:S.id||impronta(S.mosse.join('')+S.mode),d:new Date().to
 function riguarda(o){const id=S.id,g=PART().fine&&([...ARCH.values()].find(x=>x.id===id||x.mode===S.mode&&x.mosse.join()===S.mosse.join()))||{...daPartita(),bozza:!PART().fine};apriAnalisi(g,o||{play:true})}
 // la precisione, da 0 a 100, sulla scala di chess.com: da 100 si toglie, in media, quello che costa ogni mossa. Contano la probabilità di vincere che si perde e, un po' meno, i punti che si lasciano anche quando la partita è già decisa
 // I quattro numeri vengono da 77 partite di cui si conosce la precisione data da chess.com (68,5 in media): su quelle analizzate come fa l'app se ne allontana in media di 4 punti, e in media coincide
-function precisione(val,w){const s=w?1:-1;let n=0,q=0;for(let i=w?0:1;i<val.length-1;i+=2){const d=Math.max(0,s*(val[i]-val[i+1])/2),c=Math.max(0,s*(cpE(val[i])-cpE(val[i+1])));n++;q+=74.3*(1-Math.exp(-d/12.8))+158.4*(1-Math.exp(-c/576))}return n?Math.round(Math.max(0,100-q/n)*10)/10:null}
+function precisione(val,w,a=0,b=1e9){const s=w?1:-1;let n=0,q=0;for(let i=w?0:1;i<val.length-1&&i<b;i+=2){if(i<a)continue;const d=Math.max(0,s*(val[i]-val[i+1])/2),c=Math.max(0,s*(cpE(val[i])-cpE(val[i+1])));n++;q+=74.3*(1-Math.exp(-d/12.8))+158.4*(1-Math.exp(-c/576))}return n?Math.round(Math.max(0,100-q/n)*10)/10:null}
 
 // ---------- l'abilità stimata: a che livello si è giocata una partita, in punti come quelli di chess.com
 // Si fa in due passi. Dalle mosse esce un voto (votoE): quanto costa di solito una mossa in apertura, a metà e in fondo, quanto si perde in probabilità di vincere, quante volte si trova la migliore.

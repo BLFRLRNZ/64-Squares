@@ -1,6 +1,6 @@
 
 // ---------- solo nella versione per GitHub: farsi trovare, cercare per nome, e vedere chi è online
-// Di partenza nessuno vede nessuno. Chi accende «Fatti trovare» nel Profilo si cerca per nome e si sfida senza link: di lui si vedono il nome, il paese e se è online. La foto la vede solo chi ci gioca, e lo decide l'arbitro
+// Di partenza nessuno vede nessuno. Chi accende «Fatti trovare» nelle Impostazioni si cerca per nome e si sfida senza link: di lui si vedono il nome, il paese e se è online. La foto la vede solo chi ci gioca, e lo decide l'arbitro
 const Trova={q:'',di:'',L:null,guaio:'',riga:false,n:0,t:0};let guaioV='',occupatoV=false;
 // chi si fa trovare è online finché ha l'app aperta: lo ripete ogni minuto, e quando la chiude lo dice, se fa in tempo
 function presenteR(si=!document.hidden){if((Io.visibile||Io.avvisi)&&Io.campana&&navigator.onLine!==false)chiamaR('qui',{si}).catch(()=>{})}
@@ -31,10 +31,10 @@ function arrivaA(da,amici){if(amici)return siamoA(da);Rete.quando=0;allineaR().t
 // il Profilo, aperto sugli amici
 function vaiAmiciR(){if(ctx!=='profilo')vaiA('profilo');requestAnimationFrame(()=>{const e=$('amici');if(e)scorri({top:e.getBoundingClientRect().top+quota()-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tetto')||0)-14})})}
 const cercaAmicoR=()=>conProfiloR(()=>{Object.assign(Trova,{q:'',di:'-',L:null,guaio:'',riga:!Io.visibile,avvisi:false});guaioV='';vaiR({nuova:'amico'})});
-function pagAmicoR(){const q=el('div','modulo');q.append(...cercaR('Come si chiama?'),el('p','nota_','Si trova per nome chi ha acceso «Fatti trovare» nel suo Profilo. Gli altri diventano amici giocando: mandagli un link.'),bott('Sfida con un link',()=>sfidaR(),'panna'));return[copertinaR('Nuovo amico','duello bassa',()=>{lasciaR();vaiAmiciR()},disegno('d-wk-su'),disegno('d-bk-su')),q]}
+function pagAmicoR(){const q=el('div','modulo');q.append(...cercaR('Come si chiama?'),el('p','nota_','Si trova per nome chi ha acceso «Fatti trovare» nelle sue Impostazioni. Gli altri diventano amici giocando: mandagli un link.'),bott('Sfida con un link',()=>sfidaR(),'panna'));return[copertinaR('Nuovo amico','duello bassa',()=>{lasciaR();vaiAmiciR()},disegno('d-wk-su'),disegno('d-bk-su')),q]}
 function riempiT(z=$('trovati')){if(!z)return;const q=Trova.q.trim(),L=Trova.di===q?Trova.L:null,r=[];if(Trova.guaio)r.push(el('p','guaio',Trova.guaio));
   else if(L&&L.length){if(!q)r.push(el('p','nota_','Online adesso'));r.push(...L.map(rigaT))}
-  else if(L)r.push(el('p','nota_',q?`Nessuno si fa trovare come «${q}». Se è un tuo amico, digli di accendere «Fatti trovare» nel suo Profilo, oppure mandagli un link.`:'Adesso non c’è nessun altro online.'));z.replaceChildren(...r);z.hidden=!r.length;velo()}
+  else if(L)r.push(el('p','nota_',q?`Nessuno si fa trovare come «${q}». Se è un tuo amico, digli di accendere «Fatti trovare» nelle Impostazioni, oppure mandagli un link.`:'Adesso non c’è nessun altro online.'));z.replaceChildren(...r);z.hidden=!r.length;velo()}
 function cercaR(suo='Chi vuoi sfidare?'){const d=el('label','cerca'),i=el('input'),z=el('div','archivio amici'),r=[el('p','et','Cerca per nome'),d,z];d.innerHTML=svg('cerca');i.type='search';i.id='cercar';i.placeholder=suo;i.value=Trova.q;i.maxLength=24;i.autocomplete='off';i.autocapitalize='words';i.spellcheck=false;i.enterKeyHint='search';i.setAttribute('aria-label','Cerca per nome');
   i.oninput=()=>{Trova.q=i.value;clearTimeout(Trova.t);Trova.t=setTimeout(trovaR,300)};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};d.append(i);z.id='trovati';riempiT(z);
   if(Trova.di!==Trova.q.trim()&&!Trova.guaio)trovaR();if(Trova.riga)r.push(rigaV(!!Io.visibile,fattiTrovare),...[guaioV&&el('p','guaio',guaioV)].filter(Boolean));return r}
