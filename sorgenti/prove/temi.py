@@ -52,6 +52,8 @@ def leggibile(g):
 # un profilo, due amici e tre partite a distanza ferme: una col tempo che corre, una sfida mia in attesa, una di un altro
 ORA=1800007200000
 def lontano(id,**k):return {'id':f'{id}0000000-0000-4000-8000-000000000000','v':3,'stato':'gioca','me':'w','mia':True,'codice':'','salone':'x','scelta':'w','diretta':False,'lui':{'id':'a1','nome':'Bruno Verdi','paese':'CH','foto':0},'mosse':'e2e4 d7d5 e4d5 d8d5 b1c3 d5a5','n':6,'base':600,'inc':5,'tw':512000,'tb':433000,'da':0,'patta':'','ris':'','motivo':'','seguito':'','nata':ORA,'finita':None,'t0':ORA,'invio':None,**k}
+# due vocali già arrivati, uno da ascoltare e uno mio, messi nell'archivio della chat
+VOCALI="""()=>new Promise(si=>{const r=indexedDB.open('64squares-chat',1);r.onsuccess=()=>{const d=r.result,t=d.transaction('messaggi','readwrite'),s=t.objectStore('messaggi');[false,true].forEach((mia,i)=>s.put({id:901+i,con:'a1',mia,testo:'Messaggio vocale (0:07)',voce:{s:7,o:'2579cfjnqtwzxvurojgfcfjmpswzyvsplifda975'},quando:Date.now()+i,letto:true}));t.oncomplete=()=>{d.close();document.dispatchEvent(new Event('visibilitychange'));si()}}})"""
 RETE={'64squares-io':{'nome':'Anna Rossi','paese':'IT','foto':'','dal':'2027-01-01T00:00:00Z','id':'b1','seg':'x','campana':'io-x'},'64squares-amici':[{'id':'a1','nome':'Bruno Verdi','paese':'CH','foto':0,'vinte':3,'perse':1,'patte':2,'ultima':ORA},{'id':'a2','nome':'Carla','paese':'','foto':0,'vinte':0,'perse':0,'patte':0,'ultima':ORA}],
  '64squares-partite':[lontano(1),lontano(2,stato='attesa',me='',codice='K7F3QP',lui=None,mosse='',n=0),lontano(3,stato='attesa',me='',mia=False,diretta=True,scelta='b',lui={'id':'a2','nome':'Carla','paese':'','foto':0},mosse='',n=0),lontano(4,stato='finita',ris='1-0',motivo='matto',base=0,mosse='e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7',n=7,finita=ORA)],'scacchi-vizi':{'a':{'messa':2},'b':{'messa':1},'c':{'forchetta':1}}}
 def distanza(g,vedi):
@@ -62,7 +64,7 @@ def distanza(g,vedi):
         if not i:
             g.click('#barra >> text=Patta');ferma();vedi('una conferma');g.click('#conferma .testo');ferma(200);g.locator('.mosse button:visible').nth(2).click();ferma();vedi('una mossa di prima')
     g.evaluate("localStorage.setItem('64squares-aperta',JSON.stringify('40000000-0000-4000-8000-000000000000'))");g.reload();ferma(1200);vedi('la partita a distanza finita')
-    N('profilo');g.locator('.amico_').first.click();ferma(600);vedi('la chat');g.click('#postaf button >> nth=0');ferma(700);vedi('un messaggio non partito');g.click('#postasu')
+    N('profilo');g.locator('.amico_').first.click();ferma(600);vedi('la chat');g.click('#postaf button >> nth=0');ferma(700);vedi('un messaggio non partito');g.evaluate(VOCALI);ferma(500);vedi('i vocali');g.click('#postasu')
 def primavolta(g,vedi):
     vedi('benvenuto');g.click('#benvenuto .pieno');g.wait_for_timeout(400);g.click('#benvenuto .sceglie >> nth=1');g.wait_for_timeout(400);vedi('scegli la voce');g.click('#benvenuto .piede_ .testo');g.wait_for_timeout(400);g.fill('#nomeio','Anna');vedi('chi sei');g.click('#benvenuto .pieno');g.wait_for_timeout(500);vedi('Casa 65 nel benvenuto')
 # ---- le schermate, una dopo l'altra
@@ -78,7 +80,7 @@ def giro(g,vedi):
     for x in('Lezioni','Aperture','Coordinate','Problemi'):
         g.locator('.modi button',has_text=x).first.click();ferma(600);vedi(x.lower())
         if x=='Lezioni':giu(9999);vedi('lezioni, in fondo');giu(0);g.locator('#pagina .riga:visible').first.click();ferma(700);vedi('una lezione');g.locator('[aria-label=Indietro]:visible').first.click();ferma(300)
-        while not g.is_visible('.modi'):g.locator('[aria-label=Indietro]:visible').first.click();ferma(300)
+        while not g.locator('.modi button',has_text='Corsa a tempo').count():g.locator('[aria-label=Indietro]:visible').first.click();ferma(300)
     N('imposta');vedi('impostazioni');giu(9999);vedi('impostazioni, in fondo');giu(0);g.click('#versovoce');ferma(600);vedi('la voce');g.click('#lavoce .chiudi');ferma(200);g.click('#versoaspetto');ferma(900);vedi('aspetto')
 if __name__=='__main__':
     quali=[x for x in sys.argv[1:] if x in TEMI] or list(TEMI);solo=[x[2:] for x in sys.argv[1:] if x.startswith('--')];print('i fogli di stile');fogli()

@@ -18,8 +18,8 @@ const giorniR=g=>!g.base&&g.inc>0,aTempoR=g=>g.base>0||g.inc>0;
 function tempoR(g,l){const t=giorniR(g)?g.inc*864e5:g['t'+l];if(g.stato!=='gioca'||!aTempoR(g)||g.n<2)return t;if(g.invio){const x=g.invio;return l===g.me?giorniR(g)?t:Math.max(0,t-x.ms+g.inc*1000):Math.max(0,t-(Date.now()-x.t))}return Math.max(0,l===toccaR(g)?t-g.da-(Date.now()-g.t0):t)}
 
 // ---------- l'arbitro: una richiesta, una risposta. Se la rete manca, l'errore lo raccoglie chi ha chiamato
-async function chiamaR(fa,x={},ultima){const c=new AbortController(),t=setTimeout(()=>c.abort(),13000);let r;
-  try{const q=await fetch(`${RETE.casa}/functions/v1/gioco?forceFunctionRegion=${RETE.zona}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({io:Io.campana||fa==='profilo'?[Io.id,Io.seg]:undefined,fa,...x}),signal:c.signal,keepalive:fa==='qui'||fa==='cerca'&&!!x.via||fa==='zaino'&&document.hidden});r=await q.json()}finally{clearTimeout(t)}
+async function chiamaR(fa,x={},ultima){const corpo=JSON.stringify({io:Io.campana||fa==='profilo'?[Io.id,Io.seg]:undefined,fa,...x}),c=new AbortController(),t=setTimeout(()=>c.abort(),13000+(fa==='senti'?30000:corpo.length/6));let r; // chi pesa, come un vocale, ha più tempo
+  try{const q=await fetch(`${RETE.casa}/functions/v1/gioco?forceFunctionRegion=${RETE.zona}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:corpo,signal:c.signal,keepalive:fa==='qui'||fa==='cerca'&&!!x.via||fa==='zaino'&&document.hidden});r=await q.json()}finally{clearTimeout(t)}
   if(!r||r.no==='guasto'||r.no==='occupata'||r.message)throw Error('arbitro');
   // con un account vuol dire che da un altro telefono si è cambiata la password: qui si deve rientrare. Senza, che il profilo è stato cancellato perché non lo si usava da mesi: si rifà uguale
   if(r.no==='chi'&&Io.nick){fuoriC();return r}
@@ -39,7 +39,7 @@ function arrivaR(p,o={}){const g=Rete.L.get(p.id),t0=Date.now();
 function persaR(g){if(!Rete.L.delete(g.id))return;if(Rete.aperta===g.id)Rete.aperta='';salvaR();filoR();eventoR('persa',g)}
 const chiediR=g=>{g.chiesto=Date.now();return chiamaR('stato',{g:g.id}).then(r=>{if(r.p)arrivaR(r.p);else if(r.no==='partita')persaR(g)}).catch(()=>{})};
 // tutte insieme: quando l'app si apre, quando torna la rete, quando il filo si riattacca
-function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie');if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}puntiR(r);const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;Rete.R=r.R||[];Rete.I=r.I||[];if(r.chat!==undefined&&r.chat!==(Io.chat!==false)){Io.chat=r.chat;salvaIo()}if(r.M&&r.M.length)arrivanoM(r.M);contoR(r.conto);allineaQ(r);for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
+function allineaR(){if(!Io.campana)return Promise.resolve();if(Rete.allineo)return Rete.allineo;return Rete.allineo=(async()=>{const r=await chiamaR('mie',{voci:1});if(!r.L)return;Rete.quando=Date.now();if(r.campana!==Io.campana||!Io.daMandare&&!!r.visibile!==!!Io.visibile){Io.campana=r.campana;if(!Io.daMandare)Io.visibile=!!r.visibile;salvaIo()}puntiR(r);const vive=new Set(r.L.map(p=>p.id));Rete.A=r.A||Rete.A;Rete.R=r.R||[];Rete.I=r.I||[];if(r.chat!==undefined&&r.chat!==(Io.chat!==false)){Io.chat=r.chat;salvaIo()}if(r.M&&r.M.length)arrivanoM(r.M);contoR(r.conto);allineaQ(r);for(const p of[...r.L].reverse())arrivaR(p);for(const g of inCorsoR())if(!vive.has(g.id))persaR(g);salvaR();filoR();ridisegnaR()})().catch(()=>{}).finally(()=>{Rete.allineo=null})}
 
 // ---------- la mossa: si vede subito, e intanto viaggia. Se la rete manca si riprova finché non arriva, anche riaprendo l'app
 function muoviR(g,u){g.invio={n:g.n,u,ms:g.da+Date.now()-g.t0,t:Date.now()};salvaR();spedisciR(g)}
@@ -63,7 +63,7 @@ function attaccaR(){let w;try{w=Filo.ws=new WebSocket(`${RETE.casa.replace('http
     else if(m.event==='phx_error'||m.event==='phx_close'&&m.ref===s.j)w.close();
     else if(m.event==='broadcast'&&!s.presenza&&x.event==='partita'&&x.payload&&x.payload.p){arrivaR(x.payload.p,x.payload.io?{io:true}:{});if(x.payload.io)ridisegnaR()} // io: l'ho fatto da un altro telefono
     else if(m.event==='broadcast'&&!s.presenza&&x.event==='amicizia'&&x.payload&&x.payload.da)arrivaA(x.payload.da,x.payload.amici)
-    else if(m.event==='broadcast'&&!s.presenza&&x.event==='messaggio'&&x.payload&&x.payload.m){arrivanoM([x.payload.m],x.payload.da)}
+    else if(m.event==='broadcast'&&!s.presenza&&(x.event==='messaggio'||x.event==='vocale')&&x.payload&&x.payload.m){arrivanoM([x.payload.m],x.payload.da)}
     else if(m.event==='presence_state'){Filo.qui=new Map(Object.entries(x).map(([k,v])=>[k,new Set(v.metas.map(y=>y.phx_ref))]));Filo.saputo=Date.now();quiR();setTimeout(()=>quiR(),2600)}
     else if(m.event==='presence_diff'){for(const k in x.leaves||{}){const q=Filo.qui.get(k);if(q){for(const y of x.leaves[k].metas)q.delete(y.phx_ref);if(!q.size)Filo.qui.delete(k)}}for(const k in x.joins||{}){const q=Filo.qui.get(k)||new Set;for(const y of x.joins[k].metas)q.add(y.phx_ref);Filo.qui.set(k,q)}quiR()}}}
 // i canali: il mio, dove arrivano gli avvisi, e la sala della partita che sto guardando, dove si vede chi c'è

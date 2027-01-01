@@ -16,7 +16,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 - **Un punteggio Elo**, uno per ogni tipo di partita e col metodo Glicko, come su chess.com. Cambia solo con le partite contro persone vere.
 - **Sfidare un amico a distanza.** Si cerca per nome, o si manda un link, e ognuno gioca dal suo telefono, con o senza orologio. A chi si trova per nome si può anche chiedere l'amicizia. Durante la partita il maestro tace, si possono rivedere le mosse già fatte e, se si vuole, confermare ogni mossa prima che parta; se non c'è un orologio che corre c'è anche una scacchiera di prova, dove muovere i pezzi di tutti e due senza giocare. Alla fine il maestro la riguarda con te.
 - **Trovare un avversario del proprio livello.** Si sceglie il tempo e ci si mette in fila: l'app mette insieme chi ha un punteggio Elo vicino, e più si aspetta più si allarga. A giorni la ricerca resta aperta anche ad app chiusa, e una notifica avvisa quando c'è qualcuno.
-- **Scriversi e ricevere notifiche.** Con gli amici con cui si è giocato c'è una chat, e una notifica avvisa quando qualcuno sfida, scrive o muove, anche con l'app chiusa.
+- **Scriversi, parlarsi e ricevere notifiche.** Con gli amici c'è una chat, dove si scrive o si manda un vocale: si tocca il microfono, o lo si tiene premuto. Una notifica avvisa quando qualcuno sfida, scrive o muove, anche con l'app chiusa.
 - **Avere un profilo**, con nome, foto, paese, i propri numeri, i punti su cui lavorare e il conto delle partite con ogni amico.
 - **Portarsi tutto su un altro telefono.** Chi vuole mette un nickname e una password, e ritrova profilo, amici, Elo, partite e lezioni. Si può restare dentro su più telefoni insieme.
 - **Riguardare le partite.** Ogni partita finita ha un titolo, un disegno, la sua precisione e una stima dell'abilità in punti Elo, tutte e due sulla scala di chess.com: la stima confronta le mosse con quello che ci si aspetta da chi gioca. Riparte da sola dalla prima mossa e il maestro la commenta a voce, accendendo le case di cui parla. Si può incollare anche una partita giocata altrove.
@@ -27,7 +27,7 @@ Scacchi con un maestro che parla: ti ferma quando sbagli, ti spiega perché e po
 
 ## Che cosa resta sul telefono, e che cosa no
 
-Senza un account il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto, il paese e il punteggio Elo di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese, il suo Elo e se è online, e lo può sfidare. La foto resta per gli amici, cioè chi ci gioca o ha accettato la sua richiesta di amicizia, e uno sconosciuto si può bloccare. Una richiesta senza risposta si cancella dopo un mese. Le chat stanno solo sui telefoni: il server fa da postino, tiene un messaggio finché non è consegnato (al massimo due settimane) e poi lo cancella. Chi accende le notifiche lascia al server l'indirizzo a cui mandarle, e il loro testo viaggia cifrato fino al telefono. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
+Senza un account il profilo, i progressi e le partite contro il computer restano sul dispositivo. Solo le partite con un amico passano da un server: ci vanno le mosse, e il nome, la foto, il paese e il punteggio Elo di chi gioca, che vede solo l'avversario. Chi vuole può accendere «Fatti trovare» nel Profilo: allora chi ha l'app lo trova per nome, vede il suo paese, il suo Elo e se è online, e lo può sfidare. La foto resta per gli amici, cioè chi ci gioca o ha accettato la sua richiesta di amicizia, e uno sconosciuto si può bloccare. Una richiesta senza risposta si cancella dopo un mese. Le chat, vocali compresi, stanno solo sui telefoni: il server fa da postino, tiene un messaggio finché non è consegnato (al massimo due settimane) e poi lo cancella. Il microfono si accende solo mentre si registra un vocale. Chi accende le notifiche lascia al server l'indirizzo a cui mandarle, e il loro testo viaggia cifrato fino al telefono. Le partite finite si cancellano da lì dopo un mese, i profili dopo sei mesi che nessuno li usa. Dalla pagina Profilo si può cancellare tutto subito.
 
 Chi cerca un avversario resta in fila finché aspetta, col suo punteggio e il tempo che ha scelto; chi trova vede il suo nome, il paese e l'Elo. La foto e la chat restano fra amici.
 
@@ -44,7 +44,7 @@ Si apre a tutto schermo e funziona anche senza rete. La prima volta scarica Stoc
 
 ## Come è fatta
 
-L'app è una pagina sola, senza librerie. Un server serve soltanto per le partite a distanza e per i conti delle statistiche: sta su Supabase, e il suo codice è in `sorgenti/server/`. `index.html`, `manifest.webmanifest` e `sw.js` li scrive `sorgenti/monta.py`: si cambiano i sorgenti, non quei tre file.
+L'app è una pagina sola, senza librerie, a parte Stockfish, le voci e i due componenti dei vocali. Un server serve soltanto per le partite a distanza e per i conti delle statistiche: sta su Supabase, e il suo codice è in `sorgenti/server/`. `index.html`, `manifest.webmanifest` e `sw.js` li scrive `sorgenti/monta.py`: si cambiano i sorgenti, non quei tre file.
 
 | Cartella | Che cosa contiene |
 |---|---|
@@ -54,6 +54,7 @@ L'app è una pagina sola, senza librerie. Un server serve soltanto per le partit
 | `img/`, `icone/`, `font/` | disegni, icone e caratteri |
 | `sf/` | Stockfish 19, diviso in pezzi da 8 MB |
 | `statistiche/` | un'app a parte, per chi fa 64 Squares: mostra i numeri, e si apre con un codice |
+| `vocali/` | i due componenti che registrano e fanno sentire i vocali della chat |
 | `voce/` | le voci del maestro: il motore che le fa parlare, i pezzi da scaricare (li rifà `sorgenti/voci.py`) e le anteprime |
 
 Per una versione nuova: cambia i file in `sorgenti/`, alza `NUMERO` e `DATA` in cima a `monta.py`, poi
@@ -69,6 +70,7 @@ Il secondo comando gira l'app con un browser vero e controlla anche che funzioni
 
 - **Stockfish 19** è software libero con licenza GPL v3 (`sf/licenza-gpl.txt`). Qui ci sono i file di [stockfish.js](https://github.com/nmrugg/stockfish.js) 19.0.2 di Nathan Rugg, così come sono usciti e solo divisi in pezzi. Il codice sorgente è in quel progetto e in [Stockfish](https://github.com/official-stockfish/Stockfish).
 - **Le voci** vengono da [Libra-TTS](https://huggingface.co/Ekam/Libra-TTS) di Ekam Brar, nata da Qwen3-TTS di Alibaba, con licenza Apache 2.0 (`voce/licenza.txt`). I pesi sono stati modificati: compressi a 8 bit. Sono voci artificiali.
+- **I vocali della chat** si registrano con [opus-recorder](https://github.com/chris-rudmin/opus-recorder) 8.0.5 di Matt Diamond e Christopher Rudmin e si ascoltano con [ogg-opus-decoder](https://github.com/eshaz/wasm-audio-decoders) 1.7.5 di Ethan Halsall, tutti e due con licenza MIT. Dentro c'è il formato [Opus](https://opus-codec.org) di Xiph.Org, con licenza BSD (`vocali/licenze.txt`).
 - **I caratteri** Archivo, Bodoni Moda, Gabarito, Instrument Sans, Newsreader e Urbanist hanno licenza SIL Open Font License (i testi sono in `font/`).
 
 Il resto, cioè il codice, i disegni, le lezioni, i problemi e le frasi del maestro, è stato fatto per 64 Squares e per ora non ha una licenza aperta.

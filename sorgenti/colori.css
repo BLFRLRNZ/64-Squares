@@ -11,8 +11,9 @@
      nav navt navs navst   la barra in fondo e la voce scelta      vel   il velo dove il testo passa sotto ai tasti
      carta dlg fk fk2 ft fa facc facct fsi fno fme   la carta di fogli e finestre, e gli inchiostri che ci stanno sopra
                       (dlg è la carta come si vede; carta è la stessa, un poco più chiara, perché la grana la scurisce)
+     reg              il punto rosso mentre si registra un vocale, uguale per tutti
      om omf filo      ombre: colore, forza, filo di luce      vc vs cvc cvs   le case di vetro e le loro lettere */
-[data-scena]{--grana:url(img/grana.jpg)}
+[data-scena]{--grana:url(img/grana.jpg);--reg:#cf3a26}
 [data-scena=grafite]{--fondo:#3a3e43;--su:#f6f0e3;--su2:#c6cfd4;--sa:#e6b751;--giu:#f6f0e3;--giu2:#c6cfd4;--ga:#e6b751;--at:#23272a;--gaz:#b7ccd6;--gt:#f6f0e31f;--gsi:#e6b751;--gno:#ff9779;--gme:#ffb694;
   --gacc:#e6b751;--gacct:#23272a;--gpil:#f6f0e3;--gpilt:#23272a;--spe:#575e64;--spet:#aab3b8;--rig:#555c62;--rigt:#f6f0e3;--rign:#ff9779;--nav:#24282b;--navt:#c6cfd4;--navs:#f6f0e3;--navst:#23272a;--vel:52,56,60;
   --carta:#b7c2c9;--dlg:#b3bec4;--fk:#23272a;--fk2:#343c42;--ft:#23272a1a;--fa:#23272a;--facc:#e6b751;--facct:#23272a;--fsi:#23272a;--fno:#7c240c;--fme:#6b2f08;--om:0,0,0;--omf:.62;--filo:.1;--vc:#dfe7ead9;--vs:#5f717bc7;--cvc:#23272a;--cvs:#fff}

@@ -3,7 +3,9 @@
 // Questo file lo scrive monta.py: a ogni versione cambia l'elenco, e il browser scarica solo quello che è cambiato.
 const VERSIONE = '__VERSIONE__', MIO = '64squares-', QUI = MIO + VERSIONE;
 const FILE = __FILE__;
-const base = new URL('./', self.location).href, chiave = f => base + f + '?v=' + FILE[f];
+// questi non si scaricano con l'app: la prima volta che servono, e poi restano
+const SE_SERVE = __SE_SERVE__;
+const base = new URL('./', self.location).href, chiave = f => base + f + '?v=' + (FILE[f] || SE_SERVE[f]);
 
 addEventListener('install', e => e.waitUntil((async () => {
   const nuova = await caches.open(QUI), prima = await Promise.all((await caches.keys()).filter(k => k.startsWith(MIO) && k !== QUI).map(k => caches.open(k)));
@@ -13,6 +15,7 @@ addEventListener('install', e => e.waitUntil((async () => {
   };
   const lista = Object.keys(FILE); let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < lista.length) await metti(lista[i++]); }));
+  for (const f in SE_SERVE) for (const c of prima) { const r = await c.match(chiave(f)); if (r) { await nuova.put(chiave(f), r); break; } }
 })()));
 // la versione nuova prende il posto della vecchia quando lo dice la pagina: mai mentre si sta aprendo, o Safari può mostrare un errore
 addEventListener('message', e => { if (e.data === 'subentra') skipWaiting(); });
@@ -32,15 +35,20 @@ async function pagina() {
 }
 const file = async (f, q) => await salvato(f).catch(() => null) || fetch(q).then(r => salva(f, r).catch(() => r));
 
-// ---- le notifiche delle partite a distanza. Un messaggio arrivato mentre l'app è chiusa si salva qui, nell'archivio della chat (lo stesso di chat.js), e poi si dice al server che può buttarlo
+// ---- le notifiche delle partite a distanza. Un messaggio arrivato mentre l'app è chiusa si salva qui, nell'archivio della chat (lo stesso di chat.js), e poi si dice al server che può buttarlo. Di un vocale si va a prendere anche l'audio (vocali.js): se non arriva, non si dice niente, e ci pensa l'app quando si apre
 const archivio = () => new Promise((si, no) => { const r = indexedDB.open('64squares-chat', 1); r.onupgradeneeded = () => { r.result.createObjectStore('messaggi', { keyPath: 'id' }); r.result.createObjectStore('cose'); }; r.onsuccess = () => si(r.result); r.onerror = () => no(r.error); });
 const con = (d, che, modo, f) => new Promise((si, no) => { const t = d.transaction(che, modo), q = f(t.objectStore(che)); t.oncomplete = () => si(q.result); t.onabort = t.onerror = () => no(t.error); });
 async function conserva(m) {
   const d = await archivio();
   try {
-    if (!await con(d, 'messaggi', 'readonly', s => s.get(m.id))) await con(d, 'messaggi', 'readwrite', s => s.put({ id: m.id, con: m.da, mia: false, testo: m.testo, quando: m.quando, letto: false }));
-    const io = await con(d, 'cose', 'readonly', s => s.get('io'));
-    if (io) await fetch(io.casa, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ io: io.chi, fa: 'ricevuti', quali: [m.id] }) });
+    if (!await con(d, 'messaggi', 'readonly', s => s.get(m.id))) await con(d, 'messaggi', 'readwrite', s => s.put({ id: m.id, con: m.da, mia: false, testo: m.testo, quando: m.quando, letto: false, ...(m.voce ? { voce: m.voce } : {}) }));
+    const io = await con(d, 'cose', 'readonly', s => s.get('io')), chiama = x => fetch(io.casa, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ io: io.chi, ...x }) });
+    let qui = !!io;
+    if (io && m.voce && !await con(d, 'cose', 'readonly', s => s.get('voce:' + m.id))) {
+      const r = await chiama({ fa: 'senti', quale: m.id }).then(r => r.json()).catch(() => ({}));
+      if (r.d) await con(d, 'cose', 'readwrite', s => s.put(Uint8Array.from(atob(r.d), c => c.charCodeAt(0)), 'voce:' + m.id)); else qui = false;
+    }
+    if (qui) await chiama({ fa: 'ricevuti', quali: [m.id] });
   } finally { d.close(); }
   for (const c of await clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage({ posta: true });
 }
@@ -48,7 +56,7 @@ addEventListener('push', e => {
   let x = {}; try { x = e.data.json(); } catch (_) {}
   e.waitUntil(Promise.all([
     registration.showNotification(x.t || '64 Squares', { body: x.x || '', tag: x.tag || 'scacchi', renotify: true, lang: 'it', icon: base + 'icone/icona-192.png', data: x.u || '' }).then(async () => { if (navigator.setAppBadge) await navigator.setAppBadge((await registration.getNotifications()).length || 1); }).catch(() => {}),
-    x.m ? conserva(x.m).catch(() => {}) : null,
+    x.m || x.v ? conserva(x.m || x.v).catch(() => {}) : null,
   ]));
 });
 addEventListener('notificationclick', e => {
@@ -65,5 +73,5 @@ addEventListener('fetch', e => {
   if (q.method !== 'GET' || !u.href.startsWith(base) || q.headers.has('range')) return;
   const f = u.href.slice(base.length).split(/[?#]/)[0];
   if (q.mode === 'navigate' && (f === '' || f === 'index.html')) return e.respondWith(pagina());
-  if (f in FILE && f !== 'index.html') e.respondWith(file(f, q));
+  if ((f in FILE || f in SE_SERVE) && f !== 'index.html') e.respondWith(file(f, q));
 });

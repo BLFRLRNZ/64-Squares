@@ -44,7 +44,7 @@ class Lui:
     def __init__(s,porta,nome='Prova Marco',**x):
         import uuid,secrets
         s.porta=porta;s.io=[str(uuid.uuid4()),secrets.token_hex(32)];s.r=s.fa('profilo',nome=nome,paese='CH',**x)
-    def fa(s,fa,**x):
+    def fa(s,fa,/,**x):
         import urllib.request,urllib.error
         q=urllib.request.Request(f'http://127.0.0.1:{s.porta}/functions/v1/gioco',data=json.dumps({'io':s.io,'fa':fa,**x}).encode(),headers={'origin':'http://localhost:1','x-forwarded-for':'2.2.2.2'})
         try:return json.loads(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(q,timeout=20).read())
@@ -53,8 +53,9 @@ class Lui:
 casa=lambda g,c:g.locator(f'#bd .q[aria-label^="{c}"]').first
 def tocca2(g,u):casa(g,u[:2]).click();casa(g,u[2:4]).click()
 # un telefono; «dati» sono le cose salvate la volta prima: {'scacchi':{...},'scacchi-partite':[...]}
-def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500,benvenuto=False,rete=False,arbitro=0):
-    c=getattr(p,MOT).launch_persistent_context(profilo or tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=scala,locale='it-IT',has_touch=True,is_mobile=True,**({'proxy':{'server':os.environ['HTTPS_PROXY'],'bypass':'localhost,127.0.0.1'}} if rete and os.environ.get('HTTPS_PROXY') else {}));c.set_default_timeout(9000);g=c.new_page();g.err=[]
+def apri(p,dati=None,profilo=None,w=390,h=844,scala=2,stockfish=True,avvio='',aspetta=1500,benvenuto=False,rete=False,arbitro=0,args=None):
+    # con WebKit quello che passa dal lavoratore (sw.js) non si può fermare qui: senza rete si toglie il proxy, e con l'arbitro in memoria il lavoratore non c'è. Altrimenti una prova finirebbe sul server vero
+    c=getattr(p,MOT).launch_persistent_context(profilo or tempfile.mkdtemp(),viewport={'width':w,'height':h},device_scale_factor=scala,locale='it-IT',has_touch=True,is_mobile=True,**({'args':args} if args else {}),**({} if rete else {'env':{k:v for k,v in os.environ.items() if 'proxy' not in k.lower()}}),**({'service_workers':'block'} if arbitro and MOT=='webkit' else {}),**({'proxy':{'server':os.environ['HTTPS_PROXY'],'bypass':'localhost,127.0.0.1'}} if rete and os.environ.get('HTTPS_PROXY') else {}));c.set_default_timeout(9000);g=c.new_page();g.err=[]
     g.on('pageerror',lambda e:g.err.append(str(e)));g.on('console',lambda m:m.type=='error' and not H.giu and not(MOT=='webkit' and CADUTA.search(m.text)) and(stockfish or '/sf/' not in str((m.location or {}).get('url'))) and(rete or 'supabase.co' not in str((m.location or {}).get('url'))) and g.err.append(m.text+' '+str((m.location or {}).get('url'))[-50:]))
     if not stockfish:c.route('**/sf/**',lambda r:r.abort())
     # di solito il server delle partite a distanza non si tocca: lo prova amico.py
