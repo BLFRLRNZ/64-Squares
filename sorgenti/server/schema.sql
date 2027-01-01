@@ -105,10 +105,16 @@ create table public.messaggi (
   da uuid not null references public.giocatori(id) on delete cascade,
   a uuid not null references public.giocatori(id) on delete cascade,
   testo text not null check (char_length(testo) between 1 and 500),
-  quando timestamptz not null default now()
+  quando timestamptz not null default now(),
+  voce jsonb
 );
 create index messaggi_a on public.messaggi (a, id);
 create index messaggi_da on public.messaggi (da);
+-- un vocale è un messaggio come gli altri, che in voce dice quanto dura e com'è fatta la sua onda. L'audio sta qui a parte (Opus dentro Ogg, in base64) e se ne va insieme al messaggio, appena l'altro telefono l'ha salvato
+create table public.vocali (
+  id bigint primary key references public.messaggi(id) on delete cascade,
+  dati text not null check (char_length(dati) between 100 and 260000)
+);
 
 -- le notifiche: dove bussare quando uno ha l'app chiusa. L'indirizzo lo dà il telefono, ed è di Apple, Google, Mozilla o Microsoft
 create table public.avvisi (
@@ -157,12 +163,13 @@ alter table public.blocchi enable row level security;
 alter table public.richieste enable row level security;
 alter table public.attese enable row level security;
 alter table public.messaggi enable row level security;
+alter table public.vocali enable row level security;
 alter table public.avvisi enable row level security;
 alter table public.chiavi enable row level security;
 alter table public.account enable row level security;
 alter table public.telefoni enable row level security;
 alter table public.zaini enable row level security;
-revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.richieste, public.attese, public.messaggi, public.avvisi, public.chiavi, public.account, public.telefoni, public.zaini from public, anon, authenticated;
+revoke all on public.giocatori, public.partite, public.amici, public.freni, public.blocchi, public.richieste, public.attese, public.messaggi, public.vocali, public.avvisi, public.chiavi, public.account, public.telefoni, public.zaini from public, anon, authenticated;
 
 create function public.frena(k text, ogni int, massimo int) returns boolean language sql volatile set search_path = '' as $$
   insert into public.freni as f (chiave, finestra, n) values (k, floor(extract(epoch from now()) / ogni)::bigint, 1)
@@ -303,7 +310,7 @@ begin
 end $$;
 
 create function public.messaggio(m public.messaggi) returns jsonb language sql immutable set search_path = '' as $$
-  select jsonb_build_object('id', m.id, 'da', m.da, 'testo', m.testo, 'quando', floor(extract(epoch from m.quando) * 1000)::bigint);
+  select jsonb_build_object('id', m.id, 'da', m.da, 'testo', m.testo, 'quando', floor(extract(epoch from m.quando) * 1000)::bigint) || case when m.voce is null then '{}'::jsonb else jsonb_build_object('voce', m.voce) end;
 $$;
 -- le partite aperte e quelle finite da poco, gli amici con il conto, e i messaggi da consegnare
 create function public.mie(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
@@ -450,6 +457,26 @@ begin
   if public.frena('scrive:' || io, 300, 60) or public.frena('scrive:' || io, 86400, 1000) then return '{"no":"troppo"}'; end if;
   insert into public.messaggi (da, a, testo) values (io, con_, testo_) returning * into m;
   return jsonb_build_object('m', public.messaggio(m), 'da', public.persona(io), 'a', public.persona(con_));
+end $$;
+-- un vocale. Pesa più di un testo, quindi ce n'è un massimo in viaggio: venti per ogni amico e mille in tutto, così nessuno può riempire lo spazio degli altri
+create function public.vocale(io uuid, seg text, con_ uuid, testo_ text, voce_ jsonb, dati_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare m public.messaggi;
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if not exists (select 1 from public.amici where chi = io and con = con_) then return '{"no":"sparito"}'; end if;
+  if exists (select 1 from public.giocatori where id in (io, con_) and not chat) then return '{"no":"muto"}'; end if;
+  if public.frena('scrive:' || io, 300, 60) or public.frena('vocale:' || io, 86400, 300) then return '{"no":"troppo"}'; end if;
+  if (select count(*) from public.messaggi where da = io and a = con_ and voce is not null) >= 20 then return '{"no":"fila"}'; end if;
+  if (select count(*) from public.vocali) >= 1000 then return '{"no":"pieno"}'; end if;
+  insert into public.messaggi (da, a, testo, voce) values (io, con_, testo_, voce_) returning * into m;
+  insert into public.vocali (id, dati) values (m.id, dati_);
+  return jsonb_build_object('m', public.messaggio(m), 'da', public.persona(io), 'a', public.persona(con_));
+end $$;
+-- l'audio di un vocale, solo per chi lo deve ricevere. Resta qui finché il suo telefono non dice di averlo (ricevuti)
+create function public.senti(io uuid, seg text, quale bigint) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  return coalesce((select jsonb_build_object('d', v.dati) from public.vocali v join public.messaggi m on m.id = v.id where v.id = quale and m.a = io), '{"no":"sparito"}');
 end $$;
 -- consegnati: il telefono li ha salvati, qui non servono più
 create function public.ricevuti(io uuid, seg text, quali bigint[]) returns jsonb language plpgsql volatile set search_path = '' as $$
@@ -693,7 +720,7 @@ begin
     elsif new.stato = 'finita' and old.stato = 'gioca' then perform public.conteggia('online', t); perform public.conteggia('online-fine', nullif(new.motivo, ''));
     end if;
   elsif tg_table_name = 'messaggi' then
-    if not exists (select 1 from public.giocatori where id = new.da and nome like 'Prova %') then perform public.conteggia('messaggio', null); end if;
+    if not exists (select 1 from public.giocatori where id = new.da and nome like 'Prova %') then perform public.conteggia('messaggio', case when new.voce is not null then 'vocale' end); end if;
   elsif new.nome not like 'Prova %' then perform public.conteggia('profilo', null);
   end if;
   return null;
@@ -735,7 +762,7 @@ begin
 end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','raggio','cerca','smetti','messaggio','scrive','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','raggio','cerca','smetti','messaggio','scrive','vocale','senti','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;
