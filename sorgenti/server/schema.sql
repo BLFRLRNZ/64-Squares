@@ -761,8 +761,223 @@ begin
       'elo', coalesce((select jsonb_agg(jsonb_build_array(e, n) order by e) from (select floor(k.elo / 200)::int * 200 as e, count(*) as n from (select distinct on (s.chi) s.elo from public.punteggi s join g on g.id = s.chi order by s.chi, s.n desc, s.quando desc) k group by 1) x), '[]'))));
 end $$;
 
+-- ================= le segnalazioni. Le prove le manda il telefono di chi segnala, perché qui i messaggi non restano; il sigillo (index.ts) dice quali sono passati davvero di qui, parola per parola
+-- grave: minori, sesso, minacce. Solo lì si può mandare la chat intera, e quelle prove non scadono finché chi giudica non dice che si possono buttare
+create table public.segnalazioni (
+  id bigint generated always as identity primary key,
+  da uuid references public.giocatori(id) on delete set null,
+  contro uuid references public.giocatori(id) on delete set null,
+  motivo text not null check (motivo ~ '^[a-z]{3,12}$'),
+  grave boolean not null default false,
+  intera boolean not null default false,               -- ha mandato tutta la chat, e non solo qualche messaggio
+  nota text not null default '' check (char_length(nota) <= 500),
+  chi_da jsonb not null,                               -- com'erano i due in quel momento: un profilo può cambiare, o sparire
+  chi_contro jsonb not null,
+  nata timestamptz not null default now(),
+  esito text check (esito in ('niente','richiamo','nome','foto','chat','online')),
+  perche text not null default '',
+  chiusa timestamptz,
+  tieni boolean not null default false,                -- le prove servono ancora: non si cancellano da sole
+  saputo boolean not null default false                -- chi ha segnalato ha letto com'è andata
+);
+create index segnalazioni_da on public.segnalazioni (da);
+create index segnalazioni_contro on public.segnalazioni (contro);
+-- i messaggi mandati con una segnalazione. dati è l'audio di un vocale (Opus dentro Ogg, in base64)
+create table public.prove (
+  segnalazione bigint not null references public.segnalazioni(id) on delete cascade,
+  messaggio bigint not null,
+  mia boolean not null,                                -- l'ha scritto chi segnala
+  testo text not null check (char_length(testo) <= 500),
+  quando bigint not null,
+  voce jsonb,
+  vero boolean not null,                               -- il sigillo torna
+  scelta boolean not null default false,               -- è uno di quelli che ha indicato chi segnala
+  dati text check (char_length(dati) <= 260000),
+  primary key (segnalazione, messaggio)
+);
+-- quello che si è deciso su una persona. fino è vuoto per quello che non ha una durata, infinity se è per sempre
+create table public.provvedimenti (
+  id bigint generated always as identity primary key,
+  chi uuid not null references public.giocatori(id) on delete cascade,
+  segnalazione bigint references public.segnalazioni(id) on delete set null,
+  che text not null check (che in ('richiamo','nome','foto','chat','online')),
+  motivo text not null check (motivo ~ '^[a-z]{3,12}$'),
+  perche text not null default '' check (char_length(perche) <= 500),
+  dato text,                                           -- il nome che si è tolto: non si può rimettere uguale
+  fino timestamptz,
+  quando timestamptz not null default now(),
+  visto timestamptz,                                   -- quando l'ha letto
+  tolto timestamptz                                    -- chi giudica ci ha ripensato
+);
+create index provvedimenti_chi on public.provvedimenti (chi);
+create index provvedimenti_segnalazione on public.provvedimenti (segnalazione);
+-- dove bussare quando arriva una segnalazione: i dispositivi dell'app delle statistiche che l'hanno chiesto
+create table public.giudici (
+  indirizzo text primary key,
+  p256dh text not null,
+  auth text not null,
+  accesso text not null references public.accessi(impronta) on delete cascade,
+  nato timestamptz not null default now()
+);
+create index giudici_accesso on public.giudici (accesso);
+alter table public.segnalazioni enable row level security;
+alter table public.prove enable row level security;
+alter table public.provvedimenti enable row level security;
+alter table public.giudici enable row level security;
+revoke all on public.segnalazioni, public.prove, public.provvedimenti, public.giudici from public, anon, authenticated;
+
+-- i millisecondi, come li vuole il telefono. Per sempre è un numero enorme
+create function public.ms(t timestamptz) returns bigint language sql immutable set search_path = '' as $$
+  select case when t = 'infinity' then 8000000000000000 else floor(extract(epoch from t) * 1000)::bigint end;
+$$;
+-- che cosa non può fare adesso, e fino a quando: senza chat, fuori dall'online (che toglie anche la chat), e i nomi che non può riprendere
+create function public.fermo(io uuid) returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('chat', max(public.ms(fino)) filter (where che in ('chat','online') and fino > now()), 'online', max(public.ms(fino)) filter (where che = 'online' and fino > now()),
+    'nomi', coalesce(jsonb_agg(dato) filter (where che = 'nome' and dato is not null), '[]')) from public.provvedimenti where chi = io and tolto is null;
+$$;
+-- una persona com'è in questo momento, per le segnalazioni. Nei casi gravi si tiene da parte anche quello che serve alla polizia per risalire al telefono: gli indirizzi delle notifiche
+create function public.ritratto(g uuid, tutto boolean) returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('id', p.id, 'nome', p.nome, 'paese', p.paese, 'foto', p.foto, 'nick', (select nick from public.account where chi = p.id), 'creato', public.ms(p.creato), 'visto', public.ms(p.visto))
+    || case when tutto then jsonb_build_object('notifiche', (select coalesce(jsonb_agg(indirizzo), '[]') from public.avvisi where chi = p.id)) else '{}' end from public.giocatori p where p.id = g;
+$$;
+create function public.segnala(io uuid, seg text, con_ uuid, motivo_ text, grave_ boolean, intera_ boolean, nota_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare s public.segnalazioni;
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if con_ = io or not exists (select 1 from public.giocatori where id = con_) then return '{"no":"sparito"}'; end if;
+  if public.frena('segnala:' || io, 86400, 15) then return '{"no":"troppo"}'; end if;
+  if (select count(*) from public.segnalazioni where da = io and contro = con_ and chiusa is null) >= 3 then return '{"no":"gia"}'; end if;
+  insert into public.segnalazioni (da, contro, motivo, grave, intera, nota, chi_da, chi_contro, tieni) values (io, con_, motivo_, grave_, intera_, nota_, public.ritratto(io, grave_), public.ritratto(con_, grave_), grave_) returning * into s;
+  return jsonb_build_object('s', s.id, 'G', (select coalesce(jsonb_agg(jsonb_build_object('indirizzo', indirizzo, 'p', p256dh, 'a', auth)), '[]') from public.giudici));
+end $$;
+-- i messaggi, a gruppi. Si possono rimandare: quelli che ci sono già non cambiano. Torna i vocali di cui manca l'audio. C'è un massimo per ogni segnalazione e uno per tutte insieme, così nessuno può riempire il database
+create function public.prova(io uuid, seg text, s_ bigint, con_ uuid, x jsonb) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare s public.segnalazioni;
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  select * into s from public.segnalazioni where id = s_ and da = io and contro = con_ and nata > now() - interval '3 days';
+  if not found then return '{"no":"sparito"}'; end if;
+  if (select count(*) from public.prove where segnalazione = s_) >= (case when s.intera then 6000 else 60 end) or pg_total_relation_size('public.prove') > 250000000 then return '{"no":"pieno"}'; end if;
+  insert into public.prove (segnalazione, messaggio, mia, testo, quando, voce, vero, scelta)
+    select s_, m.id, m.mia, m.testo, m.quando, m.voce, m.vero, m.scelta from jsonb_to_recordset(x) as m (id bigint, mia boolean, testo text, quando bigint, voce jsonb, vero boolean, scelta boolean) on conflict do nothing;
+  return jsonb_build_object('V', (select coalesce(jsonb_agg(messaggio), '[]') from public.prove where segnalazione = s_ and voce is not null and dati is null));
+end $$;
+-- l'audio di un vocale: entra solo se è proprio quello del messaggio
+create function public.reperto(io uuid, seg text, s_ bigint, m_ bigint, h_ text, dati_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  if pg_total_relation_size('public.prove') > 250000000 then return '{"no":"pieno"}'; end if;
+  update public.prove p set dati = dati_ from public.segnalazioni s where s.id = s_ and s.da = io and p.segnalazione = s.id and p.messaggio = m_ and p.dati is null and p.voce->>'h' = h_;
+  return '{"fatto":true}';
+end $$;
+-- quello che una persona deve sapere: i provvedimenti presi su di lei, e com'è andata con le segnalazioni che ha fatto
+create function public.giustizia(io uuid, seg text) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  return public.fermo(io) || jsonb_build_object(
+    'P', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'che', che, 'motivo', motivo, 'perche', perche, 'fino', public.ms(fino), 'quando', public.ms(quando)) order by id), '[]') from public.provvedimenti where chi = io and tolto is null and visto is null),
+    'S', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'nome', chi_contro->>'nome', 'niente', esito = 'niente') order by id), '[]') from public.segnalazioni where da = io and chiusa is not null and not saputo));
+end $$;
+create function public.saputo(io uuid, seg text, p bigint[], s bigint[]) returns jsonb language plpgsql volatile set search_path = '' as $$
+begin
+  if not public.riconosci(io, seg) then return '{"no":"chi"}'; end if;
+  update public.provvedimenti set visto = now() where chi = io and id = any (p) and visto is null;
+  update public.segnalazioni set saputo = true where da = io and id = any (s);
+  return '{"fatto":true}';
+end $$;
+
+-- ---- chi giudica. Entra col codice delle statistiche, e passa tutto da qui
+-- la scheda di una persona: com'è adesso, quante volte è stata segnalata e com'è andata, quante volte ha segnalato lei. Con chi è amica e che cosa si scrive non si vede
+create function public.cartella(g uuid) returns jsonb language sql stable set search_path = '' as $$
+  select public.ritratto(g, false) || jsonb_build_object('visibile', p.visibile, 'chat', p.chat, 'qui', public.in_linea(p),
+    'elo', (select round(elo) from public.punteggi where chi = g order by n desc, quando desc limit 1), 'partite', (select coalesce(sum(n), 0) from public.punteggi where chi = g),
+    'S', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'motivo', motivo, 'grave', grave, 'nata', public.ms(nata), 'esito', esito) order by id desc), '[]') from public.segnalazioni where contro = g),
+    'fatte', (select count(*) from public.segnalazioni where da = g), 'vane', (select count(*) from public.segnalazioni where da = g and esito = 'niente'),
+    'P', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'che', che, 'motivo', motivo, 'perche', perche, 'dato', dato, 'fino', public.ms(fino), 'quando', public.ms(quando), 'visto', public.ms(visto), 'tolto', public.ms(tolto), 'vale', tolto is null and (fino is null or fino > now())) order by id desc), '[]') from public.provvedimenti where chi = g))
+  from public.giocatori p where p.id = g;
+$$;
+-- una segnalazione in breve, per l'elenco
+create function public.caso(s public.segnalazioni) returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('id', s.id, 'motivo', s.motivo, 'grave', s.grave, 'intera', s.intera, 'nota', s.nota, 'nata', public.ms(s.nata), 'esito', s.esito, 'perche', s.perche, 'chiusa', public.ms(s.chiusa), 'tieni', s.tieni,
+    'lui', s.chi_contro->>'nome', 'da', s.chi_da->>'nome', 'prove', (select count(*) from public.prove where segnalazione = s.id), 'altre', (select count(*) from public.segnalazioni x where x.contro = s.contro and x.id <> s.id));
+$$;
+-- prende un provvedimento. I giorni a zero vogliono dire per sempre
+create function public.provvedi(g uuid, s_ bigint, che_ text, motivo_ text, giorni int, perche_ text) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare p public.provvedimenti; q public.giocatori;
+begin
+  select * into q from public.giocatori where id = g for update;
+  if not found then return '{"no":"sparito"}'; end if;
+  insert into public.provvedimenti (chi, segnalazione, che, motivo, perche, dato, fino) values (g, s_, che_, motivo_, perche_, case when che_ = 'nome' then q.cerca end,
+    case when che_ in ('chat','online') then case when giorni > 0 then now() + giorni * interval '1 day' else 'infinity' end end) returning * into p;
+  if che_ = 'nome' then update public.giocatori set nome = 'Giocatore', cerca = '', visibile = false where id = g;
+  elsif che_ = 'foto' then update public.giocatori set foto = null, foto_n = foto_n + 1 where id = g;
+  elsif che_ = 'online' then update public.giocatori set visibile = false, qui = null where id = g; end if;
+  return jsonb_build_object('fatto', true, 'p', p.id);
+end $$;
+-- la porta di chi giudica: fa dice che cosa vuole, x con quali dati
+create function public.giudice(impronta_ text, chi text, fa text, x jsonb) returns jsonb language plpgsql volatile set search_path = '' as $$
+declare s public.segnalazioni; p public.provvedimenti; r jsonb; g uuid; q text;
+begin
+  if (select f.n from public.freni f where f.chiave = 'accesso:' || chi and f.finestra = floor(extract(epoch from now()) / 3600)::bigint) >= 20 then return '{"no":"troppo"}'; end if;
+  update public.accessi set visto = now() where impronta = impronta_;
+  if not found then perform public.frena('accesso:' || chi, 3600, 20); return '{"no":"codice"}'; end if;
+  if fa = 'elenco' then
+    return jsonb_build_object('A', (select coalesce(jsonb_agg(public.caso(a) order by a.grave desc, a.id), '[]') from public.segnalazioni a where a.chiusa is null),
+      'C', (select coalesce(jsonb_agg(public.caso(c) order by c.chiusa desc), '[]') from (select * from public.segnalazioni where chiusa is not null order by chiusa desc limit 60) c));
+  elsif fa = 'cerca' then
+    q := x->>'q';
+    return jsonb_build_object('L', (select coalesce(jsonb_agg(z.r), '[]') from (select public.ritratto(l.id, false) || jsonb_build_object('segnalata', (select count(*) from public.segnalazioni where contro = l.id), 'fermo', public.fermo(l.id)) as r from public.giocatori l
+      where char_length(q) > 1 and (l.cerca like q || '%' or l.cerca like '% ' || q || '%' or lower(l.nome) like '%' || q || '%' or exists (select 1 from public.account c where c.chi = l.id and lower(c.nick) like q || '%')) order by l.visto desc limit 20) z));
+  elsif fa = 'persona' then
+    return coalesce(jsonb_build_object('g', public.cartella((x->>'g')::uuid)), '{}');
+  elsif fa = 'provvedi' then
+    return public.provvedi((x->>'g')::uuid, null, x->>'che', x->>'motivo', (x->>'giorni')::int, x->>'perche') || jsonb_build_object('chi', x->>'g');
+  elsif fa = 'togli' then
+    update public.provvedimenti set tolto = now() where id = (x->>'p')::bigint and tolto is null returning * into p;
+    if not found then return '{"no":"sparito"}'; end if;
+    return jsonb_build_object('fatto', true, 'chi', p.chi);
+  elsif fa = 'avviso' then
+    insert into public.giudici (indirizzo, p256dh, auth, accesso) values (x->>'indirizzo', x->>'p', x->>'a', impronta_) on conflict (indirizzo) do update set p256dh = excluded.p256dh, auth = excluded.auth, accesso = impronta_, nato = now();
+    return '{"fatto":true}';
+  end if;
+  select * into s from public.segnalazioni where id = (x->>'s')::bigint;
+  if not found then return '{"no":"sparito"}'; end if;
+  if fa = 'apri' then
+    return jsonb_build_object('s', public.caso(s) || jsonb_build_object('chi_da', s.chi_da - 'notifiche', 'chi_contro', s.chi_contro - 'notifiche'), 'contro', public.cartella(s.contro), 'da', public.cartella(s.da),
+      'M', (select coalesce(jsonb_agg(jsonb_build_object('id', messaggio, 'mia', mia, 'testo', testo, 'quando', quando, 'voce', voce, 'vero', vero, 'scelta', scelta, 'audio', dati is not null) order by messaggio), '[]') from public.prove where segnalazione = s.id));
+  elsif fa = 'voce' then
+    return coalesce((select jsonb_build_object('d', dati) from public.prove where segnalazione = s.id and messaggio = (x->>'m')::bigint and dati is not null), '{"no":"sparito"}');
+  elsif fa = 'fascicolo' then
+    return jsonb_build_object('s', public.caso(s), 'chi_da', s.chi_da, 'chi_contro', s.chi_contro, 'P', (select coalesce(jsonb_agg(to_jsonb(v) - 'chi'), '[]') from public.provvedimenti v where v.segnalazione = s.id),
+      'M', (select coalesce(jsonb_agg(jsonb_build_object('id', messaggio, 'mia', mia, 'testo', testo, 'quando', quando, 'voce', voce, 'vero', vero, 'scelta', scelta, 'audio', dati is not null) order by messaggio), '[]') from public.prove where segnalazione = s.id));
+  elsif fa = 'tieni' then
+    update public.segnalazioni set tieni = (x->>'si')::boolean where id = s.id;
+    return '{"fatto":true}';
+  elsif fa = 'decidi' then
+    if s.chiusa is not null then return '{"no":"chiusa"}'; end if;
+    r := '{"fatto":true}';
+    if x->>'esito' <> 'niente' and s.contro is not null then r := public.provvedi(s.contro, s.id, x->>'esito', s.motivo, (x->>'giorni')::int, x->>'perche'); end if;
+    update public.segnalazioni set esito = x->>'esito', perche = x->>'perche', chiusa = now() where id = s.id;
+    return r || jsonb_build_object('chi', case when x->>'esito' <> 'niente' then s.contro end, 'da', s.da);
+  end if;
+  return '{"no":"richiesta"}';
+end $$;
+-- a chi bussare e su che canale, per dire a qualcuno che c'è una novità sul suo profilo
+create function public.campana_di(g uuid) returns text language sql stable set search_path = '' as $$ select campana from public.giocatori where id = g; $$;
+create function public.giudice_morto(indirizzo_ text) returns void language sql volatile set search_path = '' as $$
+  delete from public.giudici where indirizzo = indirizzo_;
+$$;
+-- sei mesi dopo la decisione una segnalazione sparisce, con le sue prove. Quelle da tenere restano finché lo dice chi giudica
+create function public.scadute() returns int language plpgsql volatile set search_path = '' as $$
+declare n int;
+begin
+  delete from public.segnalazioni where chiusa < now() - interval '6 months' and not tieni;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','raggio','cerca','smetti','messaggio','scrive','vocale','senti','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche') loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('frena','persona','scheda','riconosci','in_linea','profilo','sfida','leggi','entra','prendi','scrivi','rivincita','mie','presente','trova','volto','dimentica','amicizia','raggio','cerca','smetti','messaggio','scrive','vocale','senti','ricevuti','parla','avviso','avvisi_per','avviso_morto','chiave','metti_account','entra_account','esci_account','zaino','cancella','pulizia','tipo','forza','passo','conta','punti','elo_di','livello','segna','conteggia','registra','statistiche','ms','fermo','ritratto','segnala','prova','reperto','giustizia','saputo','cartella','caso','provvedi','giudice','campana_di','giudice_morto','scadute') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

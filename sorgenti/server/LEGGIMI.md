@@ -1,12 +1,13 @@
 # Le partite a distanza: il server
 
-Sta su Supabase, nel progetto `64-squares` (piano gratuito, Francoforte). È fatto di cinque pezzi:
+Sta su Supabase, nel progetto `64-squares` (piano gratuito, Francoforte). È fatto di sei pezzi:
 
 - `schema.sql`: le tabelle e le funzioni del database. Da fuori non le può leggere né scrivere nessuno: le usa solo l'arbitro.
 - `index.ts`: l'arbitro, la funzione `gioco`. Riconosce chi chiama, controlla che ogni mossa sia permessa e che tocchi a lui, tiene il tempo e avvisa l'altro.
 - `bussa.ts`: le notifiche. Le cifra e le firma come vogliono gli standard del web, e le manda ai servizi di Apple, Google, Mozilla e Microsoft. La chiave per firmare se l'è fatta il server da solo la prima volta e sta nella tabella `chiavi`: se si perde, tutti devono riaccendere le notifiche.
 - `motore.js`: le regole, le stesse dell'app. Lo scrive `monta.py` da `sorgenti/motore.js`, non si tocca a mano.
 - `conti.ts`: la funzione `conti`, per le statistiche. È separata dall'arbitro: se si rompe una, l'altra va avanti.
+- `giudice.ts`: la funzione `giudice`, da cui passa chi giudica le segnalazioni, nell'app delle statistiche.
 
 L'app non ha nessuna chiave segreta: in `sorgenti/rete.js` c'è solo quella pubblica, fatta per stare nelle pagine.
 
@@ -21,6 +22,18 @@ I vocali fanno la stessa strada, con l'audio a parte. `vocale` mette in `messagg
 Le richieste di amicizia stanno in `richieste` finché l'altro non risponde. Se accetta diventano due righe in `amici`; se dice di no restano segnate con `no`, così chi le ha mandate non può insistere e non sa di essere stato rifiutato. Dopo un mese si cancellano.
 
 Chi cerca un avversario sta in `attese`, una riga per ogni tempo a cui vuole giocare. `cerca` guarda se c'è qualcuno col punteggio vicino: se c'è comincia la partita (con `trovata`), se no lascia in fila chi ha chiesto. La distanza ammessa la dice `raggio`: con l'orologio 80 punti più 5 ogni secondo, a giorni 300 più 100 ogni ora, facendo la media fra i due. Un blocco per ogni tempo (`pg_advisory_xact_lock`) fa sì che due che si cercano nello stesso momento comincino una partita sola. Chi viene trovato mentre aspetta lo sa dal canale degli avvisi e, se si perde, dalla domanda dopo. Le righe con l'orologio che nessuno ripete da 18 secondi non contano, quelle a giorni durano una settimana.
+
+## Le segnalazioni
+
+Il server i messaggi non li conserva, quindi le prove le manda il telefono di chi segnala. Perché nessuno se le possa inventare, ogni messaggio parte con un sigillo (`sigilla` in `index.ts`): una firma HMAC su numero, mittente, destinatario, ora, testo e, per i vocali, l'impronta dell'audio. La chiave è ricavata da quella delle notifiche, in `chiavi`, e non esce mai dal server. Quando un messaggio viene segnalato il sigillo si rifà: se torna, è passato davvero di qui, parola per parola. I messaggi scritti prima della 3.32 non ce l'hanno, e chi giudica lo vede.
+
+`segnala` apre la segnalazione e avvisa chi giudica; `prove` manda i messaggi, a gruppi; `reperto` l'audio dei vocali. Di solito sono i messaggi scelti da chi segnala. Nei casi gravi (`GRAVI`: minacce, contenuti sessuali, minori) può mandare la chat intera, e si tengono da parte anche gli indirizzi delle notifiche dei due, che servono alla polizia per risalire a un telefono: si vedono solo nel fascicolo.
+
+Chi giudica entra dalla pagina `statistiche/`, sezione Casi, con lo stesso codice delle statistiche: la funzione `giudice` del database controlla il codice e fa tutto il resto. I provvedimenti stanno in `provvedimenti`: richiamo, nome o foto tolti, chat spenta, sospensione dall'online (con una durata, o per sempre). L'arbitro li controlla prima delle azioni elencate in `FERMI`; le partite già aperte si finiscono. Chi li riceve lo viene a sapere da `mie` (`J.P`), col motivo; chi ha segnalato sa solo se c'è stato un provvedimento o no (`J.S`).
+
+Le segnalazioni chiuse si cancellano dopo sei mesi con le loro prove (`scadute`). Quelle gravi restano finché chi giudica non spegne «Conserva le prove». Chi cancella il suo profilo non cancella le segnalazioni che lo riguardano: lì resta com'era in quel momento.
+
+La funzione `giudice` si aggiorna come l'arbitro, con una riga sola e `verify_jwt` spento.
 
 L'account (`sorgenti/account.js`) è un nickname e una password messi sopra a un profilo che c'è già. Il telefono ricava dalla password una chiave (PBKDF2, 600.000 giri, col nickname come sale) e manda solo quella; qui se ne conserva l'impronta, nella tabella `account`. Non c'è modo di recuperarla. Chi entra porta un segreto nuovo, e la sua impronta va in `telefoni` (al massimo otto): `riconosci` accetta quello e quello del primo telefono, che sta in `giocatori`. Cambiare la password toglie tutti gli altri telefoni. I tentativi sbagliati li ferma `frena`, per nickname e per indirizzo.
 

@@ -8,6 +8,8 @@ const CASA = Deno.env.get('SUPABASE_URL')!
 const CHIAVE: string = (() => { try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!).default || '' } catch { return '' } })() || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const TESTE = { apikey: CHIAVE, 'Content-Type': 'application/json', ...(CHIAVE.startsWith('eyJ') ? { Authorization: 'Bearer ' + CHIAVE } : {}) }
 const M = Motore()
+// l'audio di un vocale: Opus dentro Ogg, in base64
+const eVoce = (d: unknown): d is string => typeof d === 'string' && d.length <= VOCE && d.length >= 200 && /^[A-Za-z0-9+/]+={0,2}$/.test(d) && /^OggS[^]{24}OpusHead$/.test(atob(d.slice(0, 48)))
 // quanto può pesare una richiesta, quanto uno zaino e quanto un vocale (un minuto, in base64)
 const PESO = 90000, ZAINO = 120000, VOCE = 250000
 const manda = (via: string, x: unknown) => fetch(CASA + via, { method: 'POST', headers: TESTE, body: JSON.stringify(x) })
@@ -66,6 +68,17 @@ function chiamalo(chi: P, x: P, durata: number) {
     for (const v of L) { const s = await bussa(v, k, x, durata); if (s === 404 || s === 410) await db('avviso_morto', { indirizzo_: v.indirizzo }) }
   })().catch((e) => console.error('bussa', String(e))))
 }
+// ---- il sigillo. Ogni messaggio parte con una firma che solo il server sa fare: dice chi l'ha scritto, a chi, quando e che cosa. I messaggi qui non restano, ma se un giorno qualcuno ne segnala uno, la firma dice se è passato davvero di qui, parola per parola
+let chiaveSigillo: CryptoKey | null = null
+async function sigilla(m: P, da: string, a: string) {
+  chiaveSigillo ||= await crypto.subtle.importKey('raw', new TextEncoder().encode('sigillo:' + (await chiaveAvvisi())!.s), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  return esa(new Uint8Array(await crypto.subtle.sign('HMAC', chiaveSigillo, new TextEncoder().encode(JSON.stringify([m.id, da, a, m.quando, m.testo, m.voce ? [m.voce.s, m.voce.o, m.voce.h || ''] : 0]))))).slice(0, 40)
+}
+// un testo scritto da una persona: senza segni invisibili, e non più lungo di n
+const pulisci = (t: unknown, n: number) => [...String(t ?? '').normalize('NFC').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (c) => c === '\n' ? c : '').replace(/\n{3,}/g, '\n\n').trim()].slice(0, n).join('').trim()
+// perché si segnala qualcuno. Nei casi gravi si può mandare la chat intera, e chi giudica la può portare alla polizia. Le stesse parole stanno nell'app (giustizia.js) e nelle statistiche
+const MOTIVI: P = { offese: 'Offese o insulti', minacce: 'Minacce o molestie', odio: 'Odio o discriminazione', sesso: 'Contenuti a sfondo sessuale', minori: 'Riguarda un minore', spam: 'Pubblicità o truffe', nome: 'Nome o foto non adatti', gioco: 'Scorretto in partita', altro: 'Altro' }
+const GRAVI = new Set(['minacce', 'sesso', 'minori'])
 const primo = (l: P) => String(l?.nome || '').split(' ')[0] || 'L’altro', orologio = (ms: number) => { const s = Math.max(0, ms / 1000 | 0); return (s >= 3600 ? (s / 3600 | 0) + ':' + String((s % 3600) / 60 | 0).padStart(2, '0') : s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') }
 const giorni = (n: number) => n === 1 ? 'un giorno' : n + ' giorni', comeSiGioca = (p: P) => p.base ? (p.base < 60 ? p.base + ' secondi' : p.base === 60 ? 'Un minuto' : Math.round(p.base / 60) + ' minuti') + ' a testa' : p.inc ? Mai(giorni(p.inc)) + ' per ogni mossa' : 'Senza orologio', Mai = (t: string) => t[0].toUpperCase() + t.slice(1)
 const PERCHE: P = { matto: 'Scacco matto.', tempo: 'Tempo finito.', accordo: 'Patta d’accordo.', stallo: 'Stallo.', ripetizione: 'La stessa posizione tre volte.', cinquanta: 'Cinquanta mosse senza catture.', materiale: 'Non ci sono più pezzi per dare matto.' }
@@ -117,7 +130,9 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     // solo JPEG piccoli: la foto la rimpicciolisce il telefono prima di mandarla
     if (foto && !(typeof foto === 'string' && foto.length <= 64000 && foto.startsWith('/9j/') && /^[A-Za-z0-9+/]+={0,2}$/.test(foto))) return { no: 'foto' }
     // chi vuole farsi trovare ha un nome tutto suo; se è già preso, l'app lo dice e lo si cambia
-    const cerca = semplice(nome), visibile = typeof x.visibile === 'boolean' ? x.visibile : null
+    const cerca = semplice(nome), fermo = await db('fermo', { io }), visibile = fermo.online ? false : typeof x.visibile === 'boolean' ? x.visibile : null
+    // un nome tolto da chi giudica non si rimette
+    if (fermo.nomi.includes(cerca)) return { no: 'vietato' }
     if (visibile && cerca.length < 2) return { no: 'preso' }
     const dati = { io, seg, nome_: nome, paese_: paese, cambia, foto_: foto, campana_: 'io-' + esa(caso(20)), chi: await chi() }
     // mentre il database si aggiorna può non conoscere ancora la forma nuova: il profilo si salva lo stesso, senza farsi trovare
@@ -202,12 +217,12 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   },
   // i vocali si consegnano solo a chi sa che farsene (voci): un'app rimasta indietro direbbe di averli, e si perderebbero. Restano qui finché non si aggiorna
   async mie(io, seg, x) {
-    const [r, e] = await Promise.all([db('mie', { io, seg }), db('punti', { io, seg })])
+    const [r, e, J] = await Promise.all([db('mie', { io, seg }), db('punti', { io, seg }), db('giustizia', { io, seg })])
     if (r.no) return r
     const eR = r.R?.length ? await db('elo_di', { x: r.R.map((p: P) => p.id) }) : {}
     // le partite finite per il tempo mentre nessuno guardava si chiudono adesso
     const L = await Promise.all(r.L.map(async (p: P) => scaduta(p, 700) ? (await cambia(io, seg, p.id, solo)).p || vista(p, io) : vista(p, io)))
-    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, muto: a.chat === false, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, chat: r.chat !== false, M: (r.M || []).filter((m: P) => x.voci || !m.voce), E: e.E || [], livello: e.livello ?? null, conto: r.conto || null,
+    return { L, A: r.A.map((a: P) => ({ id: a.id, nome: a.nome, paese: a.paese, foto: a.foto_n, linea: !!a.linea, elo: e.A?.[a.id] ?? null, muto: a.chat === false, vinte: a.vinte, perse: a.perse, patte: a.patte, ultima: a.ultima })), campana: r.campana, visibile: !!r.visibile, chat: r.chat !== false, M: await Promise.all((r.M || []).filter((m: P) => x.voci || !m.voce).map(async (m: P) => ({ ...m, f: await sigilla(m, m.da, io) }))), J, E: e.E || [], livello: e.livello ?? null, conto: r.conto || null,
       R: (r.R || []).map((p: P) => ({ id: p.id, nome: p.nome, paese: p.paese, elo: eR[p.id] ?? null })), I: r.I || [], Q: r.Q || [] }
   },
   volto: (io, seg, x) => db('volto', { io, seg, con_: x.con }),
@@ -246,10 +261,11 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   },
   // ---- la chat: fra amici, cioè fra chi ha già giocato insieme o si è chiesto l'amicizia. Il server fa solo da postino: tiene il messaggio finché il telefono dell'altro non dice di averlo, poi lo butta
   async scrivi(io, seg, x) {
-    const testo = [...String(x.testo ?? '').normalize('NFC').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (c) => c === '\n' ? c : '').replace(/\n{3,}/g, '\n\n').trim()].slice(0, 500).join('').trim()
+    const testo = pulisci(x.testo, 500)
     if (!testo) return { no: 'vuoto' }
     const r = await db('scrive', { io, seg, con_: x.con, testo_: testo })
     if (r.no) return r
+    r.m.f = await sigilla(r.m, io, x.con)
     suona([{ topic: r.a.campana, event: 'messaggio', payload: { m: r.m, da: { id: r.da.id, nome: r.da.nome, paese: r.da.paese, foto: r.da.foto_n } }, private: false }])
     if (r.a.avvisi) chiamalo(r.a, { t: r.da.nome, x: testo.slice(0, 180), tag: 'm-' + io, u: '#chat-' + io, m: r.m }, 1209600)
     return { m: r.m }
@@ -258,10 +274,11 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   async vocale(io, seg, x) {
     const s = x.s, d = x.d
     if (!Number.isInteger(s) || s < 1 || s > 60 || typeof x.o !== 'string' || !/^[0-9a-z]{1,64}$/.test(x.o)) return { no: 'richiesta' }
-    if (typeof d !== 'string' || d.length > VOCE || d.length < 200 || !/^[A-Za-z0-9+/]+={0,2}$/.test(d) || !/^OggS[^]{24}OpusHead$/.test(atob(d.slice(0, 48)))) return { no: 'voce' }
+    if (!eVoce(d)) return { no: 'voce' }
     const testo = `Messaggio vocale (${orologio(s * 1000)})`
-    const r = await db('vocale', { io, seg, con_: x.con, testo_: testo, voce_: { s, o: x.o }, dati_: d })
+    const r = await db('vocale', { io, seg, con_: x.con, testo_: testo, voce_: { s, o: x.o, h: await impronta(d) }, dati_: d })
     if (r.no) return r
+    r.m.f = await sigilla(r.m, io, x.con)
     suona([{ topic: r.a.campana, event: 'vocale', payload: { m: r.m, da: { id: r.da.id, nome: r.da.nome, paese: r.da.paese, foto: r.da.foto_n } }, private: false }])
     if (r.a.avvisi) chiamalo(r.a, { t: r.da.nome, x: '🎤 ' + testo, tag: 'm-' + io, u: '#chat-' + io, v: r.m }, 1209600)
     return { m: r.m }
@@ -269,6 +286,32 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   senti: async (io, seg, x) => Number.isSafeInteger(x.quale) ? db('senti', { io, seg, quale: x.quale }) : { no: 'richiesta' },
   ricevuti: (io, seg, x) => db('ricevuti', { io, seg, quali: (Array.isArray(x.quali) ? x.quali : []).filter(Number.isSafeInteger).slice(0, 300) }),
   parla: (io, seg, x) => db('parla', { io, seg, si: !!x.si }),
+  // ---- le segnalazioni. Le prove le manda il telefono di chi segnala, a pezzi: prima la segnalazione, poi i messaggi, poi l'audio dei vocali. A chi giudica arriva un avviso che dice di che cosa si tratta, non di chi (giudice.ts)
+  async segnala(io, seg, x) {
+    if (typeof x.motivo !== 'string' || !Object.hasOwn(MOTIVI, x.motivo)) return { no: 'richiesta' }
+    const grave = GRAVI.has(x.motivo), r = await db('segnala', { io, seg, con_: x.con, motivo_: x.motivo, grave_: grave, intera_: grave && !!x.intera, nota_: pulisci(x.nota, 500) })
+    if (r.no) return r
+    if (r.G.length) EdgeRuntime.waitUntil((async () => {
+      const k = (await chiaveAvvisi())!
+      for (const v of r.G) { const s = await bussa(v, k, { t: grave ? 'Segnalazione grave' : 'Una segnalazione nuova', x: MOTIVI[x.motivo] + '. Tocca per guardarla.', tag: 'caso-' + r.s, u: '#caso-' + r.s }, 604800); if (s === 404 || s === 410) await db('giudice_morto', { indirizzo_: v.indirizzo }) }
+    })().catch((e) => console.error('giudici', String(e))))
+    return { s: r.s }
+  },
+  // i messaggi, fino a trecento per volta. vero dice se il sigillo torna: se no la prova si tiene lo stesso, ma chi giudica lo vede
+  async prove(io, seg, x) {
+    if (!Number.isSafeInteger(x.s)) return { no: 'richiesta' }
+    const L = await Promise.all((Array.isArray(x.L) ? x.L : []).slice(0, 300).filter((m: P) => m && Number.isSafeInteger(m.id) && m.id > 0 && Number.isSafeInteger(m.quando) && typeof m.testo === 'string' && m.testo && [...m.testo].length <= 500).map(async (m: P) => {
+      const v = m.voce, voce = v && Number.isInteger(v.s) && /^[0-9a-z]{1,64}$/.test(v.o) ? { s: v.s, o: v.o, h: ESA64.test(v.h) ? v.h : '' } : null, p = { id: m.id, mia: !!m.mia, testo: m.testo, quando: m.quando, voce, scelta: !!m.scelta }
+      return { ...p, vero: typeof m.f === 'string' && m.f === await sigilla(p, p.mia ? io : x.con, p.mia ? x.con : io) }
+    }))
+    return L.length ? db('prova', { io, seg, s_: x.s, con_: x.con, x: L }) : { no: 'vuoto' }
+  },
+  async reperto(io, seg, x) {
+    if (!Number.isSafeInteger(x.s) || !Number.isSafeInteger(x.m) || !eVoce(x.d)) return { no: 'richiesta' }
+    return db('reperto', { io, seg, s_: x.s, m_: x.m, h_: await impronta(x.d), dati_: x.d })
+  },
+  // ha letto i provvedimenti presi su di lui (P), o com'è andata con quello che aveva segnalato (S)
+  saputo: (io, seg, x) => db('saputo', { io, seg, p: (Array.isArray(x.P) ? x.P : []).filter(Number.isSafeInteger).slice(0, 50), s: (Array.isArray(x.S) ? x.S : []).filter(Number.isSafeInteger).slice(0, 50) }),
   // ---- le notifiche: senza indirizzo si chiede la chiave pubblica, con l'indirizzo ci si iscrive, con via ci si toglie
   async avvisi(io, seg, x) {
     if (!x.indirizzo) return { chiave: (await chiaveAvvisi()).p }
@@ -277,9 +320,13 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
     return db('avviso', { io, seg, indirizzo_: x.indirizzo, p, a })
   },
   // la chiama il database da solo, qualche volta al giorno
-  async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}) } },
+  async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}), scadute: await db('scadute', {}) } },
 }
-const LIBERE = new Set(['leggi', 'trova', 'accedi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'amicizia', 'scrivi', 'vocale'])
+const LIBERE = new Set(['leggi', 'trova', 'accedi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'amicizia', 'scrivi', 'vocale', 'segnala', 'prove'])
+// che cosa non può fare chi ha un provvedimento addosso: senza chat non scrive, sospeso non comincia niente con nessuno. Le partite già aperte le finisce, per rispetto dell'altro
+const FERMI: P = { scrivi: 'chat', vocale: 'chat', sfida: 'online', entra: 'online', cerca: 'online', rivincita: 'online', amicizia: 'online' }
+// le richieste che possono pesare di più
+const GRANDI: P = { zaino: ZAINO, vocale: VOCE, prove: VOCE, reperto: VOCE }
 
 Deno.serve(async (req) => {
   const o = req.headers.get('origin') || '', buona = o === 'https://blfrlrnz.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)
@@ -293,14 +340,16 @@ Deno.serve(async (req) => {
     if (t.length > VOCE + 1000) return dice({ no: 'grande' }, 413)
     let x: P
     try { x = JSON.parse(t) } catch { return dice({ no: 'richiesta' }, 400) }
-    if (t.length > (x?.fa === 'vocale' ? VOCE + 1000 : x?.fa === 'zaino' ? ZAINO + 1000 : PESO)) return dice({ no: 'grande' }, 413)
+    if (t.length > (Object.hasOwn(GRANDI, String(x?.fa)) ? GRANDI[x.fa] + 1000 : PESO)) return dice({ no: 'grande' }, 413)
     const f = x && typeof x.fa === 'string' && Object.hasOwn(AZIONI, x.fa) ? AZIONI[x.fa] : null
     if (!f) return dice({ no: 'richiesta' }, 400)
     const [io, segreto] = Array.isArray(x.io) ? x.io : [], noto = typeof io === 'string' && UUID.test(io) && typeof segreto === 'string' && /^[0-9a-f]{64}$/.test(segreto)
     if (!noto && !LIBERE.has(x.fa) || CON_G.has(x.fa) && !UUID.test(x.g) || CON_AMICO.has(x.fa) && !UUID.test(x.con)) return dice({ no: 'richiesta' }, 400)
     // chi chiama senza essere conosciuto si conta per indirizzo, ma dell'indirizzo resta solo un'impronta che cambia ogni giorno
     const chi = async () => (await impronta(CHIAVE + new Date().toISOString().slice(0, 10) + (req.headers.get('x-forwarded-for') || '').split(',')[0].trim())).slice(0, 24)
-    return dice(await f(noto ? io : '', noto ? await impronta(segreto) : '', x, chi))
+    const seg = noto ? await impronta(segreto) : '', che = noto && !(x.via && /^(cerca|amicizia)$/.test(x.fa)) && !(x.fa === 'amicizia' && x.si === false) && FERMI[x.fa]
+    if (che) { const g = await db('giustizia', { io, seg }); if (g[che]) return dice({ no: 'fermo', che, fino: g[che] }) }
+    return dice(await f(noto ? io : '', seg, x, chi))
   } catch (e) {
     console.error('guasto', String(e))
     return dice({ no: 'guasto' }, 500)
