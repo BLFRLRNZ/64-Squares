@@ -41,7 +41,7 @@ const con = (d, che, modo, f) => new Promise((si, no) => { const t = d.transacti
 async function conserva(m) {
   const d = await archivio();
   try {
-    if (!await con(d, 'messaggi', 'readonly', s => s.get(m.id))) await con(d, 'messaggi', 'readwrite', s => s.put({ id: m.id, con: m.da, mia: false, testo: m.testo, quando: m.quando, letto: false, ...(m.voce ? { voce: m.voce } : {}) }));
+    if (!await con(d, 'messaggi', 'readonly', s => s.get(m.id))) await con(d, 'messaggi', 'readwrite', s => s.put({ id: m.id, con: m.da, mia: false, testo: m.testo, quando: m.quando, letto: false, ...(m.voce ? { voce: m.voce } : {}), ...(m.f ? { f: m.f } : {}) }));
     const io = await con(d, 'cose', 'readonly', s => s.get('io')), chiama = x => fetch(io.casa, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ io: io.chi, ...x }) });
     let qui = !!io;
     if (io && m.voce && !await con(d, 'cose', 'readonly', s => s.get('voce:' + m.id))) {

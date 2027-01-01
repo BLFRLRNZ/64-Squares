@@ -47,9 +47,9 @@ function fumettoV(m){const g=m.guasto,b=el(g?'button':'div','fumetto vocale'+(m.
   c.append(o,giu);b.append(c);if(g){b.type='button';b.onclick=()=>{const L=Chat.tutti.get(m.con)||[];L.splice(L.indexOf(m),1);mandaV(Chat.con,m.v)}}return b}
 
 // ---- mandare: si vede subito, e intanto viaggia
-const NOV={sparito:'Non è più fra i tuoi amici.',troppo:'Troppi messaggi in poco tempo.',fila:'Ha già venti tuoi vocali da ascoltare.',pieno:'Il server adesso è pieno.'};
+const NOV={sparito:'Non è più fra i tuoi amici.',troppo:'Troppi messaggi in poco tempo.',fila:'Ha già venti tuoi vocali da ascoltare.',pieno:'Il server adesso è pieno.',fermo:'La tua chat è spenta.'};
 async function mandaV(a,v){if(!a||!v)return;const m={id:-Date.now(),con:a.id,mia:true,testo:nomeVoc(v.s),voce:{s:v.s,o:v.o},quando:Date.now(),letto:true,viaggia:true,v};mettiM(a.id,m);const vede=()=>{if(Chat.con&&Chat.con.id===a.id){disegnaChat();giuC()}};vede();
-  try{const r=await chiamaR('vocale',{con:a.id,s:v.s,o:v.o,d:inTestoV(v.d)});if(r.no)throw r;const era=m.id;Object.assign(m,{id:r.m.id,quando:r.m.quando,viaggia:false});if(Ascolto.id===era)Ascolto.id=m.id;const u=Ascolto.pronti.get(era);if(u){Ascolto.pronti.delete(era);Ascolto.pronti.set(m.id,u)}
+  try{const r=await chiamaR('vocale',{con:a.id,s:v.s,o:v.o,d:inTestoV(v.d)});if(r.no)throw r;const era=m.id;Object.assign(m,{id:r.m.id,quando:r.m.quando,voce:r.m.voce||m.voce,f:r.m.f,viaggia:false});if(Ascolto.id===era)Ascolto.id=m.id;const u=Ascolto.pronti.get(era);if(u){Ascolto.pronti.delete(era);Ascolto.pronti.set(m.id,u)}
     await salvaVoce(m.id,v.d).then(()=>conM(s=>s.put({...m,viaggia:undefined,v:undefined}))).then(()=>{delete m.v}).catch(()=>{})}
   catch(e){m.viaggia=false;m.guasto=e&&e.no==='muto'?primoR(a.nome)+' ha spento la chat.':NOV[e&&e.no]||'Non è partito.'}vede()}
 
