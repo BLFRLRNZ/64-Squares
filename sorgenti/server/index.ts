@@ -2,7 +2,7 @@
 // Ogni richiesta è un POST con un testo JSON: { io: [numero, segreto], fa: 'mossa', … }. Risponde { p: partita }, { L: partite } oppure { no: motivo }.
 // Le regole sono quelle dell'app (motore.js), prese da GitHub a un commit preciso. Le tabelle e le funzioni del database stanno in schema.sql.
 import { INIZIO, Motore } from 'https://raw.githubusercontent.com/BLFRLRNZ/64-Squares/f08568c86e4ecc7e7f41ad442064af7d3ad70e58/sorgenti/server/motore.js'
-import { bussa, buono, nuovaChiave } from './bussa.ts'
+import { bussa, buono, conApp, diApp, nuovaChiave } from './bussa.ts'
 import { daChi, indirizzo, spedisci } from './posta.ts'
 
 const CASA = Deno.env.get('SUPABASE_URL')!
@@ -60,8 +60,13 @@ function annuncia(p: P, chi: string, prima: P) {
 }
 // ---- le notifiche: chi ha l'app aperta risponde all'avviso in pochi secondi. Se non lo fa, si bussa al suo telefono
 const PAUSA = Number(Deno.env.get('PAUSA_AVVISI') || 5000)
-let firmaAvvisi: P = null
-const chiaveAvvisi = async () => firmaAvvisi ||= (await db('chiave', { p: null, s: null })) || await db('chiave', await nuovaChiave())
+let firmaAvvisi: P = null, lettaAvvisi = 0
+// la chiave delle notifiche e, per l'app Android, i numeri del progetto Firebase: finché mancano si riguarda ogni minuto, così si accende da sola quando arrivano
+async function chiaveAvvisi() {
+  if (firmaAvvisi && (firmaAvvisi.android || !conApp() || Date.now() - lettaAvvisi < 60000)) return firmaAvvisi
+  lettaAvvisi = Date.now()
+  return firmaAvvisi = (await db('chiave', { p: null, s: null })) || await db('chiave', await nuovaChiave())
+}
 function chiamalo(chi: P, x: P, durata: number) {
   EdgeRuntime.waitUntil((async () => {
     await new Promise((r) => setTimeout(r, PAUSA))
@@ -346,17 +351,18 @@ const AZIONI: Record<string, (io: string, seg: string, x: P, chi: () => Promise<
   },
   // ha letto i provvedimenti presi su di lui (P), o com'è andata con quello che aveva segnalato (S)
   saputo: (io, seg, x) => db('saputo', { io, seg, p: (Array.isArray(x.P) ? x.P : []).filter(Number.isSafeInteger).slice(0, 50), s: (Array.isArray(x.S) ? x.S : []).filter(Number.isSafeInteger).slice(0, 50) }),
-  // ---- le notifiche: senza indirizzo si chiede la chiave pubblica, con l'indirizzo ci si iscrive, con via ci si toglie
+  // ---- le notifiche: senza indirizzo si chiede la chiave pubblica (e, se Firebase c'è, i numeri che servono all'app per Android), con l'indirizzo ci si iscrive, con via ci si toglie
   async avvisi(io, seg, x) {
-    if (!x.indirizzo) return { chiave: (await chiaveAvvisi()).p }
+    if (!x.indirizzo) { const k = await chiaveAvvisi(); return { chiave: k.p, ...(k.android && conApp() ? { android: k.android } : {}) } }
     const [p, a] = x.via ? [null, null] : [x.p, x.a]
-    if (!buono(x.indirizzo) || !x.via && !(/^[\w-]{87}$/.test(p) && /^[\w-]{22}$/.test(a))) return { no: 'indirizzo' }
+    if (!io) return { no: 'richiesta' }
+    if (!buono(x.indirizzo) && !(diApp(x.indirizzo) && (x.via || conApp())) || !x.via && !(/^[\w-]{87}$/.test(p) && /^[\w-]{22}$/.test(a))) return { no: 'indirizzo' }
     return db('avviso', { io, seg, indirizzo_: x.indirizzo, p, a })
   },
   // la chiama il database da solo, qualche volta al giorno
   async pulizia() { return await db('frena', { k: 'pulizia', ogni: 3600, massimo: 3 }) ? { no: 'troppo' } : { fatto: await db('pulizia', {}), scadute: await db('scadute', {}) } },
 }
-const LIBERE = new Set(['leggi', 'trova', 'accedi', 'posta', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'amicizia', 'scrivi', 'vocale', 'segnala', 'prove'])
+const LIBERE = new Set(['leggi', 'trova', 'accedi', 'posta', 'avvisi', 'pulizia']), CON_G = new Set(['stato', 'mossa', 'patta', 'abbandona', 'annulla', 'rivincita']), CON_AMICO = new Set(['volto', 'dimentica', 'amicizia', 'scrivi', 'vocale', 'segnala', 'prove'])
 // che cosa non può fare chi ha un provvedimento addosso: senza chat non scrive, sospeso non comincia niente con nessuno. Le partite già aperte le finisce, per rispetto dell'altro
 const FERMI: P = { scrivi: 'chat', vocale: 'chat', sfida: 'online', entra: 'online', cerca: 'online', rivincita: 'online', amicizia: 'online' }
 // le richieste che possono pesare di più

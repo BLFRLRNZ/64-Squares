@@ -27,6 +27,8 @@ jobs:
       - name: Capacitor
         working-directory: sorgenti/telefono
         run: npm ci --no-audit --no-fund
+      - name: Le notifiche cifrate si aprono
+        run: node sorgenti/prove/busta.mjs
       - name: L'app di prova
         working-directory: sorgenti/telefono
         run: |

@@ -11,7 +11,8 @@ for (const d of CARTELLE) cpSync(join(casa, d), join(www, d), { recursive: true,
 mkdirSync(join(www, 'icone')); for (const f of ['favicon-32.png', 'favicon.svg', 'apple-touch-icon.png', 'icona-192.png']) if (existsSync(join(casa, 'icone', f))) cpSync(join(casa, 'icone', f), join(www, 'icone', f));
 const numero = /NUMERO,DATA='([\d.]+)'/.exec(readFileSync(join(casa, 'sorgenti/monta.py'), 'utf8'))[1];
 let t = readFileSync(join(casa, 'index.html'), 'utf8'); const primo = t.indexOf('<script>');
-t = t.slice(0, primo) + `<script>self.APP64=${JSON.stringify({ numero, prova: vuole('prova') })}</script>` + (vuole('giro') ? '<script src="giro.js"></script>' : '') + t.slice(primo);
+// se l'app si apre toccando una notifica, il posto dove andare arriva come nel browser: dopo il cancelletto
+t = t.slice(0, primo) + `<script>self.APP64=${JSON.stringify({ numero, prova: vuole('prova') })};if(self.AvvisoN){const u=AvvisoN.vai();if(u)location.hash=u}</script>` + (vuole('giro') ? '<script src="giro.js"></script>' : '') + t.slice(primo);
 t = t.replace(/<link rel="manifest"[^>]*>\n?/, '');
 writeFileSync(join(www, 'index.html'), t); if (vuole('giro')) cpSync(join(qui, 'giro.js'), join(www, 'giro.js'));
 let n = 0, peso = 0; const conta = d => { for (const f of readdirSync(d)) { const p = join(d, f), s = statSync(p); if (s.isDirectory()) conta(p); else { n++; peso += s.size; } } }; conta(www);

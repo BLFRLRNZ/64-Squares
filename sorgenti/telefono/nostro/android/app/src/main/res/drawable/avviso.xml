@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- il segno delle notifiche, in alto nella barra del telefono: il cavallo Bodoni (sorgenti/disegni/eleganti.py), tutto di un colore, che lo sceglie Android -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="90"
+    android:viewportHeight="90">
+    <group android:translateX="-4" android:translateY="-3.7">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M47.4,7.6C49.3,11.2 50.5,14.8 50.9,18.3C65.4,19.2 76.6,32.4 76.6,52.5C76.6,66 73,76.4 69,82.6C71,86 73.2,87.2 75.5,87.8L27,87.8C30.6,86.8 33.3,83.8 34.6,79.5C37.4,69.6 49.2,63 50.5,50.6C47.9,53.2 43.8,53.9 39.8,53C36.4,52.3 34.1,54 32.1,56.4C30.3,58.6 27.4,59.6 24.9,58.1C22.7,56.7 21.3,54.5 21.1,52.3C20.8,49.6 22.3,47.4 23.8,45.1C27.2,40 31.6,33.4 36.3,27C39.3,23 43.8,20.9 45.1,17.7C46.2,14.8 46.6,11.2 47.4,7.6ZM53,22.8C64,25.6 72.3,38 72.3,54C72.3,65.8 69.2,75.4 65,83C67.9,74.2 69.3,64.7 68.9,54.6C68.3,40.7 62.6,29.4 53,22.8ZM37.3,33.4C39.5,31.3 42.7,31 44.9,32.4C43.2,34.9 39.9,35.6 37.3,33.4Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M23.5,87.6L76.5,87.6L76.5,90.4L23.5,90.4Z" />
+    </group>
+</vector>

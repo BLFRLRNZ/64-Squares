@@ -12,11 +12,21 @@ if (existsSync(join(qui, 'android'))) {
   for (const f of readdirSync(R)) if (/^drawable/.test(f)) rmSync(join(R, f), { recursive: true }); // le immagini d'apertura del modello: qui si comincia dal nero
   cpSync(join(qui, 'nostro/android'), join(qui, 'android'), { recursive: true });
   cambia(join(A, 'src/main/AndroidManifest.xml'), [
-    ['android:allowBackup="true"', 'android:allowBackup="true"\n        android:dataExtractionRules="@xml/copia"\n        android:fullBackupContent="@xml/copia_vecchia"'],
-    ['<uses-permission android:name="android.permission.INTERNET" />', ['INTERNET', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'VIBRATE'].map(p => `<uses-permission android:name="android.permission.${p}" />`).join('\n    ') + '\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />'],
+    ['<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">'],
+    ['android:allowBackup="true"', 'android:name=".Casa"\n        android:allowBackup="true"\n        android:dataExtractionRules="@xml/copia"\n        android:fullBackupContent="@xml/copia_vecchia"'],
+    ['<uses-permission android:name="android.permission.INTERNET" />', ['INTERNET', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'VIBRATE', 'POST_NOTIFICATIONS'].map(p => `<uses-permission android:name="android.permission.${p}" />`).join('\n    ') + '\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />'],
+    // le notifiche: le riceve Avvisi.java. Firebase lo accende Casa.java coi numeri che dà il server, quindi il suo avvio automatico si toglie; e finché nessuno accende le notifiche non chiede niente a Google
+    ['    </application>', `
+        <service android:name=".Avvisi" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider" android:authorities="\${applicationId}.firebaseinitprovider" tools:node="remove" />
+    </application>`],
   ]);
   cambia(join(A, 'build.gradle'), [
     [/versionCode \d+/, `versionCode ${codice}`], [/versionName "[^"]*"/, `versionName "${numero}"`],
+    ["implementation project(':capacitor-android')", "implementation project(':capacitor-android')\n    implementation 'com.google.firebase:firebase-messaging:25.0.1'"], // la versione con cui Capacitor prova le sue notifiche
     ['aaptOptions {', "aaptOptions {\n             noCompress 'wasm', 'webp', 'woff2', 'jpg'"],
     // la versione da provare ha un nome e una firma suoi: convive con quella dello store, e la si può aggiornare da qualunque computer. La sua chiave è pubblica, e non vale per nient'altro
     ['    buildTypes {', `    signingConfigs {

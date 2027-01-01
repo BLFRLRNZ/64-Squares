@@ -116,7 +116,7 @@ create table public.vocali (
   dati text not null check (char_length(dati) between 100 and 260000)
 );
 
--- le notifiche: dove bussare quando uno ha l'app chiusa. L'indirizzo lo dà il telefono, ed è di Apple, Google, Mozilla o Microsoft
+-- le notifiche: dove bussare quando uno ha l'app chiusa. L'indirizzo lo dà il telefono, ed è di Apple, Google, Mozilla o Microsoft; quello dell'app per Android comincia con «fcm:»
 create table public.avvisi (
   indirizzo text primary key,
   chi uuid not null references public.giocatori(id) on delete cascade,
@@ -126,7 +126,8 @@ create table public.avvisi (
 );
 create index avvisi_chi on public.avvisi (chi);
 -- la chiave con cui l'arbitro firma le notifiche. Se la fa da solo la prima volta che gli serve, e non esce mai da qui
-create table public.chiavi (una boolean primary key default true check (una), pubblica text not null, privata text not null);
+-- android: i numeri del progetto Firebase che servono all'app per iscriversi. Non sono segreti, finiscono nei telefoni: stanno qui per non doverli scrivere nel codice, che è pubblico
+create table public.chiavi (una boolean primary key default true check (una), pubblica text not null, privata text not null, android jsonb);
 
 -- quante volte qualcuno ha fatto una cosa in un certo tempo: serve a fermare chi esagera
 create table public.freni (chiave text not null, finestra bigint not null, n int not null default 0, nato timestamptz not null default now(), primary key (chiave, finestra));
@@ -517,7 +518,7 @@ $$;
 create function public.chiave(p text, s text) returns jsonb language plpgsql volatile set search_path = '' as $$
 begin
   if p is not null then insert into public.chiavi (pubblica, privata) values (p, s) on conflict do nothing; end if;
-  return (select jsonb_build_object('p', pubblica, 's', privata) from public.chiavi);
+  return (select jsonb_build_object('p', pubblica, 's', privata, 'android', android) from public.chiavi);
 end $$;
 
 -- ---- l'account. Metterlo, o cambiare nickname e password: gli altri telefoni escono, e non ricevono più nemmeno le notifiche, finché non rientrano con la password nuova. tieni_ è l'indirizzo delle notifiche di questo

@@ -1,0 +1,21 @@
+// Prova la busta delle notifiche per l'app Android: il server la chiude (server/bussa.ts) e la apre il codice dell'app (Busta.java), senza un telefono.   node sorgenti/prove/busta.mjs
+// Serve Node 22.18 o più recente, e un JDK 21
+import { execFileSync } from 'node:child_process'; import { mkdtempSync, writeFileSync, cpSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { dirname, join } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const qui = dirname(fileURLToPath(import.meta.url)), T = mkdtempSync(join(tmpdir(), 'busta-')), J = join(qui, '../telefono/nostro/android/app/src/main/java/app/squares64/Busta.java'); process.removeAllListeners('warning'); process.on('warning', () => {});
+// una riga per busta: chiave, chiave pubblica, segno, busta. Senza niente, fa le chiavi di un telefono nuovo
+writeFileSync(join(T, 'Prova.java'), `package app.squares64; import java.util.Base64; import java.util.Scanner;
+class Prova { static byte[] d(String t) { return Base64.getUrlDecoder().decode(t); } static String e(byte[] b) { return Base64.getUrlEncoder().withoutPadding().encodeToString(b); }
+  public static void main(String[] a) throws Exception { if (a.length > 0) { for (int i = 0; i < Integer.parseInt(a[0]); i++) { Busta b = Busta.nuova(); System.out.println(e(b.privata) + " " + e(b.pubblica) + " " + e(b.segno)); } return; }
+    Scanner s = new Scanner(System.in, "UTF-8"); while (s.hasNext()) { Busta b = new Busta(d(s.next()), d(s.next()), d(s.next())); String r; try { r = "ok " + e(b.apri(d(s.next())).getBytes("UTF-8")); } catch (Exception x) { r = "no " + x.getClass().getSimpleName(); } System.out.println(r); } } }`);
+const env = { ...process.env }; delete env.JAVA_TOOL_OPTIONS; delete env._JAVA_OPTIONS; execFileSync('javac', ['-d', T, J, join(T, 'Prova.java')], { env }); const java = (x, input = '') => String(execFileSync('java', ['-cp', T, 'app.squares64.Prova', ...x], { env, input })).trim().split('\n');
+// il server vero, con le chiavi del telefono: si raccoglie quello che manderebbe a Google
+let preso; const { generateKeyPairSync } = await import('node:crypto'), pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+globalThis.Deno = { env: { get: () => JSON.stringify({ project_id: 'x', client_email: 'y', private_key: pem }) } }; globalThis.fetch = async (u, o) => { if (String(u).includes('oauth2')) return new Response('{"access_token":"a","expires_in":3600}'); preso = JSON.parse(o.body).message; return new Response('{}'); };
+cpSync(join(qui, '../server/bussa.ts'), join(T, 'bussa.ts')); const { bussa } = await import(pathToFileURL(join(T, 'bussa.ts')));
+let male = 0; const v = (n, ok, che = '') => { console.log((ok ? '  ok  ' : '  NO  ') + n + (ok ? '' : ' → ' + che)); if (!ok) male++; };
+const N = 300, chiavi = java([String(N)]).map(r => r.split(' ')), dette = ['ciao', 'È arrivata 🎤 «così»', 'x'.repeat(900), '♞ 王 é'], righe = [], attese = [];
+v('le chiavi hanno la misura giusta', chiavi.length === N && chiavi.every(([, p, a]) => /^B[\w-]{86}$/.test(p) && /^[\w-]{22}$/.test(a)), chiavi[0]);
+for (const [i, [s, p, a]] of chiavi.entries()) { const x = { t: 'Anna', x: dette[i % 4], u: '#amici', tag: 'm-1' }; await bussa({ indirizzo: 'fcm:' + 'g'.repeat(140), p, a }, null, { ...x, m: { testo: 'non deve andare' } }, 60); righe.push([s, p, a, preso.data.c].join(' ')); attese.push(JSON.stringify(x)); }
+const r = java([], righe.join('\n')).map(l => l.startsWith('ok ') ? String(Buffer.from(l.slice(3), 'base64url')) : l); v(`${N} buste, ${N} telefoni: si leggono tutte`, r.length === N && r.every((x, i) => x === attese[i]), r.find((x, i) => x !== attese[i]));
+const [s, p, a, c] = righe[0].split(' '), b = Buffer.from(c, 'base64url'), storta = Buffer.from(b); storta[storta.length - 20] ^= 1; const k2 = chiavi[1], z = java([], [[s, p, a, storta.toString('base64url')], [k2[0], k2[1], k2[2], c], [s, p, a, b.subarray(0, 60).toString('base64url')]].map(x => x.join(' ')).join('\n'));
+v('cambiata, di un altro o tagliata: non si apre', z.every(x => x.startsWith('no ')), z); console.log(male ? 'DA GUARDARE: ' + male : 'TUTTO BENE'); process.exit(male ? 1 : 0);
