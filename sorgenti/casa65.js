@@ -12,8 +12,10 @@ function montaG(s){const U=s.m.match(/.{4}q?/g),pp=M.partita(INIZIO,U),sc=[],sa=
     else{const n=o.a?o.a-k:dove.length;giu=Array.from({length:n},(_,i)=>({i:o.a?Math.round(x.length*(.08+.84*i/n)):dove[i],P:pp[k+1+i]}));p=k+n}
     sc.push({...o,p:k,v,x,giu})}
   // la parte da giocare di un'apertura: ogni mossa di chi ascolta è una domanda che aspetta quanto serve, e la risposta dell'altro si gioca mentre la voce parla
-  let ul=pp[pp.length-1];if(s.gi){const G=M.partita(INIZIO,s.gi.m.match(/.{4}/g)),X=s.gi.x,nero=s.gi.c==='b'?1:0;ul=G[G.length-1];
-    X.forEach((t,n)=>{const[a,no={}]=[].concat(t),i=2*n+nero,y=a.indexOf('|'),z={p:0,l:s.gi.c,x:a.replace('|',''),v:ul,giu:[],dopo:300};if(n<X.length-1)Object.assign(z,{v:G[Math.max(0,i-1)],giu:y<0?[]:[{i:y,P:G[i]}],q:{ok:[s.gi.m.substr(i*4,4)],no,gi:true}});sc.push(z)})}
+  let ul=pp[pp.length-1];if(s.gi){const G=M.partita(INIZIO,s.gi.m.match(/.{4}/g)),{x:X,c,da=0,via=''}=s.gi,i0=da+((da%2===1)===(c==='b')?0:1);ul=G[G.length-1];
+    // in una variante le prime mosse si sanno già: scorrono da sole, mentre la voce dice da dove si parte
+    if(da)sc.push({p:0,l:c,x:via,v:G[0],giu:Array.from({length:da},(_,i)=>({i:Math.round(via.length*(.08+.84*i/da)),P:G[i+1]})),dopo:200});
+    X.forEach((t,n)=>{const[a,no={}]=[].concat(t),i=i0+2*n,y=a.indexOf('|'),z={p:0,l:c,x:a.replace('|',''),v:ul,giu:[],dopo:300};if(n<X.length-1)Object.assign(z,{v:G[Math.max(da,i-1)],giu:y<0?[]:[{i:y,P:G[i]}],q:{ok:[s.gi.m.substr(i*4,4)],no,gi:true}});sc.push(z)})}
   return{s,sa,pp,sc,ul,i:0,P:pp[0],u:null,nome:sa,fine:false,q:null,prese:0}}
 const durataG=(sc,da=0)=>sc.slice(da).reduce((n,z)=>n+(z.x?z.x.length/13+((z.prima||0)+(z.dopo||0)+250)/1000:.75),0),minutiG=t=>{const m=Math.max(1,Math.round(t/60));return m===1?'1 minuto':m+' minuti'};
 // mette in scena la k: posizione, testo e mosse da giocare. Risponde vero se sulla scacchiera è cambiato qualcosa
@@ -22,7 +24,7 @@ function mostraG(g,k,x){const z=g.sc[k],prima=g.P;g.i=k;g.fine=false;if(z.n)g.no
 const sceneG=(g,da)=>{let fin=g.sc.findIndex((z,i)=>i>=da&&z.q);if(fin<0)fin=g.sc.length-1;return{fin,testo:async k=>{const z=g.sc[k];return z.x?{x:z.x,prima:z.prima||0,dopo:z.dopo||0}:{x:'',muta:true}},
   mostra(k,x){if(Gg!==g)return;const mossa=mostraG(g,k,x);if(ctx==='impara')tutto(mossa)},finita(){if(Gg===g)g.sc[fin].q?chiediG(g):fineG(g)}}};
 const raccontaG=(g,k)=>{spegniQ(g);if(!k){g.nome=g.sa;g.prese=0}regiaParti(sceneG(g,k),k)};
-let daG='';function apriG(id){const s=[...STORIE,...ORIGINI].find(s=>s.id===id),qui_=ctx==='impara'?dentro:'';zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=quota();daG=s.ap?/^fam:/.test(qui_)?qui_:'aperture':/^chi:/.test(qui_)?qui_:''}chiudiI();ctx='impara';if(!s.ap)casa=true;uso(s.ap?'apertura':'storia',id);const g=Gg=montaG(s);mostraG(g,0,g.sc[0].x);tutto();scorri(0,0);raccontaG(g,0)}
+let daG='';function apriG(id){const s=[...STORIE,...ORIGINI,...VARIANTI].find(s=>s.id===id),qui_=ctx==='impara'?dentro:'';zitto();regiaFerma();zittaVoce();if(!Gg){if(!L)posG=quota();daG=s.ap?/^(fam|ori):/.test(qui_)?qui_:'aperture':/^chi:/.test(qui_)?qui_:''}chiudiI();ctx='impara';if(!s.ap)casa=true;uso(s.ap?'apertura':'storia',id);const g=Gg=montaG(s);mostraG(g,0,g.sc[0].x);tutto();scorri(0,0);raccontaG(g,0)}
 function chiudiG(){const y=posG;if(!Gg.s.ap)casa=true;chiudiI();dentro=daG;tutto();scorri(0,y)}
 // ---- la domanda resta scritta finché non si risponde: si prova sulla scacchiera, si chiede di vederla, o si aspetta e il racconto va avanti da solo
 const spegniQ=g=>{if(g&&g.q){clearTimeout(g.q.t);g.q=null}},vediG=g=>['Fammela vedere',()=>raccontaG(g,g.i+1),1];
@@ -36,8 +38,8 @@ async function muoviG(u){const g=Gg,z=g.sc[g.i].q;clearTimeout(g.q.t);zittaVoce(
   if(z.gi&&g.q.n>1){t='È questa: guarda le case accese.';QI().frecce=[[z.ok[0],'si']]}IN({tit:'Non è quella',tono:'no',x:t,b:[vediG(g)]});tutto();di(t)}
 // ---- la fine: chi era, che cosa rubargli, e da dove continuare
 function fineG(g){const s=g.s,Q=g.sc.filter(z=>z.q).length,n=g.prese,voto=n?{fb:n===Q?'Le hai trovate tutte, al primo colpo.':n===1?`Una mossa su ${Q} l’hai trovata al primo colpo.`:`Al primo colpo hai trovato ${n} mosse su ${Q}.`,tono:'si'}:{};g.fine=g.nome=true;g.P=g.ul;g.u=g.ul.u;if(s.ap)prog.studi[s.id]=1;else(prog.casa=prog.casa||{})[s.id]=1;QI().frecce=[];uso(s.ap?'apertura-fine':'storia-fine',s.id);
-  // un'apertura finisce con una partita vera, che comincia da lì
-  if(s.ap){const altra=ORIGINI.find(daS);IN({tit:s.t,...voto,x:s.chi+(innerHeight<720?'':` Da ricordare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`),b:[['Giocala adesso',()=>apriDlg({ms:s.gi.m.match(/.{4}/g),t:s.t}),1],...(altra?[[`Ascolta ${ilN(altra)}`,()=>apriG(altra.id)]]:[]),['Rivedila mossa per mossa',()=>apriStudio(s.ap)]]});return tutto()}
+  // un'apertura finisce con una partita vera, che comincia da lì. I tasti devono vedersi: se sotto la scacchiera c'è poco posto si dice meno
+  if(s.ap){const altra=dopoN(s),st=s.di?s.st:s.ap,posto=innerHeight-(innerWidth<640?innerWidth:270);IN({tit:s.t,...voto,x:posto<330&&n?'':s.chi+(posto<446?'':` Da ricordare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`),b:[['Giocala adesso',()=>giocaN(s),1],...(altra?[[`Ascolta ${ilN(altra)}`,()=>apriG(altra.id)]]:[]),...(st?[['Rivedila mossa per mossa',()=>apriStudio(st)]]:[])]});return tutto()}
   const altra=dopoG(s.g),[t,che,id]=s.poi;IN({tit:chiG(s),...voto,x:`${s.dove}, ${s.avv}. Da rubare: ${s.ruba[0].toLowerCase()+s.ruba.slice(1)}`,b:[...(altra?[[`Ascolta «${altra.t}»`,()=>apriG(altra.id),1]]:[]),['Il suo dossier',()=>apriChi(s.g,'dossier')],[t,()=>{if(che==='lez')apri(id);else apriStudio(id)}]]});tutto()}
 const primaG=(g,d)=>{for(let i=g.i+d;i>=0&&i<g.sc.length;i+=d)if(g.sc[i].x)return i;return-1};
 // avanti e indietro di una scena: se stava raccontando continua da lì, altrimenti si legge

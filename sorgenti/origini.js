@@ -217,7 +217,7 @@ const ORIGINI=[
  'Pedone, cavallo e donna, tutti contro d4. Il bianco ha un centro grande, e deve passare il tempo a tenerlo su. La francese è questa.']},
  fonti:[['French Defence, Wikipedia in inglese','https://en.wikipedia.org/wiki/French_Defence'],['La partita fra Westminster e Parigi, chessgames.com','https://www.chessgames.com/perl/chessgame?gid=1336356']]},
 {id:'nata-grunfeld',ap:'grunfeld',d:'Porta il nome di un viennese. Ma in India c’era già chi la giocava, quasi settant’anni prima.',c:'b',dove:'Calcutta, 1855',fig:{k:'p',w:true,giu:true},
- chi:'La giocava già Moheschunder Bannerjee, nel 1855. Il nome è di Ernst Grünfeld, che la riprese nel 1922.',ruba:'Il centro si può anche lasciare, se i tuoi pezzi sono pronti ad attaccarlo.',
+ chi:'La giocava già Moheschunder Bannerjee, nel 1855. Ernst Grünfeld la riprese nel 1922.',ruba:'Il centro si può anche lasciare, se i tuoi pezzi sono pronti ad attaccarlo.',
  m:'d2d4g8f6c2c4g7g6b1c3d7d5e2e3f8g7g1f3e8g8c4d5f6d5f1e2d5c3b2c3c7c5e1g1c5d4c3d4b8c6c1b2c8g4a1c1a8c8b2a3d8a5d1b3f8e8c1c5a5b6c5b5b6d8f3g5g4e2g5f7c6a5f7h6g8h8b3g8e8g8h6f7',
  r:[
  [0,'Calcutta, 1848. Un socio del circolo di scacchi è in viaggio nelle campagne, e sente parlare di un bramino che non ha mai perso una partita. Lo sfida. E perde.',{dopo:400}],
